@@ -564,23 +564,13 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       <div class="stats">
         <button type="button" class="stat" data-aller="marche"><small>Lumes</small><b id="jLumes">—</b></button>
         <button type="button" class="stat" data-aller="amis"><small>Amis en ligne</small><b id="jEnLigne">—</b></button>
-        <button type="button" class="stat" data-aller="marche"><small>Thème</small><b id="jTheme">Nuit</b></button>
+        <button type="button" class="stat" id="jPhotos"><small>Photos du jeu</small><b id="jTheme">Voir</b></button>
       </div>
     </div>
 
     <div class="card">
       <h2>À faire</h2>
       <div class="list" id="jFaire"></div>
-    </div>
-
-    <div class="card">
-      <h2>Dans l'appli</h2>
-      <div class="list">
-        <button type="button" class="li" data-aller="avatar"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span class="li-t"><b>Avatar</b><small>Ton visage dans le jeu, d'après une photo</small></span><span class="chev" aria-hidden="true">›</span></button>
-        <button type="button" class="li" data-aller="amis"><span class="li-ic c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.6-5.5 6.5-5.5s5.5 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.4 3.6 5.2"/></svg></span><span class="li-t"><b>Amis</b><small>Demandes, messages et appels</small></span><span class="chev" aria-hidden="true">›</span></button>
-        <button type="button" class="li" data-aller="taverne"><span class="li-ic c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"/></svg></span><span class="li-t"><b>Général</b><small>La discussion de tous les aventuriers</small></span><span class="chev" aria-hidden="true">›</span></button>
-        <button type="button" class="li" data-aller="marche"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><span class="li-t"><b>Marché</b><small>Thèmes, fonds de photo, émojis du jeu</small></span><span class="chev" aria-hidden="true">›</span></button>
-      </div>
     </div>
 
     <div class="card" id="rdvCard">
@@ -3018,13 +3008,13 @@ var THEMES=[
   {id:"cristal",obj:"theme_cristal",nom:"Éclat de cristal",court:"Cristal",prix:3000,desc:"Le plus rare : noir profond, liserés irisés et boutons de cristal."}];
 // v201 (Louis : « des fonds à acheter pour notre photo de profil, derrière nous, avec des émojis utilisables en jeu »)
 var FONDS=[
-  {id:"aucun",obj:null,nom:"Sans fond",prix:0,desc:"Ta photo sur la couleur de l'appli.",c:null,em:[]},
-  {id:"etoiles",obj:"fond_etoiles",nom:"Nuit étoilée",prix:500,desc:"Un ciel de nuit semé d'étoiles qui scintillent derrière toi.",c:["#3550b0","#0a1030"],em:["✨","⭐","✨","⭐","✨"]},
-  {id:"coeurs",obj:"fond_coeurs",nom:"Pluie de cœurs",prix:1000,desc:"Des cœurs roses tout autour de ta photo.",c:["#ff9cc0","#b0245a"],em:["💖","❤️","💕","💖","❤️"]},
-  {id:"flammes",obj:"fond_flammes",nom:"Brasier",prix:1500,desc:"Un feu orange qui monte derrière toi.",c:["#ffbb5c","#a3260c"],em:["🔥","🔥","🔥","🔥","🔥"]},
-  {id:"fleurs",obj:"fond_fleurs",nom:"Jardin fleuri",prix:2000,desc:"Un pré de printemps plein de fleurs.",c:["#d4f5c4","#3d8a4b"],em:["🌸","🌼","🌷","🌸","🌼"]},
-  {id:"couronne",obj:"fond_couronne",nom:"Salle du trône",prix:2500,desc:"Velours pourpre, couronnes et pierres précieuses.",c:["#9a68ea","#2a1257"],em:["👑","✨","💎","✨","👑"]},
-  {id:"dragon",obj:"fond_dragon",nom:"Antre du dragon",prix:3000,desc:"Le plus rare : l'antre d'un dragon, ses flammes et son trésor.",c:["#3a9a72","#06231a"],em:["🐉","🔥","💎","🐉","🔥"]}];
+  {id:"aucun",obj:null,nom:"Sans fond",prix:0,desc:"Ta photo sur la couleur de l'appli.",c:null},
+  {id:"etoiles",obj:"fond_etoiles",nom:"Nuit étoilée",prix:500,desc:"Un ciel profond, une nébuleuse violette et turquoise et des éclats d'étoiles derrière toi.",c:1},
+  {id:"coeurs",obj:"fond_coeurs",nom:"Quartz rose",prix:1000,desc:"Une pierre rose taillée en facettes, qui accroche la lumière.",c:1},
+  {id:"flammes",obj:"fond_flammes",nom:"Brasier",prix:1500,desc:"Des flammes qui montent derrière toi et des braises qui s'envolent.",c:1},
+  {id:"fleurs",obj:"fond_fleurs",nom:"Jardin fleuri",prix:2000,desc:"Feuillage tendre, fleurs à cinq pétales et lumière de printemps.",c:1},
+  {id:"couronne",obj:"fond_couronne",nom:"Salle du trône",prix:2500,desc:"Velours pourpre, damas doré et cercle d'or autour de ta photo.",c:1},
+  {id:"dragon",obj:"fond_dragon",nom:"Antre du dragon",prix:3000,desc:"Le plus rare : des écailles d'émeraude veinées d'or, éclairées par la braise.",c:1}];
 var EMOS=[
   {id:"base",obj:null,nom:"De base",prix:0,e:["👋","👍","❤️","😂"],desc:"Pour tout le monde, dès la première partie."},
   {id:"joie",obj:"emo_joie",nom:"Bonne humeur",prix:500,e:["😄","😎","🥳","😉"],desc:"Pour saluer, frimer, fêter une victoire."},
@@ -3048,11 +3038,71 @@ function monFond(){const p=sess&&profils[sess.id];const f=p&&p.fond;return f&&FO
 function appliquerTheme(id,garder){const r=document.documentElement;if(!TCOL[id])id="nuit";if(id==="nuit")delete r.dataset.theme;else r.dataset.theme=id;
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",TCOL[id]);
   if(garder){themeActuel=id;store("am_theme",id);if(typeof publierTheme==="function")publierTheme()}}
-// les fonds : un dégradé et des émojis tout autour de la photo (dessinés derrière le portrait, qui est transparent)
-(function(){const P=[[19,24,19],[80,21,16],[86,61,18],[13,66,15],[50,8,12]];let css="";
-  for(const f of FONDS){if(!f.c)continue;let t="";
-    for(let k=0;k<P.length;k++)t+="<text x='"+P[k][0]+"' y='"+P[k][1]+"' font-size='"+P[k][2]+"' text-anchor='middle' dominant-baseline='central'>"+f.em[k%f.em.length]+"</text>";
-    const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='g' cx='50%' cy='42%' r='72%'><stop offset='0' stop-color='"+f.c[0]+"'/><stop offset='1' stop-color='"+f.c[1]+"'/></radialGradient></defs><rect width='100' height='100' fill='url(#g)'/><g font-family='Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif'>"+t+"</g></svg>";
+// v229 (Louis : « des textures, des couleurs, des formes », plus d'émojis) : fonds dessinés (SVG, 100×100), derrière le portrait.
+(function(){
+  function R(s){return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+  const f2=n=>Math.round(n*100)/100;
+  // grain commun : un bruit fin (feTurbulence) posé en lumière douce, pour que rien ne soit « plat »
+  const GRAIN=(o,f)=>"<filter id='gr' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='"+(f||0.9)+"' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 "+o+" 0'/></filter>";
+  const GRAINR="<rect width='100' height='100' filter='url(#gr)'/>";
+  const VIGN=(c,o)=>"<radialGradient id='vg' cx='50%' cy='45%' r='70%'><stop offset='.62' stop-color='"+c+"' stop-opacity='0'/><stop offset='1' stop-color='"+c+"' stop-opacity='"+o+"'/></radialGradient>";
+  const D={};
+  // Nuit étoilée : nébuleuse floue, poussière d'étoiles, quatre éclats à quatre branches
+  D.etoiles=function(){const r=R(11);let s="<defs><radialGradient id='g' cx='38%' cy='30%' r='85%'><stop offset='0' stop-color='#2f4bb3'/><stop offset='.55' stop-color='#141d5c'/><stop offset='1' stop-color='#05081c'/></radialGradient><filter id='fl'><feGaussianBlur stdDeviation='7'/></filter><filter id='gl'><feGaussianBlur stdDeviation='.8'/></filter>"+GRAIN(.07)+"</defs><rect width='100' height='100' fill='url(#g)'/>";
+    s+="<g filter='url(#fl)' opacity='.55'><ellipse cx='78' cy='26' rx='26' ry='13' fill='#9b5cff' transform='rotate(-28 78 26)'/><ellipse cx='20' cy='78' rx='24' ry='11' fill='#2fd3d0' transform='rotate(22 20 78)'/><ellipse cx='70' cy='84' rx='14' ry='8' fill='#ff6fb1'/></g>";
+    for(let i=0;i<70;i++){const x=r()*100,y=r()*100,a=r();s+="<circle cx='"+f2(x)+"' cy='"+f2(y)+"' r='"+f2(.18+a*a*.55)+"' fill='#fff' opacity='"+f2(.35+r()*.6)+"'/>"}
+    const sp=[[17,20,4.2],[84,58,3.4],[30,88,2.6],[88,14,2.2],[58,8,1.8]];
+    for(const[x,y,k]of sp){const p="M"+x+" "+(y-k)+"Q"+x+" "+y+" "+(x+k)+" "+y+"Q"+x+" "+y+" "+x+" "+(y+k)+"Q"+x+" "+y+" "+(x-k)+" "+y+"Q"+x+" "+y+" "+x+" "+(y-k)+"Z";
+      s+="<path d='"+p+"' fill='#cfe0ff' filter='url(#gl)'/><path d='"+p+"' fill='#fff'/>"}
+    return s+GRAINR};
+  // Quartz rose : facettes taillées, reflets et arêtes claires
+  D.coeurs=function(){const r=R(23);const N=6,P=[];for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const e=(i>0&&i<N&&j>0&&j<N)?7:0;P.push([i*100/N+(r()-.5)*e*2,j*100/N+(r()-.5)*e*2])}
+    let s="<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ffd1e3'/><stop offset='1' stop-color='#a3215a'/></linearGradient>"+GRAIN(.06)+VIGN("#4a0624",.55)+"</defs><rect width='100' height='100' fill='url(#g)'/>";
+    const pal=["#ffc2da","#ff9cc2","#f77fae","#e25f96","#c9417c","#ffdbe9","#f2a7c6"];
+    for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=P[j*(N+1)+i],b=P[j*(N+1)+i+1],c=P[(j+1)*(N+1)+i],d=P[(j+1)*(N+1)+i+1];
+      for(const t of r()<.5?[[a,b,d],[a,d,c]]:[[a,b,c],[b,d,c]]){const cx=(t[0][0]+t[1][0]+t[2][0])/3,cy=(t[0][1]+t[1][1]+t[2][1])/3;
+        const l=Math.max(0,Math.min(pal.length-1,Math.floor((cx+cy)/200*5+r()*2.4)));
+        s+="<path d='M"+t.map(q=>f2(q[0])+" "+f2(q[1])).join("L")+"Z' fill='"+pal[l]+"' opacity='"+f2(.55+r()*.4)+"' stroke='#fff' stroke-opacity='.22' stroke-width='.35'/>"}}
+    s+="<path d='M8 30L30 8' stroke='#fff' stroke-opacity='.35' stroke-width='2.2' stroke-linecap='round'/><path d='M12 38L38 12' stroke='#fff' stroke-opacity='.18' stroke-width='1.2' stroke-linecap='round'/>";
+    return s+"<rect width='100' height='100' fill='url(#vg)'/>"+GRAINR};
+  // Brasier : langues de feu superposées (ondulées), braises qui montent, fond qui rougeoie
+  D.flammes=function(){const r=R(37);let s="<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1a0603'/><stop offset='.55' stop-color='#5e1406'/><stop offset='1' stop-color='#c2410c'/></linearGradient><filter id='wv'><feTurbulence type='fractalNoise' baseFrequency='.03 .07' numOctaves='1' seed='3'/><feDisplacementMap in='SourceGraphic' scale='6'/></filter><filter id='bl'><feGaussianBlur stdDeviation='.7'/></filter>"+GRAIN(.08)+"</defs><rect width='100' height='100' fill='url(#g)'/>";
+    const couches=[["#8a1a07",.95,46],["#d9480f",.95,62],["#ff8a1f",.95,74],["#ffc85c",.9,84]];
+    s+="<g filter='url(#wv)'>";
+    for(const[c,o,h]of couches){let p="M-5 105";const n=7;for(let i=0;i<=n;i++){const x=-5+i*110/n,top=h+(r()-.5)*14;p+="Q"+f2(x-110/n/2)+" "+f2(top-(i%2?18:4)*(.7+r()*.6))+" "+f2(x)+" "+f2(top+(i%2?0:10))}p+="L105 105Z";
+      s+="<path d='"+p+"' fill='"+c+"' opacity='"+o+"'/>"}
+    s+="</g>";
+    for(let i=0;i<26;i++){const x=r()*100,y=r()*70;s+="<circle cx='"+f2(x)+"' cy='"+f2(y)+"' r='"+f2(.3+r()*.7)+"' fill='"+(r()<.5?"#ffb347":"#ffe08a")+"' opacity='"+f2(.4+r()*.6)+"' filter='url(#bl)'/>"}
+    return s+GRAINR};
+  // Jardin fleuri : feuillage en couches, fleurs à cinq pétales, lumière douce (bokeh)
+  D.fleurs=function(){const r=R(51);let s="<defs><radialGradient id='g' cx='50%' cy='30%' r='80%'><stop offset='0' stop-color='#e9f8d9'/><stop offset='.6' stop-color='#8cc97a'/><stop offset='1' stop-color='#2f6b3a'/></radialGradient><filter id='bk'><feGaussianBlur stdDeviation='2.2'/></filter>"+GRAIN(.06)+"</defs><rect width='100' height='100' fill='url(#g)'/>";
+    s+="<g filter='url(#bk)' opacity='.6'>";for(let i=0;i<9;i++)s+="<circle cx='"+f2(r()*100)+"' cy='"+f2(r()*60)+"' r='"+f2(3+r()*5)+"' fill='#fffbe0' opacity='"+f2(.3+r()*.4)+"'/>";s+="</g>";
+    const vert=["#3f8a45","#2f7038","#5aa457","#245c2d"];
+    for(let i=0;i<34;i++){const x=r()*100,y=r()<.5?r()*100:60+r()*40,a=r()*360,L=6+r()*7;
+      s+="<path d='M0 0Q"+f2(L*.5)+" "+f2(-L*.42)+" "+f2(L)+" 0Q"+f2(L*.5)+" "+f2(L*.42)+" 0 0Z' fill='"+vert[i%4]+"' opacity='"+f2(.75+r()*.25)+"' transform='translate("+f2(x)+" "+f2(y)+") rotate("+f2(a)+")'/>"}
+    const fl=[["#ffd1e8","#f472b6"],["#fff4c2","#f59e0b"],["#e0d4ff","#8b5cf6"],["#ffffff","#facc15"],["#ffd6cc","#fb7185"]];
+    const pos=[[16,22,5],[82,30,4.2],[24,80,4.6],[78,82,5.2],[52,10,3.2],[92,62,3.4],[6,54,3.6]];
+    pos.forEach(([x,y,k],i)=>{const[c,cc]=fl[i%fl.length];let g="<g transform='translate("+x+" "+y+") rotate("+f2(r()*72)+")'>";
+      for(let p=0;p<5;p++)g+="<ellipse cx='0' cy='"+f2(-k*.62)+"' rx='"+f2(k*.42)+"' ry='"+f2(k*.66)+"' fill='"+c+"' transform='rotate("+p*72+")' stroke='"+cc+"' stroke-opacity='.35' stroke-width='.3'/>";
+      s+=g+"<circle r='"+f2(k*.28)+"' fill='"+cc+"'/></g>"});
+    return s+GRAINR};
+  // Salle du trône : velours pourpre, motif de damas doré, bordure d'or
+  D.couronne=function(){let s="<defs><radialGradient id='g' cx='50%' cy='40%' r='75%'><stop offset='0' stop-color='#8b52e0'/><stop offset='.6' stop-color='#4a1d8f'/><stop offset='1' stop-color='#1d0844'/></radialGradient>"
+    +"<pattern id='dm' width='20' height='20' patternUnits='userSpaceOnUse'><path d='M10 0L20 10L10 20L0 10Z' fill='none' stroke='#e8c46a' stroke-width='.45' opacity='.55'/><path d='M10 5Q12 8 10 10Q8 8 10 5ZM10 15Q12 12 10 10Q8 12 10 15ZM5 10Q8 8 10 10Q8 12 5 10ZM15 10Q12 8 10 10Q12 12 15 10Z' fill='#f0d27a' opacity='.5'/><circle cx='0' cy='0' r='1.1' fill='#f6dc8c' opacity='.7'/><circle cx='20' cy='0' r='1.1' fill='#f6dc8c' opacity='.7'/><circle cx='0' cy='20' r='1.1' fill='#f6dc8c' opacity='.7'/><circle cx='20' cy='20' r='1.1' fill='#f6dc8c' opacity='.7'/></pattern>"
+    +"<linearGradient id='or' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff0b3'/><stop offset='.5' stop-color='#c9962e'/><stop offset='1' stop-color='#fbe7a1'/></linearGradient>"
+    +"<filter id='vel'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='5'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0'/></filter>"+VIGN("#0d0222",.7)+"</defs>"
+    +"<rect width='100' height='100' fill='url(#g)'/><rect width='100' height='100' filter='url(#vel)'/><rect width='100' height='100' fill='url(#dm)'/><rect width='100' height='100' fill='url(#vg)'/>"
+    +"<circle cx='50' cy='50' r='47.5' fill='none' stroke='url(#or)' stroke-width='2.2'/><circle cx='50' cy='50' r='44.6' fill='none' stroke='#e8c46a' stroke-opacity='.45' stroke-width='.5'/>";
+    return s};
+  // Antre du dragon : écailles d'émeraude en rangs, reflets d'or, lueur de braise en bas
+  D.dragon=function(){const r=R(71);let s="<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#0b3a2b'/><stop offset='1' stop-color='#03140e'/></linearGradient><radialGradient id='ec' cx='50%' cy='25%' r='85%'><stop offset='0' stop-color='#5fd6a2'/><stop offset='.45' stop-color='#1f8a62'/><stop offset='1' stop-color='#073d2a'/></radialGradient><radialGradient id='br' cx='50%' cy='105%' r='60%'><stop offset='0' stop-color='#ff8a2a' stop-opacity='.75'/><stop offset='1' stop-color='#ff8a2a' stop-opacity='0'/></radialGradient>"+GRAIN(.06)+"</defs><rect width='100' height='100' fill='url(#g)'/>";
+    const w=12,h=8;for(let j=-1;j<14;j++)for(let i=-1;i<10;i++){const x=i*w+(j%2?w/2:0),y=j*h;
+      s+="<path d='M"+f2(x-w/2)+" "+f2(y)+"A"+f2(w/2)+" "+f2(w/2)+" 0 0 0 "+f2(x+w/2)+" "+f2(y)+"' fill='url(#ec)' stroke='#021a12' stroke-width='.7' opacity='"+f2(.82+r()*.18)+"'/>";
+      if(r()<.16)s+="<path d='M"+f2(x-w/4)+" "+f2(y+1.4)+"A"+f2(w/3)+" "+f2(w/3)+" 0 0 0 "+f2(x+w/6)+" "+f2(y+2.6)+"' fill='none' stroke='#f5d27a' stroke-width='.6' stroke-linecap='round' opacity='.85'/>"}
+    return s+"<rect width='100' height='100' fill='url(#br)'/>"+GRAINR};
+  let css="";
+  for(const f of FONDS){if(!f.c||!D[f.id])continue;
+    const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>"+D[f.id]()+"</svg>";
     css+=".fd-"+f.id+"{background-image:url(\"data:image/svg+xml,"+encodeURIComponent(svg)+"\")}\n"}
   const st=document.createElement("style");st.id="fondsCss";st.textContent=css;document.head.append(st)})();
 async function chargerAchats(){if(!sess)return;const r=await sb("GET","/rest/v1/achats_appli?select=id,objet,prix,cree_le&order=id.asc");
@@ -3159,7 +3209,7 @@ function renderJour(){if(!jourPret||!$("jFaire"))return;
   const jp=$("jPic");jp.innerHTML="";try{jp.append(pic({code:A.encode(look),fond:monFond()}))}catch(e){}
   const so=solde();$("jLumes").textContent=so==null?"—":fmtL(so);const hl=$("hLumesN");if(hl)hl.textContent=so==null?"—":fmtL(so);
   $("jEnLigne").textContent=sess?String(everyone.filter(id=>id!==sess.id&&relation(id)==="ami"&&online.has(id)).length):"—";
-  $("jTheme").textContent=(THEMES.find(t=>t.id===themeActuel)||THEMES[0]).court;
+  // v229 : la case « Thème » (peu utile : il se voit) laisse la place aux photos du jeu
   const L=[],it=(ic,cl,t,d,fn,n)=>L.push({ic,cl,t,d,fn,n});
   if(!sess)it(I_USER,"c","Connecte-toi","Le même compte que dans le jeu",()=>showLogin());
   else{const ids=everyone.filter(id=>id!==sess.id);
@@ -3372,6 +3422,7 @@ async function enregistrerPhoto(ph,url,b){if(!url)return;b.disabled=true;
   catch(e){$("phEtat").textContent="Impossible de l'enregistrer pour le moment, réessaie dans un instant."}
   b.disabled=false}
 $("mePhotos").addEventListener("click",()=>ouvrirPhotos());
+$("jPhotos").addEventListener("click",()=>ouvrirPhotos());
 $("phVoile").addEventListener("click",fermerPhotos);
 glisserPourFermer($("phSheet"),fermerPhotos,".ban-grille");
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&phOuvert)fermerPhotos()});
