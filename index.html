@@ -519,7 +519,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       <form class="send" id="lvForm"><input id="lvCode" type="text" maxlength="9" placeholder="Code profil du jeu (NV-XXXX)" autocomplete="off" autocapitalize="characters"><button class="btn" id="lvBtn">Valider</button></form>
       <p class="note">Dans Aether : <b>Menu → Amis</b>, ton code profil est affiché en bas. Il met ton niveau à jour ici.</p>
       <label class="field" for="meBio"><span>Ma bio <em id="meBioN">0 / 160</em></span><textarea id="meBio" maxlength="160" rows="3" placeholder="Quelques mots sur toi : ton arme préférée, ta guilde, ce que tu cherches…"></textarea></label>
-      <div class="me-btns"><button class="btn" id="meBan" type="button">Ma bannière</button><button class="btn" id="meFiche" type="button">Voir ma fiche</button><button class="btn primary" id="meBioOk" type="button" disabled>Enregistrer</button></div>
+      <div class="me-btns"><button class="btn" id="mePhotos" type="button">Mes photos du jeu</button><button class="btn" id="meBan" type="button">Ma bannière</button><button class="btn" id="meFiche" type="button">Voir ma fiche</button><button class="btn primary" id="meBioOk" type="button" disabled>Enregistrer</button></div>
       <p class="note">Ta fiche s'ouvre quand on touche ton nom dans Général ou dans les listes : ta bio, ta bannière (une photo prise dans le jeu), ton thème et le fond de ta photo.</p>
     </div>
 
@@ -773,6 +773,15 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     </div>
   </div>
   <div class="f-pied"><p class="note" id="fEtat" aria-live="polite"></p><div class="f-act" id="fAct"></div></div>
+</div>
+<div class="sheet-v dim" id="phVoile" hidden></div>
+<div class="sheet ban-sheet" id="phSheet" role="dialog" aria-modal="true" aria-labelledby="phTitre" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="s-h"><h2 id="phTitre">Mes photos du jeu</h2></div>
+  <p class="sub">Touche une photo pour l'enregistrer sur ton téléphone. Dans Aether : Menu › Carte › Photo › Album, puis « Envoyer à l'appli ».</p>
+  <div class="ban-grille" id="phGrille"></div>
+  <p class="note" id="phEtat" aria-live="polite"></p>
+  <div class="s-row" id="phBtns"></div>
 </div>
 <div class="sheet-v dim" id="bVoile" hidden></div>
 <div class="sheet ban-sheet" id="bSheet" role="dialog" aria-modal="true" aria-labelledby="bTitre" hidden>
@@ -3337,6 +3346,35 @@ glisserPourFermer($("bSheet"),fermerBannieres,".ban-grille");
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(banOuvert)fermerBannieres();else if(ficheId)fermerFiche()});
 
 
+
+// ----- mes photos du jeu : les enregistrer sur le téléphone -----
+let phListe=[],phUrls=[],phOuvert=false;
+async function ouvrirPhotos(){if(!sess){showLogin();return}phOuvert=true;
+  $("phGrille").innerHTML='<div class="empty" style="grid-column:1/-1">Tes photos arrivent…</div>';$("phEtat").textContent="";
+  $("phBtns").innerHTML="";$("phBtns").append(btn("Fermer",false,fermerPhotos));montrerSheet("phSheet","phVoile");
+  const r=await sb("POST","/storage/v1/object/list/photos",{prefix:sess.id+"/",limit:100,offset:0,sortBy:{column:"name",order:"desc"}});
+  if(!phOuvert)return;
+  phListe=r.ok&&Array.isArray(r.data)?r.data.filter(x=>x&&x.name&&/\.jpg$/i.test(x.name)).map(x=>sess.id+"/"+x.name):[];
+  phUrls=await signer(phListe);if(!phOuvert)return;remplirPhotos()}
+function fermerPhotos(){if(!phOuvert)return;phOuvert=false;cacherSheet("phSheet","phVoile")}
+function datePhoto(ph){return ph.replace(/^.*Aether_(\d{4})-(\d\d)-(\d\d)_(\d\d)-(\d\d).*$/,"$3/$2/$1 à $4 h $5")}
+function remplirPhotos(){const g=$("phGrille");g.innerHTML="";
+  phListe.forEach((ph,k)=>{const b=document.createElement("button");b.type="button";b.className="ban-t";b.setAttribute("aria-label","Enregistrer la photo du "+datePhoto(ph));
+    if(phUrls[k]){const im=new Image();im.alt="";im.loading="lazy";im.decoding="async";im.src=phUrls[k];b.append(im)}else b.append("photo");
+    const m=document.createElement("span");m.className="m";m.textContent="Enregistrer";b.append(m);
+    b.onclick=()=>enregistrerPhoto(ph,phUrls[k],b);g.append(b)});
+  $("phEtat").textContent=phListe.length?phListe.length+(phListe.length>1?" photos":" photo"):"Pas encore de photo ici. Dans le jeu : prends une photo, puis dans l'Album touche « Envoyer à l'appli »."}
+async function enregistrerPhoto(ph,url,b){if(!url)return;b.disabled=true;
+  try{const r=await fetch(url);if(!r.ok)throw new Error("http "+r.status);const blob=await r.blob();
+    const nom=ph.split("/").pop()||"Aether.jpg";const f=new File([blob],nom,{type:"image/jpeg"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Photo d'Aether"})}catch(e){if(e&&e.name!=="AbortError")throw e}}
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nom;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast("Photo enregistrée")}}
+  catch(e){$("phEtat").textContent="Impossible de l'enregistrer pour le moment, réessaie dans un instant."}
+  b.disabled=false}
+$("mePhotos").addEventListener("click",()=>ouvrirPhotos());
+$("phVoile").addEventListener("click",fermerPhotos);
+glisserPourFermer($("phSheet"),fermerPhotos,".ban-grille");
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&phOuvert)fermerPhotos()});
 
 // ---------- démarrage ----------
 try{const s=JSON.parse(load("am_look")||"null");if(s)look={...look,...s}}catch(e){}
