@@ -392,6 +392,18 @@ html.vue-chat .send{flex:none}
 .p-dm .s-row{display:flex;gap:8px}.p-dm .btn{min-height:40px;padding:0 14px}
 .p-form{display:flex;flex-direction:column;gap:12px;margin:6px 0 4px}
 .ad-sheet{max-height:92vh;overflow:auto}
+.ad-vues{margin:4px 0 12px}
+.ad-acces{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;box-shadow:inset 0 1px 0 var(--edge);font-size:14px;color:var(--muted)}
+#adCodeForm{grid-template-columns:70px 1fr auto}
+.ad-code{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}
+.ad-code b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;letter-spacing:.04em;font-weight:650}
+.ad-code small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.ad-code.pris b{color:var(--muted);text-decoration:line-through}
+.ad-signe{padding:10px 12px;margin-bottom:8px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}
+.ad-signe .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ad-signe small{color:var(--muted);font-size:12.5px;display:block;margin-top:3px}
+#actMsg{margin:10px 2px 6px;min-height:1.3em;color:var(--muted)}
+#actCode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
 .ad-cherche{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0 10px}
 .ad-vide{padding:18px 4px;text-align:center;color:var(--muted);font-size:14.5px}
 .ad-res .friend{box-shadow:inset 0 0 0 1px var(--edge);background:var(--surface-2);border-radius:var(--r-m);padding:8px 10px;margin-bottom:8px}
@@ -1137,15 +1149,37 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 <div class="sheet ad-sheet" id="adSheet" role="dialog" aria-modal="true" aria-labelledby="adTitre" hidden>
   <div class="grab" aria-hidden="true"></div>
   <div class="s-h"><h2 id="adTitre">Administration</h2></div>
-  <p class="sub">Visible de ton compte seulement. Donne n'importe quoi de l'appli à un joueur.</p>
+  <p class="sub">Visible de ton compte seulement.</p>
+  <div class="seg ad-vues" role="tablist" aria-label="Administration" id="adVues"><button type="button" role="tab" data-av="don" aria-selected="true">Joueurs</button><button type="button" role="tab" data-av="codes" aria-selected="false">Codes</button><button type="button" role="tab" data-av="signes" aria-selected="false">Signalements</button></div>
+  <div id="adVDon">
   <form class="ad-cherche" id="adForm" autocomplete="off"><input id="adPseudo" type="text" maxlength="40" placeholder="Pseudo exact du joueur" aria-label="Pseudo du joueur" autocapitalize="off" spellcheck="false"><button type="submit" class="btn primary">Chercher</button></form>
   <div id="adRes" aria-live="polite"></div>
   <div id="adDon" hidden>
     <div class="seg ad-seg" role="tablist" aria-label="Type de cadeau" id="adSeg"></div>
     <div class="ad-choix" id="adChoix"></div>
     <button type="button" class="btn primary ad-go" id="adGo">Donner</button>
+    <div class="ad-acces" id="adAcces"></div>
+  </div>
+  </div>
+  <div id="adVCodes" hidden>
+    <p class="note">Un code ouvre le jeu à un seul compte, une seule fois. Donne-le à un acheteur ou à un testeur : il l'entre dans l'appli (Compte › Activer mon jeu).</p>
+    <form class="ad-cherche" id="adCodeForm" autocomplete="off"><input id="adCodeN" type="number" inputmode="numeric" min="1" max="50" value="1" aria-label="Nombre de codes"><input id="adCodeNote" type="text" maxlength="80" placeholder="Pour qui ? (note)" aria-label="Note"><button type="submit" class="btn primary">Créer</button></form>
+    <div id="adCodes" aria-live="polite"></div>
+  </div>
+  <div id="adVSignes" hidden>
+    <p class="note">Ce que le jeu ou le serveur a repéré ces 30 derniers jours (outil de triche, accélérateur, valeur impossible). Un compte signalé ne gagne plus rien en ligne pendant 7 jours.</p>
+    <div id="adSignes" aria-live="polite"></div>
   </div>
   <div class="s-row"><button type="button" class="btn" id="adFermer">Fermer</button></div>
+</div>
+<div class="sheet-v dim" id="actVoile" hidden></div>
+<div class="sheet act-sheet" id="actSheet" role="dialog" aria-modal="true" aria-labelledby="actT" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="s-h"><h2 id="actT">Activer mon jeu</h2></div>
+  <p class="sub">Entre le code reçu avec ton jeu. Il s'attache à ton compte Aether : une fois activé, tu peux jouer en VR avec ce compte.</p>
+  <form id="actForm" autocomplete="off"><label class="field"><span>Code d'activation</span><input id="actCode" type="text" maxlength="20" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false" autocomplete="one-time-code"></label>
+  <p class="note" id="actMsg" aria-live="polite"></p>
+  <div class="s-row"><button type="button" class="btn" id="actAnnuler">Annuler</button><button type="submit" class="btn primary" id="actGo">Activer</button></div></form>
 </div>
 <div class="sheet-v dim" id="amiVoile" hidden></div>
 <div class="sheet ami-sheet" id="amiSheet" role="dialog" aria-modal="true" aria-labelledby="amiT" hidden>
@@ -3182,9 +3216,23 @@ async function pushResync(){if(!pushOK()||!sess||Notification.permission!=="gran
 // ===== compte : déconnexion (supprime l'abonnement de ce téléphone) =====
 {const card=$("meName").closest(".card"),d=document.createElement("div");d.className="me-act";d.id="meAct";
   const b=btn("Se déconnecter",false,async()=>{if(!sess)return;if(call)hangup();recCancel();vStop();b.disabled=true;try{await pushForget(false)}catch(e){}
-    sess=null;store("am_sb","");links=[];msgs=[];lastId=0;reacts={};profils={};everyone=[];online.clear();achats=[];achatsOk=false;vie=null;renderMarche();renderJour();
+    sess=null;store("am_sb","");links=[];msgs=[];lastId=0;reacts={};profils={};everyone=[];online.clear();achats=[];achatsOk=false;vie=null;acces=null;majActBtn();renderMarche();renderJour();
     b.disabled=false;$("dm").hidden=true;dmWith=null;renderFriends();renderChat();$("chat").innerHTML='<div class="empty">Connecte-toi pour lire la discussion générale.</div>';pushUI("horsligne");showLogin()});
-  b.id="logout";const ad=btn("Administration",false,ouvrirAdmin);ad.id="adBtn";ad.hidden=true;d.append(ad,b);card.append(d)}
+  b.id="logout";const ad=btn("Administration",false,ouvrirAdmin);ad.id="adBtn";ad.hidden=true;const ac=btn("Activer mon jeu",true,ouvrirActivation);ac.id="actBtn";ac.hidden=true;d.append(ac,ad,b);card.append(d)}
+// v229 : le compte a-t-il accès au jeu ? Sinon, « Activer mon jeu » (code d'activation)
+let acces=null;
+async function chargerAcces(){if(!sess){acces=null;majActBtn();return}const r=await sb("POST","/rest/v1/rpc/mon_acces",{});acces=r.ok&&r.data?!!r.data.acces:null;majActBtn()}
+function majActBtn(){const b=$("actBtn");if(b)b.hidden=!(sess&&acces===false)}
+function ouvrirActivation(){$("actCode").value="";$("actMsg").textContent="";montrerSheet("actSheet","actVoile");setTimeout(()=>$("actCode").focus(),250)}
+function fermerActivation(){cacherSheet("actSheet","actVoile")}
+$("actAnnuler").onclick=fermerActivation;$("actVoile").onclick=fermerActivation;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("actSheet").hidden)fermerActivation()});
+$("actCode").addEventListener("input",e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);e.target.value=codeJoli(v)});
+$("actForm").onsubmit=async e=>{e.preventDefault();const c=$("actCode").value.replace(/[^A-Za-z0-9]/g,"");const m=$("actMsg");
+  if(c.length<12){m.textContent="Le code compte 12 lettres et chiffres.";$("actCode").focus();return}
+  const g=$("actGo");g.disabled=true;m.textContent="Vérification…";const r=await sb("POST","/rest/v1/rpc/activer_code",{p_code:c});g.disabled=false;
+  if(r.ok){m.textContent="";acces=true;majActBtn();fermerActivation();try{if(navigator.vibrate)navigator.vibrate([18,40,18])}catch(e){}toast("Jeu activé : bon retour en Aether !")}
+  else m.textContent=(r.data&&r.data.message)||"Activation impossible pour le moment."};
 
 // ===== liens d'une notification : #dm=<id>, #amis, #appel=<id> =====
 let pendingRoute=null,polledOnce=false;
@@ -3204,7 +3252,7 @@ async function runRoute(){if(!pendingRoute&&sess){let j=null;try{j=localStorage.
     if(row.etat==="sonne"&&row.appele===sess.id&&Date.now()-Date.parse(row.cree_le)<60000){if(!inCall())incoming(row)}
     else if(row.appele===sess.id)toast(row.etat==="accepte"?"Appel déjà pris"+(row.repondu_depuis==="jeu"?" dans le jeu":""):"Appel manqué de "+info(row.appelant).pseudo)}}
 window.addEventListener("hashchange",()=>route());
-function afterPoll(){polledOnce=true;runRoute();renderJour();pollG()}
+function afterPoll(){const p1=!polledOnce;polledOnce=true;runRoute();renderJour();pollG();if(p1||acces===null)chargerAcces()}
 
 // ===== appels vocaux (WebRTC, offre / réponse SDP complètes, même protocole que le jeu) =====
 const ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]},
@@ -3809,7 +3857,7 @@ async function chargerPasse(){if(!sess)return;
   passeOk=e.ok;passe=e.ok&&e.data&&typeof e.data==="object"?e.data:null;if(rc.ok&&Array.isArray(rc.data))recomp=rc.data;
   if(rg.ok&&Array.isArray(rg.data)){reglages={};rg.data.forEach(x=>reglages[x.cle]=x.valeur)}
   if(passe&&passe.admin){const d=await sb("POST","/rest/v1/rpc/passe_demandes",{});demandes=d.ok&&Array.isArray(d.data)?d.data:[]}
-  renderCoffre();majAdminBtn();try{renderPq()}catch(e){}if(segActuel==="passe")renderPasse();
+  renderCoffre();majAdminBtn();if(acces===null)chargerAcces();try{renderPq()}catch(e){}if(segActuel==="passe")renderPasse();
   if($("cofOv").hidden)verifPalier();else setTimeout(verifPalier,1500)}
 function recompAttente(){const m=+(vie&&vie.recomp)||0;return recomp.filter(x=>x.id>m).reduce((s,x)=>s+(x.lumes|0),0)}
 // ----- coffre du jour
@@ -3875,7 +3923,48 @@ function renderAdmin(){const a=$("pAdmin");a.hidden=!(passe&&passe.admin);if(a.h
 // Réservée aux comptes de la table admins (vérifié par le serveur à chaque appel) ; recherche au pseudo EXACT ; profil affiché.
 let adJoueur=null,adKind="lumes",adObj=null;
 function majAdminBtn(){const b=$("adBtn");if(b)b.hidden=!(passe&&passe.admin)}
-function ouvrirAdmin(){if(!(passe&&passe.admin))return;adJoueur=null;$("adRes").innerHTML="";$("adDon").hidden=true;$("adPseudo").value="";montrerSheet("adSheet","adVoile");setTimeout(()=>$("adPseudo").focus(),250)}
+function ouvrirAdmin(){if(!(passe&&passe.admin))return;adJoueur=null;$("adRes").innerHTML="";$("adDon").hidden=true;$("adPseudo").value="";adVue("don");montrerSheet("adSheet","adVoile");setTimeout(()=>$("adPseudo").focus(),250)}
+// v229 (Louis : « protège le jeu contre la triche, la revente et la copie ») : codes d'activation, signalements, accès au jeu
+function adVue(v){document.querySelectorAll("#adVues button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.av===v)));
+  $("adVDon").hidden=v!=="don";$("adVCodes").hidden=v!=="codes";$("adVSignes").hidden=v!=="signes";
+  if(v==="codes")adCodesListe();if(v==="signes")adSignes()}
+document.querySelectorAll("#adVues button").forEach(b=>b.onclick=()=>adVue(b.dataset.av));
+function codeJoli(c){return(c||"").replace(/(.{4})(?=.)/g,"$1-")}
+function ligneCode(c){const d=document.createElement("div");d.className="ad-code"+(c.par||c.le?" pris":"");
+  const t=document.createElement("div");t.innerHTML="<b></b><small></small>";t.querySelector("b").textContent=codeJoli(c.code);
+  t.querySelector("small").textContent=(c.par?"activé par "+c.par:c.le?"activé":"libre")+(c.note?" · "+c.note:"");d.append(t);
+  if(!c.par&&!c.le)d.append(btn("Copier",false,async()=>{try{await navigator.clipboard.writeText(codeJoli(c.code));toast("Code copié")}catch(e){toast(codeJoli(c.code))}}));
+  return d}
+async function adCodesListe(){const L=$("adCodes");L.innerHTML='<div class="ad-vide">Chargement…</div>';
+  const r=await sb("POST","/rest/v1/rpc/admin_codes_liste",{});L.innerHTML="";
+  if(!r.ok){L.innerHTML='<div class="ad-vide">Liste indisponible pour le moment</div>';return}
+  const a=Array.isArray(r.data)?r.data:[];if(!a.length){L.innerHTML='<div class="ad-vide">Aucun code pour l\'instant</div>';return}
+  a.forEach(c=>L.append(ligneCode(c)))}
+$("adCodeForm").onsubmit=async e=>{e.preventDefault();const n=Math.max(1,Math.min(50,parseInt($("adCodeN").value,10)||1)),note=$("adCodeNote").value.trim();
+  const b=e.submitter||$("adCodeForm").querySelector("button");b.disabled=true;const r=await sb("POST","/rest/v1/rpc/admin_codes_creer",{p_n:n,p_note:note||null});b.disabled=false;
+  if(!r.ok){toast((r.data&&r.data.message)||"Impossible pour le moment");return}
+  const c=(r.data&&r.data.codes)||[];toast(c.length>1?c.length+" codes créés":"Code créé");$("adCodeNote").value="";
+  if(c.length===1){try{await navigator.clipboard.writeText(codeJoli(c[0]));toast("Code créé et copié")}catch(e){}}
+  adCodesListe()};
+async function adSignes(){const L=$("adSignes");L.innerHTML='<div class="ad-vide">Chargement…</div>';
+  const r=await sb("POST","/rest/v1/rpc/triche_liste",{});L.innerHTML="";
+  if(!r.ok){L.innerHTML='<div class="ad-vide">Liste indisponible pour le moment</div>';return}
+  const a=Array.isArray(r.data)?r.data:[];if(!a.length){L.innerHTML='<div class="ad-vide">Rien à signaler</div>';return}
+  const NOMS={accelerateur:"Accélérateur",outil:"Outil de triche ouvert",injection:"Programme injecté",mods:"Chargeur de mods",memoire:"Valeur retouchée en mémoire",debogueur:"Débogueur",niveau:"Niveau impossible",lumes:"Lumes impossibles"};
+  a.forEach(x=>{const d=document.createElement("div");d.className="ad-signe";d.innerHTML='<div class="h"><b></b></div><small></small><small></small>';
+    d.querySelector("b").textContent=x.pseudo||"(compte "+String(x.id).slice(0,8)+")";
+    const sm=d.querySelectorAll("small");sm[0].textContent=(NOMS[x.quoi]||x.quoi)+(x.detail?" — "+x.detail:"");
+    sm[1].textContent=x.n+" signe"+(x.n>1?"s":"")+" · dernier le "+new Date(x.dernier).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" · "+(x.acces?"accès ouvert":"accès retiré");
+    const b=btn(x.acces?"Retirer l'accès":"Rouvrir l'accès",!!x.acces,async()=>{if(!confirm((x.acces?"Retirer":"Rouvrir")+" l'accès au jeu de "+(x.pseudo||"ce compte")+" ?"))return;
+      b.disabled=true;const r2=await sb("POST","/rest/v1/rpc/admin_acces",{p_joueur:x.id,p_ok:!x.acces});b.disabled=false;
+      if(r2.ok){toast(x.acces?"Accès retiré":"Accès rouvert");adSignes()}else toast((r2.data&&r2.data.message)||"Impossible pour le moment")});
+    d.querySelector(".h").append(b);L.append(d)})}
+async function renderAdAcces(){const A=$("adAcces");A.innerHTML="";if(!adJoueur)return;
+  const r=await sb("GET","/rest/v1/profils?select=beta&id=eq."+adJoueur.id);const ok=r.ok&&Array.isArray(r.data)&&r.data[0]?!!r.data[0].beta:null;
+  const t=document.createElement("span");t.textContent=ok===null?"Accès au jeu : inconnu":ok?"Accès au jeu : ouvert":"Accès au jeu : fermé";A.append(t);
+  if(ok===null)return;const j=adJoueur;
+  A.append(btn(ok?"Retirer l'accès":"Ouvrir l'accès",false,async()=>{if(!confirm((ok?"Retirer":"Ouvrir")+" l'accès au jeu de "+j.pseudo+" (compte "+j.id.slice(0,8)+") ?"))return;
+    const r2=await sb("POST","/rest/v1/rpc/admin_acces",{p_joueur:j.id,p_ok:!ok});if(r2.ok){toast(ok?"Accès retiré":"Accès ouvert");renderAdAcces()}else toast((r2.data&&r2.data.message)||"Impossible pour le moment")}))}
 function fermerAdmin(){cacherSheet("adSheet","adVoile")}
 $("adFermer").onclick=fermerAdmin;$("adVoile").onclick=fermerAdmin;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("adSheet").hidden)fermerAdmin()});
@@ -3888,7 +3977,7 @@ $("adForm").onsubmit=async e=>{e.preventDefault();const q=$("adPseudo").value.tr
   if(L.length>1){const t=document.createElement("div");t.className="ad-vide";t.style.padding="0 0 8px";t.textContent=L.length+" joueurs portent ce pseudo : vérifie le niveau et la dernière connexion.";R.append(t)}
   L.forEach(p=>{profils[p.id]=Object.assign(profils[p.id]||{},p);const i=info(p.id);
     const vu=p.vu_le?"vu le "+new Date(p.vu_le).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):"jamais connecté";
-    const ch=btn("Choisir",true,()=>{adJoueur=p;R.querySelectorAll(".friend").forEach(f=>f.classList.toggle("choisi",f===ligne));ch.textContent="Choisi";$("adDon").hidden=false;renderAdDon()});
+    const ch=btn("Choisir",true,()=>{adJoueur=p;R.querySelectorAll(".friend").forEach(f=>f.classList.toggle("choisi",f===ligne));ch.textContent="Choisi";$("adDon").hidden=false;renderAdDon();renderAdAcces()});
     const ligne=row(i,[ch],vu);const id=document.createElement("div");id.className="ad-id";id.textContent="compte "+p.id.slice(0,8);ligne.querySelector(".meta").after(id);R.append(ligne)});
   if(L.length===1)R.querySelector(".friend .btn.primary").click()};
 const AD_KINDS=[["lumes","Lumes"],["theme","Thèmes"],["fond","Fonds"],["emo","Émojis"],["parure","Parures"],["passe","Passe"]];
@@ -3905,7 +3994,7 @@ function renderAdDon(){const S=$("adSeg");if(!S.childElementCount){AD_KINDS.forE
     b.innerHTML=it.ic+"<span></span>"+(it.sous?"<small></small>":"");b.querySelector("span:last-of-type").textContent=it.nom;if(it.sous)b.querySelector("small").textContent=it.sous;
     b.onclick=()=>{adObj=it.obj;renderAdDon()};C.append(b)});
   if(adKind==="lumes"||adObj==="passe_xp"){const f=document.createElement("label");f.className="field ad-n";f.innerHTML='<span>'+(adKind==="lumes"?"Combien de Lumes":"Combien d\'XP de passe")+'</span><input id="adN" type="number" inputmode="numeric" min="1" step="1">';
-    f.querySelector("input").placeholder=adKind==="lumes"?"ex. 500":"ex. 100 (= 1 palier)";C.append(f)}
+    f.querySelector("input").placeholder=adKind==="lumes"?"ex. 500":"ex. 1000 (= 1 palier)";C.append(f)}
   const g=$("adGo");g.disabled=adKind!=="lumes"&&!adObj;g.textContent=adJoueur?"Donner à "+adJoueur.pseudo:"Donner"}
 $("adGo").onclick=async()=>{if(!adJoueur)return;const quoi=adKind==="lumes"?"lumes":adObj;if(!quoi)return;
   let n=0;if(quoi==="lumes"||quoi==="passe_xp"){n=parseInt(($("adN")||{}).value,10)|0;if(n<1){toast("Indique un nombre");$("adN").focus();return}}
