@@ -867,8 +867,8 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
         <div><small id="pSaison">Saison 1</small><h2>Passe de l'Aube</h2></div>
         <div class="passe-pal"><b id="pPal">0</b><small>palier</small></div>
       </div>
-      <div class="q-bar grand"><i><span id="pBar"></span></i><small id="pXp">0 / 100 XP</small></div>
-      <p class="note" id="pAide">L'expérience du passe se gagne avec le coffre du jour (et bientôt avec tes missions en jeu).</p>
+      <div class="q-bar grand"><i><span id="pBar"></span></i><small id="pXp">0 / 1 000 XP</small></div>
+      <p class="note" id="pAide">L'expérience du passe se gagne en jeu et avec le coffre du jour.</p>
       <div class="passe-royal">
         <div><b>Passe royal</b><small>La piste dorée : 2 fonds, un thème et 2 packs d'émojis introuvables au marché, des parures rares et légendaires, 5 500 Lumes.</small></div>
         <button type="button" class="btn primary" id="pAcheter">9,99 €</button>
@@ -3653,11 +3653,12 @@ $("jCoffreB").onclick=async()=>{const c=$("jCoffre"),b=$("jCoffreB");b.disabled=
   $("jCoffreT").textContent=(d.grand?"Grand coffre ! ":"")+"+"+fmtL(d.lumes)+" Lumes";$("jCoffreD").textContent="+"+d.xp+" XP de passe · série de "+d.serie+" jour"+(d.serie>1?"s":"");
   setTimeout(()=>{c.classList.remove("ouvert");chargerPasse()},4200)};
 // ----- passe de combat
-function palierDe(xp){return Math.min(20,Math.floor((xp|0)/100))}
+const XP_PAL=1000;   // v229 : 1 000 XP par palier (Louis : « 100 XP, c'est beaucoup trop simple »)
+function palierDe(xp){return Math.min(20,Math.floor((xp|0)/XP_PAL))}
 function renderPasse(){const g=$("pGrille");if(!g)return;const xp=passe?passe.xp|0:0,pal=palierDe(xp),prem=!!(passe&&passe.premium);
   const jours=Math.max(0,Math.ceil((SAISON_FIN-Date.now())/864e5));$("pSaison").textContent="Saison 1 · encore "+jours+" jour"+(jours>1?"s":"");
-  $("pPal").textContent=pal;$("pBar").style.width=(pal>=20?100:(xp%100))+"%";$("pXp").textContent=pal>=20?"Passe terminé !":(xp%100)+" / 100 XP";
-  $("pAide").textContent=!sess?"Connecte-toi pour avancer dans le passe.":passeOk===false?"Le passe ouvre très bientôt.":"Gagne de l'expérience avec le coffre du jour (80 XP, plus avec la série) — et bientôt avec tes missions en jeu."+(recompAttente()?" "+fmtL(recompAttente())+" Lumes t'attendent à ta prochaine partie.":"");
+  $("pPal").textContent=pal;$("pBar").style.width=(pal>=20?100:(xp%XP_PAL)/XP_PAL*100)+"%";$("pXp").textContent=pal>=20?"Passe terminé !":fmtL(xp%XP_PAL)+" / "+fmtL(XP_PAL)+" XP";
+  $("pAide").textContent=!sess?"Connecte-toi pour avancer dans le passe.":passeOk===false?"Le passe ouvre très bientôt.":"Gagne de l'expérience en jeu (monstres, missions : jusqu'à 500 XP par jour"+(passe&&passe.jeu?", "+fmtL(passe.jeu)+" aujourd'hui":"")+") et avec le coffre du jour (80 XP et plus)."+(recompAttente()?" "+fmtL(recompAttente())+" Lumes t'attendent à ta prochaine partie.":"");
   const prix=reglages.passe_prix||"9,99 €",dm=passe&&passe.demande;
   const pa=$("pAcheter");pa.textContent=prem?"Actif":dm==="attente"?"En vérification":prix;pa.disabled=prem;
   const pd=$("pDemande");pd.hidden=prem||!dm||dm==="valide";
@@ -3737,7 +3738,7 @@ function remplirRec(){if(!recOuverte)return;document.querySelectorAll("#pSheet .
   const box=$("pSBtns");box.innerHTML="";const fer=btn("Fermer",false,fermerRec);
   if(pris)box.append(fer,Object.assign(btn("Déjà reçu",false,()=>{}),{disabled:true}));
   else if(!sess)box.append(fer,btn("Se connecter",true,()=>{fermerRec();showLogin()}));
-  else if(i>pal)box.append(fer,Object.assign(btn("Palier "+i+" : encore "+(i*100-xp)+" XP",false,()=>{}),{disabled:true}));
+  else if(i>pal)box.append(fer,Object.assign(btn("Palier "+i+" : encore "+fmtL(i*XP_PAL-xp)+" XP",false,()=>{}),{disabled:true}));
   else if(piste==="r"&&!prem)box.append(fer,passe&&passe.demande==="attente"?Object.assign(btn("Passe royal en vérification",false,()=>{}),{disabled:true}):btn("Avoir le passe royal",true,()=>{recOuverte={achat:true};remplirRec()}));
   else box.append(fer,btn("Prendre",true,async()=>{box.querySelectorAll("button").forEach(b=>b.disabled=true);
     const r=await sb("POST","/rest/v1/rpc/passe_reclamer",{p_palier:i,p_piste:piste});
