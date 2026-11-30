@@ -403,6 +403,7 @@ html.vue-chat .send{flex:none}
 .ad-signe .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ad-signe small{color:var(--muted);font-size:12.5px;display:block;margin-top:3px}
 #actMsg{margin:10px 2px 6px;min-height:1.3em;color:var(--muted)}
+a.btn{text-decoration:none}
 #actCode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
 .ad-cherche{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0 10px}
 .ad-vide{padding:18px 4px;text-align:center;color:var(--muted);font-size:14.5px}
@@ -1179,7 +1180,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
   <p class="sub">Entre le code reçu avec ton jeu. Il s'attache à ton compte Aether : une fois activé, tu peux jouer en VR avec ce compte.</p>
   <form id="actForm" autocomplete="off"><label class="field"><span>Code d'activation</span><input id="actCode" type="text" maxlength="20" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false" autocomplete="one-time-code"></label>
   <p class="note" id="actMsg" aria-live="polite"></p>
-  <div class="s-row"><button type="button" class="btn" id="actAnnuler">Annuler</button><button type="submit" class="btn primary" id="actGo">Activer</button></div></form>
+  <div class="s-row"><button type="button" class="btn" id="actAnnuler">Fermer</button><button type="submit" class="btn primary" id="actGo">Activer</button><a class="btn primary" id="actDiscord" href="https://discord.gg/3uHCRajGyN" target="_blank" rel="noopener" hidden>Ouvrir le Discord</a></div></form>
 </div>
 <div class="sheet-v dim" id="amiVoile" hidden></div>
 <div class="sheet ami-sheet" id="amiSheet" role="dialog" aria-modal="true" aria-labelledby="amiT" hidden>
@@ -2896,7 +2897,7 @@ function vieUI(){
   const f=vie.fete||{},jr=[];
   if(vie.contrats>=0)jr.push([vie.contrats+"/3","Contrats",vie.contrats>=3]);
   jr.push([(f.n|0)+"/"+(f.t||8),VFETE[f.f]||"Trésors",(f.n|0)>=(f.t||8)]);
-  if(vie.aff>=0)jr.push([vie.aff?String(vie.aff):"✓",vie.aff?"Affaires à rendre":"Affaires rendues",!vie.aff]);
+  if(vie.aff>=0)jr.push([vie.aff?String(vie.aff):"✓",vie.aff?"Services de quartier":"Quartiers aidés",!vie.aff]);
   $("vieJour").innerHTML=jr.map(x=>'<div class="'+(x[2]?"fini":"")+'"><b>'+vEsc(x[0])+'</b><small>'+vEsc(x[1])+'</small></div>').join("");
   $("vieMoi").innerHTML='<span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9L9.5 8z"/></svg></span><div><b></b><small>Ton titre en jeu</small></div>';
   $("vieMoi").querySelector("b").textContent=vie.titre||"Aventurier";
@@ -3216,14 +3217,20 @@ async function pushResync(){if(!pushOK()||!sess||Notification.permission!=="gran
 // ===== compte : déconnexion (supprime l'abonnement de ce téléphone) =====
 {const card=$("meName").closest(".card"),d=document.createElement("div");d.className="me-act";d.id="meAct";
   const b=btn("Se déconnecter",false,async()=>{if(!sess)return;if(call)hangup();recCancel();vStop();b.disabled=true;try{await pushForget(false)}catch(e){}
-    sess=null;store("am_sb","");links=[];msgs=[];lastId=0;reacts={};profils={};everyone=[];online.clear();achats=[];achatsOk=false;vie=null;acces=null;majActBtn();renderMarche();renderJour();
+    sess=null;store("am_sb","");links=[];msgs=[];lastId=0;reacts={};profils={};everyone=[];online.clear();achats=[];achatsOk=false;recompOk=false;vie=null;acces=null;bloque=false;majActBtn();renderMarche();renderJour();
     b.disabled=false;$("dm").hidden=true;dmWith=null;renderFriends();renderChat();$("chat").innerHTML='<div class="empty">Connecte-toi pour lire la discussion générale.</div>';pushUI("horsligne");showLogin()});
   b.id="logout";const ad=btn("Administration",false,ouvrirAdmin);ad.id="adBtn";ad.hidden=true;const ac=btn("Activer mon jeu",true,ouvrirActivation);ac.id="actBtn";ac.hidden=true;d.append(ac,ad,b);card.append(d)}
 // v229 : le compte a-t-il accès au jeu ? Sinon, « Activer mon jeu » (code d'activation)
-let acces=null;
-async function chargerAcces(){if(!sess){acces=null;majActBtn();return}const r=await sb("POST","/rest/v1/rpc/mon_acces",{});acces=r.ok&&r.data?!!r.data.acces:null;majActBtn()}
-function majActBtn(){const b=$("actBtn");if(b)b.hidden=!(sess&&acces===false)}
-function ouvrirActivation(){$("actCode").value="";$("actMsg").textContent="";montrerSheet("actSheet","actVoile");setTimeout(()=>$("actCode").focus(),250)}
+let acces=null,bloque=false,discordLien="https://discord.gg/3uHCRajGyN";
+async function chargerAcces(){if(!sess){acces=null;bloque=false;majActBtn();return}const r=await sb("POST","/rest/v1/rpc/mon_acces",{});
+  acces=r.ok&&r.data?!!r.data.acces:null;bloque=!!(r.ok&&r.data&&r.data.bloque);if(r.ok&&r.data&&r.data.discord)discordLien=r.data.discord;majActBtn()}
+// v229 (Louis : « si je retire les droits de jouer à une personne, il faut envoyer le lien du Discord pour contacter un modérateur ») :
+// compte suspendu → la même fiche explique et donne le lien du Discord, au lieu de l'activation par code
+function majActBtn(){const b=$("actBtn");if(!b)return;b.hidden=!(sess&&acces===false);b.textContent=bloque?"Accès suspendu":"Activer mon jeu"}
+function ouvrirActivation(){const susp=bloque;$("actT").textContent=susp?"Accès suspendu":"Activer mon jeu";
+  $("actSheet").querySelector(".sub").textContent=susp?"Ton accès à Aether est suspendu. Pour t'expliquer, contacte un modérateur sur le Discord d'Aether : le staff regarde chaque dossier.":"Entre le code reçu avec ton jeu. Il s'attache à ton compte Aether : une fois activé, tu peux jouer en VR avec ce compte.";
+  $("actForm").querySelector(".field").hidden=susp;$("actGo").hidden=susp;$("actDiscord").hidden=!susp;$("actDiscord").href=discordLien;
+  $("actCode").value="";$("actMsg").textContent="";montrerSheet("actSheet","actVoile");if(!susp)setTimeout(()=>$("actCode").focus(),250)}
 function fermerActivation(){cacherSheet("actSheet","actVoile")}
 $("actAnnuler").onclick=fermerActivation;$("actVoile").onclick=fermerActivation;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("actSheet").hidden)fermerActivation()});
@@ -3691,7 +3698,7 @@ function appliquerTheme(id,garder){const r=document.documentElement;if(!TCOL[id]
   const st=document.createElement("style");st.id="fondsCss";st.textContent=css;document.head.append(st)})();
 async function chargerAchats(){if(!sess)return;const r=await sb("GET","/rest/v1/achats_appli?select=id,objet,prix,cree_le&order=id.asc");
   if(r.ok&&Array.isArray(r.data)){achats=r.data;achatsOk=true;
-    if(themeActuel!=="nuit"&&!possede(themeActuel)){appliquerTheme("nuit",true)}}   // thème d'un autre compte sur ce téléphone
+    verifierTheme()}
   else achatsOk=false;
   chargerDons();
   renderMarche();renderJour();if(sheetArt)remplirSheet();chargerPasse()}
@@ -3787,7 +3794,12 @@ const I_USER=ICO('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6
   I_EPEE=ICO('<path d="M14.5 4H20v5.5L10 19.5 4.5 14z"/><path d="M7 17l-3 3M5.5 12.5l6 6"/>'),
   I_CAISSE=ICO('<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>'),
   I_ROULEAU=ICO('<path d="M7 4h11v13a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2v-2h11"/><path d="M10 8h5M10 11h5"/>'),
-  I_COFFRE=ICO('<path d="M4 10h16v10H4zM3 7h18v3H3z"/><path d="M12 7v13"/>'),I_OK=ICO('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+  I_COFFRE=ICO('<path d="M4 10h16v10H4zM3 7h18v3H3z"/><path d="M12 7v13"/>'),I_OK=ICO('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  // v229 (Louis : « contrat du jour, affaires à rendre et ma vie à Aether ont tous la même icône ») : une icône chacun
+  I_RENDRE=ICO('<circle cx="9" cy="7.5" r="3"/><path d="M3.5 19.5c.9-3.4 3-5.2 5.5-5.2"/><path d="M16.5 20.5s-4-2.4-4-5.2a2.1 2.1 0 0 1 4-.9 2.1 2.1 0 0 1 4 .9c0 2.8-4 5.2-4 5.2z"/>'),
+  I_CONTRAT=ICO('<path d="M14 21H6V3h9l4 4v6"/><path d="M15 3v4h4"/><path d="M9 9h5M9 12h6M9 15h3"/><circle cx="17.5" cy="17.5" r="2.6"/><path d="M16.4 19.9 15.8 22.5M18.6 19.9l.6 2.6"/>'),
+  I_VIE=ICO('<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M12 17.5s-2.6-1.6-2.6-3.4a1.4 1.4 0 0 1 2.6-.6 1.4 1.4 0 0 1 2.6.6c0 1.8-2.6 3.4-2.6 3.4z"/>'),
+  I_PAS=ICO('<path d="M8.5 3C10.2 3 11 5 11 7.4S10 12 8.5 12 6 10 6 7.4 6.8 3 8.5 3z"/><path d="M15.5 9c1.7 0 2.5 2 2.5 4.4S17 18 15.5 18 13 16 13 13.4 13.8 9 15.5 9z"/><path d="M7 14.8h3M14 20.8h3"/>');
 
 // =====================================================================================================================
 // v229 (Louis : « plus facile, plus ludique, plus immersif » ; « un passe de combat dans le marché, gratuit et payant ») :
@@ -3795,7 +3807,13 @@ const I_USER=ICO('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6
 // Le serveur décide (passe_etat, coffre_ouvrir, passe_reclamer) ; les récompenses vont dans la table « recompenses »,
 // que le jeu applique (Lumes, pièces de parure, émojis) et que l'appli lit (thèmes, fonds).
 // =====================================================================================================================
-var recomp=[],passe=null,passeOk=null;
+var recomp=[],recompOk=false,passe=null,passeOk=null;
+// v229 (Louis : « à chaque nouvelle mise à jour de l'appli je dois remettre les thèmes ») : le thème n'était vérifié qu'avec les
+// achats du marché — un thème reçu du passe ou en cadeau n'y figure pas, l'appli le croyait « pas à moi » et remettait la Nuit à
+// chaque ouverture. On ne vérifie plus qu'une fois achats ET récompenses chargés, et le thème du compte revient s'il manque ici.
+function verifierTheme(){if(!sess||!achatsOk||!recompOk)return;
+  if(themeActuel!=="nuit"&&!possede(themeActuel)){appliquerTheme("nuit",true);return}
+  const t=monProfil.lu?monProfil.theme:null;if(themeActuel==="nuit"&&!load("am_theme")&&t&&t!=="nuit"&&TCOL[t]&&possede(t))appliquerTheme(t,true)}
 const PARURE={   // même liste que le jeu (AetherParure229)
   casque_fer:["Bandeau de fer","Tête",0,{d:3}],casque_argent:["Diadème d'argent ciselé","Tête",1,{d:5}],casque_obsi:["Couronne d'obsidienne","Tête",2,{d:8}],
   collier_cuivre:["Pendentif de cuivre","Cou",0,{d:2}],collier_lune:["Médaillon de pierre de lune","Cou",1,{d:2,c:2}],collier_aube:["Talisman de l'Aube","Cou",2,{d:4,a:3}],
@@ -3854,7 +3872,7 @@ function scenePalier(p,n){const o=$("palOv"),reduit=matchMedia("(prefers-reduced
   $("palOk").onclick=()=>fin(true);$("palTard").onclick=()=>fin(false);setTimeout(()=>$("palOk").focus(),900)}
 async function chargerPasse(){if(!sess)return;
   const [e,rc,rg]=await Promise.all([sb("POST","/rest/v1/rpc/passe_etat",{}),sb("GET","/rest/v1/recompenses?select=id,source,objet,lumes,cree_le&order=id.asc"),sb("GET","/rest/v1/reglages?select=cle,valeur")]);
-  passeOk=e.ok;passe=e.ok&&e.data&&typeof e.data==="object"?e.data:null;if(rc.ok&&Array.isArray(rc.data))recomp=rc.data;
+  passeOk=e.ok;passe=e.ok&&e.data&&typeof e.data==="object"?e.data:null;if(rc.ok&&Array.isArray(rc.data)){recomp=rc.data;recompOk=true;verifierTheme()}
   if(rg.ok&&Array.isArray(rg.data)){reglages={};rg.data.forEach(x=>reglages[x.cle]=x.valeur)}
   if(passe&&passe.admin){const d=await sb("POST","/rest/v1/rpc/passe_demandes",{});demandes=d.ok&&Array.isArray(d.data)?d.data:[]}
   renderCoffre();majAdminBtn();if(acces===null)chargerAcces();try{renderPq()}catch(e){}if(segActuel==="passe")renderPasse();
@@ -4141,9 +4159,10 @@ function renderJour(){if(!jourPret||!$("jFaire"))return;
   const b=bossProchain();if(/^EN CE MOMENT/.test(b))it(I_EPEE,"w","Boss de terrain en ce moment",b.replace(/^EN CE MOMENT — /,""),()=>versCarte("rdvCard"));
   const fb=feteProchain();if(/^EN CE MOMENT/.test(fb))it(I_EPEE,"w","Boss de la fête en ce moment",fb.replace(/^EN CE MOMENT — /,""),()=>versCarte("feteCard"));
   if(sess&&vie&&Array.isArray(vie.rep)){
-    if(vie.aff>0)it(I_CAISSE,"","Affaires à rendre",vie.aff+(vie.aff>1?" affaires attendent":" affaire attend")+" dans les quartiers",()=>versCarte("vieCard"));
-    if(vie.contrats>=0&&vie.contrats<3)it(I_ROULEAU,"","Contrats du jour",(vie.contrats|0)+" sur 3 faits",()=>versCarte("vieCard"));
-    const f=vie.fete||{};if((f.n|0)<(f.t||8))it(I_COFFRE,"",VFETE[f.f]||"Trésors de la fête",(f.n|0)+" sur "+(f.t||8)+" trouvés aujourd'hui",()=>versCarte("vieCard"))}
+    // v229 (Louis : « refais Affaires à rendre et Contrat du jour ; retire l'Épi d'or, il y a déjà la fête ») : les trésors de la
+    // fête restent sur la carte de la fête (Le royaume), plus en double ici
+    if(vie.aff>0)it(I_RENDRE,"c","Services de quartier",vie.aff>1?vie.aff+" habitants attendent ton aide":"Un habitant attend ton aide",()=>versCarte("vieCard"),vie.aff);
+    if(vie.contrats>=0&&vie.contrats<3){const r=3-(vie.contrats|0);it(I_CONTRAT,"w","Contrat du jour",(r>1?r+" à prendre au Hall":"Le dernier, au Hall")+" · "+(vie.contrats|0)+"/3 faits",()=>versCarte("vieCard"))}}
   // v229 : l'accueil ne montre plus qu'une ligne ; la liste complète est dans l'onglet Quêtes
   {const urg=L.length,bq=$("qBadge"),pqn=(vie&&Array.isArray(vie.pq)?vie.pq.filter(q=>!q.f).length:0);if(bq){bq.hidden=!pqn;bq.textContent=pqn}
     const acc=$("jFaireAcc");if(acc){acc.innerHTML="";const A=urg?L.slice(0,3):[{ic:I_OK,cl:"ok",t:"Rien ne presse",d:"La Tour ne bouge pas, elle t'attend.",fn:null}];
@@ -4163,8 +4182,8 @@ function renderJour(){if(!jourPret||!$("jFaire"))return;
   // v229 : « Le royaume » — chaque ligne ouvre sa page (le crieur, la fête, ta vie à Aether, les premiers pas)
   const R=$("jRoyaume");if(!R)return;R.innerHTML="";const ro=[];
   ro.push({ic:I_COFFRE,t:$("feteNom").textContent||"La fête",d:$("feteFin").textContent||"Trésors, boss et jetons de fête",id:"feteCard"});
-  if(sess)ro.push({ic:I_CAISSE,t:"Ma vie à Aether",d:vie&&Array.isArray(vie.rep)?"Ta journée, ta réputation en ville":"S'écrit à ta prochaine partie",id:"vieCard"});
-  ro.push({ic:I_ROULEAU,t:"Premiers pas",d:"Installer l'appli, entrer dans le jeu",id:"jStart"});
+  if(sess)ro.push({ic:I_VIE,t:"Ma vie à Aether",d:vie&&Array.isArray(vie.rep)?"Ta journée, ta réputation en ville":"S'écrit à ta prochaine partie",id:"vieCard"});
+  ro.push({ic:I_PAS,t:"Premiers pas",d:"Installer l'appli, entrer dans le jeu",id:"jStart"});
   for(const x of ro){const e=document.createElement("button");e.type="button";e.className="li";e.onclick=()=>ouvrirPage(x.id);
     e.innerHTML='<span class="li-ic">'+x.ic+'</span><span class="li-t"><b></b><small></small></span><span class="chev" aria-hidden="true">›</span>';
     e.querySelector("b").textContent=x.t;e.querySelector("small").textContent=x.d;R.append(e)}}
@@ -4188,7 +4207,10 @@ async function chargerDons(){if(!sess)return;const r=await sb("GET","/rest/v1/do
   if(r.ok&&Array.isArray(r.data)){dons=r.data;donsOk=true;renderMarche();renderJour();if(ficheId)remplirFiche()}}
 
 // ----- ma fiche : bio, thème publié, bannière -----
-function monProfilLu(d){monProfil={bio:d.bio||"",theme:d.theme||null,banniere:d.banniere||null,lu:true};remplirMonProfil();publierTheme()}
+function monProfilLu(d){monProfil={bio:d.bio||"",theme:d.theme||null,banniere:d.banniere||null,lu:true};
+  // rien de gardé sur ce téléphone (appli réinstallée, données effacées) : le thème du compte revient au lieu d'être écrasé
+  if(!load("am_theme")&&d.theme&&d.theme!=="nuit"&&TCOL[d.theme]){appliquerTheme(d.theme,false);themeActuel=d.theme;store("am_theme",d.theme)}
+  remplirMonProfil();publierTheme();verifierTheme()}
 let themePub=null;
 function publierTheme(){if(!sess||!monProfil.lu)return;const t=themeActuel;if(monProfil.theme===t||themePub===t)return;themePub=t;
   sb("PATCH","/rest/v1/profils?id=eq."+sess.id,{theme:t}).then(r=>{if(r.ok)monProfil.theme=t;themePub=null})}
