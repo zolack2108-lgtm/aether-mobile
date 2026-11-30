@@ -30,6 +30,15 @@
   --sky:radial-gradient(ellipse 120% 55% at 50% -12%,var(--bg-glow) 0%,transparent 62%),radial-gradient(ellipse 80% 40% at 85% 0%,#f4cb4e22 0%,transparent 60%);
   color-scheme:dark;
 }
+[data-theme="aurore"]{
+  --bg:#120a1c; --bg-glow:#5b2a6e; --surface:#1f1330; --surface-2:#170e25; --surface-3:#2a1a40; --hi:#3a2456;
+  --line:#3a2752; --line-2:#5a3c7a; --edge:rgba(255,255,255,.06);
+  --text:#fbf1ff; --muted:#c4a9cf;
+  --accent:#ffc8a2; --accent-2:#f2937a; --accent-soft:#2e1a36; --accent-line:#7a4a6a; --on-accent:#2a0f1e;
+  --accent-grad:linear-gradient(180deg,#ffe1c4,#f5a383);
+  --crystal:#ffd9a0; --ok:#9be8c0; --warn:#ff9a8a; --warn-soft:#2a1618; --warn-line:#7a3a3a;
+  --bar:rgba(18,10,28,.72); --sheet:rgba(31,19,48,.92);
+}
 [data-theme="lac"]{
   --bg:#061316; --bg-glow:#135057; --surface:#0d2227; --surface-2:#09181c; --surface-3:#13323a; --hi:#184652;
   --line:#1f4851; --line-2:#2f6b79; --edge:rgba(255,255,255,.06);
@@ -265,7 +274,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .hello{gap:14px}
 .hero-img{position:relative;height:118px;box-shadow:none !important;-webkit-mask-image:linear-gradient(180deg,#000 50%,transparent 100%);mask-image:linear-gradient(180deg,#000 50%,transparent 100%);margin:0 -2px;border-radius:var(--r-l);background:#2a2440 url(accueil.jpg) center 40%/cover no-repeat;overflow:hidden;box-shadow:inset 0 0 0 1px var(--edge)}
 .hero-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(4,8,20,.55))}
-.hero-leg{position:absolute;right:12px;bottom:10px;z-index:1;font-size:11.5px;color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.hero-leg{position:absolute;left:12px;top:10px;z-index:1;font-size:11.5px;color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .hello .hello-top{margin-top:-52px;padding:0 6px;position:relative;z-index:1;align-items:flex-end}
 .hello .hello-pic{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent-line)}
 .hello .hello-id{padding-bottom:2px}
@@ -273,6 +282,66 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .hello .hello-id h1{text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .hero-img::after{background:none}
 .card>.g-h:has(.lien){align-items:center;margin-bottom:-8px}
+/* v229 : coffre du jour */
+.coffre{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:12px 14px;border-radius:var(--r-l);background:linear-gradient(135deg,var(--surface-3),var(--surface));box-shadow:inset 0 0 0 1px var(--accent-line)}
+.coffre-svg{width:64px;height:56px;overflow:visible}
+.coffre-t b{display:block;font-size:16px}.coffre-t small{color:var(--muted);font-size:13px}
+.coffre .c-eclat{opacity:0;transform-origin:32px 24px;transform:scale(.4);transition:opacity .35s,transform .45s cubic-bezier(.2,1.4,.4,1)}
+.coffre .c-couvercle{transform-origin:6px 27px;transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.coffre.ouvert .c-couvercle{transform:rotate(-38deg) translate(-2px,-4px)}
+.coffre.ouvert .c-eclat{opacity:1;transform:scale(1)}
+.coffre.pret .coffre-svg{filter:drop-shadow(0 0 8px rgba(255,200,90,.45))}
+.coffre.vide{opacity:.85}.coffre.vide .btn{display:none}.coffre.ouvert .btn{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.coffre .c-couvercle,.coffre .c-eclat{transition:none}}
+/* v229 : passe de combat */
+.seg.seg4{grid-template-columns:repeat(4,1fr)}
+.passe{display:flex;flex-direction:column;gap:12px}
+.passe-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.passe-h small{color:var(--muted);font-size:13px}.passe-h h2{margin:2px 0 0;font-size:24px;letter-spacing:-.02em}
+.passe-pal{text-align:center;min-width:64px;padding:6px 10px;border-radius:14px;background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}
+.passe-pal b{display:block;font-size:24px;color:var(--accent);line-height:1}.passe-pal small{font-size:11px}
+.q-bar.grand i{height:10px;border-radius:5px}.q-bar.grand i>span{border-radius:5px}
+.passe-royal{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:14px 16px;border-radius:var(--r-l);color:#2a1a04;
+  background:linear-gradient(135deg,#ffe7a8,#e8b54a 55%,#c98a22);box-shadow:0 6px 20px rgba(232,181,74,.25)}
+.passe-royal b{display:block;font-size:17px}.passe-royal small{font-size:13px;line-height:1.35;color:#4a3210}
+.passe-royal .btn{background:#2a1a04;color:#ffe7a8;border:0}
+.passe-tete{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;font-size:12px;color:var(--muted);padding:0 4px}
+.passe-grille{display:flex;flex-direction:column;gap:8px}
+.p-ligne{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:stretch}
+.p-num{display:grid;place-items:center;border-radius:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted);background:var(--surface-2)}
+.p-ligne.atteint .p-num{color:var(--on-accent);background:var(--accent-grad)}
+.p-case{position:relative;display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:center;text-align:left;padding:8px 10px;border-radius:14px;border:0;cursor:pointer;
+  background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--text);min-height:58px;font:inherit}
+.p-case:active{transform:scale(.97)}
+.p-case.royal{background:linear-gradient(160deg,rgba(255,215,120,.14),var(--surface));box-shadow:inset 0 0 0 1px rgba(232,181,74,.45)}
+.p-case .pv{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:22px;background:var(--surface-3);overflow:hidden}
+.p-case .pv svg{width:24px;height:24px}
+.p-case b{font-size:13px;line-height:1.2;display:block}.p-case small{font-size:11.5px;color:var(--muted)}
+.p-case.pret{box-shadow:inset 0 0 0 2px var(--accent),0 0 14px rgba(255,210,120,.25)}
+.p-case.pris::after{content:"✓";position:absolute;top:6px;right:8px;font-size:13px;color:var(--ok)}
+.p-case.ferme{opacity:.55}
+.p-case .lock{position:absolute;top:6px;right:7px;width:13px;height:13px;color:#e8b54a}
+.p-vis{display:grid;place-items:center;height:110px;font-size:56px}
+.p-vis .pv-big{width:92px;height:92px;border-radius:24px;display:grid;place-items:center;background:var(--surface-3)}
+.p-vis .pv-big svg{width:52px;height:52px}
+.p-pl{margin:0;color:var(--accent);font-size:14px}
+.p-eff{padding:10px 12px;border-radius:12px;background:var(--surface-3);font-size:15px}
+.p-eff b{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:2px}
+/* v229 : l'heure du royaume */
+body[data-heure="nuit"] .hero-img.defaut{filter:grayscale(.35) brightness(.62) contrast(1.1)}
+body[data-heure="nuit"] .hero-img.defaut::after{background:linear-gradient(180deg,rgba(28,40,120,.62),rgba(12,18,60,.5));mix-blend-mode:multiply}
+body[data-heure="nuit"] .hero-img.defaut::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(1px 1px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 25%,#fff,transparent),radial-gradient(1px 1px at 72% 12%,#fff,transparent),radial-gradient(1px 1px at 88% 30%,#fff,transparent),radial-gradient(1px 1px at 44% 40%,#fff,transparent)}
+body[data-heure="aube"] .hero-img.defaut{filter:hue-rotate(-12deg) saturate(1.1) brightness(.95)}
+body[data-heure="jour"] .hero-img.defaut{filter:saturate(.95) brightness(1.12) hue-rotate(-6deg)}
+body[data-heure="jour"] .hero-img.defaut::after{background:linear-gradient(180deg,rgba(120,180,255,.28),transparent 70%);mix-blend-mode:soft-light}
+body:not([data-heure="nuit"]):not([data-heure="soir"]) .une-guirlande .lant rect{filter:none;opacity:.55}
+body[data-heure="nuit"] .une-guirlande .lant rect{filter:drop-shadow(0 0 9px rgba(255,180,80,.95))}
+/* v229 : sceau « Accomplie » */
+.q-fait{position:relative}
+.sceau{position:absolute;right:6px;top:50%;width:64px;height:64px;margin-top:-32px;border-radius:50%;display:grid;place-items:center;
+  font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#fff;background:radial-gradient(circle at 40% 35%,#d9443a,#8e1a14);box-shadow:0 0 0 3px rgba(142,26,20,.35),0 4px 10px rgba(0,0,0,.35);transform:rotate(-14deg)}
+@media (prefers-reduced-motion:no-preference){.sceau.pose{animation:sceau .55s cubic-bezier(.2,1.5,.4,1) both}}
+@keyframes sceau{from{transform:scale(2.2) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(-14deg);opacity:1}}
 /* v229 : À la une (le crieur en grand) */
 .une{position:relative;overflow:hidden;border-radius:var(--r-l);padding:74px 20px 20px;display:flex;flex-direction:column;gap:6px;color:#fff;
   background:radial-gradient(120% 90% at 85% 0%,rgba(255,170,80,.28),transparent 60%),linear-gradient(165deg,#161d3f 0%,#2a2152 52%,#4a2a2a 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
@@ -655,6 +724,17 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
         <button type="button" class="stat" id="jPhotos"><small>Photos du jeu</small><b id="jTheme">Voir</b></button>
       </div>
     </div>
+    <!-- v229 : le coffre du jour (fonction coffre_ouvrir du serveur) -->
+    <div class="coffre" id="jCoffre" hidden>
+      <svg class="coffre-svg" id="jCoffreSvg" viewBox="0 0 64 56" aria-hidden="true">
+        <g class="c-corps"><rect x="6" y="26" width="52" height="26" rx="4" fill="#7a4a22"/><rect x="6" y="26" width="52" height="26" rx="4" fill="none" stroke="#3b2210" stroke-width="2"/>
+          <rect x="6" y="34" width="52" height="5" fill="#c9a04a"/><rect x="28" y="30" width="8" height="12" rx="2" fill="#e8c56a" stroke="#6b4a14" stroke-width="1.2"/></g>
+        <g class="c-eclat"><circle cx="32" cy="24" r="16" fill="#ffd36b" opacity=".55"/><path d="M32 4v8M18 10l5 6M46 10l-5 6M12 22h8M44 22h8" stroke="#ffe7a0" stroke-width="2.2" stroke-linecap="round"/></g>
+        <g class="c-couvercle"><path d="M6 27c0-12 9-19 26-19s26 7 26 19z" fill="#8d5729" stroke="#3b2210" stroke-width="2"/><path d="M8 22c6-2 14-3 24-3s18 1 24 3" fill="none" stroke="#c9a04a" stroke-width="3"/></g>
+      </svg>
+      <div class="coffre-t"><b id="jCoffreT">Coffre du jour</b><small id="jCoffreD"></small></div>
+      <button type="button" class="btn primary" id="jCoffreB">Ouvrir</button>
+    </div>
 
     <div class="card">
       <div class="g-h"><h2>Ce qui t'attend</h2><button type="button" class="lien" id="jTout" data-aller="quetes">Tes quêtes ›</button></div>
@@ -749,8 +829,23 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#lume"/></svg></span>
       <div style="min-width:0"><small>Ta bourse</small><b id="mLumes">—</b><p class="sub" id="mNote"></p></div>
     </div>
-    <div class="seg" role="tablist" aria-label="Rayons du marché"><button type="button" role="tab" data-seg="themes" aria-selected="true">Thèmes</button><button type="button" role="tab" data-seg="fonds" aria-selected="false">Fonds</button><button type="button" role="tab" data-seg="emojis" aria-selected="false">Émojis</button></div>
+    <div class="seg seg4" role="tablist" aria-label="Rayons du marché"><button type="button" role="tab" data-seg="passe" aria-selected="false">Passe</button><button type="button" role="tab" data-seg="themes" aria-selected="true">Thèmes</button><button type="button" role="tab" data-seg="fonds" aria-selected="false">Fonds</button><button type="button" role="tab" data-seg="emojis" aria-selected="false">Émojis</button></div>
     <div class="themes" id="mThemes"></div>
+    <!-- v229 : le passe de combat (saison 1, 20 paliers ; piste gratuite et piste royale) -->
+    <div class="passe" id="mPasse" hidden>
+      <div class="passe-h">
+        <div><small id="pSaison">Saison 1</small><h2>Passe de l'Aube</h2></div>
+        <div class="passe-pal"><b id="pPal">0</b><small>palier</small></div>
+      </div>
+      <div class="q-bar grand"><i><span id="pBar"></span></i><small id="pXp">0 / 100 XP</small></div>
+      <p class="note" id="pAide">L'expérience du passe se gagne avec le coffre du jour (et bientôt avec tes missions en jeu).</p>
+      <div class="passe-royal">
+        <div><b>Passe royal</b><small>La piste dorée : fonds et thème exclusifs, émojis royaux, parures rares et légendaires, 5 500 Lumes.</small></div>
+        <button type="button" class="btn primary" id="pAcheter">9,99 €</button>
+      </div>
+      <div class="passe-tete"><span>Palier</span><span>Gratuit</span><span>Royal</span></div>
+      <div class="passe-grille" id="pGrille"></div>
+    </div>
     <p class="note" id="mInfo"></p>
   </section>
 
@@ -890,6 +985,16 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
   <div class="f-pied"><p class="note" id="fEtat" aria-live="polite"></p><div class="f-act" id="fAct"></div></div>
 </div>
 <div class="sheet-v dim" id="phVoile" hidden></div>
+<div class="sheet-v" id="pVoile" hidden></div>
+<div class="sheet" id="pSheet" role="dialog" aria-modal="true" aria-labelledby="pSNom" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="p-vis" id="pSVis"></div>
+  <h2 id="pSNom"></h2>
+  <p class="p-pl" id="pSPl"></p>
+  <p class="note" id="pSDesc"></p>
+  <div class="p-eff" id="pSEff" hidden></div>
+  <div class="sheet-btns" id="pSBtns"></div>
+</div>
 <div class="sheet-v" id="jVoile" hidden></div>
 <div class="sheet j-sheet" id="jSheet" role="dialog" aria-modal="true" aria-label="Détails" hidden>
   <div class="grab" aria-hidden="true"></div>
@@ -2393,7 +2498,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.g
 function show(t){if(!document.querySelector('section[data-tab="'+t+'"]'))t="jour";const chg=show.cur!==t;show.cur=t;
   document.querySelectorAll("section[data-tab]").forEach(s=>s.hidden=s.dataset.tab!==t);document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-selected",b.dataset.go===t));store("am_tab",t);
   if(chg)window.scrollTo(0,0);
-  if(t==="avatar")setTimeout(()=>window.dispatchEvent(new Event("resize")),30);if(t==="amis")renderFriends();if(t==="jour"||t==="quetes")renderJour();if(t==="quetes"&&sess&&!vie&&typeof chargerVie==="function"){vieT=Date.now();chargerVie()}if(t==="marche"){renderMarche();chargerAchats()}}
+  if(t==="avatar")setTimeout(()=>window.dispatchEvent(new Event("resize")),30);if(t==="amis")renderFriends();if(t==="jour"||t==="quetes")renderJour();if(t==="quetes")setTimeout(()=>document.querySelectorAll("#qFaitL .sceau").forEach((s,k)=>{s.classList.remove("pose");void s.offsetWidth;setTimeout(()=>s.classList.add("pose"),k*220)}),60);if(t==="marche"&&sess)chargerPasse();if(t==="quetes"&&sess&&!vie&&typeof chargerVie==="function"){vieT=Date.now();chargerVie()}if(t==="marche"){renderMarche();chargerAchats()}}
 
 // ---------- amis, taverne, messages privés (version hébergée : base Supabase partagée avec le jeu) ----------
 // Comptes : pseudo + mot de passe (adresse e-mail interne dérivée du pseudo, identique au jeu : AetherSocial.MailOf).
@@ -3191,7 +3296,8 @@ var THEMES=[
   {id:"forge",obj:"theme_forge",nom:"Braises de la forge",court:"Forge",prix:1500,desc:"La chaleur de la forge : charbon, braises orange et éclats de métal chaud."},
   {id:"crypte",obj:"theme_crypte",nom:"Crypte de l'Aube",court:"Crypte",prix:2000,desc:"La pierre froide de la crypte et la première lueur rose du matin."},
   {id:"ciel",obj:"theme_ciel",nom:"Ciel d'Aether",court:"Ciel",prix:2500,desc:"Le seul thème clair : bleu ciel et blanc, pour lire en plein soleil."},
-  {id:"cristal",obj:"theme_cristal",nom:"Éclat de cristal",court:"Cristal",prix:3000,desc:"Le plus rare : noir profond, liserés irisés et boutons de cristal."}];
+  {id:"cristal",obj:"theme_cristal",nom:"Éclat de cristal",court:"Cristal",prix:3000,desc:"Le plus rare : noir profond, liserés irisés et boutons de cristal."},
+  {id:"aurore",obj:"theme_aurore",nom:"Aurore royale",court:"Aurore",prix:0,passe:true,desc:"Exclusif au passe royal : le ciel juste avant le lever du soleil, violet profond et or rose."}];
 // v201 (Louis : « des fonds à acheter pour notre photo de profil, derrière nous, avec des émojis utilisables en jeu »)
 var FONDS=[
   {id:"aucun",obj:null,nom:"Sans fond",prix:0,desc:"Ta photo sur la couleur de l'appli.",c:null},
@@ -3200,7 +3306,8 @@ var FONDS=[
   {id:"flammes",obj:"fond_flammes",nom:"Brasier",prix:1500,desc:"Des flammes qui montent derrière toi et des braises qui s'envolent.",c:1},
   {id:"fleurs",obj:"fond_fleurs",nom:"Jardin fleuri",prix:2000,desc:"Feuillage tendre, fleurs à cinq pétales et lumière de printemps.",c:1},
   {id:"couronne",obj:"fond_couronne",nom:"Salle du trône",prix:2500,desc:"Velours pourpre, damas doré et cercle d'or autour de ta photo.",c:1},
-  {id:"dragon",obj:"fond_dragon",nom:"Antre du dragon",prix:3000,desc:"Le plus rare : des écailles d'émeraude veinées d'or, éclairées par la braise.",c:1}];
+  {id:"dragon",obj:"fond_dragon",nom:"Antre du dragon",prix:3000,desc:"Le plus rare : des écailles d'émeraude veinées d'or, éclairées par la braise.",c:1},
+  {id:"aurore",obj:"fond_aurore",nom:"Aurore royale",prix:0,passe:true,desc:"Exclusif au passe royal : des voiles de lumière violette et dorée qui ondulent derrière toi.",c:1}];
 var EMOS=[
   {id:"base",obj:null,nom:"De base",prix:0,e:["👋","👍","❤️","😂"],desc:"Pour tout le monde, dès la première partie."},
   {id:"joie",obj:"emo_joie",nom:"Bonne humeur",prix:500,e:["😄","😎","🥳","😉"],desc:"Pour saluer, frimer, fêter une victoire."},
@@ -3208,18 +3315,19 @@ var EMOS=[
   {id:"taverne",obj:"emo_taverne",nom:"Taverne",prix:1500,e:["🍻","🍖","🎶","🎲"],desc:"Pour trinquer, manger, chanter et jouer aux dés."},
   {id:"nature",obj:"emo_nature",nom:"Nature",prix:2000,e:["🌸","🍀","🌙","☀️"],desc:"Pour les promenades, la chance, la nuit et le grand soleil."},
   {id:"emotions",obj:"emo_emotions",nom:"Émotions fortes",prix:2500,e:["😭","😡","😱","🤔"],desc:"Pour pleurer, enrager, avoir peur ou réfléchir."},
-  {id:"legende",obj:"emo_legende",nom:"Légendes",prix:3000,e:["🐉","👑","💎","🔥"],desc:"Le plus rare : dragon, couronne, trésor et feu."}];
-var TCOL={nuit:"#070c1a",prairie:"#08130e",lac:"#061316",forge:"#120a07",crypte:"#0d0b14",ciel:"#eef3fa",cristal:"#05060c"};
+  {id:"legende",obj:"emo_legende",nom:"Légendes",prix:3000,e:["🐉","👑","💎","🔥"],desc:"Le plus rare : dragon, couronne, trésor et feu."},
+  {id:"passe",obj:"emo_passe",nom:"Royal",prix:0,passe:true,e:["🏆","🗡️","🌟","🦅"],desc:"Exclusif au passe royal : trophée, lame, étoile et aigle."}];
+var TCOL={aurore:"#120a1c",nuit:"#070c1a",prairie:"#08130e",lac:"#061316",forge:"#120a07",crypte:"#0d0b14",ciel:"#eef3fa",cristal:"#05060c"};
 var dons=[],donsOk=false,monProfil={bio:"",theme:null,banniere:null,lu:false};   // v219 : mes envois de Lumes, ma fiche
 var achats=[],achatsOk=false,themeActuel=(function(){const t=load("am_theme");return t&&TCOL[t]?t:"nuit"})(),sheetArt=null,sheetEtape=0,jourPret=false,routeTab=null,
-  segActuel=(function(){const v=load("am_seg");return v==="fonds"||v==="emojis"?v:"themes"})();
+  segActuel=(function(){const v=load("am_seg");return v==="fonds"||v==="emojis"||v==="passe"?v:"themes"})();
 const fmtL=n=>Number(n||0).toLocaleString("fr-FR").replace(/ /g," ");
 const LUME='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><use href="#lume"/></svg>';
 function lumesConnues(){return !!(sess&&vie&&typeof vie.lumes==="number")}
 function enAttente(){const m=+(vie&&vie.achats)||0,d=+(vie&&vie.dons)||0;return achats.filter(a=>a.id>m).reduce((s,a)=>s+(a.prix|0),0)+dons.filter(x=>x.id>d).reduce((s,x)=>s+(x.montant|0),0)}
 function solde(){return lumesConnues()?Math.max(0,Math.floor(vie.lumes)-enAttente()):null}
-const aAchete=obj=>!obj||achats.some(a=>a.objet===obj);
-const possede=id=>id==="nuit"||achats.some(a=>a.objet==="theme_"+id);
+const aAchete=obj=>!obj||achats.some(a=>a.objet===obj)||recomp.some(x=>x.objet===obj);
+const possede=id=>id==="nuit"||achats.some(a=>a.objet==="theme_"+id)||recomp.some(x=>x.objet==="theme_"+id);
 function monFond(){const p=sess&&profils[sess.id];const f=p&&p.fond;return f&&FONDS.some(x=>x.id===f&&x.obj)?f:"aucun"}
 function appliquerTheme(id,garder){const r=document.documentElement;if(!TCOL[id])id="nuit";if(id==="nuit")delete r.dataset.theme;else r.dataset.theme=id;
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",TCOL[id]);
@@ -3286,6 +3394,12 @@ function appliquerTheme(id,garder){const r=document.documentElement;if(!TCOL[id]
       s+="<path d='M"+f2(x-w/2)+" "+f2(y)+"A"+f2(w/2)+" "+f2(w/2)+" 0 0 0 "+f2(x+w/2)+" "+f2(y)+"' fill='url(#ec)' stroke='#021a12' stroke-width='.7' opacity='"+f2(.82+r()*.18)+"'/>";
       if(r()<.16)s+="<path d='M"+f2(x-w/4)+" "+f2(y+1.4)+"A"+f2(w/3)+" "+f2(w/3)+" 0 0 0 "+f2(x+w/6)+" "+f2(y+2.6)+"' fill='none' stroke='#f5d27a' stroke-width='.6' stroke-linecap='round' opacity='.85'/>"}
     return s+"<rect width='100' height='100' fill='url(#br)'/>"+GRAINR};
+  // Aurore royale (passe) : voiles de lumière ondulants, violet et or, sur ciel profond
+  D.aurore=function(){const r=R(91);let s="<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#1a0b33'/><stop offset='.6' stop-color='#3d1652'/><stop offset='1' stop-color='#8a3a4e'/></linearGradient><filter id='fl'><feGaussianBlur stdDeviation='3.5'/></filter>"+GRAIN(.05)+"</defs><rect width='100' height='100' fill='url(#g)'/>";
+    const voiles=[["#b66cff",.55,30],["#ff9fd0",.45,44],["#ffd27a",.5,58]];
+    s+="<g filter='url(#fl)'>";for(const[c,o,y]of voiles){let p="M-5 "+y;for(let i=0;i<=6;i++){const x=-5+i*18;p+=" Q"+f2(x+9)+" "+f2(y-12+r()*24)+" "+f2(x+18)+" "+f2(y+(r()-.5)*8)}p+=" L105 "+(y+18)+" L-5 "+(y+18)+"Z";s+="<path d='"+p+"' fill='"+c+"' opacity='"+o+"'/>"}s+="</g>";
+    for(let i=0;i<40;i++){s+="<circle cx='"+f2(r()*100)+"' cy='"+f2(r()*45)+"' r='"+f2(.2+r()*.5)+"' fill='#fff' opacity='"+f2(.3+r()*.6)+"'/>"}
+    return s+GRAINR};
   let css="";
   for(const f of FONDS){if(!f.c||!D[f.id])continue;
     const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>"+D[f.id]()+"</svg>";
@@ -3296,7 +3410,7 @@ async function chargerAchats(){if(!sess)return;const r=await sb("GET","/rest/v1/
     if(themeActuel!=="nuit"&&!possede(themeActuel)){appliquerTheme("nuit",true)}}   // thème d'un autre compte sur ce téléphone
   else achatsOk=false;
   chargerDons();
-  renderMarche();renderJour();if(sheetArt)remplirSheet()}
+  renderMarche();renderJour();if(sheetArt)remplirSheet();chargerPasse()}
 
 // ----- le marché : trois rayons -----
 function art(kind,id){const L=kind==="theme"?THEMES:kind==="fond"?FONDS:EMOS;const a=L.find(x=>x.id===id);return a?Object.assign({kind},a):null}
@@ -3312,12 +3426,14 @@ function renderMarche(){const g=$("mThemes");if(!g||!jourPret)return;const so=so
   $("mNote").textContent=!sess?"Connecte-toi avec ton compte Aether pour voir ta bourse.":so==null?"Ta bourse apparaîtra après ta première partie."
     :(att?fmtL(att)+" Lumes seront retirées de ta bourse à ta prochaine partie.":"À jour à chaque partie.");
   document.querySelectorAll("[data-seg]").forEach(b=>b.setAttribute("aria-selected",b.dataset.seg===segActuel));
+  const enPasse=segActuel==="passe";g.hidden=enPasse;$("mPasse").hidden=!enPasse;
+  if(enPasse){$("mInfo").textContent="";renderPasse();const h0=$("hLumesN");if(h0)h0.textContent=so==null?"—":fmtL(so);return}
   const kind=segActuel==="fonds"?"fond":segActuel==="emojis"?"emo":"theme",L=kind==="theme"?THEMES:kind==="fond"?FONDS:EMOS;
   $("mInfo").textContent=kind==="theme"?"Touche un thème pour l'essayer avant de l'acheter."
     :kind==="fond"?"Le fond se voit derrière ta photo, partout dans l'appli."
     :"Dans le jeu : Menu → Amis → Émojis.";
   g.className="themes"+(kind==="emo"?" emos":"");g.innerHTML="";
-  for(const a0 of L){const a=Object.assign({kind},a0),own=aAchete(a.obj),on=actif(a);const b=document.createElement("button");b.type="button";b.className="theme"+(on&&kind!=="emo"?" on":"");
+  for(const a0 of L){if(a0.passe&&!aAchete(a0.obj))continue;const a=Object.assign({kind},a0),own=aAchete(a.obj),on=actif(a);const b=document.createElement("button");b.type="button";b.className="theme"+(on&&kind!=="emo"?" on":"");
     const etat=kind==="emo"?(own?"Dans ton jeu":""):(on?(kind==="theme"?"Utilisé":"Sur ta photo"):own?"À toi":"");
     b.setAttribute("aria-label",a.nom+", "+(etat||(a.prix?fmtL(a.prix)+" Lumes":"offert")));
     b.innerHTML=apercu(a,false)+'<div class="tn">'+vEsc(a.nom)+'</div><div class="tp'+(etat?(on&&kind!=="emo"?" u":" a"):"")+'">'+(etat||(a.prix?LUME+fmtL(a.prix):"Offert"))+'</div>';
@@ -3388,6 +3504,111 @@ const I_USER=ICO('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6
   I_CAISSE=ICO('<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>'),
   I_ROULEAU=ICO('<path d="M7 4h11v13a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2v-2h11"/><path d="M10 8h5M10 11h5"/>'),
   I_COFFRE=ICO('<path d="M4 10h16v10H4zM3 7h18v3H3z"/><path d="M12 7v13"/>'),I_OK=ICO('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+
+// =====================================================================================================================
+// v229 (Louis : « plus facile, plus ludique, plus immersif » ; « un passe de combat dans le marché, gratuit et payant ») :
+// coffre du jour, passe de combat, l'heure du royaume, sceau « Accomplie » sur les quêtes.
+// Le serveur décide (passe_etat, coffre_ouvrir, passe_reclamer) ; les récompenses vont dans la table « recompenses »,
+// que le jeu applique (Lumes, pièces de parure, émojis) et que l'appli lit (thèmes, fonds).
+// =====================================================================================================================
+var recomp=[],passe=null,passeOk=null;
+const PARURE={   // même liste que le jeu (AetherParure229)
+  casque_fer:["Bandeau de fer","Tête",0,{d:3}],casque_argent:["Diadème d'argent ciselé","Tête",1,{d:5}],casque_obsi:["Couronne d'obsidienne","Tête",2,{d:8}],
+  collier_cuivre:["Pendentif de cuivre","Cou",0,{d:2}],collier_lune:["Médaillon de pierre de lune","Cou",1,{d:2,c:2}],collier_aube:["Talisman de l'Aube","Cou",2,{d:4,a:3}],
+  gants_cuir:["Gants de cuir tanné","Gants",0,{a:3}],gants_maille:["Gantelets de maille","Gants",1,{a:5}],gants_runes:["Gantelets runiques","Gants",2,{a:8}],
+  ceinture_cuir:["Ceinture de voyageur","Ceinture",0,{s:10}],ceinture_argent:["Ceinturon à boucle d'argent","Ceinture",1,{s:15}],ceinture_ecailles:["Ceinture d'écailles","Ceinture",2,{s:25}],
+  bague_cuivre:["Anneau de cuivre","Bague",0,{c:2}],bague_saphir:["Bague au saphir","Bague",1,{c:3}],bague_braise:["Chevalière de braise","Bague",2,{c:3,a:3}],
+  jambes_cuir:["Jambières de cuir","Jambes",0,{d:3}],jambes_acier:["Grèves d'acier","Jambes",1,{d:5}],jambes_obsi:["Grèves d'obsidienne","Jambes",2,{d:7}],
+  bottes_marche:["Bottes de marche","Pieds",0,{s:8}],bottes_eclaireur:["Bottes d'éclaireur","Pieds",1,{d:2,s:12}],bottes_vent:["Bottes du vent","Pieds",2,{d:3,s:18}]};
+const RANG=["commune","rare","légendaire"],RANGC=["#b9c2cf","#6fb6ff","#e8b54a"];
+function effetParure(e){const l=[];if(e.d)l.push("dégâts reçus −"+e.d+" %");if(e.a)l.push("dégâts infligés +"+e.a+" %");if(e.c)l.push("coups critiques +"+e.c+" %");if(e.s)l.push("endurance +"+e.s+" %");return l.join(" · ")}
+const PIC={Tête:'<path d="M5 14c0-5 3-8 7-8s7 3 7 8"/><path d="M4 14h16"/><circle cx="12" cy="10.5" r="1.4"/>',Cou:'<path d="M5 6c1 6 4 9 7 9s6-3 7-9"/><path d="M12 15v2"/><path d="M10 17h4l-2 3z"/>',
+  Gants:'<path d="M8 20v-7l-2-3 1-1 3 2V5h1.6v6V4h1.6v7V5h1.6v6.5V7h1.6v8c0 3-2 5-4.4 5z"/>',Ceinture:'<path d="M3 10h18v4H3z"/><rect x="9.5" y="9" width="5" height="6" rx="1"/>',
+  Bague:'<circle cx="12" cy="14" r="5.5"/><path d="M9.5 8.5L12 5l2.5 3.5"/>',Jambes:'<path d="M8 4h3v16H8zM13 4h3v16h-3z"/><path d="M8 9h3M13 9h3"/>',Pieds:'<path d="M7 4h4v9l7 3v4H7z"/><path d="M7 16h11"/>'};
+const svgP=pl=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+(PIC[pl]||PIC.Bague)+'</svg>';
+const PALIERS=[null,
+  [{l:100},{o:"fond_aurore"}],[{o:"emo_joie"},{l:400}],[{l:150},{o:"parure:bague_saphir"}],[{o:"parure:bottes_marche"},{o:"emo_passe"}],[{l:200},{l:600}],
+  [{o:"fond_etoiles"},{o:"parure:ceinture_argent"}],[{l:250},{o:"theme_aurore"}],[{o:"parure:gants_cuir"},{l:800}],[{l:300},{o:"parure:collier_lune"}],[{o:"emo_nature"},{o:"parure:bottes_vent"}],
+  [{l:350},{l:1000}],[{o:"parure:jambes_cuir"},{o:"fond_dragon"}],[{l:400},{o:"parure:gants_runes"}],[{o:"emo_taverne"},{l:1200}],[{l:450},{o:"parure:jambes_obsi"}],
+  [{o:"parure:collier_cuivre"},{o:"emo_legende"}],[{l:500},{l:1500}],[{o:"fond_fleurs"},{o:"parure:casque_obsi"}],[{l:600},{o:"parure:ceinture_ecailles"}],[{o:"parure:casque_argent"},{o:"parure:collier_aube"}]];
+const SAISON_FIN=new Date("2027-02-01T00:00:00+01:00");
+// ce qu'est une récompense : nom, sous-titre, aperçu (petit et grand), description, effet en jeu
+function infoRec(x){
+  if(!x.o)return{nom:fmtL(x.l)+" Lumes",sous:"Lumes",ic:'<svg viewBox="0 0 24 24" width="24" height="24"><use href="#lume"/></svg>',desc:"Ajoutées à ta bourse dans le jeu à ta prochaine partie."};
+  if(x.o.startsWith("parure:")){const id=x.o.slice(7),p=PARURE[id];if(!p)return{nom:id,sous:"",ic:svgP("Bague"),desc:""};
+    return{nom:p[0],sous:"Parure "+RANG[p[2]],ic:'<span style="color:'+RANGC[p[2]]+'">'+svgP(p[1])+'</span>',place:p[1],rang:p[2],eff:effetParure(p[3]),
+      desc:"Une pièce de parure ("+p[1].toLowerCase()+") qui rejoint ton sac de parure dans le jeu. Tu l'équipes depuis ta fiche d'aventurier ; elle se voit sur ton personnage."}}
+  const k=x.o.startsWith("theme_")?"theme":x.o.startsWith("fond_")?"fond":"emo",L=k==="theme"?THEMES:k==="fond"?FONDS:EMOS,a=L.find(z=>z.obj===x.o);
+  if(!a)return{nom:x.o,sous:"",ic:"✨",desc:""};
+  return{nom:a.nom,sous:k==="theme"?"Thème de l'appli":k==="fond"?"Fond de photo":"Pack d'émojis",art:Object.assign({kind:k},a),
+    ic:k==="emo"?a.e[0]:k==="fond"?'<span class="av fd-'+a.id+'" style="width:38px;height:38px;border-radius:10px;display:block"></span>':'<span class="mock-mini" data-theme="'+a.id+'" style="display:block;width:38px;height:38px;background:var(--accent-grad);box-shadow:inset 0 0 0 7px var(--bg)"></span>',
+    desc:a.desc+(k==="emo"?" Dans le jeu : Menu → Amis → Émojis.":"")}}
+async function chargerPasse(){if(!sess)return;
+  const [e,rc]=await Promise.all([sb("POST","/rest/v1/rpc/passe_etat",{}),sb("GET","/rest/v1/recompenses?select=id,source,objet,lumes,cree_le&order=id.asc")]);
+  passeOk=e.ok;passe=e.ok&&e.data&&typeof e.data==="object"?e.data:null;if(rc.ok&&Array.isArray(rc.data))recomp=rc.data;
+  renderCoffre();if(segActuel==="passe")renderPasse()}
+function recompAttente(){const m=+(vie&&vie.recomp)||0;return recomp.filter(x=>x.id>m).reduce((s,x)=>s+(x.lumes|0),0)}
+// ----- coffre du jour
+function renderCoffre(){const c=$("jCoffre");if(!c)return;c.hidden=!sess||!passe;if(c.hidden)return;
+  const pret=!!passe.coffre,serie=passe.serie|0;c.classList.toggle("pret",pret);c.classList.toggle("vide",!pret);
+  if(!c.classList.contains("ouvert")){$("jCoffreT").textContent=pret?"Coffre du jour":"Coffre ouvert";
+    $("jCoffreD").textContent=pret?(serie?"Série de "+serie+" jour"+(serie>1?"s":"")+" — ne la casse pas !":"Des Lumes et de l'expérience de passe"):"Reviens demain"+(serie?" · série de "+serie+" jour"+(serie>1?"s":""):"")+(serie%7===6?" · demain, le grand coffre !":"")}}
+$("jCoffreB").onclick=async()=>{const c=$("jCoffre"),b=$("jCoffreB");b.disabled=true;
+  const r=await sb("POST","/rest/v1/rpc/coffre_ouvrir",{});b.disabled=false;
+  if(!r.ok){toast((r.data&&r.data.message)||"Le coffre ne s'ouvre pas pour le moment");chargerPasse();return}
+  const d=r.data||{};c.classList.add("ouvert");try{if(navigator.vibrate)navigator.vibrate([20,40,30])}catch(e){}
+  $("jCoffreT").textContent=(d.grand?"Grand coffre ! ":"")+"+"+fmtL(d.lumes)+" Lumes";$("jCoffreD").textContent="+"+d.xp+" XP de passe · série de "+d.serie+" jour"+(d.serie>1?"s":"");
+  setTimeout(()=>{c.classList.remove("ouvert");chargerPasse()},4200)};
+// ----- passe de combat
+function palierDe(xp){return Math.min(20,Math.floor((xp|0)/100))}
+function renderPasse(){const g=$("pGrille");if(!g)return;const xp=passe?passe.xp|0:0,pal=palierDe(xp),prem=!!(passe&&passe.premium);
+  const jours=Math.max(0,Math.ceil((SAISON_FIN-Date.now())/864e5));$("pSaison").textContent="Saison 1 · encore "+jours+" jour"+(jours>1?"s":"");
+  $("pPal").textContent=pal;$("pBar").style.width=(pal>=20?100:(xp%100))+"%";$("pXp").textContent=pal>=20?"Passe terminé !":(xp%100)+" / 100 XP";
+  $("pAide").textContent=!sess?"Connecte-toi pour avancer dans le passe.":passeOk===false?"Le passe ouvre très bientôt.":"Gagne de l'expérience avec le coffre du jour (80 XP, plus avec la série) — et bientôt avec tes missions en jeu."+(recompAttente()?" "+fmtL(recompAttente())+" Lumes t'attendent à ta prochaine partie.":"");
+  const pa=$("pAcheter");pa.textContent=prem?"Actif":"9,99 €";pa.disabled=prem;
+  g.innerHTML="";
+  for(let i=1;i<=20;i++){const ligne=document.createElement("div");ligne.className="p-ligne"+(i<=pal?" atteint":"");
+    const n=document.createElement("div");n.className="p-num";n.textContent=i;ligne.append(n);
+    ["g","r"].forEach((piste,j)=>{const x=PALIERS[i][j],inf=infoRec(x),liste=(passe&&(piste==="g"?passe.gratuit:passe.royal))||[],pris=liste.includes(i);
+      const ok=i<=pal&&(piste==="g"||prem);const b=document.createElement("button");b.type="button";
+      b.className="p-case"+(piste==="r"?" royal":"")+(pris?" pris":ok?" pret":i>pal?" ferme":"")+(piste==="r"&&!prem?" cadenas":"");
+      b.innerHTML='<span class="pv">'+inf.ic+'</span><span><b></b><small></small></span>'+(piste==="r"&&!prem?'<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'');b.querySelector("b").textContent=inf.nom;b.querySelector("small").textContent=pris?"Reçu":ok?"À prendre":inf.sous;
+      b.onclick=()=>ouvrirRec(i,piste);ligne.append(b)});
+    g.append(ligne)}}
+let recOuverte=null;
+function ouvrirRec(i,piste){recOuverte={i,piste};remplirRec();montrerSheet("pSheet","pVoile")}
+function fermerRec(){recOuverte=null;cacherSheet("pSheet","pVoile")}
+function remplirRec(){if(!recOuverte)return;const{i,piste}=recOuverte,x=PALIERS[i][piste==="g"?0:1],inf=infoRec(x);
+  const xp=passe?passe.xp|0:0,pal=palierDe(xp),prem=!!(passe&&passe.premium),liste=(passe&&(piste==="g"?passe.gratuit:passe.royal))||[],pris=liste.includes(i);
+  $("pSVis").innerHTML='<div class="pv-big">'+inf.ic+'</div>';$("pSNom").textContent=inf.nom;
+  $("pSPl").textContent="Palier "+i+" · piste "+(piste==="g"?"gratuite":"royale")+(inf.sous?" · "+inf.sous:"");$("pSDesc").textContent=inf.desc||"";
+  const ef=$("pSEff");ef.hidden=!inf.eff;if(inf.eff)ef.innerHTML="<b>Ce qu'elle donne en jeu</b>"+vEsc(inf.eff);
+  const box=$("pSBtns");box.innerHTML="";const fer=btn("Fermer",false,fermerRec);
+  if(pris)box.append(fer,Object.assign(btn("Déjà reçu",false,()=>{}),{disabled:true}));
+  else if(!sess)box.append(fer,btn("Se connecter",true,()=>{fermerRec();showLogin()}));
+  else if(i>pal)box.append(fer,Object.assign(btn("Palier "+i+" : encore "+(i*100-xp)+" XP",false,()=>{}),{disabled:true}));
+  else if(piste==="r"&&!prem)box.append(fer,Object.assign(btn("Demande le passe royal",false,()=>{}),{disabled:true}));
+  else box.append(fer,btn("Prendre",true,async()=>{box.querySelectorAll("button").forEach(b=>b.disabled=true);
+    const r=await sb("POST","/rest/v1/rpc/passe_reclamer",{p_palier:i,p_piste:piste});
+    if(r.ok){try{if(navigator.vibrate)navigator.vibrate(22)}catch(e){}toast(inf.nom+(x.o&&x.o.startsWith("parure:")?" : dans ton sac de parure à ta prochaine partie":x.o?" est à toi":" : à ta prochaine partie"));fermerRec();await chargerPasse();renderMarche()}
+    else{toast((r.data&&r.data.message)||"Impossible pour le moment");remplirRec()}}))}
+$("pVoile").onclick=fermerRec;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&recOuverte)fermerRec()});
+$("pAcheter").onclick=()=>toast("Le passe royal sera bientôt en vente (9,99 €). La piste gratuite est déjà ouverte !");
+// ----- l'heure du royaume (heure de Paris, comme le jeu)
+function heureRoyaume(){let h=new Date().getHours();try{const v=parseInt(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:"Europe/Paris"}).format(new Date()),10);if(!isNaN(v))h=v}catch(e){}
+  const p=h>=6&&h<9?"aube":h>=9&&h<18?"jour":h>=18&&h<21?"soir":"nuit";document.body.dataset.heure=p;
+  const leg=$("jHeroLeg"),hero=$("jHero");if(leg&&hero&&hero.classList.contains("defaut"))leg.textContent=p==="aube"?"L'aube se lève sur Aether":p==="jour"?"Plein jour sur le royaume":p==="soir"?"Le soir tombe sur Aether":"La nuit sur Aether"}
+$("jHero").classList.add("defaut");heureRoyaume();setInterval(heureRoyaume,60000);
+// ----- sceau « Accomplie » : missions et quêtes finies depuis ta dernière visite
+var qFaites=null;
+function quetesFaites(q){const k="am_qprev_"+(sess&&sess.id);let av=null;try{av=JSON.parse(load(k)||"null")}catch(e){}
+  const now={m:(q.m||[]).map(m=>m.n),h:(q.h||[]).map(h=>h.t),x:(q.x||[]).map(x=>x.t),fin:q.fin|0};store(k,JSON.stringify(now));
+  if(!av)return[];const out=[];
+  if(now.fin>av.fin)for(const n of av.m||[])if(!now.m.includes(n))out.push(n);
+  for(const t of av.h||[])if(!now.h.includes(t))out.push(t);
+  for(const t of av.x||[])if(!now.x.includes(t))out.push(t);
+  return out.slice(0,6)}
 // v229 : le journal de quêtes du jeu (profils.vie.q, publié par AetherVieMobile pendant les parties)
 const Q_CAT=["Chasse","Pêche","Récolte","Artisanat","Village"];
 const I_ETOILE=ICO('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z"/>'),
@@ -3405,6 +3626,11 @@ function renderQuetes(){const q=vie&&vie.q;const vide=!q||!Array.isArray(q.m);
   ["qHist","qEnc","qX","qAf"].forEach(id=>{const e=$(id);if(e)e.hidden=true});
   const mj=$("qMaj");if(!mj)return;
   if(vide){mj.textContent=sess?"Ton journal de quêtes arrivera ici après ta prochaine partie.":"Connecte-toi pour voir ton journal de quêtes.";$("qPied").textContent="";return}
+  if(qFaites===null)qFaites=quetesFaites(q);
+  let F=$("qFait");if(!F){F=document.createElement("div");F.className="q-bloc";F.id="qFait";F.innerHTML='<h2>Accomplies depuis ta dernière visite</h2><div class="list" id="qFaitL"></div>';$("qHist").before(F)}
+  F.hidden=!qFaites.length;const FL=$("qFaitL");FL.innerHTML="";
+  qFaites.forEach((n,k)=>{qLigne(FL,I_OK,"ok",n,"","",0,0);const e=FL.lastChild;e.classList.add("q-fait");const s=document.createElement("span");s.className="sceau";s.textContent="ACCOMPLIE";e.append(s);
+    if(show.cur==="quetes")setTimeout(()=>s.classList.add("pose"),120+k*220)});
   const t=vie.maj?new Date(vie.maj):null;mj.textContent="Ton journal tel que tu l'as laissé"+(t?", le "+t.toLocaleString("fr-FR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"")+".";
   const H=$("qHistL");H.innerHTML="";for(const h of q.h||[])qLigne(H,I_ETOILE,"c",h.t,h.d,h.r?"Récompense : "+h.r:"",0,0);$("qHist").hidden=!(q.h||[]).length;
   const enc=q.m.filter(m=>m.k>0),af=q.m.filter(m=>!(m.k>0));
@@ -3418,7 +3644,7 @@ let heroT=0;
 async function heroPhoto(){if(!sess||Date.now()-heroT<600000)return;heroT=Date.now();
   try{const r=await sb("POST","/storage/v1/object/list/photos",{prefix:sess.id+"/",limit:1,offset:0,sortBy:{column:"name",order:"desc"}});
     const l=r.ok&&Array.isArray(r.data)?r.data.filter(x=>x&&x.name&&/\.jpg$/i.test(x.name)).map(x=>sess.id+"/"+x.name):[];if(!l.length)return;
-    const u=(await signer(l))[0];if(!u)return;const im=new Image();im.onload=()=>{const h=$("jHero");h.style.backgroundImage="url('"+u+"')";$("jHeroLeg").textContent="Ta dernière photo du jeu"};im.src=u}catch(e){}}
+    const u=(await signer(l))[0];if(!u)return;const im=new Image();im.onload=()=>{const h=$("jHero");h.classList.remove("defaut");h.style.backgroundImage="url('"+u+"')";$("jHeroLeg").textContent="Ta dernière photo du jeu"};im.src=u}catch(e){}}
 
 // v229 : une ligne de l'accueil ouvre sa carte en page (la carte est déplacée dans la fiche, puis remise dans la réserve)
 let pageId=null;
