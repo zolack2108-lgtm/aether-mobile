@@ -258,6 +258,16 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .g-ann b{display:block;font-size:12.5px;color:var(--muted);font-weight:650;margin-bottom:2px}
 .g-ann p{margin:0;font-size:15px;line-height:1.4}
 .g-pub{margin-top:8px;width:100%}
+/* v229 : accueil épuré — « Le royaume » sans cadre, les détails en page */
+.royaume{padding:4px 2px 0;display:flex;flex-direction:column;gap:8px}
+.royaume h2{font-size:15px;color:var(--muted);font-weight:650;margin:0 0 0 4px}
+.j-sheet{max-height:86vh}
+.j-page{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1 1 auto;margin:0 -4px;padding:0 4px}
+.j-page>.card,.j-page>.crieur{background:none;box-shadow:none;border:0;padding:0;margin:0}
+.j-page>.crieur::before{display:none}
+.j-page>details.start>summary{pointer-events:none}
+.j-page>details.start>summary::after,.j-page>details.start>summary svg{display:none}
+#jFermer{align-self:stretch}
 
 /* ---------- aujourd'hui ---------- */
 .hello{gap:16px}
@@ -589,6 +599,13 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       <h2>Ce qui t'attend</h2>
       <div class="list" id="jFaire"></div>
     </div>
+    <div class="royaume">
+      <h2>Le royaume</h2>
+      <div class="list" id="jRoyaume"></div>
+    </div>
+    <!-- v229 (Louis : « l'onglet Aujourd'hui est super chargé ») : les cartes détaillées ne sont plus empilées sur l'accueil ;
+         elles s'ouvrent en page quand on touche une ligne (ouvrirPage) et retournent ici, cachées, à la fermeture -->
+    <div id="jReserve" hidden>
 
     <div class="crieur" id="rdvCard">
       <p class="crieur-oyez">Oyez, oyez !</p>
@@ -630,7 +647,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       </div>
     </div>
 
-    <details class="card start" id="jStart">
+    <details class="card start" id="jStart" open>
       <summary><h2>Premiers pas</h2></summary>
       <div class="in">
         <h3>Installer l'appli sur ton téléphone</h3>
@@ -649,6 +666,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
         <p class="note">Il y a mille ans, le monde s'est brisé. De ses éclats sont nées des îles, suspendues entre ciel et néant : le royaume d'Aether. En son cœur se dresse la Tour.</p>
       </div>
     </details>
+    </div>
   </section>
 
   <!-- ===================== MARCHÉ ===================== -->
@@ -798,6 +816,12 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
   <div class="f-pied"><p class="note" id="fEtat" aria-live="polite"></p><div class="f-act" id="fAct"></div></div>
 </div>
 <div class="sheet-v dim" id="phVoile" hidden></div>
+<div class="sheet-v" id="jVoile" hidden></div>
+<div class="sheet j-sheet" id="jSheet" role="dialog" aria-modal="true" aria-label="Détails" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="j-page" id="jPage"></div>
+  <button type="button" class="btn" id="jFermer">Fermer</button>
+</div>
 <div class="sheet ban-sheet" id="phSheet" role="dialog" aria-modal="true" aria-labelledby="phTitre" hidden>
   <div class="grab" aria-hidden="true"></div>
   <div class="s-h"><h2 id="phTitre">Mes photos du jeu</h2></div>
@@ -3290,7 +3314,15 @@ const I_USER=ICO('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6
   I_CAISSE=ICO('<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>'),
   I_ROULEAU=ICO('<path d="M7 4h11v13a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2v-2h11"/><path d="M10 8h5M10 11h5"/>'),
   I_COFFRE=ICO('<path d="M4 10h16v10H4zM3 7h18v3H3z"/><path d="M12 7v13"/>'),I_OK=ICO('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
-function versCarte(id){const c=$(id);if(c&&!c.hidden)c.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}
+// v229 : une ligne de l'accueil ouvre sa carte en page (la carte est déplacée dans la fiche, puis remise dans la réserve)
+let pageId=null;
+function ouvrirPage(id){const c=$(id);if(!c)return;if(pageId&&pageId!==id)$("jReserve").append($(pageId));
+  pageId=id;$("jPage").append(c);c.hidden=false;if(c.tagName==="DETAILS")c.open=true;$("jPage").scrollTop=0;montrerSheet("jSheet","jVoile")}
+function fermerPage(){if(!pageId)return;const c=$(pageId);pageId=null;cacherSheet("jSheet","jVoile");setTimeout(()=>{if(!pageId&&c)$("jReserve").append(c)},380)}
+function versCarte(id){ouvrirPage(id)}
+$("jFermer").onclick=fermerPage;$("jVoile").onclick=fermerPage;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pageId)fermerPage()});
+glisserPourFermer($("jSheet"),fermerPage,".j-page");
 function renderJour(){if(!jourPret||!$("jFaire"))return;
   const h=parisNow().getUTCHours();$("jSal").textContent=h>=5&&h<18?"Bonjour,":"Bonsoir,";
   $("jNom").textContent=myName();$("jLv").textContent=myLevel?"Niveau "+myLevel:(sess?"Ton niveau s'affiche dès que tu joues":"Pas encore connecté");
@@ -3317,7 +3349,16 @@ function renderJour(){if(!jourPret||!$("jFaire"))return;
   if(!L.length)L.push({ic:I_OK,cl:"ok",t:"Rien ne presse",d:"La Tour ne bouge pas, elle t'attend.",fn:null});
   for(const x of L){const e=document.createElement(x.fn?"button":"div");if(x.fn){e.type="button";e.onclick=x.fn}e.className="li"+(x.fn?"":" calme");
     e.innerHTML='<span class="li-ic '+x.cl+'">'+x.ic+'</span><span class="li-t"><b></b><small></small></span>'+(x.n?'<span class="li-n">'+x.n+'</span>':(x.fn?'<span class="chev" aria-hidden="true">›</span>':''));
-    e.querySelector("b").textContent=x.t;e.querySelector("small").textContent=x.d;box.append(e)}}
+    e.querySelector("b").textContent=x.t;e.querySelector("small").textContent=x.d;box.append(e)}
+  // v229 : « Le royaume » — chaque ligne ouvre sa page (le crieur, la fête, ta vie à Aether, les premiers pas)
+  const R=$("jRoyaume");if(!R)return;R.innerHTML="";const ro=[];
+  ro.push({ic:I_LAMP,t:"Le crieur",d:"Marché "+(m.on?"ouvert":m.txt.replace(/ —.*$/,""))+" · Sanglier-Roi "+bossProchain().replace(/ — .*$/,"").replace(/^EN CE MOMENT/,"en ce moment"),id:"rdvCard"});
+  ro.push({ic:I_COFFRE,t:$("feteNom").textContent||"La fête",d:$("feteFin").textContent||"Trésors, boss et jetons de fête",id:"feteCard"});
+  if(sess)ro.push({ic:I_CAISSE,t:"Ma vie à Aether",d:vie&&Array.isArray(vie.rep)?"Quartiers, contrats, panier":"S'écrit à ta prochaine partie",id:"vieCard"});
+  ro.push({ic:I_ROULEAU,t:"Premiers pas",d:"Installer l'appli, entrer dans le jeu",id:"jStart"});
+  for(const x of ro){const e=document.createElement("button");e.type="button";e.className="li";e.onclick=()=>ouvrirPage(x.id);
+    e.innerHTML='<span class="li-ic">'+x.ic+'</span><span class="li-t"><b></b><small></small></span><span class="chev" aria-hidden="true">›</span>';
+    e.querySelector("b").textContent=x.t;e.querySelector("small").textContent=x.d;R.append(e)}}
 document.querySelectorAll("[data-aller]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.aller)));
 $("hLumes").addEventListener("click",()=>show("marche"));
 jourPret=true;appliquerTheme(themeActuel,false);renderMarche();renderJour();
