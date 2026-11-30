@@ -273,6 +273,20 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .hello .hello-id h1{text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .hero-img::after{background:linear-gradient(180deg,transparent 40%,rgba(4,8,20,.7))}
 .card>.g-h:has(.lien){align-items:center;margin-bottom:-8px}
+/* v229 : À la une (le crieur en grand) */
+.une{position:relative;overflow:hidden;border-radius:var(--r-l);padding:74px 20px 20px;display:flex;flex-direction:column;gap:6px;color:#fff;
+  background:radial-gradient(120% 90% at 85% 0%,rgba(255,170,80,.28),transparent 60%),linear-gradient(165deg,#161d3f 0%,#2a2152 52%,#4a2a2a 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.une-guirlande{position:absolute;left:0;right:0;top:0;width:100%;height:70px}
+.une-guirlande .lant line{stroke:rgba(255,236,200,.45);stroke-width:1.2}
+.une-guirlande .lant rect{filter:drop-shadow(0 0 6px rgba(255,180,80,.75))}
+.une .crieur-oyez{font-family:var(--display);font-size:16px;color:#ffd38a;margin:0;letter-spacing:.02em}
+.une-titre{margin:0;font-size:27px;line-height:1.1;letter-spacing:-.02em;color:#fff}
+.une-compte{font-size:18px;font-weight:650;color:#ffe9c2;font-variant-numeric:tabular-nums}
+.une-compte.on{color:#8fe3a0}
+.une-l{display:flex;flex-direction:column;gap:2px;margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:rgba(255,255,255,.7)}
+.une-l b{color:#fff;font-weight:600;font-size:16px}
+.une-l b.on{color:#8fe3a0}
+.une .btn{align-self:flex-start;margin-top:10px}
 .lien{border:0;background:none;color:var(--accent);font-weight:650;font-size:14px;cursor:pointer;padding:6px 2px}
 .lien:active{transform:scale(.97)}
 nav.tabs button{font-size:11px}
@@ -646,11 +660,23 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       <div class="g-h"><h2>Ce qui t'attend</h2><button type="button" class="lien" id="jTout" data-aller="quetes">Tes quêtes ›</button></div>
       <div class="list" id="jFaireAcc"></div>
     </div>
-    <div class="crieur" id="rdvCard">
+    <!-- v229 (Louis : « juste au-dessus du royaume, une interface un peu plus grande ») : À LA UNE — le crieur en grand,
+         une guirlande de lanternes du marché nocturne dessinée ici -->
+    <div class="une" id="rdvCard">
+      <svg class="une-guirlande" viewBox="0 0 360 70" aria-hidden="true" preserveAspectRatio="none">
+        <path d="M-5 8 Q 90 46 180 22 T 365 10" fill="none" stroke="rgba(255,236,200,.35)" stroke-width="1.4"/>
+        <g class="lant"><line x1="30" y1="22" x2="30" y2="28"/><rect x="22" y="28" width="16" height="22" rx="7" fill="#ffb54a"/></g>
+        <g class="lant"><line x1="86" y1="33" x2="86" y2="39"/><rect x="78" y="39" width="16" height="22" rx="7" fill="#ff7b5c"/></g>
+        <g class="lant"><line x1="142" y1="31" x2="142" y2="37"/><rect x="134" y="37" width="16" height="22" rx="7" fill="#ffd36b"/></g>
+        <g class="lant"><line x1="214" y1="20" x2="214" y2="26"/><rect x="206" y="26" width="16" height="22" rx="7" fill="#ff9a4a"/></g>
+        <g class="lant"><line x1="272" y1="14" x2="272" y2="20"/><rect x="264" y="20" width="16" height="22" rx="7" fill="#ffc35a"/></g>
+        <g class="lant"><line x1="330" y1="11" x2="330" y2="17"/><rect x="322" y="17" width="16" height="22" rx="7" fill="#ff8466"/></g>
+      </svg>
       <p class="crieur-oyez">Oyez, oyez !</p>
-      <div class="crieur-l"><span>Le marché nocturne ouvre</span><b id="rdvMarche">…</b></div>
-      <div class="crieur-l"><span>Le Sanglier-Roi sort</span><b id="rdvBoss">…</b></div>
-      <button type="button" class="btn" id="rdvIcs">Me rappeler le marché</button>
+      <h2 class="une-titre">Le marché nocturne</h2>
+      <b class="une-compte" id="rdvMarche">…</b>
+      <div class="une-l"><span>Le Sanglier-Roi sort</span><b id="rdvBoss">…</b></div>
+      <button type="button" class="btn primary" id="rdvIcs">Me rappeler le marché</button>
     </div>
     <div class="royaume">
       <h2>Le royaume</h2>
