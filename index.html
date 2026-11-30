@@ -232,6 +232,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .code output{font-family:var(--mono);font-size:24px;letter-spacing:.06em;color:var(--accent);overflow-wrap:anywhere}
 .code output.long{font-size:clamp(15px,4.6vw,21px);letter-spacing:.03em}
 .badge.long{font-size:clamp(9.5px,2.7vw,12px);letter-spacing:0;white-space:nowrap;padding:5px 8px}
+.h-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.h-row h2{margin:0}
+.btn.petit{min-height:38px;padding:0 14px;font-size:14px}
+.ami-sheet .friend{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge);border-radius:var(--r-m);padding:10px 12px;margin:12px 0}
 .lien{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
 .lien-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--hi);color:var(--accent)}
 .lien b{font-size:16px;color:var(--text);font-weight:700}.lien .note{font-weight:400;color:var(--muted)}
@@ -591,7 +594,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     <div class="stage" id="stage">
       <canvas id="three" aria-label="Aperçu de ton personnage du jeu"></canvas>
       <div class="loading" id="stageLoading">Préparation de ton personnage…</div>
-      <div class="top"><span class="badge" id="lookBadge">AE-·······</span>
+      <div class="top"><span class="badge" id="lookBadge">Relié au jeu</span>
         <div class="views" role="group" aria-label="Cadrage"><button type="button" id="vBody" aria-pressed="true">Corps</button><button type="button" id="vFace" aria-pressed="false">Visage</button></div></div>
       <span class="hint" id="stageHint">Glisse pour tourner</span>
     </div>
@@ -673,11 +676,8 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
         <span class="lien-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg></span>
         <div><b id="lienT">Relié à ton compte</b><p class="note" id="lienD" style="margin:2px 0 0">Ton personnage arrive tout seul dans le jeu quand tu te connectes avec le même compte. Rien à recopier.</p></div>
       </div>
-      <div class="row" style="margin-top:12px"><button class="btn primary" id="publish" type="button">Partager avec mes amis</button></div>
-      <details class="code-man"><summary>Sans compte : code à taper</summary>
-        <div class="code"><output id="code">AE-·······</output><button class="btn" id="copy" type="button">Copier</button></div>
-        <p class="note">Dans le jeu : <b>Menu → Avatar → Code Aether Mobile</b>.</p>
-      </details>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="publish" type="button">Inviter un ami</button></div>
+      <output id="code" hidden></output><button id="copy" type="button" hidden></button>
     </div>
   </section>
 
@@ -706,7 +706,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     </div>
 
     <div class="card">
-      <h2>Compagnons</h2>
+      <div class="h-row"><h2>Compagnons</h2><button type="button" class="btn primary petit" id="inviter">Inviter un ami</button></div>
       <div class="friends" id="friends"><div class="empty">Pas encore de compagnon. Fais signe à un aventurier plus bas.</div></div>
     </div>
 
@@ -1040,6 +1040,14 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     <button type="button" class="btn primary ad-go" id="adGo">Donner</button>
   </div>
   <div class="s-row"><button type="button" class="btn" id="adFermer">Fermer</button></div>
+</div>
+<div class="sheet-v dim" id="amiVoile" hidden></div>
+<div class="sheet ami-sheet" id="amiSheet" role="dialog" aria-modal="true" aria-labelledby="amiT" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="s-h"><h2 id="amiT">Une invitation</h2></div>
+  <p class="sub" id="amiD"></p>
+  <div id="amiP"></div>
+  <div class="s-row" id="amiBtns"></div>
 </div>
 <div class="sheet-v" id="jVoile" hidden></div>
 <div class="sheet j-sheet" id="jSheet" role="dialog" aria-modal="true" aria-label="Détails" hidden>
@@ -2887,9 +2895,30 @@ function renderDM(stick){const id=dmWith,box=$("dmChat");const conv=msgs.filter(
 $("dmForm").onsubmit=async e=>{e.preventDefault();const t=$("dmMsg").value.trim();if(!t||!dmWith)return;
   const r=await sb("POST","/rest/v1/messages",{texte:clip280(t),destinataire:dmWith},true,"return=representation");if(r.ok){const row=Array.isArray(r.data)?r.data[0]:r.data;if(row&&row.id!=null)notify({table:"messages",id:row.id});$("dmMsg").value="";await poll();renderDM(true)}else toast("Message non envoyé (êtes-vous bien amis ?)")};
 
-// ----- partager son avatar -----
-$("publish").onclick=async()=>{if(!sess){showLogin();return}
-  const r=await sb("PATCH","/rest/v1/profils?id=eq."+sess.id,{look:A.pack(look),face:(look.face==null?A.FACE_NEUTRAL:look.face)>>>0,styles:A.encode(look)});toast(r.ok?"Avatar partagé avec tes amis":"Partage impossible pour le moment");poll()};
+// ----- v229 (Louis : « partager mon profil… quand je clique sur la demande, ça ajoute la personne ») — LE LIEN D'AMI
+// Un lien à envoyer (SMS, Discord…) : celui qui l'ouvre voit ton profil et, d'un toucher, vous devenez amis.
+async function inviterAmi(){if(!sess){showLogin();return}
+  const r=await sb("POST","/rest/v1/rpc/lien_ami_creer",{});
+  if(!r.ok||typeof r.data!=="string"){toast((r.data&&r.data.message)||"Lien impossible pour le moment");return}
+  const url=location.origin+location.pathname+"#ami="+encodeURIComponent(r.data),txt="Rejoins-moi sur Aether : touche le lien pour qu'on devienne amis.";
+  try{if(navigator.share){await navigator.share({title:"Aether",text:txt,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(txt+" "+url);toast("Lien copié : colle-le à ton ami")}catch(e){prompt("Copie ce lien et envoie-le à ton ami :",url)}}
+$("publish").onclick=inviterAmi;$("inviter").onclick=inviterAmi;
+let amiJeton=null;
+function fermerAmi(){cacherSheet("amiSheet","amiVoile");amiJeton=null;try{localStorage.removeItem("am_ami")}catch(e){}}
+$("amiVoile").onclick=fermerAmi;
+async function ouvrirLienAmi(j){amiJeton=j;const r=await sb("POST","/rest/v1/rpc/lien_ami_voir",{p_jeton:j});
+  const P=$("amiP"),B=$("amiBtns");P.innerHTML="";B.innerHTML="";
+  if(!r.ok||!r.data||typeof r.data!=="object"){$("amiT").textContent="Lien expiré";$("amiD").textContent=(r.data&&r.data.message)||"Ce lien n'est plus valable.";B.append(btn("Fermer",false,fermerAmi));montrerSheet("amiSheet","amiVoile");return}
+  const d=r.data;profils[d.id]=Object.assign(profils[d.id]||{},d);P.append(row(info(d.id),[]));
+  if(d.moi){$("amiT").textContent="C'est ton lien";$("amiD").textContent="Envoie-le à un ami : en le touchant, il deviendra ton ami.";B.append(btn("Fermer",false,fermerAmi))}
+  else if(d.deja){$("amiT").textContent="Déjà amis";$("amiD").textContent="Tu fais déjà route avec "+d.pseudo+".";B.append(btn("Fermer",false,fermerAmi),btn("Message",true,()=>{fermerAmi();show("amis");openDM(d.id)}))}
+  else{$("amiT").textContent=d.pseudo+" t'invite";$("amiD").textContent="Ajoute "+d.pseudo+" à tes amis pour vous écrire, vous appeler et jouer ensemble.";
+    const ok=btn("Ajouter en ami",true,async()=>{ok.disabled=true;const u=await sb("POST","/rest/v1/rpc/lien_ami_utiliser",{p_jeton:j});
+      if(u.ok){try{if(navigator.vibrate)navigator.vibrate(22)}catch(e){}toast("Toi et "+d.pseudo+" êtes amis");fermerAmi();show("amis");poll()}
+      else{ok.disabled=false;toast((u.data&&u.data.message)||"Impossible pour le moment")}});
+    B.append(btn("Plus tard",false,fermerAmi),ok)}
+  montrerSheet("amiSheet","amiVoile")}
 
 function connect(){renderMe();if(!sess)showLogin();else{poll(true);pushResync()}}
 document.querySelectorAll('[data-go="taverne"]').forEach(b=>b.addEventListener("click",()=>setTimeout(()=>{const c=$("chat");c.scrollTop=c.scrollHeight},30)));
@@ -3021,10 +3050,13 @@ async function pushResync(){if(!pushOK()||!sess||Notification.permission!=="gran
 // ===== liens d'une notification : #dm=<id>, #amis, #appel=<id> =====
 let pendingRoute=null,polledOnce=false;
 function route(h){h=String(h==null?location.hash:h).replace(/^#/,"");let m;
+  if((m=/^ami=([0-9a-z]{8,32})$/i.exec(h))){pendingRoute={ami:m[1]};try{localStorage.setItem("am_ami",m[1])}catch(e){}history.replaceState(null,"",location.pathname+location.search);routeTab="amis";show("amis");runRoute();return}
   if(h==="amis")pendingRoute={amis:1};else if((m=/^dm=([0-9a-f-]{8,})$/i.exec(h)))pendingRoute={dm:m[1]};else if((m=/^appel=(\d+)$/.exec(h)))pendingRoute={appel:+m[1]};else return;
   if(/^#(amis|dm=|appel=)/.test(location.hash))history.replaceState(null,"",location.pathname+location.search);
   routeTab="amis";show("amis");runRoute()}
-async function runRoute(){const p=pendingRoute;if(!p||!sess)return;
+async function runRoute(){if(!pendingRoute&&sess){let j=null;try{j=localStorage.getItem("am_ami")}catch(e){}if(j)pendingRoute={ami:j}}   // lien ouvert avant la connexion
+  const p=pendingRoute;if(!p||!sess)return;
+  if(p.ami){pendingRoute=null;ouvrirLienAmi(p.ami);return}
   if(p.amis){pendingRoute=null;show("amis");return}
   if(p.dm){if(!polledOnce)return;pendingRoute=null;if(relation(p.dm)==="ami"){if(dmWith!==p.dm)openDM(p.dm)}else toast("Conversation introuvable");return}
   if(p.appel){pendingRoute=null;if(call&&call.id===p.appel)return;
