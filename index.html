@@ -871,7 +871,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       <div class="q-bar grand"><i><span id="pBar"></span></i><small id="pXp">0 / 1 000 XP</small></div>
       <p class="note" id="pAide">L'expérience du passe se gagne en jeu et avec le coffre du jour.</p>
       <div class="passe-royal">
-        <div><b>Passe royal</b><small>La piste dorée : 2 fonds, un thème et 2 packs d'émojis introuvables au marché, des parures rares et légendaires, 5 500 Lumes.</small></div>
+        <div><b>Passe royal</b><small>La piste dorée : 3 fonds, un thème et 2 packs d'émojis introuvables au marché, 6 parures rares et une légendaire au dernier palier, 7 500 Lumes.</small></div>
         <button type="button" class="btn primary" id="pAcheter">9,99 €</button>
       </div>
       <p class="note" id="pDemande" hidden></p>
@@ -3391,6 +3391,7 @@ var FONDS=[
   {id:"couronne",obj:"fond_couronne",nom:"Salle du trône",prix:2500,desc:"Velours pourpre, damas doré et cercle d'or autour de ta photo.",c:1},
   {id:"dragon",obj:"fond_dragon",nom:"Antre du dragon",prix:3000,desc:"Le plus rare : des écailles d'émeraude veinées d'or, éclairées par la braise.",c:1},
   {id:"aurore",obj:"fond_aurore",nom:"Aurore royale",prix:0,passe:true,desc:"Exclusif au passe royal : des voiles de lumière violette et dorée qui ondulent derrière toi.",c:1},
+  {id:"sceau",obj:"fond_sceau",nom:"Sceau royal",prix:0,passe:true,desc:"Exclusif au passe royal : un sceau de cire pourpre frappé d'une couronne, sur un velours nuit et or.",c:1},
   {id:"eclipse",obj:"fond_eclipse",nom:"Éclipse d'argent",prix:0,passe:true,desc:"Exclusif au passe royal : une lune noire cerclée d'argent, et sa couronne de lumière, derrière toi.",c:1}];
 var EMOS=[
   {id:"base",obj:null,nom:"De base",prix:0,e:["👋","👍","❤️","😂"],desc:"Pour tout le monde, dès la première partie."},
@@ -3484,6 +3485,12 @@ function appliquerTheme(id,garder){const r=document.documentElement;if(!TCOL[id]
     const voiles=[["#b66cff",.55,30],["#ff9fd0",.45,44],["#ffd27a",.5,58]];
     s+="<g filter='url(#fl)'>";for(const[c,o,y]of voiles){let p="M-5 "+y;for(let i=0;i<=6;i++){const x=-5+i*18;p+=" Q"+f2(x+9)+" "+f2(y-12+r()*24)+" "+f2(x+18)+" "+f2(y+(r()-.5)*8)}p+=" L105 "+(y+18)+" L-5 "+(y+18)+"Z";s+="<path d='"+p+"' fill='"+c+"' opacity='"+o+"'/>"}s+="</g>";
     for(let i=0;i<40;i++){s+="<circle cx='"+f2(r()*100)+"' cy='"+f2(r()*45)+"' r='"+f2(.2+r()*.5)+"' fill='#fff' opacity='"+f2(.3+r()*.6)+"'/>"}
+    return s+GRAINR};
+  D.sceau=function(){const r=R(33);let s="<defs><radialGradient id='g' cx='.5' cy='.45' r='.8'><stop offset='0' stop-color='#1c1633'/><stop offset='1' stop-color='#07060f'/></radialGradient><radialGradient id='w' cx='.42' cy='.38' r='.7'><stop offset='0' stop-color='#b23a5e'/><stop offset='.7' stop-color='#6e1530'/><stop offset='1' stop-color='#3d0a1a'/></radialGradient><linearGradient id='or' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff0b3'/><stop offset='.5' stop-color='#c9962e'/><stop offset='1' stop-color='#fbe7a1'/></linearGradient>"+GRAIN(.05)+"</defs><rect width='100' height='100' fill='url(#g)'/>";
+    for(let i=0;i<9;i++){const a=i/9*Math.PI*2;s+="<line x1='50' y1='50' x2='"+f2(50+Math.cos(a)*80)+"' y2='"+f2(50+Math.sin(a)*80)+"' stroke='#e8c46a' stroke-opacity='.08' stroke-width='6'/>"}
+    let p="";for(let i=0;i<28;i++){const a=i/28*Math.PI*2,rr=42+(i%2?2.6:0)+r()*1.6;p+=(i?"L":"M")+f2(50+Math.cos(a)*rr)+" "+f2(50+Math.sin(a)*rr)}
+    s+="<path d='"+p+"Z' fill='url(#w)'/><circle cx='50' cy='50' r='36' fill='none' stroke='#2a0612' stroke-opacity='.55' stroke-width='1.4'/><circle cx='50' cy='50' r='38.5' fill='none' stroke='url(#or)' stroke-width='.9'/>";
+    s+="<path d='M33 61 L31 41 L40 49 L50 35 L60 49 L69 41 L67 61 Z' fill='none' stroke='url(#or)' stroke-width='1.6' stroke-linejoin='round' opacity='.85'/><path d='M34 66 H66' stroke='url(#or)' stroke-width='1.6' opacity='.85'/>";
     return s+GRAINR};
   D.eclipse=function(){const r=R(57);let s="<defs><radialGradient id='g' cx='.5' cy='.5' r='.75'><stop offset='0' stop-color='#1b2233'/><stop offset='1' stop-color='#05070d'/></radialGradient><radialGradient id='c' cx='.5' cy='.5' r='.5'><stop offset='.62' stop-color='#e8eefc' stop-opacity='.95'/><stop offset='.7' stop-color='#a9b8d8' stop-opacity='.45'/><stop offset='1' stop-color='#6d7fa8' stop-opacity='0'/></radialGradient><filter id='fl'><feGaussianBlur stdDeviation='1.2'/></filter>"+GRAIN(.05)+"</defs><rect width='100' height='100' fill='url(#g)'/>";
     for(let i=0;i<55;i++){s+="<circle cx='"+f2(r()*100)+"' cy='"+f2(r()*100)+"' r='"+f2(.15+r()*.45)+"' fill='#dfe6f5' opacity='"+f2(.2+r()*.6)+"'/>"}
@@ -3619,9 +3626,9 @@ const PIC={Tête:'<path d="M5 14c0-5 3-8 7-8s7 3 7 8"/><path d="M4 14h16"/><circ
 const svgP=pl=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">'+(PIC[pl]||PIC.Bague)+'</svg>';
 const PALIERS=[null,
   [{l:100},{o:"fond_aurore"}],[{o:"emo_joie"},{l:400}],[{l:150},{o:"parure:bague_saphir"}],[{o:"parure:bottes_marche"},{o:"emo_passe"}],[{l:200},{l:600}],
-  [{o:"fond_etoiles"},{o:"parure:ceinture_argent"}],[{l:250},{o:"theme_aurore"}],[{o:"parure:gants_cuir"},{l:800}],[{l:300},{o:"parure:collier_lune"}],[{o:"emo_nature"},{o:"parure:bottes_vent"}],
-  [{l:350},{l:1000}],[{o:"parure:jambes_cuir"},{o:"fond_eclipse"}],[{l:400},{o:"parure:gants_runes"}],[{o:"emo_taverne"},{l:1200}],[{l:450},{o:"parure:jambes_obsi"}],
-  [{o:"parure:collier_cuivre"},{o:"emo_cour"}],[{l:500},{l:1500}],[{o:"fond_fleurs"},{o:"parure:casque_obsi"}],[{l:600},{o:"parure:ceinture_ecailles"}],[{o:"parure:casque_argent"},{o:"parure:collier_aube"}]];
+  [{o:"fond_etoiles"},{o:"parure:ceinture_argent"}],[{l:250},{o:"theme_aurore"}],[{o:"parure:gants_cuir"},{l:800}],[{l:300},{o:"parure:collier_lune"}],[{o:"emo_nature"},{o:"parure:bottes_eclaireur"}],
+  [{l:350},{l:1000}],[{o:"parure:jambes_cuir"},{o:"fond_eclipse"}],[{l:400},{o:"parure:gants_maille"}],[{o:"emo_taverne"},{l:1200}],[{l:450},{o:"parure:jambes_acier"}],
+  [{o:"parure:collier_cuivre"},{o:"emo_cour"}],[{l:500},{l:1500}],[{o:"fond_fleurs"},{o:"fond_sceau"}],[{l:600},{l:2000}],[{o:"parure:casque_argent"},{o:"parure:collier_aube"}]];
 const SAISON_FIN=new Date("2027-02-01T00:00:00+01:00");
 // ce qu'est une récompense : nom, sous-titre, aperçu (petit et grand), description, effet en jeu
 function infoRec(x){
