@@ -262,7 +262,19 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .royaume{padding:4px 2px 0;display:flex;flex-direction:column;gap:8px}
 /* v229 : onglet Quêtes */
 .j-resume{margin:0}
-#jResume{grid-template-columns:40px 1fr auto auto}
+.hello{gap:14px}
+.hero-img{position:relative;height:170px;margin:0 -2px;border-radius:var(--r-l);background:#2a2440 url(accueil.jpg) center/cover no-repeat;overflow:hidden;box-shadow:inset 0 0 0 1px var(--edge)}
+.hero-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(4,8,20,.55))}
+.hero-leg{position:absolute;right:12px;bottom:10px;z-index:1;font-size:11.5px;color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.hello .hello-top{margin-top:-46px;padding:0 6px;position:relative;z-index:1;align-items:flex-end}
+.hello .hello-pic{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent-line)}
+.hello .hello-id{padding-bottom:2px}
+.hello .hello-sal{display:none}
+.hello .hello-id h1{text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.hero-img::after{background:linear-gradient(180deg,transparent 40%,rgba(4,8,20,.7))}
+.card>.g-h:has(.lien){align-items:center;margin-bottom:-8px}
+.lien{border:0;background:none;color:var(--accent);font-weight:650;font-size:14px;cursor:pointer;padding:6px 2px}
+.lien:active{transform:scale(.97)}
 nav.tabs button{font-size:11px}
 nav.tabs button .tic{width:46px}
 .q-bloc{display:flex;flex-direction:column;gap:6px;padding:2px 2px 0}
@@ -618,6 +630,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
   <!-- ===================== AUJOURD'HUI ===================== -->
   <section data-tab="jour">
     <div class="card hello">
+      <div class="hero-img" id="jHero" role="img" aria-label="Le royaume d'Aether"><span class="hero-leg" id="jHeroLeg"></span></div>
       <div class="hello-top">
         <div class="hello-pic" id="jPic"></div>
         <div class="hello-id"><p class="hello-sal" id="jSal">Bonjour</p><h1 id="jNom">Aventurier</h1><p class="hello-lv" id="jLv"></p></div>
@@ -629,7 +642,16 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       </div>
     </div>
 
-    <div class="list j-resume"><button type="button" class="li" id="jResume" data-aller="quetes"><span class="li-ic" id="jResIc"></span><span class="li-t"><b id="jResT">Ce qui t'attend</b><small id="jResD"></small></span><span class="li-n" id="jResN" hidden></span><span class="chev" aria-hidden="true">›</span></button></div>
+    <div class="card">
+      <div class="g-h"><h2>Ce qui t'attend</h2><button type="button" class="lien" id="jTout" data-aller="quetes">Tes quêtes ›</button></div>
+      <div class="list" id="jFaireAcc"></div>
+    </div>
+    <div class="crieur" id="rdvCard">
+      <p class="crieur-oyez">Oyez, oyez !</p>
+      <div class="crieur-l"><span>Le marché nocturne ouvre</span><b id="rdvMarche">…</b></div>
+      <div class="crieur-l"><span>Le Sanglier-Roi sort</span><b id="rdvBoss">…</b></div>
+      <button type="button" class="btn" id="rdvIcs">Me rappeler le marché</button>
+    </div>
     <div class="royaume">
       <h2>Le royaume</h2>
       <div class="list" id="jRoyaume"></div>
@@ -638,12 +660,6 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
          elles s'ouvrent en page quand on touche une ligne (ouvrirPage) et retournent ici, cachées, à la fermeture -->
     <div id="jReserve" hidden>
 
-    <div class="crieur" id="rdvCard">
-      <p class="crieur-oyez">Oyez, oyez !</p>
-      <div class="crieur-l"><span>Le marché nocturne ouvre</span><b id="rdvMarche">…</b></div>
-      <div class="crieur-l"><span>Le Sanglier-Roi sort</span><b id="rdvBoss">…</b></div>
-      <button type="button" class="btn" id="rdvIcs">Me rappeler le marché</button>
-    </div>
     <div class="card" id="feteCard">
       <div class="vie-h"><h2 id="feteNom">La fête</h2><span class="maj" id="feteFin"></span></div>
       <div class="vie-l"><span>Boss de la fête</span><b id="feteBoss">…</b></div>
@@ -3371,12 +3387,19 @@ function renderQuetes(){const q=vie&&vie.q;const vide=!q||!Array.isArray(q.m);
   const A=$("qAfL");A.innerHTML="";for(const m of af.slice(0,5))qLigne(A,Q_ICO[m.c]||I_EPEE,"",m.n,m.g,fmtL(m.l)+" Lumes",0,0);$("qAf").hidden=!af.length;
   $("qPied").textContent=(q.fin|0)+" mission"+((q.fin|0)>1?"s":"")+" terminée"+((q.fin|0)>1?"s":"")+" sur "+(q.tot|0)+(q.blo?" · "+q.blo+" à débloquer en avançant":"")+"."}
 
+// v229 : en haut de l'accueil, ta dernière photo prise dans le jeu (sinon un coucher de soleil sur la Tour)
+let heroT=0;
+async function heroPhoto(){if(!sess||Date.now()-heroT<600000)return;heroT=Date.now();
+  try{const r=await sb("POST","/storage/v1/object/list/photos",{prefix:sess.id+"/",limit:1,offset:0,sortBy:{column:"name",order:"desc"}});
+    const l=r.ok&&Array.isArray(r.data)?r.data.filter(x=>x&&x.name&&/\.jpg$/i.test(x.name)).map(x=>sess.id+"/"+x.name):[];if(!l.length)return;
+    const u=(await signer(l))[0];if(!u)return;const im=new Image();im.onload=()=>{const h=$("jHero");h.style.backgroundImage="url('"+u+"')";$("jHeroLeg").textContent="Ta dernière photo du jeu"};im.src=u}catch(e){}}
+
 // v229 : une ligne de l'accueil ouvre sa carte en page (la carte est déplacée dans la fiche, puis remise dans la réserve)
 let pageId=null;
 function ouvrirPage(id){const c=$(id);if(!c)return;if(pageId&&pageId!==id)$("jReserve").append($(pageId));
   pageId=id;$("jPage").append(c);c.hidden=false;if(c.tagName==="DETAILS")c.open=true;$("jPage").scrollTop=0;montrerSheet("jSheet","jVoile")}
 function fermerPage(){if(!pageId)return;const c=$(pageId);pageId=null;cacherSheet("jSheet","jVoile");setTimeout(()=>{if(!pageId&&c)$("jReserve").append(c)},380)}
-function versCarte(id){ouvrirPage(id)}
+function versCarte(id){const c=$(id);if(c&&c.parentNode&&c.parentNode.id!=="jReserve"&&c.parentNode.id!=="jPage"){show("jour");setTimeout(()=>c.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"}),60);return}ouvrirPage(id)}
 $("jFermer").onclick=fermerPage;$("jVoile").onclick=fermerPage;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pageId)fermerPage()});
 glisserPourFermer($("jSheet"),fermerPage,".j-page");
@@ -3403,11 +3426,13 @@ function renderJour(){if(!jourPret||!$("jFaire"))return;
     if(vie.contrats>=0&&vie.contrats<3)it(I_ROULEAU,"","Contrats du jour",(vie.contrats|0)+" sur 3 faits",()=>versCarte("vieCard"));
     const f=vie.fete||{};if((f.n|0)<(f.t||8))it(I_COFFRE,"",VFETE[f.f]||"Trésors de la fête",(f.n|0)+" sur "+(f.t||8)+" trouvés aujourd'hui",()=>versCarte("vieCard"))}
   // v229 : l'accueil ne montre plus qu'une ligne ; la liste complète est dans l'onglet Quêtes
-  {const urg=L.length,bq=$("qBadge"),pr=L[0];
-    if(bq){bq.hidden=!urg;bq.textContent=urg}
-    const ri=$("jResIc"),rn=$("jResN");if(ri){ri.innerHTML=pr?pr.ic:I_OK;ri.className="li-ic "+(pr?pr.cl:"ok");
-      $("jResT").textContent=pr?pr.t:"Rien ne presse";$("jResD").textContent=pr?(urg>1?"et "+(urg-1)+" autre"+(urg>2?"s":"")+" chose"+(urg>2?"s":"")+" — tes quêtes":pr.d):"Ton journal de quêtes";rn.hidden=urg<2;rn.textContent=urg}}
-  renderQuetes();
+  {const urg=L.length,bq=$("qBadge");if(bq){bq.hidden=!urg;bq.textContent=urg}
+    const acc=$("jFaireAcc");if(acc){acc.innerHTML="";const A=urg?L.slice(0,3):[{ic:I_OK,cl:"ok",t:"Rien ne presse",d:"La Tour ne bouge pas, elle t'attend.",fn:null}];
+      for(const x of A){const e=document.createElement(x.fn?"button":"div");if(x.fn){e.type="button";e.onclick=x.fn}e.className="li"+(x.fn?"":" calme");
+        e.innerHTML='<span class="li-ic '+x.cl+'">'+x.ic+'</span><span class="li-t"><b></b><small></small></span>'+(x.n?'<span class="li-n">'+x.n+'</span>':(x.fn?'<span class="chev" aria-hidden="true">›</span>':''));
+        e.querySelector("b").textContent=x.t;e.querySelector("small").textContent=x.d;acc.append(e)}
+      $("jTout").textContent=urg>3?"Tout voir ("+urg+") ›":"Tes quêtes ›"}}
+  heroPhoto();renderQuetes();
   const box=$("jFaire");box.innerHTML="";
   if(!L.length)L.push({ic:I_OK,cl:"ok",t:"Rien ne presse",d:"La Tour ne bouge pas, elle t'attend.",fn:null});
   for(const x of L){const e=document.createElement(x.fn?"button":"div");if(x.fn){e.type="button";e.onclick=x.fn}e.className="li"+(x.fn?"":" calme");
@@ -3415,7 +3440,6 @@ function renderJour(){if(!jourPret||!$("jFaire"))return;
     e.querySelector("b").textContent=x.t;e.querySelector("small").textContent=x.d;box.append(e)}
   // v229 : « Le royaume » — chaque ligne ouvre sa page (le crieur, la fête, ta vie à Aether, les premiers pas)
   const R=$("jRoyaume");if(!R)return;R.innerHTML="";const ro=[];
-  ro.push({ic:I_LAMP,t:"Le crieur",d:"Marché "+(m.on?"ouvert":m.txt.replace(/ —.*$/,""))+" · Sanglier-Roi "+bossProchain().replace(/ — .*$/,"").replace(/^EN CE MOMENT/,"en ce moment"),id:"rdvCard"});
   ro.push({ic:I_COFFRE,t:$("feteNom").textContent||"La fête",d:$("feteFin").textContent||"Trésors, boss et jetons de fête",id:"feteCard"});
   if(sess)ro.push({ic:I_CAISSE,t:"Ma vie à Aether",d:vie&&Array.isArray(vie.rep)?"Quartiers, contrats, panier":"S'écrit à ta prochaine partie",id:"vieCard"});
   ro.push({ic:I_ROULEAU,t:"Premiers pas",d:"Installer l'appli, entrer dans le jeu",id:"jStart"});
