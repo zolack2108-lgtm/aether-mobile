@@ -311,6 +311,19 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .p-dm:first-child{border-top:0}.p-dm b{font-size:15px}.p-dm small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
 .p-dm .s-row{display:flex;gap:8px}.p-dm .btn{min-height:40px;padding:0 14px}
 .p-form{display:flex;flex-direction:column;gap:12px;margin:6px 0 4px}
+.ad-sheet{max-height:92vh;overflow:auto}
+.ad-cherche{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0 10px}
+.ad-vide{padding:18px 4px;text-align:center;color:var(--muted);font-size:14.5px}
+.ad-res .friend{box-shadow:inset 0 0 0 1px var(--edge);background:var(--surface-2);border-radius:var(--r-m);padding:8px 10px;margin-bottom:8px}
+.ad-res .friend.choisi{box-shadow:inset 0 0 0 2px var(--accent)}
+.ad-id{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ad-seg{grid-template-columns:repeat(3,1fr);margin:8px 0 10px;border-radius:var(--r-m)}.ad-seg button{font-size:13.5px;min-height:38px;border-radius:calc(var(--r-m) - 3px)}
+.ad-choix{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-bottom:12px}
+.ad-choix button{min-height:64px;border:0;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge);color:var(--text);font-size:12.5px;line-height:1.25;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:transform .1s ease}
+.ad-choix button:active{transform:scale(.97)}.ad-choix button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+.ad-choix button .e{font-size:20px;line-height:1}.ad-choix button small{color:var(--muted);font-size:11px}
+.ad-choix .ad-n{grid-column:1/-1}.ad-choix svg{width:22px;height:22px}
+.ad-go{width:100%;min-height:48px}
 .p-etapes{margin:4px 0 0;padding-left:20px;color:var(--text);font-size:14.5px;line-height:1.5}
 .passe-tete{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;font-size:12px;color:var(--muted);padding:0 4px}
 .passe-grille{display:flex;flex-direction:column;gap:8px}
@@ -1003,6 +1016,20 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
   <p class="note" id="pSDesc"></p>
   <div class="p-eff" id="pSEff" hidden></div>
   <div class="sheet-btns" id="pSBtns"></div>
+</div>
+<div class="sheet-v dim" id="adVoile" hidden></div>
+<div class="sheet ad-sheet" id="adSheet" role="dialog" aria-modal="true" aria-labelledby="adTitre" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="s-h"><h2 id="adTitre">Administration</h2></div>
+  <p class="sub">Visible de ton compte seulement. Donne n'importe quoi de l'appli à un joueur.</p>
+  <form class="ad-cherche" id="adForm" autocomplete="off"><input id="adPseudo" type="text" maxlength="40" placeholder="Pseudo exact du joueur" aria-label="Pseudo du joueur" autocapitalize="off" spellcheck="false"><button type="submit" class="btn primary">Chercher</button></form>
+  <div id="adRes" aria-live="polite"></div>
+  <div id="adDon" hidden>
+    <div class="seg ad-seg" role="tablist" aria-label="Type de cadeau" id="adSeg"></div>
+    <div class="ad-choix" id="adChoix"></div>
+    <button type="button" class="btn primary ad-go" id="adGo">Donner</button>
+  </div>
+  <div class="s-row"><button type="button" class="btn" id="adFermer">Fermer</button></div>
 </div>
 <div class="sheet-v" id="jVoile" hidden></div>
 <div class="sheet j-sheet" id="jSheet" role="dialog" aria-modal="true" aria-label="Détails" hidden>
@@ -2975,7 +3002,7 @@ async function pushResync(){if(!pushOK()||!sess||Notification.permission!=="gran
   const b=btn("Se déconnecter",false,async()=>{if(!sess)return;if(call)hangup();recCancel();vStop();b.disabled=true;try{await pushForget(false)}catch(e){}
     sess=null;store("am_sb","");links=[];msgs=[];lastId=0;reacts={};profils={};everyone=[];online.clear();achats=[];achatsOk=false;vie=null;renderMarche();renderJour();
     b.disabled=false;$("dm").hidden=true;dmWith=null;renderFriends();renderChat();$("chat").innerHTML='<div class="empty">Connecte-toi pour lire la discussion générale.</div>';pushUI("horsligne");showLogin()});
-  b.id="logout";d.append(b);card.append(d)}
+  b.id="logout";const ad=btn("Administration",false,ouvrirAdmin);ad.id="adBtn";ad.hidden=true;d.append(ad,b);card.append(d)}
 
 // ===== liens d'une notification : #dm=<id>, #amis, #appel=<id> =====
 let pendingRoute=null,polledOnce=false;
@@ -3566,7 +3593,7 @@ async function chargerPasse(){if(!sess)return;
   passeOk=e.ok;passe=e.ok&&e.data&&typeof e.data==="object"?e.data:null;if(rc.ok&&Array.isArray(rc.data))recomp=rc.data;
   if(rg.ok&&Array.isArray(rg.data)){reglages={};rg.data.forEach(x=>reglages[x.cle]=x.valeur)}
   if(passe&&passe.admin){const d=await sb("POST","/rest/v1/rpc/passe_demandes",{});demandes=d.ok&&Array.isArray(d.data)?d.data:[]}
-  renderCoffre();if(segActuel==="passe")renderPasse()}
+  renderCoffre();majAdminBtn();if(segActuel==="passe")renderPasse()}
 function recompAttente(){const m=+(vie&&vie.recomp)||0;return recomp.filter(x=>x.id>m).reduce((s,x)=>s+(x.lumes|0),0)}
 // ----- coffre du jour
 function renderCoffre(){const c=$("jCoffre");if(!c)return;c.hidden=!sess||!passe;if(c.hidden)return;
@@ -3589,7 +3616,7 @@ function renderPasse(){const g=$("pGrille");if(!g)return;const xp=passe?passe.xp
   const pa=$("pAcheter");pa.textContent=prem?"Actif":dm==="attente"?"En vérification":prix;pa.disabled=prem;
   const pd=$("pDemande");pd.hidden=prem||!dm||dm==="valide";
   pd.textContent=dm==="attente"?"Ta participation est en cours de vérification. La piste royale s'ouvre dès qu'elle est validée.":dm==="refuse"?"Ta dernière demande n'a pas été validée (participation introuvable sur la cagnotte). Tu peux en refaire une.":"";
-  renderAdmin();
+  renderAdmin();majAdminBtn();
   g.innerHTML="";
   for(let i=1;i<=20;i++){const ligne=document.createElement("div");ligne.className="p-ligne"+(i<=pal?" atteint":"");
     const n=document.createElement("div");n.className="p-num";n.textContent=i;ligne.append(n);
@@ -3610,6 +3637,49 @@ function renderAdmin(){const a=$("pAdmin");a.hidden=!(passe&&passe.admin);if(a.h
         const x=await sb("POST","/rest/v1/rpc/passe_traiter",{p_id:d.id,p_ok:ok});toast(x.ok?(ok?"Passe royal ouvert pour "+(d.pseudo||"le joueur"):"Demande refusée"):((x.data&&x.data.message)||"Impossible pour le moment"));chargerPasse()};
       r.append(btn("Refuser",false,()=>go(false)),btn("Valider",true,()=>go(true)));row.append(r)}
     L.append(row)})}
+// ----- v229 (Louis : « une interface seulement à moi pour donner ce que je veux au pseudo que je veux ») — ADMINISTRATION
+// Réservée aux comptes de la table admins (vérifié par le serveur à chaque appel) ; recherche au pseudo EXACT ; profil affiché.
+let adJoueur=null,adKind="lumes",adObj=null;
+function majAdminBtn(){const b=$("adBtn");if(b)b.hidden=!(passe&&passe.admin)}
+function ouvrirAdmin(){if(!(passe&&passe.admin))return;adJoueur=null;$("adRes").innerHTML="";$("adDon").hidden=true;$("adPseudo").value="";montrerSheet("adSheet","adVoile");setTimeout(()=>$("adPseudo").focus(),250)}
+function fermerAdmin(){cacherSheet("adSheet","adVoile")}
+$("adFermer").onclick=fermerAdmin;$("adVoile").onclick=fermerAdmin;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("adSheet").hidden)fermerAdmin()});
+$("adForm").onsubmit=async e=>{e.preventDefault();const q=$("adPseudo").value.trim(),R=$("adRes");adJoueur=null;$("adDon").hidden=true;
+  if(!q){R.innerHTML="";return}R.innerHTML='<div class="ad-vide">Recherche…</div>';
+  const r=await sb("POST","/rest/v1/rpc/admin_chercher",{p_pseudo:q});
+  if(!r.ok){R.innerHTML='<div class="ad-vide"></div>';R.firstChild.textContent=(r.data&&r.data.message)||"Recherche impossible pour le moment";return}
+  const L=Array.isArray(r.data)?r.data:[];R.innerHTML="";R.className="ad-res";
+  if(!L.length){R.innerHTML='<div class="ad-vide">Aucun résultat</div>';return}
+  if(L.length>1){const t=document.createElement("div");t.className="ad-vide";t.style.padding="0 0 8px";t.textContent=L.length+" joueurs portent ce pseudo : vérifie le niveau et la dernière connexion.";R.append(t)}
+  L.forEach(p=>{profils[p.id]=Object.assign(profils[p.id]||{},p);const i=info(p.id);
+    const vu=p.vu_le?"vu le "+new Date(p.vu_le).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):"jamais connecté";
+    const ch=btn("Choisir",true,()=>{adJoueur=p;R.querySelectorAll(".friend").forEach(f=>f.classList.toggle("choisi",f===ligne));ch.textContent="Choisi";$("adDon").hidden=false;renderAdDon()});
+    const ligne=row(i,[ch],vu);const id=document.createElement("div");id.className="ad-id";id.textContent="compte "+p.id.slice(0,8);ligne.querySelector(".meta").after(id);R.append(ligne)});
+  if(L.length===1)R.querySelector(".friend .btn.primary").click()};
+const AD_KINDS=[["lumes","Lumes"],["theme","Thèmes"],["fond","Fonds"],["emo","Émojis"],["parure","Parures"],["passe","Passe"]];
+function adItems(k){if(k==="theme")return THEMES.filter(t=>t.obj).map(t=>({obj:t.obj,nom:t.nom,ic:'<span class="mock-mini" data-theme="'+t.id+'" style="display:block;width:26px;height:26px;border-radius:8px;background:var(--accent-grad)"></span>'}));
+  if(k==="fond")return FONDS.filter(f=>f.obj).map(f=>({obj:f.obj,nom:f.nom,ic:'<span class="av fd-'+f.id+'" style="width:26px;height:26px;border-radius:8px;display:block"></span>'}));
+  if(k==="emo")return EMOS.filter(x=>x.obj).map(x=>({obj:x.obj,nom:x.nom,ic:'<span class="e">'+x.e[0]+'</span>'}));
+  if(k==="parure")return Object.keys(PARURE).map(id=>({obj:"parure:"+id,nom:PARURE[id][0],sous:RANG[PARURE[id][2]],ic:'<span style="color:'+RANGC[PARURE[id][2]]+'">'+svgP(PARURE[id][1])+'</span>'}));
+  if(k==="passe")return[{obj:"passe_royal",nom:"Ouvrir le passe royal",ic:'<span class="e">👑</span>'},{obj:"passe_xp",nom:"XP de passe",ic:'<span class="e">⭐</span>'}];
+  return[]}
+function renderAdDon(){const S=$("adSeg");if(!S.childElementCount){AD_KINDS.forEach(([k,l])=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.dataset.k=k;b.textContent=l;b.onclick=()=>{adKind=k;adObj=null;renderAdDon()};S.append(b)})}
+  S.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.k===adKind)));
+  const C=$("adChoix");C.innerHTML="";
+  if(adKind!=="lumes")adItems(adKind).forEach(it=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",String(adObj===it.obj));
+    b.innerHTML=it.ic+"<span></span>"+(it.sous?"<small></small>":"");b.querySelector("span:last-of-type").textContent=it.nom;if(it.sous)b.querySelector("small").textContent=it.sous;
+    b.onclick=()=>{adObj=it.obj;renderAdDon()};C.append(b)});
+  if(adKind==="lumes"||adObj==="passe_xp"){const f=document.createElement("label");f.className="field ad-n";f.innerHTML='<span>'+(adKind==="lumes"?"Combien de Lumes":"Combien d\'XP de passe")+'</span><input id="adN" type="number" inputmode="numeric" min="1" step="1">';
+    f.querySelector("input").placeholder=adKind==="lumes"?"ex. 500":"ex. 100 (= 1 palier)";C.append(f)}
+  const g=$("adGo");g.disabled=adKind!=="lumes"&&!adObj;g.textContent=adJoueur?"Donner à "+adJoueur.pseudo:"Donner"}
+$("adGo").onclick=async()=>{if(!adJoueur)return;const quoi=adKind==="lumes"?"lumes":adObj;if(!quoi)return;
+  let n=0;if(quoi==="lumes"||quoi==="passe_xp"){n=parseInt(($("adN")||{}).value,10)|0;if(n<1){toast("Indique un nombre");$("adN").focus();return}}
+  const it=adItems(adKind).find(x=>x.obj===quoi),nom=quoi==="lumes"?fmtL(n)+" Lumes":quoi==="passe_xp"?n+" XP de passe":it?it.nom:quoi;
+  if(!confirm("Donner « "+nom+" » à "+adJoueur.pseudo+" (compte "+adJoueur.id.slice(0,8)+") ?"))return;
+  const g=$("adGo");g.disabled=true;const r=await sb("POST","/rest/v1/rpc/admin_donner",{p_joueur:adJoueur.id,p_quoi:quoi,p_n:n});g.disabled=false;
+  if(r.ok){try{if(navigator.vibrate)navigator.vibrate(22)}catch(e){}toast(nom+" donné à "+adJoueur.pseudo);if(adJoueur.id===sess.id)chargerPasse()}
+  else toast((r.data&&r.data.message)||"Impossible pour le moment")};
 let recOuverte=null;
 function ouvrirRec(i,piste){recOuverte={i,piste};remplirRec();montrerSheet("pSheet","pVoile")}
 function fermerRec(){recOuverte=null;cacherSheet("pSheet","pVoile");setTimeout(()=>{const f=document.querySelector("#pSheet .p-form");if(f&&!recOuverte)f.remove()},350)}
