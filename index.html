@@ -305,6 +305,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   background:linear-gradient(135deg,#ffe7a8,#e8b54a 55%,#c98a22);box-shadow:0 6px 20px rgba(232,181,74,.25)}
 .passe-royal b{display:block;font-size:17px}.passe-royal small{font-size:13px;line-height:1.35;color:#4a3210}
 .passe-royal .btn{background:#2a1a04;color:#ffe7a8;border:0}
+.p-admin{margin:12px 0;padding:14px 16px;border-radius:var(--r-l);background:var(--surface-2);display:flex;flex-direction:column;gap:4px}
+.p-admin>small{color:var(--muted);font-size:13px}
+.p-dm{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.p-dm:first-child{border-top:0}.p-dm b{font-size:15px}.p-dm small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
+.p-dm .s-row{display:flex;gap:8px}.p-dm .btn{min-height:40px;padding:0 14px}
+.p-form{display:flex;flex-direction:column;gap:12px;margin:6px 0 4px}
+.p-etapes{margin:4px 0 0;padding-left:20px;color:var(--text);font-size:14.5px;line-height:1.5}
 .passe-tete{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;font-size:12px;color:var(--muted);padding:0 4px}
 .passe-grille{display:flex;flex-direction:column;gap:8px}
 .p-ligne{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:stretch}
@@ -840,9 +847,11 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       <div class="q-bar grand"><i><span id="pBar"></span></i><small id="pXp">0 / 100 XP</small></div>
       <p class="note" id="pAide">L'expérience du passe se gagne avec le coffre du jour (et bientôt avec tes missions en jeu).</p>
       <div class="passe-royal">
-        <div><b>Passe royal</b><small>La piste dorée : fonds et thème exclusifs, émojis royaux, parures rares et légendaires, 5 500 Lumes.</small></div>
+        <div><b>Passe royal</b><small>La piste dorée : 2 fonds, un thème et 2 packs d'émojis introuvables au marché, des parures rares et légendaires, 5 500 Lumes.</small></div>
         <button type="button" class="btn primary" id="pAcheter">9,99 €</button>
       </div>
+      <p class="note" id="pDemande" hidden></p>
+      <div class="p-admin" id="pAdmin" hidden><b>Demandes du passe royal</b><small>Vérifie la participation sur la cagnotte avant de valider.</small><div id="pAdminL"></div></div>
       <div class="passe-tete"><span>Palier</span><span>Gratuit</span><span>Royal</span></div>
       <div class="passe-grille" id="pGrille"></div>
     </div>
@@ -3307,7 +3316,8 @@ var FONDS=[
   {id:"fleurs",obj:"fond_fleurs",nom:"Jardin fleuri",prix:2000,desc:"Feuillage tendre, fleurs à cinq pétales et lumière de printemps.",c:1},
   {id:"couronne",obj:"fond_couronne",nom:"Salle du trône",prix:2500,desc:"Velours pourpre, damas doré et cercle d'or autour de ta photo.",c:1},
   {id:"dragon",obj:"fond_dragon",nom:"Antre du dragon",prix:3000,desc:"Le plus rare : des écailles d'émeraude veinées d'or, éclairées par la braise.",c:1},
-  {id:"aurore",obj:"fond_aurore",nom:"Aurore royale",prix:0,passe:true,desc:"Exclusif au passe royal : des voiles de lumière violette et dorée qui ondulent derrière toi.",c:1}];
+  {id:"aurore",obj:"fond_aurore",nom:"Aurore royale",prix:0,passe:true,desc:"Exclusif au passe royal : des voiles de lumière violette et dorée qui ondulent derrière toi.",c:1},
+  {id:"eclipse",obj:"fond_eclipse",nom:"Éclipse d'argent",prix:0,passe:true,desc:"Exclusif au passe royal : une lune noire cerclée d'argent, et sa couronne de lumière, derrière toi.",c:1}];
 var EMOS=[
   {id:"base",obj:null,nom:"De base",prix:0,e:["👋","👍","❤️","😂"],desc:"Pour tout le monde, dès la première partie."},
   {id:"joie",obj:"emo_joie",nom:"Bonne humeur",prix:500,e:["😄","😎","🥳","😉"],desc:"Pour saluer, frimer, fêter une victoire."},
@@ -3316,7 +3326,8 @@ var EMOS=[
   {id:"nature",obj:"emo_nature",nom:"Nature",prix:2000,e:["🌸","🍀","🌙","☀️"],desc:"Pour les promenades, la chance, la nuit et le grand soleil."},
   {id:"emotions",obj:"emo_emotions",nom:"Émotions fortes",prix:2500,e:["😭","😡","😱","🤔"],desc:"Pour pleurer, enrager, avoir peur ou réfléchir."},
   {id:"legende",obj:"emo_legende",nom:"Légendes",prix:3000,e:["🐉","👑","💎","🔥"],desc:"Le plus rare : dragon, couronne, trésor et feu."},
-  {id:"passe",obj:"emo_passe",nom:"Royal",prix:0,passe:true,e:["🏆","🗡️","🌟","🦅"],desc:"Exclusif au passe royal : trophée, lame, étoile et aigle."}];
+  {id:"passe",obj:"emo_passe",nom:"Royal",prix:0,passe:true,e:["🏆","🗡️","🌟","🦅"],desc:"Exclusif au passe royal : trophée, lame, étoile et aigle."},
+  {id:"cour",obj:"emo_cour",nom:"Cour royale",prix:0,passe:true,e:["🦁","🏰","⚜️","🔱"],desc:"Exclusif au passe royal : lion, château, fleur de lys et trident."}];
 var TCOL={aurore:"#120a1c",nuit:"#070c1a",prairie:"#08130e",lac:"#061316",forge:"#120a07",crypte:"#0d0b14",ciel:"#eef3fa",cristal:"#05060c"};
 var dons=[],donsOk=false,monProfil={bio:"",theme:null,banniere:null,lu:false};   // v219 : mes envois de Lumes, ma fiche
 var achats=[],achatsOk=false,themeActuel=(function(){const t=load("am_theme");return t&&TCOL[t]?t:"nuit"})(),sheetArt=null,sheetEtape=0,jourPret=false,routeTab=null,
@@ -3399,6 +3410,12 @@ function appliquerTheme(id,garder){const r=document.documentElement;if(!TCOL[id]
     const voiles=[["#b66cff",.55,30],["#ff9fd0",.45,44],["#ffd27a",.5,58]];
     s+="<g filter='url(#fl)'>";for(const[c,o,y]of voiles){let p="M-5 "+y;for(let i=0;i<=6;i++){const x=-5+i*18;p+=" Q"+f2(x+9)+" "+f2(y-12+r()*24)+" "+f2(x+18)+" "+f2(y+(r()-.5)*8)}p+=" L105 "+(y+18)+" L-5 "+(y+18)+"Z";s+="<path d='"+p+"' fill='"+c+"' opacity='"+o+"'/>"}s+="</g>";
     for(let i=0;i<40;i++){s+="<circle cx='"+f2(r()*100)+"' cy='"+f2(r()*45)+"' r='"+f2(.2+r()*.5)+"' fill='#fff' opacity='"+f2(.3+r()*.6)+"'/>"}
+    return s+GRAINR};
+  D.eclipse=function(){const r=R(57);let s="<defs><radialGradient id='g' cx='.5' cy='.5' r='.75'><stop offset='0' stop-color='#1b2233'/><stop offset='1' stop-color='#05070d'/></radialGradient><radialGradient id='c' cx='.5' cy='.5' r='.5'><stop offset='.62' stop-color='#e8eefc' stop-opacity='.95'/><stop offset='.7' stop-color='#a9b8d8' stop-opacity='.45'/><stop offset='1' stop-color='#6d7fa8' stop-opacity='0'/></radialGradient><filter id='fl'><feGaussianBlur stdDeviation='1.2'/></filter>"+GRAIN(.05)+"</defs><rect width='100' height='100' fill='url(#g)'/>";
+    for(let i=0;i<55;i++){s+="<circle cx='"+f2(r()*100)+"' cy='"+f2(r()*100)+"' r='"+f2(.15+r()*.45)+"' fill='#dfe6f5' opacity='"+f2(.2+r()*.6)+"'/>"}
+    s+="<circle cx='50' cy='50' r='44' fill='url(#c)'/>";
+    for(let i=0;i<16;i++){const a=i/16*Math.PI*2+r()*.2,l=34+r()*12;s+="<line x1='"+f2(50+Math.cos(a)*29)+"' y1='"+f2(50+Math.sin(a)*29)+"' x2='"+f2(50+Math.cos(a)*l)+"' y2='"+f2(50+Math.sin(a)*l)+"' stroke='#f2f5ff' stroke-width='.5' opacity='.35' filter='url(#fl)'/>"}
+    s+="<circle cx='50' cy='50' r='27.5' fill='#05070d'/><circle cx='50' cy='50' r='27.5' fill='none' stroke='#eef2ff' stroke-width='.8' opacity='.9'/>";
     return s+GRAINR};
   let css="";
   for(const f of FONDS){if(!f.c||!D[f.id])continue;
@@ -3529,8 +3546,8 @@ const svgP=pl=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const PALIERS=[null,
   [{l:100},{o:"fond_aurore"}],[{o:"emo_joie"},{l:400}],[{l:150},{o:"parure:bague_saphir"}],[{o:"parure:bottes_marche"},{o:"emo_passe"}],[{l:200},{l:600}],
   [{o:"fond_etoiles"},{o:"parure:ceinture_argent"}],[{l:250},{o:"theme_aurore"}],[{o:"parure:gants_cuir"},{l:800}],[{l:300},{o:"parure:collier_lune"}],[{o:"emo_nature"},{o:"parure:bottes_vent"}],
-  [{l:350},{l:1000}],[{o:"parure:jambes_cuir"},{o:"fond_dragon"}],[{l:400},{o:"parure:gants_runes"}],[{o:"emo_taverne"},{l:1200}],[{l:450},{o:"parure:jambes_obsi"}],
-  [{o:"parure:collier_cuivre"},{o:"emo_legende"}],[{l:500},{l:1500}],[{o:"fond_fleurs"},{o:"parure:casque_obsi"}],[{l:600},{o:"parure:ceinture_ecailles"}],[{o:"parure:casque_argent"},{o:"parure:collier_aube"}]];
+  [{l:350},{l:1000}],[{o:"parure:jambes_cuir"},{o:"fond_eclipse"}],[{l:400},{o:"parure:gants_runes"}],[{o:"emo_taverne"},{l:1200}],[{l:450},{o:"parure:jambes_obsi"}],
+  [{o:"parure:collier_cuivre"},{o:"emo_cour"}],[{l:500},{l:1500}],[{o:"fond_fleurs"},{o:"parure:casque_obsi"}],[{l:600},{o:"parure:ceinture_ecailles"}],[{o:"parure:casque_argent"},{o:"parure:collier_aube"}]];
 const SAISON_FIN=new Date("2027-02-01T00:00:00+01:00");
 // ce qu'est une récompense : nom, sous-titre, aperçu (petit et grand), description, effet en jeu
 function infoRec(x){
@@ -3543,9 +3560,12 @@ function infoRec(x){
   return{nom:a.nom,sous:k==="theme"?"Thème de l'appli":k==="fond"?"Fond de photo":"Pack d'émojis",art:Object.assign({kind:k},a),
     ic:k==="emo"?a.e[0]:k==="fond"?'<span class="av fd-'+a.id+'" style="width:38px;height:38px;border-radius:10px;display:block"></span>':'<span class="mock-mini" data-theme="'+a.id+'" style="display:block;width:38px;height:38px;background:var(--accent-grad);box-shadow:inset 0 0 0 7px var(--bg)"></span>',
     desc:a.desc+(k==="emo"?" Dans le jeu : Menu → Amis → Émojis.":"")}}
+let reglages={},demandes=[];
 async function chargerPasse(){if(!sess)return;
-  const [e,rc]=await Promise.all([sb("POST","/rest/v1/rpc/passe_etat",{}),sb("GET","/rest/v1/recompenses?select=id,source,objet,lumes,cree_le&order=id.asc")]);
+  const [e,rc,rg]=await Promise.all([sb("POST","/rest/v1/rpc/passe_etat",{}),sb("GET","/rest/v1/recompenses?select=id,source,objet,lumes,cree_le&order=id.asc"),sb("GET","/rest/v1/reglages?select=cle,valeur")]);
   passeOk=e.ok;passe=e.ok&&e.data&&typeof e.data==="object"?e.data:null;if(rc.ok&&Array.isArray(rc.data))recomp=rc.data;
+  if(rg.ok&&Array.isArray(rg.data)){reglages={};rg.data.forEach(x=>reglages[x.cle]=x.valeur)}
+  if(passe&&passe.admin){const d=await sb("POST","/rest/v1/rpc/passe_demandes",{});demandes=d.ok&&Array.isArray(d.data)?d.data:[]}
   renderCoffre();if(segActuel==="passe")renderPasse()}
 function recompAttente(){const m=+(vie&&vie.recomp)||0;return recomp.filter(x=>x.id>m).reduce((s,x)=>s+(x.lumes|0),0)}
 // ----- coffre du jour
@@ -3565,7 +3585,11 @@ function renderPasse(){const g=$("pGrille");if(!g)return;const xp=passe?passe.xp
   const jours=Math.max(0,Math.ceil((SAISON_FIN-Date.now())/864e5));$("pSaison").textContent="Saison 1 · encore "+jours+" jour"+(jours>1?"s":"");
   $("pPal").textContent=pal;$("pBar").style.width=(pal>=20?100:(xp%100))+"%";$("pXp").textContent=pal>=20?"Passe terminé !":(xp%100)+" / 100 XP";
   $("pAide").textContent=!sess?"Connecte-toi pour avancer dans le passe.":passeOk===false?"Le passe ouvre très bientôt.":"Gagne de l'expérience avec le coffre du jour (80 XP, plus avec la série) — et bientôt avec tes missions en jeu."+(recompAttente()?" "+fmtL(recompAttente())+" Lumes t'attendent à ta prochaine partie.":"");
-  const pa=$("pAcheter");pa.textContent=prem?"Actif":"9,99 €";pa.disabled=prem;
+  const prix=reglages.passe_prix||"9,99 €",dm=passe&&passe.demande;
+  const pa=$("pAcheter");pa.textContent=prem?"Actif":dm==="attente"?"En vérification":prix;pa.disabled=prem;
+  const pd=$("pDemande");pd.hidden=prem||!dm||dm==="valide";
+  pd.textContent=dm==="attente"?"Ta participation est en cours de vérification. La piste royale s'ouvre dès qu'elle est validée.":dm==="refuse"?"Ta dernière demande n'a pas été validée (participation introuvable sur la cagnotte). Tu peux en refaire une.":"";
+  renderAdmin();
   g.innerHTML="";
   for(let i=1;i<=20;i++){const ligne=document.createElement("div");ligne.className="p-ligne"+(i<=pal?" atteint":"");
     const n=document.createElement("div");n.className="p-num";n.textContent=i;ligne.append(n);
@@ -3575,10 +3599,21 @@ function renderPasse(){const g=$("pGrille");if(!g)return;const xp=passe?passe.xp
       b.innerHTML='<span class="pv">'+inf.ic+'</span><span><b></b><small></small></span>'+(piste==="r"&&!prem?'<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'');b.querySelector("b").textContent=inf.nom;b.querySelector("small").textContent=pris?"Reçu":ok?"À prendre":inf.sous;
       b.onclick=()=>ouvrirRec(i,piste);ligne.append(b)});
     g.append(ligne)}}
+function renderAdmin(){const a=$("pAdmin");a.hidden=!(passe&&passe.admin);if(a.hidden)return;const L=$("pAdminL");L.innerHTML="";
+  if(!demandes.length){L.innerHTML='<small>Aucune demande pour le moment.</small>';return}
+  demandes.forEach(d=>{const row=document.createElement("div");row.className="p-dm";
+    const t=document.createElement("div");t.innerHTML="<b></b><small></small>";t.querySelector("b").textContent=(d.pseudo||"Joueur")+" · « "+d.nom+" »";
+    t.querySelector("small").textContent=new Date(d.cree_le).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+(d.note?" · "+d.note:"")+(d.statut==="valide"?" · validée":d.statut==="refuse"?" · refusée":"");
+    row.append(t);
+    if(d.statut==="attente"){const r=document.createElement("div");r.className="s-row";
+      const go=async ok=>{if(!ok&&!confirm("Refuser la demande de "+(d.pseudo||"ce joueur")+" ?"))return;r.querySelectorAll("button").forEach(b=>b.disabled=true);
+        const x=await sb("POST","/rest/v1/rpc/passe_traiter",{p_id:d.id,p_ok:ok});toast(x.ok?(ok?"Passe royal ouvert pour "+(d.pseudo||"le joueur"):"Demande refusée"):((x.data&&x.data.message)||"Impossible pour le moment"));chargerPasse()};
+      r.append(btn("Refuser",false,()=>go(false)),btn("Valider",true,()=>go(true)));row.append(r)}
+    L.append(row)})}
 let recOuverte=null;
 function ouvrirRec(i,piste){recOuverte={i,piste};remplirRec();montrerSheet("pSheet","pVoile")}
-function fermerRec(){recOuverte=null;cacherSheet("pSheet","pVoile")}
-function remplirRec(){if(!recOuverte)return;const{i,piste}=recOuverte,x=PALIERS[i][piste==="g"?0:1],inf=infoRec(x);
+function fermerRec(){recOuverte=null;cacherSheet("pSheet","pVoile");setTimeout(()=>{const f=document.querySelector("#pSheet .p-form");if(f&&!recOuverte)f.remove()},350)}
+function remplirRec(){if(!recOuverte)return;document.querySelectorAll("#pSheet .p-form").forEach(f=>f.remove());if(recOuverte.achat)return remplirAchat();const{i,piste}=recOuverte,x=PALIERS[i][piste==="g"?0:1],inf=infoRec(x);
   const xp=passe?passe.xp|0:0,pal=palierDe(xp),prem=!!(passe&&passe.premium),liste=(passe&&(piste==="g"?passe.gratuit:passe.royal))||[],pris=liste.includes(i);
   $("pSVis").innerHTML='<div class="pv-big">'+inf.ic+'</div>';$("pSNom").textContent=inf.nom;
   $("pSPl").textContent="Palier "+i+" · piste "+(piste==="g"?"gratuite":"royale")+(inf.sous?" · "+inf.sous:"");$("pSDesc").textContent=inf.desc||"";
@@ -3587,14 +3622,31 @@ function remplirRec(){if(!recOuverte)return;const{i,piste}=recOuverte,x=PALIERS[
   if(pris)box.append(fer,Object.assign(btn("Déjà reçu",false,()=>{}),{disabled:true}));
   else if(!sess)box.append(fer,btn("Se connecter",true,()=>{fermerRec();showLogin()}));
   else if(i>pal)box.append(fer,Object.assign(btn("Palier "+i+" : encore "+(i*100-xp)+" XP",false,()=>{}),{disabled:true}));
-  else if(piste==="r"&&!prem)box.append(fer,Object.assign(btn("Demande le passe royal",false,()=>{}),{disabled:true}));
+  else if(piste==="r"&&!prem)box.append(fer,passe&&passe.demande==="attente"?Object.assign(btn("Passe royal en vérification",false,()=>{}),{disabled:true}):btn("Avoir le passe royal",true,()=>{recOuverte={achat:true};remplirRec()}));
   else box.append(fer,btn("Prendre",true,async()=>{box.querySelectorAll("button").forEach(b=>b.disabled=true);
     const r=await sb("POST","/rest/v1/rpc/passe_reclamer",{p_palier:i,p_piste:piste});
     if(r.ok){try{if(navigator.vibrate)navigator.vibrate(22)}catch(e){}toast(inf.nom+(x.o&&x.o.startsWith("parure:")?" : dans ton sac de parure à ta prochaine partie":x.o?" est à toi":" : à ta prochaine partie"));fermerRec();await chargerPasse();renderMarche()}
     else{toast((r.data&&r.data.message)||"Impossible pour le moment");remplirRec()}}))}
 $("pVoile").onclick=fermerRec;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&recOuverte)fermerRec()});
-$("pAcheter").onclick=()=>toast("Le passe royal sera bientôt en vente (9,99 €). La piste gratuite est déjà ouverte !");
+// v229 (Louis : « ils devront envoyer sur la cagnotte, et une fois vérifié le passe est ouvert ») : participer, puis le dire
+$("pAcheter").onclick=()=>{if(!sess){showLogin();return}recOuverte={achat:true};remplirRec();montrerSheet("pSheet","pVoile")};
+function remplirAchat(){const prix=reglages.passe_prix||"9,99 €",lien=reglages.cagnotte_lien||"",dm=passe&&passe.demande;
+  $("pSVis").innerHTML='<div class="pv-big">👑</div>';$("pSNom").textContent="Passe royal · saison "+(reglages.passe_saison||"1");
+  $("pSPl").textContent=prix+" · par la cagnotte d'Aether";$("pSEff").hidden=false;
+  $("pSEff").innerHTML='<b>Comment ça marche</b><ol class="p-etapes"><li>Participe à la cagnotte d\'Aether : '+vEsc(prix)+'.</li><li>Reviens ici et donne le nom que tu as mis sur la cagnotte.</li><li>Ta participation est vérifiée à la main, puis la piste royale s\'ouvre sur ton compte.</li></ol>';
+  $("pSDesc").textContent="Tout ce qui est sur la piste royale (fonds, thème, émojis) est introuvable au marché.";
+  const box=$("pSBtns");box.innerHTML="";const fer=btn("Fermer",false,fermerRec);
+  if(dm==="attente"){$("pSDesc").textContent="Ta demande est en cours de vérification. Tu n'as rien d'autre à faire.";box.append(fer);return}
+  const f=document.createElement("div");f.className="p-form";
+  f.innerHTML='<label class="field" for="pNom"><span>Ton nom sur la cagnotte</span><input id="pNom" type="text" maxlength="60" autocomplete="off" placeholder="ex. Camille D."></label><label class="field" for="pNote"><span>Un mot <em>facultatif</em></span><input id="pNote" type="text" maxlength="200" autocomplete="off" placeholder="ex. participation du 30/11"></label>';
+  $("pSDesc").after(f);
+  const ouvrir=lien?btn("Ouvrir la cagnotte",false,()=>window.open(lien,"_blank","noopener")):Object.assign(btn("Cagnotte bientôt",false,()=>{}),{disabled:true});
+  const env=btn("J'ai participé",true,async()=>{const n=$("pNom").value.trim();if(n.length<2){toast("Écris le nom que tu as mis sur la cagnotte");$("pNom").focus();return}
+    env.disabled=true;const r=await sb("POST","/rest/v1/rpc/passe_demander",{p_nom:n,p_note:$("pNote").value.trim()});env.disabled=false;
+    if(r.ok){try{if(navigator.vibrate)navigator.vibrate(22)}catch(e){}toast("Demande envoyée : elle sera vérifiée très vite");fermerRec();chargerPasse()}
+    else toast((r.data&&r.data.message)||"Impossible pour le moment")});
+  box.append(ouvrir,env)}
 // ----- l'heure du royaume (heure de Paris, comme le jeu)
 function heureRoyaume(){let h=new Date().getHours();try{const v=parseInt(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:"Europe/Paris"}).format(new Date()),10);if(!isNaN(v))h=v}catch(e){}
   const p=h>=6&&h<9?"aube":h>=9&&h<18?"jour":h>=18&&h<21?"soir":"nuit";document.body.dataset.heure=p;
