@@ -578,6 +578,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       <h2>Maintenant</h2>
       <div class="list" id="jFaire"></div>
     </div>
+    <div class="q-bloc" id="qDef" hidden><h2>Défis de la semaine</h2><p class="note" id="qDefD" style="margin:-4px 0 8px"></p><div class="list" id="qDefL"></div></div>
     <div class="q-bloc" id="qHist" hidden><h2>Histoire</h2><div class="list" id="qHistL"></div></div>
     <div class="q-bloc" id="qEnc" hidden><h2>Missions en cours</h2><div class="list" id="qEncL"></div></div>
     <div class="q-bloc" id="qX" hidden><h2>Habitants, avis et affaires</h2><div class="list" id="qXL"></div></div>
@@ -3658,7 +3659,7 @@ function palierDe(xp){return Math.min(20,Math.floor((xp|0)/XP_PAL))}
 function renderPasse(){const g=$("pGrille");if(!g)return;const xp=passe?passe.xp|0:0,pal=palierDe(xp),prem=!!(passe&&passe.premium);
   const jours=Math.max(0,Math.ceil((SAISON_FIN-Date.now())/864e5));$("pSaison").textContent="Saison 1 · encore "+jours+" jour"+(jours>1?"s":"");
   $("pPal").textContent=pal;$("pBar").style.width=(pal>=20?100:(xp%XP_PAL)/XP_PAL*100)+"%";$("pXp").textContent=pal>=20?"Passe terminé !":fmtL(xp%XP_PAL)+" / "+fmtL(XP_PAL)+" XP";
-  $("pAide").textContent=!sess?"Connecte-toi pour avancer dans le passe.":passeOk===false?"Le passe ouvre très bientôt.":"Gagne de l'expérience en jeu (monstres, missions : jusqu'à 500 XP par jour"+(passe&&passe.jeu?", "+fmtL(passe.jeu)+" aujourd'hui":"")+") et avec le coffre du jour (80 XP et plus)."+(recompAttente()?" "+fmtL(recompAttente())+" Lumes t'attendent à ta prochaine partie.":"");
+  $("pAide").textContent=!sess?"Connecte-toi pour avancer dans le passe.":passeOk===false?"Le passe ouvre très bientôt.":"Le gros de l'expérience vient des défis de la semaine (onglet Quêtes : 300 à 1 000 XP chacun). En plus : les monstres et missions en jeu (jusqu'à 300 XP par jour"+(passe&&passe.jeu?", "+fmtL(passe.jeu)+" aujourd'hui":"")+") et le coffre du jour."+(recompAttente()?" "+fmtL(recompAttente())+" Lumes t'attendent à ta prochaine partie.":"");
   const prix=reglages.passe_prix||"9,99 €",dm=passe&&passe.demande;
   const pa=$("pAcheter");pa.textContent=prem?"Actif":dm==="attente"?"En vérification":prix;pa.disabled=prem;
   const pd=$("pDemande");pd.hidden=prem||!dm||dm==="valide";
@@ -3791,7 +3792,16 @@ function qLigne(box,ic,cl,titre,desc,rec,k,o){const e=document.createElement("di
   e.querySelector("b").textContent=titre;if(desc)e.querySelector(".d").textContent=desc;if(rec)e.querySelector(".rec").textContent=rec;
   if(o){e.querySelector(".q-bar span").style.width=Math.round(Math.min(1,k/o)*100)+"%";e.querySelector(".q-bar small").textContent=o===1?Math.round(k*100)+" %":k+" / "+o}
   box.append(e)}
-function renderQuetes(){const q=vie&&vie.q;const vide=!q||!Array.isArray(q.m);
+// v229 (Louis : « comme sur Fortnite, c'est en finissant une tâche qu'on gagne de l'XP ») : les défis de la semaine, tirés et
+// suivis par le jeu (profils.vie « df ») ; chacun rapporte de l'XP de passe (300, 600 ou 1 000)
+function lundiParis(){const p=parisNow(),d=(p.getUTCDay()+6)%7,l=new Date(Date.UTC(p.getUTCFullYear(),p.getUTCMonth(),p.getUTCDate()-d));return l.toISOString().slice(0,10)}
+function renderDefis(){const B=$("qDef");if(!B)return;const df=vie&&vie.df;B.hidden=!sess;if(!sess)return;const L=$("qDefL");L.innerHTML="";
+  const p=parisNow(),jr=7-((p.getUTCDay()+6)%7);const fin=jr<=1?"Nouveaux défis demain.":"Nouveaux défis dans "+jr+" jours.";
+  if(!df||df.s!==lundiParis()||!Array.isArray(df.l)){$("qDefD").textContent="Les défis de cette semaine apparaîtront ici après ta prochaine partie. "+fin;return}
+  const n=df.l.filter(x=>x.f).length,tot=df.l.reduce((a,x)=>a+(x.f?x.x|0:0),0);
+  $("qDefD").textContent=n+" sur "+df.l.length+" accomplis"+(tot?" · "+fmtL(tot)+" XP de passe gagnés":"")+". "+fin;
+  df.l.forEach(x=>{qLigne(L,x.f?I_OK:I_ETOILE,x.f?"ok":"",x.t,x.f?"Accompli":"",(x.f?"":"+")+fmtL(x.x)+" XP",x.f||x.o<2?0:x.c,x.f||x.o<2?0:x.o)})}
+function renderQuetes(){renderDefis();const q=vie&&vie.q;const vide=!q||!Array.isArray(q.m);
   ["qHist","qEnc","qX","qAf"].forEach(id=>{const e=$(id);if(e)e.hidden=true});
   const mj=$("qMaj");if(!mj)return;
   if(vide){mj.textContent=sess?"Ton journal de quêtes arrivera ici après ta prochaine partie.":"Connecte-toi pour voir ton journal de quêtes.";$("qPied").textContent="";return}
