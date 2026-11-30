@@ -3634,7 +3634,7 @@ $("pAcheter").onclick=()=>{if(!sess){showLogin();return}recOuverte={achat:true};
 function remplirAchat(){const prix=reglages.passe_prix||"9,99 €",lien=reglages.cagnotte_lien||"",dm=passe&&passe.demande;
   $("pSVis").innerHTML='<div class="pv-big">👑</div>';$("pSNom").textContent="Passe royal · saison "+(reglages.passe_saison||"1");
   $("pSPl").textContent=prix+" · par la cagnotte d'Aether";$("pSEff").hidden=false;
-  $("pSEff").innerHTML='<b>Comment ça marche</b><ol class="p-etapes"><li>Participe à la cagnotte d\'Aether : '+vEsc(prix)+'.</li><li>Reviens ici et donne le nom que tu as mis sur la cagnotte.</li><li>Ta participation est vérifiée à la main, puis la piste royale s\'ouvre sur ton compte.</li></ol>';
+  $("pSEff").innerHTML='<b>Comment ça marche</b><ol class="p-etapes"><li>Participe à la cagnotte d\'Aether : '+vEsc(prix)+'. Dans le message, écris ton pseudo du jeu.</li><li>Reviens ici et donne le nom que tu as mis sur la cagnotte.</li><li>Ta participation est vérifiée à la main, puis la piste royale s\'ouvre sur ton compte.</li></ol>';
   $("pSDesc").textContent="Tout ce qui est sur la piste royale (fonds, thème, émojis) est introuvable au marché.";
   const box=$("pSBtns");box.innerHTML="";const fer=btn("Fermer",false,fermerRec);
   if(dm==="attente"){$("pSDesc").textContent="Ta demande est en cours de vérification. Tu n'as rien d'autre à faire.";box.append(fer);return}
