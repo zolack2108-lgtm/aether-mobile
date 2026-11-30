@@ -260,6 +260,23 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .g-pub{margin-top:8px;width:100%}
 /* v229 : accueil épuré — « Le royaume » sans cadre, les détails en page */
 .royaume{padding:4px 2px 0;display:flex;flex-direction:column;gap:8px}
+/* v229 : onglet Quêtes */
+.j-resume{margin:0}
+#jResume{grid-template-columns:40px 1fr auto auto}
+nav.tabs button{font-size:11px}
+nav.tabs button .tic{width:46px}
+.q-bloc{display:flex;flex-direction:column;gap:6px;padding:2px 2px 0}
+.q-bloc h2{font-size:15px;color:var(--muted);font-weight:650;margin:6px 0 0 4px}
+.q-li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;padding:10px 6px}
+.q-li+.q-li{box-shadow:0 -1px 0 0 var(--line)}
+.q-li b{display:block;font-size:15.5px;font-weight:650;line-height:1.3}
+.q-li p{margin:2px 0 0;font-size:13.5px;color:var(--muted);line-height:1.4}
+.q-li .rec{color:var(--accent);font-size:13px;margin-top:4px}
+.q-bar{display:flex;align-items:center;gap:8px;margin-top:6px}
+.q-bar i{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;position:relative}
+.q-bar i>span{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent)}
+.q-bar small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+nav.tabs button{min-width:0}
 .royaume h2{font-size:15px;color:var(--muted);font-weight:650;margin:0 0 0 4px}
 .j-sheet{max-height:86vh}
 .j-page{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1 1 auto;margin:0 -4px;padding:0 4px}
@@ -360,7 +377,7 @@ details.start .in{display:flex;flex-direction:column;gap:14px;margin-top:4px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);
   box-shadow:0 -10px 30px rgba(0,0,0,.18);
   padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:0}
 nav.tabs button{position:relative;background:transparent;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   font-size:11.5px;font-weight:600;letter-spacing:.01em;min-height:52px;padding:4px 2px;border-radius:var(--r-m);cursor:pointer;transition:color .15s ease,transform .1s ease}
 nav.tabs button:active{transform:scale(.94)}
@@ -426,6 +443,23 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     <div class="who" id="who" hidden><span id="whoName"></span><span class="lvb" id="whoLv" hidden></span></div>
     <button type="button" class="lumes" id="hLumes" aria-label="Ta bourse de Lumes : ouvrir le marché"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#lume"/></svg><span id="hLumesN">—</span></button>
   </header>
+
+  <!-- ===================== QUÊTES (v229 : ce qui t'attend dans l'appli + le journal du jeu, publié à chaque partie) ===================== -->
+  <section data-tab="quetes" hidden>
+    <div class="page-h">
+      <h1>Quêtes</h1>
+      <p class="sub" id="qMaj">Ton journal, tel que tu l'as laissé en jeu.</p>
+    </div>
+    <div class="card">
+      <h2>Maintenant</h2>
+      <div class="list" id="jFaire"></div>
+    </div>
+    <div class="q-bloc" id="qHist" hidden><h2>Histoire</h2><div class="list" id="qHistL"></div></div>
+    <div class="q-bloc" id="qEnc" hidden><h2>Missions en cours</h2><div class="list" id="qEncL"></div></div>
+    <div class="q-bloc" id="qX" hidden><h2>Habitants, avis et affaires</h2><div class="list" id="qXL"></div></div>
+    <div class="q-bloc" id="qAf" hidden><h2>Prochaines missions</h2><div class="list" id="qAfL"></div></div>
+    <p class="note" id="qPied"></p>
+  </section>
 
   <!-- ===================== AVATAR ===================== -->
   <section data-tab="avatar" hidden>
@@ -595,10 +629,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       </div>
     </div>
 
-    <div class="card">
-      <h2>Ce qui t'attend</h2>
-      <div class="list" id="jFaire"></div>
-    </div>
+    <div class="list j-resume"><button type="button" class="li" id="jResume" data-aller="quetes"><span class="li-ic" id="jResIc"></span><span class="li-t"><b id="jResT">Ce qui t'attend</b><small id="jResD"></small></span><span class="li-n" id="jResN" hidden></span><span class="chev" aria-hidden="true">›</span></button></div>
     <div class="royaume">
       <h2>Le royaume</h2>
       <div class="list" id="jRoyaume"></div>
@@ -782,6 +813,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 <nav class="tabs" role="tablist" aria-label="Sections de l'appli">
   <div class="in">
     <button role="tab" data-go="jour" aria-selected="true"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.5l5.2 7.2L12 21.5 6.8 9.7z"/><path d="M6.8 9.7h10.4M12 2.5v19"/></svg></span>Aujourd'hui</button>
+    <button role="tab" data-go="quetes" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M7 4h11v13a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2v-2h11"/><path d="M10 8h5M10 11.5h5"/></svg></span>Quêtes<span class="badge-n" id="qBadge" hidden></span></button>
     <button role="tab" data-go="avatar" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 11.5a7 7 0 0 1 14 0v4l-2.6 4H7.6L5 15.5z"/><path d="M8 12.2h8M12 12.2v7.3"/></svg></span>Avatar</button>
     <button role="tab" data-go="amis" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3.5l11 11M19 3.5l-11 11"/><path d="M13.6 17.4l3.8-3.8M10.4 17.4l-3.8-3.8"/><path d="M16.8 16.8l2.7 2.7M7.2 16.8l-2.7 2.7"/></svg></span>Amis<span class="badge-n" id="reqBadge" hidden></span></button>
     <button role="tab" data-go="taverne" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 21V3"/><path d="M6 4h12.5l-3 4.2 3 4.3H6"/></svg></span>Général</button>
@@ -2319,7 +2351,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.g
 function show(t){if(!document.querySelector('section[data-tab="'+t+'"]'))t="jour";const chg=show.cur!==t;show.cur=t;
   document.querySelectorAll("section[data-tab]").forEach(s=>s.hidden=s.dataset.tab!==t);document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-selected",b.dataset.go===t));store("am_tab",t);
   if(chg)window.scrollTo(0,0);
-  if(t==="avatar")setTimeout(()=>window.dispatchEvent(new Event("resize")),30);if(t==="amis")renderFriends();if(t==="jour")renderJour();if(t==="marche"){renderMarche();chargerAchats()}}
+  if(t==="avatar")setTimeout(()=>window.dispatchEvent(new Event("resize")),30);if(t==="amis")renderFriends();if(t==="jour"||t==="quetes")renderJour();if(t==="quetes"&&sess&&!vie&&typeof chargerVie==="function"){vieT=Date.now();chargerVie()}if(t==="marche"){renderMarche();chargerAchats()}}
 
 // ---------- amis, taverne, messages privés (version hébergée : base Supabase partagée avec le jeu) ----------
 // Comptes : pseudo + mot de passe (adresse e-mail interne dérivée du pseudo, identique au jeu : AetherSocial.MailOf).
@@ -2478,7 +2510,7 @@ function icsFete(){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="boss-de-la-fete-aether.ics";document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("Ouvre le fichier pour ajouter le rappel à ton agenda")}
 $("feteIcs").addEventListener("click",icsFete);
-async function chargerVie(){if(!sess)return;const r=await sb("GET","/rest/v1/profils?select=vie,bio,theme,banniere&id=eq."+sess.id);if(r.ok&&Array.isArray(r.data)&&r.data[0]){vie=r.data[0].vie||null;monProfilLu(r.data[0]);if(vie&&Array.isArray(vie.sites)&&vie.sites.length)store("am_sites",JSON.stringify(vie.sites));vieUI()}chargerAchats()}
+async function chargerVie(){if(!sess)return;const r=await sb("GET","/rest/v1/profils?select=vie,bio,theme,banniere&id=eq."+sess.id);if(r.ok&&Array.isArray(r.data)&&r.data[0]){vie=r.data[0].vie||null;monProfilLu(r.data[0]);if(vie&&Array.isArray(vie.sites)&&vie.sites.length)store("am_sites",JSON.stringify(vie.sites));vieUI();renderJour()}chargerAchats()}
 function vieUI(){
   const c=$("vieCard");if(!c)return;c.hidden=!sess;if(!sess)return;
   const ok=!!(vie&&Array.isArray(vie.rep));$("vieVide").hidden=ok;$("viePlein").hidden=!ok;if(!ok){$("vieMaj").textContent="";return}
@@ -3314,6 +3346,31 @@ const I_USER=ICO('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6
   I_CAISSE=ICO('<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>'),
   I_ROULEAU=ICO('<path d="M7 4h11v13a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2v-2h11"/><path d="M10 8h5M10 11h5"/>'),
   I_COFFRE=ICO('<path d="M4 10h16v10H4zM3 7h18v3H3z"/><path d="M12 7v13"/>'),I_OK=ICO('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+// v229 : le journal de quêtes du jeu (profils.vie.q, publié par AetherVieMobile pendant les parties)
+const Q_CAT=["Chasse","Pêche","Récolte","Artisanat","Village"];
+const I_ETOILE=ICO('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z"/>'),
+  I_POISSON=ICO('<path d="M3 12c3-4.5 9-6 14-2l3-2v8l-3-2c-5 4-11 2.5-14-2z"/><circle cx="14.5" cy="11.5" r=".9"/>'),
+  I_FEUILLE=ICO('<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l8-8"/>'),
+  I_ENCLUME=ICO('<path d="M4 8h12c0 2.5 2 4 4 4-2 1-4 1-6 1l1 5H8l1-5c-3 0-5-2-5-5z"/>'),
+  I_MAISON=ICO('<path d="M4 11l8-6.5 8 6.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/>');
+const Q_ICO=[I_EPEE,I_POISSON,I_FEUILLE,I_ENCLUME,I_MAISON];
+function qLigne(box,ic,cl,titre,desc,rec,k,o){const e=document.createElement("div");e.className="q-li";
+  e.innerHTML='<span class="li-ic '+(cl||"")+'">'+ic+'</span><div><b></b>'+(desc?'<p class="d"></p>':'')+(rec?'<p class="rec"></p>':'')+(o?'<div class="q-bar"><i><span></span></i><small></small></div>':'')+'</div>';
+  e.querySelector("b").textContent=titre;if(desc)e.querySelector(".d").textContent=desc;if(rec)e.querySelector(".rec").textContent=rec;
+  if(o){e.querySelector(".q-bar span").style.width=Math.round(Math.min(1,k/o)*100)+"%";e.querySelector(".q-bar small").textContent=o===1?Math.round(k*100)+" %":k+" / "+o}
+  box.append(e)}
+function renderQuetes(){const q=vie&&vie.q;const vide=!q||!Array.isArray(q.m);
+  ["qHist","qEnc","qX","qAf"].forEach(id=>{const e=$(id);if(e)e.hidden=true});
+  const mj=$("qMaj");if(!mj)return;
+  if(vide){mj.textContent=sess?"Ton journal de quêtes arrivera ici après ta prochaine partie.":"Connecte-toi pour voir ton journal de quêtes.";$("qPied").textContent="";return}
+  const t=vie.maj?new Date(vie.maj):null;mj.textContent="Ton journal tel que tu l'as laissé"+(t?", le "+t.toLocaleString("fr-FR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"")+".";
+  const H=$("qHistL");H.innerHTML="";for(const h of q.h||[])qLigne(H,I_ETOILE,"c",h.t,h.d,h.r?"Récompense : "+h.r:"",0,0);$("qHist").hidden=!(q.h||[]).length;
+  const enc=q.m.filter(m=>m.k>0),af=q.m.filter(m=>!(m.k>0));
+  const E=$("qEncL");E.innerHTML="";for(const m of enc)qLigne(E,Q_ICO[m.c]||I_EPEE,"",m.n,m.g,fmtL(m.l)+" Lumes",m.k,m.o);$("qEnc").hidden=!enc.length;
+  const X=$("qXL");X.innerHTML="";for(const x of q.x||[])qLigne(X,I_MAISON,"",x.t,x.d,"",x.f,1);$("qX").hidden=!(q.x||[]).length;
+  const A=$("qAfL");A.innerHTML="";for(const m of af.slice(0,5))qLigne(A,Q_ICO[m.c]||I_EPEE,"",m.n,m.g,fmtL(m.l)+" Lumes",0,0);$("qAf").hidden=!af.length;
+  $("qPied").textContent=(q.fin|0)+" mission"+((q.fin|0)>1?"s":"")+" terminée"+((q.fin|0)>1?"s":"")+" sur "+(q.tot|0)+(q.blo?" · "+q.blo+" à débloquer en avançant":"")+"."}
+
 // v229 : une ligne de l'accueil ouvre sa carte en page (la carte est déplacée dans la fiche, puis remise dans la réserve)
 let pageId=null;
 function ouvrirPage(id){const c=$(id);if(!c)return;if(pageId&&pageId!==id)$("jReserve").append($(pageId));
@@ -3345,6 +3402,12 @@ function renderJour(){if(!jourPret||!$("jFaire"))return;
     if(vie.aff>0)it(I_CAISSE,"","Affaires à rendre",vie.aff+(vie.aff>1?" affaires attendent":" affaire attend")+" dans les quartiers",()=>versCarte("vieCard"));
     if(vie.contrats>=0&&vie.contrats<3)it(I_ROULEAU,"","Contrats du jour",(vie.contrats|0)+" sur 3 faits",()=>versCarte("vieCard"));
     const f=vie.fete||{};if((f.n|0)<(f.t||8))it(I_COFFRE,"",VFETE[f.f]||"Trésors de la fête",(f.n|0)+" sur "+(f.t||8)+" trouvés aujourd'hui",()=>versCarte("vieCard"))}
+  // v229 : l'accueil ne montre plus qu'une ligne ; la liste complète est dans l'onglet Quêtes
+  {const urg=L.length,bq=$("qBadge"),pr=L[0];
+    if(bq){bq.hidden=!urg;bq.textContent=urg}
+    const ri=$("jResIc"),rn=$("jResN");if(ri){ri.innerHTML=pr?pr.ic:I_OK;ri.className="li-ic "+(pr?pr.cl:"ok");
+      $("jResT").textContent=pr?pr.t:"Rien ne presse";$("jResD").textContent=pr?(urg>1?"et "+(urg-1)+" autre"+(urg>2?"s":"")+" chose"+(urg>2?"s":"")+" — tes quêtes":pr.d):"Ton journal de quêtes";rn.hidden=urg<2;rn.textContent=urg}}
+  renderQuetes();
   const box=$("jFaire");box.innerHTML="";
   if(!L.length)L.push({ic:I_OK,cl:"ok",t:"Rien ne presse",d:"La Tour ne bouge pas, elle t'attend.",fn:null});
   for(const x of L){const e=document.createElement(x.fn?"button":"div");if(x.fn){e.type="button";e.onclick=x.fn}e.className="li"+(x.fn?"":" calme");
