@@ -421,7 +421,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
   <section data-tab="avatar" hidden>
     <div class="page-h">
       <h1>Avatar</h1>
-      <p class="sub">Ton visage dans le jeu, lu sur une photo. Ensuite, la coupe et la barbe se changent chez le coiffeur-barbier du jeu, la tenue chez le tailleur.</p>
+      <p class="sub">Une photo, et ton aventurier prend ton visage.</p>
     </div>
     <div class="stage" id="stage">
       <canvas id="three" aria-label="Aperçu de ton personnage du jeu"></canvas>
@@ -435,7 +435,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       <div class="photo">
         <div class="frame" id="frame"><span id="frameTxt">Ta photo</span><canvas id="photoCv" hidden></canvas><span class="scan"></span></div>
         <div class="col">
-          <p>Visage de face, bien éclairé, cheveux visibles. L'IA du visage repère 478 points sur ton téléphone pour lire ta peau, tes yeux, tes cheveux, ta barbe et tes lunettes. Tout se fait sur ton téléphone : la photo n'est envoyée nulle part.</p>
+          <p>De face, bien éclairé, cheveux visibles. La photo ne quitte pas ton téléphone.</p>
           <div class="row">
             <label class="btn primary" for="fileCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Prendre une photo</label>
             <label class="btn" for="fileLib">Choisir une image</label>
@@ -450,10 +450,9 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 
     <div class="card" id="scanCard">
       <div><h2>Scan du corps <small class="opt">facultatif</small></h2>
-        <p class="sub">Deux photos en pied (demande à quelqu'un ou mets un minuteur) : <b>de face, bras écartés à l'horizontale</b>, puis <b>de profil</b>. L'appli estime ta carrure et tes proportions sur ton téléphone et les garde dans ton code ; le personnage VRoid du jeu garde la silhouette de son modèle, seule ta taille le change. Les photos ne sont ni gardées ni envoyées.</p></div>
+        <p class="sub">Deux photos en pied : <b>de face, bras en T</b>, puis <b>de profil</b>. Elles ne sont pas gardées.</p></div>
       <label class="field" for="cm"><span>Ta taille réelle <em>en cm, conseillé</em></span><input id="cm" type="number" inputmode="numeric" min="120" max="230" step="1" placeholder="ex. 175" autocomplete="off"></label>
       <label class="field" for="kg"><span>Ton poids <em>en kg, facultatif</em></span><input id="kg" type="number" inputmode="numeric" min="35" max="250" step="1" placeholder="ex. 70 : sinon il est estimé" autocomplete="off"></label>
-      <p class="note">Une photo seule ne donne pas l'échelle : sans ta taille, l'avatar garde sa taille actuelle et seules les proportions sont estimées.</p>
       <div class="shots">
         <div class="shot" id="shotF"><div class="pic"><svg viewBox="0 0 60 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="30" cy="12" r="6"/><path d="M30 19v26M6 24h48M30 45l-8 28M30 45l8 28"/></svg><canvas id="cvF" hidden></canvas></div><span>De face, bras en T</span><label class="btn" for="fileF">Photo de face</label></div>
         <div class="shot" id="shotS"><div class="pic"><svg viewBox="0 0 60 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="31" cy="12" r="6"/><path d="M30 19c-2 9-1 17 0 26M30 24l2 20M30 45l-2 28M30 45l3 28M28 73h6"/></svg><canvas id="cvS" hidden></canvas></div><span>De profil, bras le long du corps</span><label class="btn" for="fileS">Photo de profil</label></div>
@@ -467,7 +466,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     <div class="card">
       <div class="group">
         <h3>Coiffure, barbe et tenue</h3>
-        <p class="note">Ton personnage a ton visage, lu sur ta photo : il ne se retouche pas ici. Dans le jeu, va chez le coiffeur-barbier (boutiques à l'enseigne aux ciseaux) pour une nouvelle coupe, un rasage ou une barbe taillée, et chez le tailleur pour une tenue. Comme dans la vraie vie, tes cheveux et ta barbe poussent au fil des jours : il faudra y retourner de temps en temps. Pas de barbe pour un corps de femme.</p>
+        <p class="note">Ça se passe en ville : le barbier (l'enseigne aux ciseaux) pour la coupe et la barbe, le tailleur pour la tenue. Les cheveux repoussent avec les jours.</p>
       </div>
       <div class="group" hidden>
         <h3>Visage</h3>
@@ -497,7 +496,6 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
         <h3>Silhouette</h3>
         <div class="field"><span>Corps <em>de ton personnage dans le jeu</em></span><div class="chips" id="cSex"></div></div>
         <label class="field" for="height"><span>Taille <em id="nHeight"></em></span><input id="height" type="range" min="0" max="28" step="1"></label>
-        <p class="note">Ton personnage du jeu est un modèle VRoid : l'appli sculpte son visage d'après ta photo (forme, yeux, sourcils, nez, bouche) et règle sa peau, ses yeux, sa coiffure de départ, sa barbe, ses lunettes, son corps et sa taille. L'aperçu montre exactement le visage du jeu.</p>
         <label class="field" for="bBd" hidden><span>Corpulence <em id="nBd"></em></span><input id="bBd" type="range" min="-3" max="3" step="1"></label>
         <label class="field" for="bSh" hidden><span>Épaules <em id="nSh"></em></span><input id="bSh" type="range" min="-3" max="3" step="1"></label>
         <label class="field" for="bHp" hidden><span>Hanches <em id="nHp"></em></span><input id="bHp" type="range" min="-3" max="3" step="1"></label>
@@ -507,10 +505,10 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 
     <div class="card">
       <div class="code">
-        <div><div class="sub" style="margin:0 0 2px">Code avatar à entrer dans le jeu</div><output id="code">AE-·······</output></div>
+        <div><div class="sub" style="margin:0 0 2px">Ton code d'aventurier</div><output id="code">AE-·······</output></div>
         <div class="row"><button class="btn" id="copy" type="button">Copier</button><button class="btn primary" id="publish" type="button">Partager avec mes amis</button></div>
       </div>
-      <p class="note">Dans Aether : <b>Menu → Avatar → Code Aether Mobile</b>, puis tape ce code. Ton personnage du jeu devient celui de la photo.</p>
+      <p class="note">À taper dans le jeu : <b>Menu → Avatar → Code Aether Mobile</b>.</p>
     </div>
   </section>
 
@@ -518,35 +516,34 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
   <section data-tab="amis" hidden>
     <div class="page-h">
       <h1>Amis</h1>
-      <p class="sub">Tes amis, leurs demandes, les messages privés et les appels.</p>
+      <p class="sub">Ceux avec qui tu fais route.</p>
     </div>
 
     <div class="card">
-      <h2>Mon profil</h2>
+      <h2>Ta fiche</h2>
       <div class="me-row">
         <div class="me-pic" id="mePic"></div>
         <div class="me-id"><div class="n" id="meName">Aventurier</div><div class="lv" id="meLv">Niveau ?</div></div>
       </div>
       <form class="send" id="lvForm"><input id="lvCode" type="text" maxlength="9" placeholder="Code profil du jeu (NV-XXXX)" autocomplete="off" autocapitalize="characters"><button class="btn" id="lvBtn">Valider</button></form>
-      <p class="note">Dans Aether : <b>Menu → Amis</b>, ton code profil est affiché en bas. Il met ton niveau à jour ici.</p>
-      <label class="field" for="meBio"><span>Ma bio <em id="meBioN">0 / 160</em></span><textarea id="meBio" maxlength="160" rows="3" placeholder="Quelques mots sur toi : ton arme préférée, ta guilde, ce que tu cherches…"></textarea></label>
+      <p class="note">Ton code est en bas de <b>Menu → Amis</b>, dans le jeu.</p>
+      <label class="field" for="meBio"><span>Ma bio <em id="meBioN">0 / 160</em></span><textarea id="meBio" maxlength="160" rows="3" placeholder="Ton arme, ta guilde, ce que tu cherches…"></textarea></label>
       <div class="me-btns"><button class="btn" id="mePhotos" type="button">Mes photos du jeu</button><button class="btn" id="meBan" type="button">Ma bannière</button><button class="btn" id="meFiche" type="button">Voir ma fiche</button><button class="btn primary" id="meBioOk" type="button" disabled>Enregistrer</button></div>
-      <p class="note">Ta fiche s'ouvre quand on touche ton nom dans Général ou dans les listes : ta bio, ta bannière (une photo prise dans le jeu), ton thème et le fond de ta photo.</p>
     </div>
 
     <div class="card" id="reqCard" hidden>
-      <h2>Demandes d'ami</h2>
+      <h2>On veut faire route avec toi</h2>
       <div class="friends" id="requests"></div>
     </div>
 
     <div class="card">
-      <h2>Mes amis</h2>
-      <div class="friends" id="friends"><div class="empty">Pas encore d'amis. Ajoute des aventuriers ci-dessous.</div></div>
+      <h2>Compagnons</h2>
+      <div class="friends" id="friends"><div class="empty">Pas encore de compagnon. Fais signe à un aventurier plus bas.</div></div>
     </div>
 
     <div class="card">
-      <h2>Tous les aventuriers</h2>
-      <div class="friends" id="everyone"><div class="empty">Personne pour l'instant. Partage ton avatar depuis l'onglet Avatar pour apparaître ici.</div></div>
+      <h2>Aventuriers croisés</h2>
+      <div class="friends" id="everyone"><div class="empty">Personne en vue pour l'instant.</div></div>
     </div>
     <p class="note" id="soNote" hidden></p>
   </section>
@@ -555,7 +552,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
   <section data-tab="taverne" hidden>
     <div class="page-h">
       <h1>Général</h1>
-      <p class="sub" id="discSub">La discussion de tous les aventuriers. Touche un nom pour voir sa fiche et l'ajouter en ami.</p>
+      <p class="sub" id="discSub">Ce qui se dit sur la place.</p>
     </div>
     <div class="seg seg2" role="tablist" aria-label="Discussions"><button type="button" role="tab" data-disc="tous" aria-selected="true">Tout le monde</button><button type="button" role="tab" data-disc="guilde" aria-selected="false">Ma guilde<i class="gdot" id="gDot" hidden></i></button></div>
     <!-- v229 : la discussion de la guilde (table guilde_messages) et ses annonces (table guilde_annonces) -->
@@ -568,8 +565,8 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     </div>
     <div class="card" id="tousPane">
       <div class="online" id="onlineBar"></div>
-      <div class="chat" id="chat" aria-live="polite"><div class="empty">Aucun message. Lance la conversation !</div></div>
-      <form class="send" id="sendForm"><input id="msg" type="text" maxlength="280" placeholder="Écris à tout le monde…" autocomplete="off"><button class="btn primary" id="sendBtn">Envoyer</button></form>
+      <div class="chat" id="chat" aria-live="polite"><div class="empty">La place est calme. Lance la conversation !</div></div>
+      <form class="send" id="sendForm"><input id="msg" type="text" maxlength="280" placeholder="Parle à la place…" autocomplete="off"><button class="btn primary" id="sendBtn">Envoyer</button></form>
       <p class="note" id="chatNote" hidden></p>
     </div>
   </section>
@@ -589,16 +586,15 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     </div>
 
     <div class="card">
-      <h2>À faire</h2>
+      <h2>Ce qui t'attend</h2>
       <div class="list" id="jFaire"></div>
     </div>
 
-    <div class="card" id="rdvCard">
-      <h2>Rendez-vous du royaume</h2>
-      <div class="vie-l"><span>Marché nocturne</span><b id="rdvMarche">…</b></div>
-      <div class="vie-l"><span>Boss de terrain</span><b id="rdvBoss">…</b></div>
-      <button type="button" class="btn" id="rdvIcs">Ajouter le marché à mon agenda</button>
-      <p class="note">Chaque vendredi de 21 h à 22 h 30 (heure de Paris), rappel 15 minutes avant. Le Sanglier-Roi des Collines sort à 12 h 30, 18 h 30 et 21 h 45 (le vendredi 22 h 40, le week-end aussi 15 h 30).</p>
+    <div class="crieur" id="rdvCard">
+      <p class="crieur-oyez">Oyez, oyez !</p>
+      <div class="crieur-l"><span>Le marché nocturne ouvre</span><b id="rdvMarche">…</b></div>
+      <div class="crieur-l"><span>Le Sanglier-Roi sort</span><b id="rdvBoss">…</b></div>
+      <button type="button" class="btn" id="rdvIcs">Me rappeler le marché</button>
     </div>
     <div class="card" id="feteCard">
       <div class="vie-h"><h2 id="feteNom">La fête</h2><span class="maj" id="feteFin"></span></div>
@@ -612,12 +608,12 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
         <h3 class="vie-s">Compagnons de fête</h3>
         <div class="vie-pan" id="feteComp"></div>
       </div>
-      <button type="button" class="btn" id="feteIcs">Ajouter les soirs de fête à mon agenda</button>
-      <p class="note" id="feteNote">Chaque trésor caché dans les quartiers rapporte un jeton de fête, le boss de la fête en rapporte 8 (13 avec le dernier coup). On les dépense à l'étal de la fête, sur la grande place du Hall : titre, compagnon, plat de fête ou Lumes.</p>
+      <button type="button" class="btn" id="feteIcs">Me rappeler les soirs de fête</button>
+      <p class="note" id="feteNote">Trésors des quartiers et boss de la fête donnent des jetons, à dépenser à l'étal de la grande place.</p>
     </div>
     <div class="card" id="vieCard" hidden>
       <div class="vie-h"><h2>Ma vie à Aether</h2><span class="maj" id="vieMaj"></span></div>
-      <div id="vieVide" class="note">Lance le jeu : ta réputation, ton panier et ta chasse du jour apparaîtront ici.</div>
+      <div id="vieVide" class="note">Ta vie à Aether s'écrira ici dès ta prochaine partie.</div>
       <div id="viePlein" hidden>
         <div class="vie-uv" id="vieUv" hidden></div>
         <div class="vie-q" id="vieQuartiers"></div>
@@ -635,7 +631,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     </div>
 
     <details class="card start" id="jStart">
-      <summary><h2>Bien démarrer</h2></summary>
+      <summary><h2>Premiers pas</h2></summary>
       <div class="in">
         <h3>Installer l'appli sur ton téléphone</h3>
         <ol class="steps">
@@ -657,7 +653,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 
   <!-- ===================== MARCHÉ ===================== -->
   <section data-tab="marche" hidden>
-    <div class="page-h"><h1>Marché</h1><p class="sub">Des thèmes pour l'appli, des fonds pour ta photo et des émojis pour le jeu, payés avec les Lumes que tu gagnes en jouant.</p></div>
+    <div class="page-h"><h1>Marché</h1><p class="sub">Ce que tes Lumes peuvent t'offrir.</p></div>
     <div class="card bourse">
       <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#lume"/></svg></span>
       <div style="min-width:0"><small>Ta bourse</small><b id="mLumes">—</b><p class="sub" id="mNote"></p></div>
@@ -665,7 +661,6 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     <div class="seg" role="tablist" aria-label="Rayons du marché"><button type="button" role="tab" data-seg="themes" aria-selected="true">Thèmes</button><button type="button" role="tab" data-seg="fonds" aria-selected="false">Fonds</button><button type="button" role="tab" data-seg="emojis" aria-selected="false">Émojis</button></div>
     <div class="themes" id="mThemes"></div>
     <p class="note" id="mInfo"></p>
-    <p class="note">Les Lumes sont retirées de ta bourse dans le jeu à ta prochaine partie (en moins d'une minute si tu joues déjà).</p>
   </section>
 
   <!-- ===================== MESSAGES PRIVÉS ===================== -->
@@ -746,15 +741,33 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 .vie-pan span.vide{opacity:.55}
 #rdvIcs{align-self:flex-start}
 #rdvIcs:active{transform:scale(.97)}
+/* v229 (Louis : « moins IA ») — blocs de tailles variées, listes sans cadres, le crieur au lieu d'une carte de plus */
+.hello{background:none;box-shadow:none;padding:6px 2px 2px}
+[data-theme="cristal"] .hello{background:none;border:0;box-shadow:none}
+.hello .hello-pic{width:84px;height:84px;box-shadow:0 0 0 2px var(--accent-line)}
+.hello .hello-id h1{font-size:32px;letter-spacing:-.02em;line-height:1.05}
+.stats{display:flex;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{flex:1;background:none;box-shadow:none;border-radius:0;padding:10px 12px}
+.stat+.stat{border-left:1px solid var(--line)}
+.crieur{position:relative;padding:2px 4px 2px 18px;display:flex;flex-direction:column;gap:10px;margin:6px 0}
+.crieur::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:3px;border-radius:3px;background:var(--accent)}
+.crieur-oyez{margin:0;font-family:var(--display);font-size:22px;line-height:1.1;color:var(--accent)}
+.crieur-l{display:flex;flex-direction:column;gap:1px;font-size:13.5px;color:var(--muted)}
+.crieur-l b{color:var(--text);font-weight:600;font-size:17px;line-height:1.35}
+.crieur-l b.on{color:var(--ok)}
+.crieur .btn{align-self:flex-start}
+.friends{gap:0}
+.friend{background:none;box-shadow:none;border-radius:0;padding:10px 2px}
+.friend+.friend{box-shadow:0 -1px 0 0 var(--line)}
 </style>
 
 <nav class="tabs" role="tablist" aria-label="Sections de l'appli">
   <div class="in">
-    <button role="tab" data-go="jour" aria-selected="true"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></span>Aujourd'hui</button>
-    <button role="tab" data-go="avatar" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Avatar</button>
-    <button role="tab" data-go="amis" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.6 3.6-5.5 6.5-5.5s5.5 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3 2.4 3.6 5.2"/></svg></span>Amis<span class="badge-n" id="reqBadge" hidden></span></button>
-    <button role="tab" data-go="taverne" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"/></svg></span>Général</button>
-    <button role="tab" data-go="marche" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>Marché</button>
+    <button role="tab" data-go="jour" aria-selected="true"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.5l5.2 7.2L12 21.5 6.8 9.7z"/><path d="M6.8 9.7h10.4M12 2.5v19"/></svg></span>Aujourd'hui</button>
+    <button role="tab" data-go="avatar" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 11.5a7 7 0 0 1 14 0v4l-2.6 4H7.6L5 15.5z"/><path d="M8 12.2h8M12 12.2v7.3"/></svg></span>Avatar</button>
+    <button role="tab" data-go="amis" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3.5l11 11M19 3.5l-11 11"/><path d="M13.6 17.4l3.8-3.8M10.4 17.4l-3.8-3.8"/><path d="M16.8 16.8l2.7 2.7M7.2 16.8l-2.7 2.7"/></svg></span>Amis<span class="badge-n" id="reqBadge" hidden></span></button>
+    <button role="tab" data-go="taverne" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 21V3"/><path d="M6 4h12.5l-3 4.2 3 4.3H6"/></svg></span>Général</button>
+    <button role="tab" data-go="marche" aria-selected="false"><span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 5.5h6L13.6 8c3.1 1.4 5 4.4 5 7.6 0 2.7-1.9 4.4-4.2 4.4H9.6c-2.3 0-4.2-1.7-4.2-4.4 0-3.2 1.9-6.2 5-7.6z"/><path d="M10 12.5h4M10 15.5h4"/></svg></span>Marché</button>
   </div>
 </nav>
 <div class="sheet-v" id="mVoile" hidden></div>
@@ -865,7 +878,7 @@ h2 .opt{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margi
   <div class="card push-card" id="pushCard" hidden>
     <div class="push-row">
       <span class="push-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span>
-      <div class="push-txt"><div class="push-st" id="pushSt">Notifications du téléphone</div><div class="sub" id="pushHelp">Sois prévenu des messages privés, des demandes d'ami et des appels, même appli fermée.</div></div>
+      <div class="push-txt"><div class="push-st" id="pushSt">Notifications du téléphone</div><div class="sub" id="pushHelp">Sois prévenu même appli fermée.</div></div>
     </div>
     <div class="row"><button type="button" class="btn primary" id="pushBtn">Activer les notifications</button></div>
   </div>
@@ -2311,7 +2324,7 @@ async function refreshSess(){if(!sess||!sess.refresh)return false;const r=await 
 function showLogin(){
   let o=$("login");if(!o){o=document.createElement("div");o.id="login";o.className="dm";o.innerHTML=
    '<style>#login input{box-sizing:border-box;width:100%}</style><div class="dm-in" style="justify-content:center"><div class="card"><h2>Ton compte Aether</h2>'+
-   '<p class="sub">Le même pseudo et mot de passe dans l\'appli et dans le jeu : tes amis et tes messages te suivent partout.</p>'+
+   '<p class="sub">Le même compte qu\'en jeu.</p>'+
    '<form id="loginForm" style="display:flex;flex-direction:column;gap:10px"><label class="field"><span>Pseudo</span><input id="lgPseudo" type="text" maxlength="18" autocomplete="username"></label>'+
    '<label class="field"><span>Mot de passe (6 caractères minimum)</span><input id="lgPass" type="password" maxlength="60" autocomplete="current-password"></label>'+
    '<div class="row"><button class="btn primary" id="lgIn">Se connecter</button><button class="btn" type="button" id="lgUp">Créer mon compte</button></div>'+
@@ -2494,7 +2507,7 @@ function renderMe(){const nm=myName();$("meName").textContent=nm;
   $("meLv").textContent=myLevel?"Niveau "+myLevel:"Ton niveau s'affiche dès que tu joues à Aether";
   const mp=$("mePic");mp.innerHTML="";mp.append(pic({code:A.encode(look),fond:typeof monFond==="function"?monFond():null}));
   $("who").hidden=false;$("whoName").textContent=nm;const wl=$("whoLv");wl.textContent=myLevel?"Nv "+myLevel:"";wl.hidden=!myLevel;renderJour()}
-$("lvForm").hidden=true;$("lvForm").nextElementSibling.textContent="Ton niveau se met à jour tout seul quand tu joues à Aether, avec le même compte.";
+$("lvForm").hidden=true;$("lvForm").nextElementSibling.textContent="Ton niveau suit tes parties.";
 
 // ----- listes -----
 function btn(label,primary,fn){const b=document.createElement("button");b.type="button";b.className="btn"+(primary?" primary":"");b.textContent=label;b.onclick=fn;return b}
@@ -2513,17 +2526,17 @@ function renderFriends(){
   renderMe();if(!sess)return;
   const ids=everyone.filter(id=>id!==sess.id);const sortFn=(a,b)=>(online.has(b)-online.has(a))||(info(b).niveau-info(a).niveau);
   const req=ids.filter(id=>relation(id)==="demande");const rq=$("requests");rq.innerHTML="";$("reqCard").hidden=!req.length;
-  for(const id of req.sort(sortFn))rq.append(row(info(id),[btn("Accepter",true,()=>accept(id)),btn("✕",false,()=>unlink(id))],"veut être ton ami"));
+  for(const id of req.sort(sortFn))rq.append(row(info(id),[btn("Accepter",true,()=>accept(id)),btn("✕",false,()=>unlink(id))],"veut faire route avec toi"));
   const nl=ids.reduce((n,id)=>n+(relation(id)==="ami"?unread(id):0),0),rb=$("reqBadge");rb.hidden=!(req.length+nl);rb.textContent=req.length+nl;
   const fr=ids.filter(id=>["ami","envoye"].includes(relation(id)));const fb=$("friends");fb.innerHTML="";
-  if(!fr.length)fb.innerHTML='<div class="empty">Pas encore d\'amis. Ajoute des aventuriers ci-dessous.</div>';
+  if(!fr.length)fb.innerHTML='<div class="empty">Pas encore de compagnon. Fais signe à un aventurier plus bas.</div>';
   for(const id of fr.sort(sortFn)){const rel=relation(id),acts=[];if(rel==="ami"){const u=unread(id);acts.push(btn(u?"Message ("+u+")":"Message",!!u,()=>openDM(id)),callBtn(id))}
     if(rel==="ami"){const x=btn("✕",false,()=>{if(confirm("Retirer "+info(id).pseudo+" de tes amis ?"))unlink(id)});x.classList.add("ic");x.setAttribute("aria-label","Retirer "+info(id).pseudo+" de tes amis");x.title="Retirer";acts.push(x)}
     else acts.push(btn("Annuler",false,()=>unlink(id)));fb.append(row(info(id),acts,rel==="envoye"?"demande envoyée":null))}
   const ev=$("everyone");ev.innerHTML="";const others=ids.filter(id=>relation(id)==="aucun");
-  if(!others.length)ev.innerHTML='<div class="empty">'+(ids.length?"Tu es ami avec tout le monde !":"Personne pour l'instant.")+'</div>';
+  if(!others.length)ev.innerHTML='<div class="empty">'+(ids.length?"Tu as déjà fait connaissance avec tout le monde.":"Personne en vue pour l'instant.")+'</div>';
   for(const id of others.sort(sortFn).slice(0,60))ev.append(row(info(id),[btn("Ajouter",true,()=>ask(id))]));
-  const ob=$("onlineBar");ob.innerHTML="";const on=[...online].filter(id=>id!==sess.id);if(!on.length)ob.textContent="Personne d'autre en ligne pour l'instant.";
+  const ob=$("onlineBar");ob.innerHTML="";const on=[...online].filter(id=>id!==sess.id);if(!on.length)ob.textContent="La place est vide pour l'instant.";
   for(const id of on){const s=document.createElement("button");s.type="button";s.className="o";s.textContent=info(id).pseudo+" · "+lvTxt(info(id).niveau)+(info(id).enJeu?" · en jeu":"");s.onclick=()=>ouvrirFiche(id);ob.append(s)}
 }
 async function ask(id){const r=await sb("POST","/rest/v1/amities",{demandeur:sess.id,destinataire:id});if(r.ok){notify({table:"amities",demandeur:sess.id,destinataire:id});if(relation(id)==="aucun")links.push({demandeur:sess.id,destinataire:id,statut:"attente"})}
@@ -2549,7 +2562,7 @@ let scrollKeep=false,scrollKeepT=0;
 function keepScroll(box,stick,fill){const atEnd=stick||box.scrollHeight-box.scrollTop-box.clientHeight<40,top=box.scrollTop;scrollKeep=true;fill();
   box.scrollTop=atEnd?box.scrollHeight:top;clearTimeout(scrollKeepT);scrollKeepT=setTimeout(()=>scrollKeep=false,120)}
 function renderChat(){if(!sess)return;const all=msgs.filter(m=>!m.destinataire);const box=$("chat");
-  keepScroll(box,false,()=>{box.innerHTML="";if(!all.length){box.innerHTML='<div class="empty">Aucun message. Lance la conversation !</div>';return}
+  keepScroll(box,false,()=>{box.innerHTML="";if(!all.length){box.innerHTML='<div class="empty">La place est calme. Lance la conversation !</div>';return}
     for(const m of all.slice(-150))box.append(bubble(m,m.auteur===sess.id,m.auteur===sess.id?myName():info(m.auteur).pseudo,info(m.auteur).niveau,false,m.auteur))})}
 $("sendForm").onsubmit=async e=>{e.preventDefault();const t=$("msg").value.trim();if(!t||!sess)return;
   const r=await sb("POST","/rest/v1/messages",{texte:clip280(t)});if(r.ok){$("msg").value="";poll()}else toast("Message non envoyé, réessaie")};
@@ -2592,7 +2605,7 @@ function renderG(){
   if(gVisible()&&gLast){store("am_glu_"+sess.id,String(gLast))}
 }
 function gMode(v){gVue=v==="guilde";store("am_disc",v);
-  $("discSub").textContent=gVue?"Seuls les membres de ta guilde lisent ces messages. Les annonces du chef et des officiers restent en haut.":"La discussion de tous les aventuriers. Touche un nom pour voir sa fiche et l'ajouter en ami.";
+  $("discSub").textContent=gVue?"Entre membres de ta guilde.":"Ce qui se dit sur la place.";
   document.querySelectorAll("[data-disc]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.disc===v)));
   $("gPane").hidden=!gVue;$("tousPane").hidden=gVue;
   if(gVue){renderG();pollG(true).then(()=>{const c=$("gChat");c.scrollTop=c.scrollHeight})}}
@@ -2724,14 +2737,14 @@ async function pushState(){if(!pushOK())return"nonpris";if(Notification.permissi
   if(Notification.permission!=="granted")return"defaut";
   try{const reg=await swReg;const sub=reg&&await reg.pushManager.getSubscription();if(sub&&sub.endpoint===load("am_push"))return"active"}catch(e){}return"defaut"}
 const PUSH_TXT={
-  active:["Notifications activées","Ce téléphone sonne pour les messages privés, les demandes d'ami et les appels, même appli fermée.","Désactiver",false],
-  defaut:["Notifications désactivées","Sois prévenu des messages privés, des demandes d'ami et des appels, même appli fermée.","Activer les notifications",true],
-  horsligne:["Notifications du téléphone","Connecte-toi pour activer les notifications sur ce téléphone.","Se connecter",true],
-  bloque:["Notifications bloquées","Tu les as refusées pour ce site. Autorise-les dans les réglages du navigateur (cadenas à côté de l'adresse → Notifications), puis touche Réessayer.","Réessayer",false],
-  erreur:["Activation impossible","Le serveur de notifications ne répond pas. Vérifie ta connexion et réessaie.","Réessayer",true],
+  active:["Notifications activées","Ton téléphone sonne pour les messages, les demandes et les appels.","Désactiver",false],
+  defaut:["Notifications désactivées","Sois prévenu même appli fermée.","Activer les notifications",true],
+  horsligne:["Notifications du téléphone","Connecte-toi d'abord.","Se connecter",true],
+  bloque:["Notifications bloquées","Autorise-les via le cadenas à côté de l'adresse, puis Réessayer.","Réessayer",false],
+  erreur:["Activation impossible","Le serveur ne répond pas. Réessaie plus tard.","Réessayer",true],
   encours:["Activation…","Accepte la demande du téléphone.","Patiente…",true],
   nonpris:["Notifications non prises en charge","Ce navigateur ne permet pas les notifications. Sur Android, ouvre l'appli dans Chrome.",null,false],
-  ios:["Notifications : ajoute d'abord l'appli","Sur iPhone, les notifications n'arrivent que dans l'appli installée : touche Partager → Sur l'écran d'accueil, puis ouvre Aether depuis l'icône.",null,false]};
+  ios:["Notifications : ajoute d'abord l'appli","Sur iPhone : Partager → Sur l'écran d'accueil, puis ouvre Aether depuis l'icône.",null,false]};
 function pushUI(st){if(st==="nonpris"&&isIOS&&!standalone())st="ios";const c=$("pushCard"),t=PUSH_TXT[st]||PUSH_TXT.defaut,b=$("pushBtn");
   c.dataset.st=st;$("pushSt").textContent=t[0];$("pushHelp").textContent=t[1];b.hidden=!t[2];if(t[2])b.textContent=t[2];
   b.className="btn"+(t[3]?" primary":"");b.disabled=st==="encours"}
@@ -3198,13 +3211,13 @@ function apercu(a,grand){
 function renderMarche(){const g=$("mThemes");if(!g||!jourPret)return;const so=solde();
   $("mLumes").textContent=so==null?"—":fmtL(so);
   const att=lumesConnues()?enAttente():0;
-  $("mNote").textContent=!sess?"Connecte-toi avec ton compte Aether pour voir ta bourse.":so==null?"Lance Aether une fois avec ce compte : ta bourse apparaîtra ici."
-    :(att?fmtL(att)+" Lumes dépensées ici seront retirées dans le jeu à ta prochaine partie.":"Lumes disponibles, à jour à chaque partie.");
+  $("mNote").textContent=!sess?"Connecte-toi avec ton compte Aether pour voir ta bourse.":so==null?"Ta bourse apparaîtra après ta première partie."
+    :(att?fmtL(att)+" Lumes seront retirées de ta bourse à ta prochaine partie.":"À jour à chaque partie.");
   document.querySelectorAll("[data-seg]").forEach(b=>b.setAttribute("aria-selected",b.dataset.seg===segActuel));
   const kind=segActuel==="fonds"?"fond":segActuel==="emojis"?"emo":"theme",L=kind==="theme"?THEMES:kind==="fond"?FONDS:EMOS;
-  $("mInfo").textContent=kind==="theme"?"Touche un thème : toute l'appli le prend derrière la fiche, pour le voir avant de l'acheter."
-    :kind==="fond"?"Ton fond s'affiche derrière ta photo partout dans l'appli : chez toi, dans la liste de tes amis, dans les messages et les appels."
-    :"Dans le jeu : menu → Amis → Émojis. Touche un émoji : il apparaît à côté de ta tête et les joueurs autour de toi le voient.";
+  $("mInfo").textContent=kind==="theme"?"Touche un thème pour l'essayer avant de l'acheter."
+    :kind==="fond"?"Le fond se voit derrière ta photo, partout dans l'appli."
+    :"Dans le jeu : Menu → Amis → Émojis.";
   g.className="themes"+(kind==="emo"?" emos":"");g.innerHTML="";
   for(const a0 of L){const a=Object.assign({kind},a0),own=aAchete(a.obj),on=actif(a);const b=document.createElement("button");b.type="button";b.className="theme"+(on&&kind!=="emo"?" on":"");
     const etat=kind==="emo"?(own?"Dans ton jeu":""):(on?(kind==="theme"?"Utilisé":"Sur ta photo"):own?"À toi":"");
@@ -3289,7 +3302,7 @@ function renderJour(){if(!jourPret||!$("jFaire"))return;
   if(!sess)it(I_USER,"c","Connecte-toi","Le même compte que dans le jeu",()=>showLogin());
   else{const ids=everyone.filter(id=>id!==sess.id);
     const req=ids.filter(id=>relation(id)==="demande");
-    if(req.length)it(I_AMIS,"c",req.length>1?req.length+" demandes d'ami":"Demande d'ami",req.length>1?"Des aventuriers veulent être tes amis":info(req[0]).pseudo+" veut être ton ami",()=>show("amis"),req.length);
+    if(req.length)it(I_AMIS,"c",req.length>1?req.length+" demandes d'ami":"Demande d'ami",req.length>1?"Des aventuriers veulent faire route avec toi":info(req[0]).pseudo+" veut faire route avec toi",()=>show("amis"),req.length);
     for(const id of ids.filter(id=>relation(id)==="ami"&&unread(id)>0).slice(0,3)){const u=unread(id);it(I_MSG,"c","Message de "+info(id).pseudo,u>1?u+" messages non lus":"1 message non lu",()=>openDM(id),u)}}
   if(look.face==null||(look.face>>>0)===A.FACE_NEUTRAL)it(I_PHOTO,"","Crée ton avatar","Une photo de face suffit",()=>show("avatar"));
   const m=marcheEtat();if(m.on)it(I_LAMP,"ok","Le marché nocturne est ouvert",m.txt.replace(/^OUVERT /,""),()=>versCarte("rdvCard"));
@@ -3301,7 +3314,7 @@ function renderJour(){if(!jourPret||!$("jFaire"))return;
     if(vie.contrats>=0&&vie.contrats<3)it(I_ROULEAU,"","Contrats du jour",(vie.contrats|0)+" sur 3 faits",()=>versCarte("vieCard"));
     const f=vie.fete||{};if((f.n|0)<(f.t||8))it(I_COFFRE,"",VFETE[f.f]||"Trésors de la fête",(f.n|0)+" sur "+(f.t||8)+" trouvés aujourd'hui",()=>versCarte("vieCard"))}
   const box=$("jFaire");box.innerHTML="";
-  if(!L.length)L.push({ic:I_OK,cl:"ok",t:"Rien d'urgent",d:"Le royaume t'attend quand tu veux",fn:null});
+  if(!L.length)L.push({ic:I_OK,cl:"ok",t:"Rien ne presse",d:"La Tour ne bouge pas, elle t'attend.",fn:null});
   for(const x of L){const e=document.createElement(x.fn?"button":"div");if(x.fn){e.type="button";e.onclick=x.fn}e.className="li"+(x.fn?"":" calme");
     e.innerHTML='<span class="li-ic '+x.cl+'">'+x.ic+'</span><span class="li-t"><b></b><small></small></span>'+(x.n?'<span class="li-n">'+x.n+'</span>':(x.fn?'<span class="chev" aria-hidden="true">›</span>':''));
     e.querySelector("b").textContent=x.t;e.querySelector("small").textContent=x.d;box.append(e)}}
