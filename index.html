@@ -871,7 +871,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       <div class="q-bar grand"><i><span id="pBar"></span></i><small id="pXp">0 / 1 000 XP</small></div>
       <p class="note" id="pAide">L'expérience du passe se gagne en jeu et avec le coffre du jour.</p>
       <div class="passe-royal">
-        <div><b>Passe royal</b><small>La piste dorée : 3 fonds, un thème et 2 packs d'émojis introuvables au marché, 6 parures rares et une légendaire au dernier palier, 7 500 Lumes.</small></div>
+        <div><b>Passe royal</b><small>La piste dorée : 3 fonds, un thème et 2 packs d'émojis introuvables au marché, 6 parures rares, 7 500 Lumes et, au dernier palier, la quête du Talisman de l'Aube.</small></div>
         <button type="button" class="btn primary" id="pAcheter">9,99 €</button>
       </div>
       <p class="note" id="pDemande" hidden></p>
@@ -3628,11 +3628,14 @@ const PALIERS=[null,
   [{l:100},{o:"fond_aurore"}],[{o:"emo_joie"},{l:400}],[{l:150},{o:"parure:bague_saphir"}],[{o:"parure:bottes_marche"},{o:"emo_passe"}],[{l:200},{l:600}],
   [{o:"fond_etoiles"},{o:"parure:ceinture_argent"}],[{l:250},{o:"theme_aurore"}],[{o:"parure:gants_cuir"},{l:800}],[{l:300},{o:"parure:collier_lune"}],[{o:"emo_nature"},{o:"parure:bottes_eclaireur"}],
   [{l:350},{l:1000}],[{o:"parure:jambes_cuir"},{o:"fond_eclipse"}],[{l:400},{o:"parure:gants_maille"}],[{o:"emo_taverne"},{l:1200}],[{l:450},{o:"parure:jambes_acier"}],
-  [{o:"parure:collier_cuivre"},{o:"emo_cour"}],[{l:500},{l:1500}],[{o:"fond_fleurs"},{o:"fond_sceau"}],[{l:600},{l:2000}],[{o:"parure:casque_argent"},{o:"parure:collier_aube"}]];
+  [{o:"parure:collier_cuivre"},{o:"emo_cour"}],[{l:500},{l:1500}],[{o:"fond_fleurs"},{o:"fond_sceau"}],[{l:600},{l:2000}],[{o:"parure:casque_argent"},{o:"quete:aube"}]];
 const SAISON_FIN=new Date("2027-02-01T00:00:00+01:00");
 // ce qu'est une récompense : nom, sous-titre, aperçu (petit et grand), description, effet en jeu
 function infoRec(x){
   if(!x.o)return{nom:fmtL(x.l)+" Lumes",sous:"Lumes",ic:'<svg viewBox="0 0 24 24" width="24" height="24"><use href="#lume"/></svg>',desc:"Ajoutées à ta bourse dans le jeu à ta prochaine partie."};
+  if(x.o==="quete:aube"){const p=PARURE.collier_aube;   // v229 (Louis : « pas de pay to win… un parchemin à déverrouiller avec des énigmes »)
+    return{nom:"Parchemin de l'Aube",sous:"Quête légendaire",ic:'<span class="e" style="font-size:22px">📜</span>',eff:p?"Au bout de la quête : "+p[0]+" (parure légendaire) · "+effetParure(p[3]):"",
+      desc:"Un parchemin de cinq énigmes à résoudre dans le royaume. Chaque réponse est un lieu : une rune d'or s'y allume pour toi. Au bout, le Talisman de l'Aube. Le parchemin s'ouvre à ta prochaine partie (journal des quêtes)."}}
   if(x.o.startsWith("parure:")){const id=x.o.slice(7),p=PARURE[id];if(!p)return{nom:id,sous:"",ic:svgP("Bague"),desc:""};
     return{nom:p[0],sous:"Parure "+RANG[p[2]],ic:'<span style="color:'+RANGC[p[2]]+'">'+svgP(p[1])+'</span>',place:p[1],rang:p[2],eff:effetParure(p[3]),
       desc:"Une pièce de parure ("+p[1].toLowerCase()+") qui rejoint ton sac de parure dans le jeu. Tu l'équipes depuis ta fiche d'aventurier ; elle se voit sur ton personnage."}}
@@ -3717,7 +3720,7 @@ function adItems(k){if(k==="theme")return THEMES.filter(t=>t.obj).map(t=>({obj:t
   if(k==="fond")return FONDS.filter(f=>f.obj).map(f=>({obj:f.obj,nom:f.nom,ic:'<span class="av fd-'+f.id+'" style="width:26px;height:26px;border-radius:8px;display:block"></span>'}));
   if(k==="emo")return EMOS.filter(x=>x.obj).map(x=>({obj:x.obj,nom:x.nom,ic:'<span class="e">'+x.e[0]+'</span>'}));
   if(k==="parure")return Object.keys(PARURE).map(id=>({obj:"parure:"+id,nom:PARURE[id][0],sous:RANG[PARURE[id][2]],ic:'<span style="color:'+RANGC[PARURE[id][2]]+'">'+svgP(PARURE[id][1])+'</span>'}));
-  if(k==="passe")return[{obj:"passe_royal",nom:"Ouvrir le passe royal",ic:'<span class="e">👑</span>'},{obj:"passe_xp",nom:"XP de passe",ic:'<span class="e">⭐</span>'}];
+  if(k==="passe")return[{obj:"passe_royal",nom:"Ouvrir le passe royal",ic:'<span class="e">👑</span>'},{obj:"passe_xp",nom:"XP de passe",ic:'<span class="e">⭐</span>'},{obj:"quete:aube",nom:"Parchemin de l'Aube",ic:'<span class="e">📜</span>'}];
   return[]}
 function renderAdDon(){const S=$("adSeg");if(!S.childElementCount){AD_KINDS.forEach(([k,l])=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.dataset.k=k;b.textContent=l;b.onclick=()=>{adKind=k;adObj=null;renderAdDon()};S.append(b)})}
   S.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.k===adKind)));
@@ -3742,7 +3745,7 @@ function remplirRec(){if(!recOuverte)return;document.querySelectorAll("#pSheet .
   const xp=passe?passe.xp|0:0,pal=palierDe(xp),prem=!!(passe&&passe.premium),liste=(passe&&(piste==="g"?passe.gratuit:passe.royal))||[],pris=liste.includes(i);
   $("pSVis").innerHTML='<div class="pv-big">'+inf.ic+'</div>';$("pSNom").textContent=inf.nom;
   $("pSPl").textContent="Palier "+i+" · piste "+(piste==="g"?"gratuite":"royale")+(inf.sous?" · "+inf.sous:"");$("pSDesc").textContent=inf.desc||"";
-  const ef=$("pSEff");ef.hidden=!inf.eff;if(inf.eff)ef.innerHTML="<b>Ce qu'elle donne en jeu</b>"+vEsc(inf.eff);
+  const ef=$("pSEff");ef.hidden=!inf.eff;if(inf.eff)ef.innerHTML="<b>"+(x.o==="quete:aube"?"La récompense":"Ce qu'elle donne en jeu")+"</b>"+vEsc(inf.eff);
   const box=$("pSBtns");box.innerHTML="";const fer=btn("Fermer",false,fermerRec);
   if(pris)box.append(fer,Object.assign(btn("Déjà reçu",false,()=>{}),{disabled:true}));
   else if(!sess)box.append(fer,btn("Se connecter",true,()=>{fermerRec();showLogin()}));
