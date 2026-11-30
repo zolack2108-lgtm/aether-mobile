@@ -247,6 +247,17 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .msg time{font-size:11px;color:var(--muted);margin-left:6px;font-weight:400}
 .send{display:flex;gap:8px}.send input{flex:1}
 .empty{color:var(--muted);font-size:14.5px;text-align:center;padding:18px 8px}
+/* v229 : discussion de guilde */
+.seg.seg2{grid-template-columns:1fr 1fr;margin:0 0 12px}
+.seg2 button{position:relative}
+.gdot{position:absolute;top:9px;right:18px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.g-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.g-h h2{margin:0}
+.g-ann{display:flex;flex-direction:column;gap:6px;margin:0 0 10px}
+.g-ann div{border-radius:12px;padding:9px 12px;background:var(--hi);box-shadow:inset 3px 0 0 var(--accent)}
+.g-ann b{display:block;font-size:12.5px;color:var(--muted);font-weight:650;margin-bottom:2px}
+.g-ann p{margin:0;font-size:15px;line-height:1.4}
+.g-pub{margin-top:8px;width:100%}
 
 /* ---------- aujourd'hui ---------- */
 .hello{gap:16px}
@@ -544,9 +555,18 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
   <section data-tab="taverne" hidden>
     <div class="page-h">
       <h1>Général</h1>
-      <p class="sub">La discussion de tous les aventuriers. Touche un nom pour voir sa fiche et l'ajouter en ami.</p>
+      <p class="sub" id="discSub">La discussion de tous les aventuriers. Touche un nom pour voir sa fiche et l'ajouter en ami.</p>
     </div>
-    <div class="card">
+    <div class="seg seg2" role="tablist" aria-label="Discussions"><button type="button" role="tab" data-disc="tous" aria-selected="true">Tout le monde</button><button type="button" role="tab" data-disc="guilde" aria-selected="false">Ma guilde<i class="gdot" id="gDot" hidden></i></button></div>
+    <!-- v229 : la discussion de la guilde (table guilde_messages) et ses annonces (table guilde_annonces) -->
+    <div class="card" id="gPane" hidden>
+      <div class="g-h"><h2 id="gNom">Ma guilde</h2><span class="maj" id="gRang"></span></div>
+      <div class="g-ann" id="gAnn" hidden></div>
+      <div class="chat" id="gChat" aria-live="polite"><div class="empty">Chargement…</div></div>
+      <form class="send" id="gForm"><input id="gMsg" type="text" maxlength="280" placeholder="Écris à ta guilde…" autocomplete="off"><button class="btn primary" id="gSend">Envoyer</button></form>
+      <button type="button" class="btn g-pub" id="gAnnBtn" hidden>Publier en annonce</button>
+    </div>
+    <div class="card" id="tousPane">
       <div class="online" id="onlineBar"></div>
       <div class="chat" id="chat" aria-live="polite"><div class="empty">Aucun message. Lance la conversation !</div></div>
       <form class="send" id="sendForm"><input id="msg" type="text" maxlength="280" placeholder="Écris à tout le monde…" autocomplete="off"><button class="btn primary" id="sendBtn">Envoyer</button></form>
@@ -2534,6 +2554,61 @@ function renderChat(){if(!sess)return;const all=msgs.filter(m=>!m.destinataire);
 $("sendForm").onsubmit=async e=>{e.preventDefault();const t=$("msg").value.trim();if(!t||!sess)return;
   const r=await sb("POST","/rest/v1/messages",{texte:clip280(t)});if(r.ok){$("msg").value="";poll()}else toast("Message non envoyé, réessaie")};
 
+// ----- v229 : ma guilde (discussion réservée aux membres + annonces du chef et des officiers) -----
+let maG=null,gMsgs=[],gLast=0,gAnn=[],gT=0,gBusy=false,gVue=false,gOk=false;
+const gRangs={chef:"chef",officier:"officier",membre:"membre"};
+function gVisible(){const sec=document.querySelector('section[data-tab="taverne"]');return gVue&&sec&&!sec.hidden&&!document.hidden}
+async function pollG(force){
+  if(!sess||gBusy)return;if(!force&&!gVisible()&&Date.now()-gT<30000)return;gT=Date.now();gBusy=true;
+  try{
+    const r=await sb("GET","/rest/v1/guilde_membres?select=guilde,rang&joueur=eq."+sess.id+"&limit=1");if(!r.ok)return;
+    const gm=Array.isArray(r.data)&&r.data[0];gOk=true;
+    if(!gm){maG=null;gMsgs=[];gLast=0;gAnn=[];renderG();return}
+    if(!maG||maG.id!==gm.guilde){const q=await sb("GET","/rest/v1/guildes?select=nom&id=eq."+gm.guilde);
+      maG={id:gm.guilde,nom:(q.ok&&Array.isArray(q.data)&&q.data[0]&&q.data[0].nom)||"Ma guilde"};gMsgs=[];gLast=0}
+    maG.rang=gm.rang;
+    const [m,a]=await Promise.all([
+      sb("GET","/rest/v1/guilde_messages?select=id,auteur,pseudo,texte,cree_le&guilde=eq."+maG.id+(gLast?"&id=gt."+gLast+"&order=id.asc&limit=200":"&order=id.desc&limit=150")),
+      sb("GET","/rest/v1/guilde_annonces?select=id,pseudo,texte,cree_le&guilde=eq."+maG.id+"&order=id.desc&limit=3")]);
+    if(m.ok&&Array.isArray(m.data)&&m.data.length){const arr=gLast?m.data:m.data.slice().reverse();for(const x of arr)if(x.id>gLast){gMsgs.push(x);gLast=x.id}if(gMsgs.length>400)gMsgs=gMsgs.slice(-400)}
+    if(a.ok&&Array.isArray(a.data))gAnn=a.data;
+    renderG();
+  }finally{gBusy=false}
+}
+function gLu(){return +(load("am_glu_"+(sess&&sess.id))||0)}
+function renderG(){
+  const dot=$("gDot");if(dot)dot.hidden=!(maG&&gLast>gLu()&&!gVisible()&&gMsgs.length&&gMsgs[gMsgs.length-1].auteur!==(sess&&sess.id));
+  if(!gVue)return;
+  const box=$("gChat"),form=$("gForm"),pub=$("gAnnBtn"),ann=$("gAnn");
+  if(!maG){$("gNom").textContent="Ma guilde";$("gRang").textContent="";ann.hidden=true;form.hidden=true;pub.hidden=true;
+    box.innerHTML=!sess?'<div class="empty">Connecte-toi pour parler avec ta guilde.</div>':!gOk?'<div class="empty">Chargement…</div>':'<div class="empty">Tu n\'as pas encore de guilde. Fonde-la ou rejoins-en une dans le jeu (menu → Guilde) : sa discussion apparaîtra ici.</div>';return}
+  $("gNom").textContent=maG.nom;$("gRang").textContent="tu es "+(gRangs[maG.rang]||"membre");form.hidden=false;
+  const off=maG.rang==="chef"||maG.rang==="officier";pub.hidden=!off;
+  ann.innerHTML="";ann.hidden=!gAnn.length;
+  for(const x of gAnn){const d=document.createElement("div"),b=document.createElement("b"),t=document.createElement("p");
+    b.textContent="Annonce · "+x.pseudo+" · "+new Date(x.cree_le).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});t.textContent=x.texte;d.append(b,t);ann.append(d)}
+  keepScroll(box,false,()=>{box.innerHTML="";if(!gMsgs.length){box.innerHTML='<div class="empty">Personne n\'a encore écrit. Dis bonjour à ta guilde !</div>';return}
+    for(const m of gMsgs.slice(-150)){const mine=m.auteur===sess.id;box.append(bubble({texte:m.texte,cree_le:m.cree_le},mine,mine?myName():m.pseudo,profils[m.auteur]?info(m.auteur).niveau:null,false,m.auteur))}});
+  if(gVisible()&&gLast){store("am_glu_"+sess.id,String(gLast))}
+}
+function gMode(v){gVue=v==="guilde";store("am_disc",v);
+  $("discSub").textContent=gVue?"Seuls les membres de ta guilde lisent ces messages. Les annonces du chef et des officiers restent en haut.":"La discussion de tous les aventuriers. Touche un nom pour voir sa fiche et l'ajouter en ami.";
+  document.querySelectorAll("[data-disc]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.disc===v)));
+  $("gPane").hidden=!gVue;$("tousPane").hidden=gVue;
+  if(gVue){renderG();pollG(true).then(()=>{const c=$("gChat");c.scrollTop=c.scrollHeight})}}
+document.querySelectorAll("[data-disc]").forEach(b=>b.addEventListener("click",()=>gMode(b.dataset.disc)));
+function gErr(r,def){return(r&&r.data&&r.data.message)||def}
+$("gForm").onsubmit=async e=>{e.preventDefault();const t=$("gMsg").value.trim();if(!t||!sess||!maG)return;
+  const r=await sb("POST","/rest/v1/rpc/guilde_ecrire",{p_texte:clip280(t)});
+  if(r.ok){$("gMsg").value="";await pollG(true);const c=$("gChat");c.scrollTop=c.scrollHeight}else toast(gErr(r,"Message non envoyé, réessaie"))};
+$("gAnnBtn").onclick=async()=>{const t=$("gMsg").value.trim();if(!t){toast("Écris d'abord l'annonce dans le champ, puis touche « Publier en annonce »");$("gMsg").focus();return}
+  if(Array.from(t).length>200){toast("Une annonce fait 200 caractères au plus");return}
+  const r=await sb("POST","/rest/v1/rpc/guilde_annoncer",{p_texte:t});
+  if(r.ok){$("gMsg").value="";toast("Annonce publiée : toute la guilde la verra, même dans le jeu");pollG(true)}else toast(gErr(r,"Annonce impossible pour le moment"))};
+setInterval(()=>{if(sess&&gVisible())pollG()},5000);
+if(load("am_disc")==="guilde")gMode("guilde");
+document.querySelectorAll('[data-go="taverne"]').forEach(b=>b.addEventListener("click",()=>setTimeout(()=>{renderG();if(gVue){const c=$("gChat");c.scrollTop=c.scrollHeight}},40)));
+
 // ----- messages privés -----
 function openDM(id){vOnOpen(id);dmWith=id;const i=info(id);$("dmName").textContent=i.pseudo;$("dmLv").textContent=lvTxt(i.niveau)+(i.enJeu?" · en jeu":i.online?" · en ligne":"");
   const dp=$("dmPic");dp.innerHTML="";dp.append(pic(i));$("dm").hidden=false;$("dmNote").hidden=true;document.querySelector("#dm .lock").textContent="🔒 privé";renderDM(true);fetchReacts().then(()=>{if(dmWith===id)renderDM()});
@@ -2692,7 +2767,7 @@ async function runRoute(){const p=pendingRoute;if(!p||!sess)return;
     if(row.etat==="sonne"&&row.appele===sess.id&&Date.now()-Date.parse(row.cree_le)<60000){if(!inCall())incoming(row)}
     else if(row.appele===sess.id)toast(row.etat==="accepte"?"Appel déjà pris"+(row.repondu_depuis==="jeu"?" dans le jeu":""):"Appel manqué de "+info(row.appelant).pseudo)}}
 window.addEventListener("hashchange",()=>route());
-function afterPoll(){polledOnce=true;runRoute();renderJour()}
+function afterPoll(){polledOnce=true;runRoute();renderJour();pollG()}
 
 // ===== appels vocaux (WebRTC, offre / réponse SDP complètes, même protocole que le jeu) =====
 const ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]},
