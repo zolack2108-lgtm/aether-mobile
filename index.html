@@ -121,20 +121,24 @@ button,input,select{font:inherit;color:inherit}
   radial-gradient(1px 1px at 30% 64%,#fff5 50%,transparent),radial-gradient(1px 1px at 60% 30%,#fff6 50%,transparent),radial-gradient(1.5px 1.5px at 10% 48%,#fff6 50%,transparent),
   radial-gradient(ellipse at 50% 38%,#16244d 0%,#070c1a 72%);transition:opacity .6s ease .1s,visibility .7s}
 #splash.done{opacity:0;visibility:hidden}
-#splash.done .sp{transform:scale(1.06);filter:blur(6px);opacity:0}
+#splash.done .sp{transform:scale(1.05);opacity:0}
 .sp2-aube{position:absolute;left:0;right:0;bottom:0;height:75%;pointer-events:none;
   background:radial-gradient(120% 70% at 50% 100%,rgba(255,196,120,.42) 0%,rgba(255,140,90,.18) 30%,rgba(120,80,200,.08) 55%,transparent 75%);
   transform:translateY(40%);opacity:0;animation:sp2aube 2.2s cubic-bezier(.2,.7,.2,1) .15s forwards}
 @keyframes sp2aube{to{transform:translateY(0);opacity:1}}
-.sp{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px;text-align:center;transition:transform .6s cubic-bezier(.3,.7,.2,1),filter .6s,opacity .5s}
+.sp{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px;text-align:center;transition:transform .6s cubic-bezier(.3,.7,.2,1),opacity .5s;will-change:transform,opacity}
 .sp-emb{position:relative;width:150px;height:170px;opacity:0;transform:translateY(18px) scale(.86);animation:sp2emb .9s cubic-bezier(.2,1.25,.4,1) .2s forwards}
 @keyframes sp2emb{to{opacity:1;transform:none}}
 .sp-emb svg.emb{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 22px #4a8fe099)}
-.sp2-cercle{position:absolute;left:50%;top:46%;width:196px;height:196px;margin:-98px 0 0 -98px;transform:rotate(-90deg)}
-.sp2-cercle circle{fill:none;stroke:#f1cf7a;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:578;stroke-dashoffset:578;opacity:.9;animation:sp2trait 1.4s cubic-bezier(.4,0,.2,1) .55s forwards}
-@keyframes sp2trait{70%{opacity:.9}to{stroke-dashoffset:0;opacity:.35}}
-.sp2-mot{display:flex;gap:.06em;font-size:32px}
-.sp2-mot span{display:inline-block;opacity:0;transform:translateY(10px);animation:sp2lettre .55s cubic-bezier(.2,.9,.3,1) forwards;background:inherit;-webkit-background-clip:text;background-clip:text}
+/* l'anneau : un arc d'or qui fait un tour en ralentissant puis se pose (transform et opacité seulement : fluide même pendant le chargement) */
+.sp2-cercle{position:absolute;left:50%;top:46%;width:196px;height:196px;margin:-98px 0 0 -98px;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(241,207,122,0) 0deg,rgba(241,207,122,.15) 120deg,#f1cf7a 330deg,rgba(241,207,122,0) 360deg);
+  -webkit-mask:radial-gradient(circle,transparent 96.6px,#000 97.4px,#000 98px,transparent 98.6px);mask:radial-gradient(circle,transparent 96.6px,#000 97.4px,#000 98px,transparent 98.6px);
+  opacity:0;transform:rotate(-200deg);will-change:transform,opacity;animation:sp2anneau 1.6s cubic-bezier(.16,.84,.3,1) .5s forwards}
+@keyframes sp2anneau{0%{opacity:0;transform:rotate(-200deg)}25%{opacity:1}100%{opacity:.55;transform:rotate(0)}}
+.sp2-mot{display:flex;gap:.06em;font-family:var(--display);font-weight:700;font-size:32px;letter-spacing:.06em;line-height:1}
+.sp2-mot span{display:inline-block;opacity:0;transform:translateY(10px);will-change:transform,opacity;animation:sp2lettre .55s cubic-bezier(.2,.9,.3,1) forwards;
+  background:linear-gradient(180deg,#fff0c2 0%,#f1cf7a 55%,#b98a35 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sp2-mot span:nth-child(1){animation-delay:.75s}.sp2-mot span:nth-child(2){animation-delay:.81s}.sp2-mot span:nth-child(3){animation-delay:.87s}
 .sp2-mot span:nth-child(4){animation-delay:.93s}.sp2-mot span:nth-child(5){animation-delay:.99s}.sp2-mot span:nth-child(6){animation-delay:1.05s}
 @keyframes sp2lettre{to{opacity:1;transform:none}}
@@ -142,7 +146,7 @@ button,input,select{font:inherit;color:inherit}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7cc4ff,#f1cf7a);border-radius:3px;transition:width .25s ease}
 .sp-txt{font-size:13px;color:#99a5c7;min-height:1.4em;opacity:0;animation:sp2fondu .4s ease 1.2s forwards}
 @keyframes sp2fondu{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.sp2-aube,.sp-emb,.sp2-cercle circle,.sp2-mot span,.bar,.sp-txt{animation:none;opacity:1;transform:none}.sp2-cercle circle{stroke-dashoffset:0;opacity:.35}#splash.done .sp{transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.sp2-aube,.sp-emb,.sp2-cercle,.sp2-mot span,.bar,.sp-txt{animation:none;opacity:1;transform:none}.sp2-cercle{opacity:.55}#splash.done .sp{transform:none}}
 
 /* ---------- en-tête ---------- */
 header{display:flex;align-items:center;gap:10px;min-height:48px;padding-top:max(4px,env(safe-area-inset-top,0px))}
@@ -347,6 +351,21 @@ html.vue-chat .send{flex:none}
 .cof-ok{min-width:180px;opacity:0;transition:opacity .3s ease .5s}.cof-ov.ouvert .cof-ok{opacity:1}
 .cof-ov.ferme{opacity:0}.cof-ov.ferme .cof-svg{transform:scale(.8);opacity:0}
 @media (prefers-reduced-motion:reduce){.cof-svg,.cof-couv,.cof-rayons,.cof-gain{transition:opacity .2s}.cof-ov.secoue .cof-svg{animation:none}.cof-ov.ouvert .cof-eclats i{animation:none}.cof-rayons{transform:none}}
+.pal-badge{width:120px;height:120px;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:30px;
+  background:linear-gradient(160deg,#fff0c2,#f1cf7a 45%,#b98a35);color:#2a1a04;box-shadow:0 10px 40px rgba(241,190,80,.35),inset 0 0 0 2px rgba(255,255,255,.35);
+  transform:scale(.3) rotate(-12deg);opacity:0;transition:transform .6s cubic-bezier(.2,1.5,.4,1),opacity .25s;will-change:transform,opacity}
+.pal-badge b{font-size:56px;line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.pal-badge small{font-size:13px;font-weight:650;opacity:.8}
+.pal-ov.on .pal-badge{transform:none;opacity:1}
+.pal-ov .cof-rayons{top:90px}.pal-ov .cof-eclats{top:90px}
+.pal-ov .cof-gain{min-height:0;margin-top:8px}.pal-ov .cof-t{font-size:22px;font-weight:750;color:#ffe08a;letter-spacing:-.01em}
+.pal-recs{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;opacity:0;transform:translateY(8px);transition:opacity .35s ease .35s,transform .35s ease .35s}
+.pal-ov.ouvert .pal-recs{opacity:1;transform:none}
+.pal-recs div{display:flex;align-items:center;gap:8px;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);min-width:0;color:#eef2fb}
+.pal-recs div.royal{box-shadow:inset 0 0 0 1px rgba(241,207,122,.45);background:rgba(241,207,122,.08)}
+.pal-recs .pv{width:34px;height:34px;flex:none;display:grid;place-items:center;font-size:20px}
+.pal-recs .pv svg{width:24px;height:24px}
+.pal-recs b{display:block;font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis}.pal-recs small{display:block;font-size:11px;color:#9aa6c4}
+.pal-tard{background:transparent;box-shadow:none;color:#9aa6c4;min-height:40px;opacity:0;transition:opacity .3s ease .6s}.pal-ov.ouvert .pal-tard{opacity:1}
 .coffre .c-eclat{opacity:0;transform-origin:32px 24px;transform:scale(.4);transition:opacity .35s,transform .45s cubic-bezier(.2,1.4,.4,1)}
 .coffre .c-couvercle{transform-origin:6px 27px;transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
 .coffre.ouvert .c-couvercle{transform:rotate(-38deg) translate(-2px,-4px)}
@@ -429,6 +448,17 @@ body[data-heure="nuit"] .une-guirlande .lant rect{filter:drop-shadow(0 0 9px rgb
 .une-guirlande{position:absolute;left:0;right:0;top:0;width:100%;height:70px}
 .une-guirlande .lant line{stroke:rgba(255,236,200,.45);stroke-width:1.2}
 .une-guirlande .lant rect{filter:drop-shadow(0 0 6px rgba(255,180,80,.75))}
+/* v229 (Louis : « que les lanternes bougent un peu ») : chacune se balance doucement au bout de son fil, à son propre rythme ;
+   la flamme vacille un peu la nuit. Transform et opacité seulement ; rien avec « réduire les animations » */
+.une-guirlande .lant{transform-box:fill-box;transform-origin:50% 0;animation:lantBal 3.4s ease-in-out infinite alternate;will-change:transform}
+.une-guirlande .lant:nth-of-type(2){animation-duration:2.9s;animation-delay:-1.1s}.une-guirlande .lant:nth-of-type(3){animation-duration:3.8s;animation-delay:-2.3s}
+.une-guirlande .lant:nth-of-type(4){animation-duration:3.1s;animation-delay:-.6s}.une-guirlande .lant:nth-of-type(5){animation-duration:4.2s;animation-delay:-1.8s}
+.une-guirlande .lant:nth-of-type(6){animation-duration:3.6s;animation-delay:-2.9s}
+@keyframes lantBal{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+body[data-heure="nuit"] .une-guirlande .lant rect,body[data-heure="soir"] .une-guirlande .lant rect{animation:lantFlam 2.3s ease-in-out infinite alternate}
+.une-guirlande .lant:nth-of-type(odd) rect{animation-duration:1.9s!important;animation-delay:-.7s}
+@keyframes lantFlam{from{opacity:.82}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.une-guirlande .lant,.une-guirlande .lant rect{animation:none!important}}
 .une .crieur-oyez{font-family:var(--display);font-size:16px;color:#ffd38a;margin:0;letter-spacing:.02em}
 .une-titre{margin:0;font-size:27px;line-height:1.1;letter-spacing:-.02em;color:#fff}
 .une-compte{font-size:18px;font-weight:650;color:#ffe9c2;font-variant-numeric:tabular-nums}
@@ -615,8 +645,8 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 <div id="splash" role="status" aria-live="polite">
   <div class="sp2-aube" aria-hidden="true"></div>
   <div class="sp">
-    <div class="sp-emb"><svg class="sp2-cercle" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/></svg><svg class="emb" aria-hidden="true"><use href="#emblem"/></svg></div>
-    <div class="wordmark sp2-mot" aria-label="Aether"><span>A</span><span>E</span><span>T</span><span>H</span><span>E</span><span>R</span></div>
+    <div class="sp-emb"><span class="sp2-cercle" aria-hidden="true"></span><svg class="emb" aria-hidden="true"><use href="#emblem"/></svg></div>
+    <div class="sp2-mot" aria-label="Aether"><span>A</span><span>E</span><span>T</span><span>H</span><span>E</span><span>R</span></div>
     <div class="bar"><i id="spBar"></i></div>
     <div class="sp-txt" id="spTxt">Ouverture du royaume…</div>
   </div>
@@ -1142,6 +1172,18 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     </svg>
     <div class="cof-gain"><p class="cof-t" id="cofT">Coffre du jour</p><b id="cofL">+0</b><small id="cofX"></small></div>
     <button type="button" class="btn primary cof-ok" id="cofOk">Récupérer</button>
+  </div>
+</div>
+<!-- v229 (Louis : « une petite animation à chaque fois que je débloque un palier ») -->
+<div class="cof-ov pal-ov" id="palOv" role="dialog" aria-modal="true" aria-labelledby="palT" hidden>
+  <div class="cof-scene">
+    <div class="cof-rayons" aria-hidden="true"></div>
+    <div class="cof-eclats" id="palEclats" aria-hidden="true"></div>
+    <div class="pal-badge" aria-hidden="true"><b id="palN">1</b><small>palier</small></div>
+    <div class="cof-gain"><p class="cof-t" id="palT">Palier débloqué !</p><small id="palS"></small></div>
+    <div class="pal-recs" id="palRecs"></div>
+    <button type="button" class="btn primary cof-ok" id="palOk">Prendre mes récompenses</button>
+    <button type="button" class="btn pal-tard" id="palTard">Plus tard</button>
   </div>
 </div>
 <div class="sheet-v" id="jVoile" hidden></div>
@@ -3747,12 +3789,28 @@ function infoRec(x){
     ic:k==="emo"?a.e[0]:k==="fond"?'<span class="av fd-'+a.id+'" style="width:38px;height:38px;border-radius:10px;display:block"></span>':'<span class="mock-mini" data-theme="'+a.id+'" style="display:block;width:38px;height:38px;background:var(--accent-grad);box-shadow:inset 0 0 0 7px var(--bg)"></span>',
     desc:a.desc+(k==="emo"?" Dans le jeu : Menu → Amis → Émojis.":"")}}
 let reglages={},demandes=[];
+// v229 : un palier de plus depuis la dernière visite → la scène « palier débloqué » (le premier chargement ne fait que retenir le palier)
+function verifPalier(){if(!sess||!passe)return;const p=palierDe(passe.xp|0),k="am_palvu_"+sess.id,v=parseInt(load(k)||"",10);
+  if(isNaN(v)){store(k,String(p));return}
+  if(p>v){store(k,String(p));scenePalier(p,p-v)}}
+function scenePalier(p,n){const o=$("palOv"),reduit=matchMedia("(prefers-reduced-motion: reduce)").matches,prem=!!(passe&&passe.premium);
+  $("palN").textContent=p;$("palT").textContent=n>1?n+" paliers débloqués !":"Palier débloqué !";$("palS").textContent="Passe de l'Aube · palier "+p+" sur 20";
+  const R=$("palRecs");R.innerHTML="";
+  [["g","Gratuit"],["r","Royal"]].forEach(([piste,lib],j)=>{const inf=infoRec(PALIERS[p][j]),d=document.createElement("div");d.className=piste==="r"?"royal":"";
+    d.innerHTML='<span class="pv">'+inf.ic+'</span><span style="min-width:0"><b></b><small></small></span>';d.querySelector("b").textContent=inf.nom;d.querySelector("small").textContent=lib+(piste==="r"&&!prem?" · passe royal":"");R.append(d)});
+  const E=$("palEclats");E.innerHTML="";for(let i=0;i<18;i++){const a=(i/18)*Math.PI*2+(Math.random()-.5)*.3,r=80+Math.random()*70,e=document.createElement("i");
+    e.style.setProperty("--x",Math.round(Math.cos(a)*r)+"px");e.style.setProperty("--y",Math.round(Math.sin(a)*r)+"px");e.style.setProperty("--r",Math.round((Math.random()-.5)*360)+"deg");e.style.animationDelay=(Math.random()*.12).toFixed(2)+"s";E.append(e)}
+  o.className="cof-ov pal-ov";o.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add("on")));
+  setTimeout(()=>{o.classList.add("ouvert");vib([18,40,28])},reduit?60:420);
+  const fin=aller=>{o.classList.add("ferme");setTimeout(()=>{o.hidden=true;o.className="cof-ov pal-ov";if(aller){show("marche");const b=document.querySelector('[data-seg="passe"]');if(b)b.click()}},300)};
+  $("palOk").onclick=()=>fin(true);$("palTard").onclick=()=>fin(false);setTimeout(()=>$("palOk").focus(),900)}
 async function chargerPasse(){if(!sess)return;
   const [e,rc,rg]=await Promise.all([sb("POST","/rest/v1/rpc/passe_etat",{}),sb("GET","/rest/v1/recompenses?select=id,source,objet,lumes,cree_le&order=id.asc"),sb("GET","/rest/v1/reglages?select=cle,valeur")]);
   passeOk=e.ok;passe=e.ok&&e.data&&typeof e.data==="object"?e.data:null;if(rc.ok&&Array.isArray(rc.data))recomp=rc.data;
   if(rg.ok&&Array.isArray(rg.data)){reglages={};rg.data.forEach(x=>reglages[x.cle]=x.valeur)}
   if(passe&&passe.admin){const d=await sb("POST","/rest/v1/rpc/passe_demandes",{});demandes=d.ok&&Array.isArray(d.data)?d.data:[]}
-  renderCoffre();majAdminBtn();try{renderPq()}catch(e){}if(segActuel==="passe")renderPasse()}
+  renderCoffre();majAdminBtn();try{renderPq()}catch(e){}if(segActuel==="passe")renderPasse();
+  if($("cofOv").hidden)verifPalier();else setTimeout(verifPalier,1500)}
 function recompAttente(){const m=+(vie&&vie.recomp)||0;return recomp.filter(x=>x.id>m).reduce((s,x)=>s+(x.lumes|0),0)}
 // ----- coffre du jour
 function renderCoffre(){const c=$("jCoffre");if(!c)return;c.hidden=!sess||!passe;if(c.hidden)return;
@@ -3778,7 +3836,7 @@ function ouvrirCoffreScene(d){return new Promise(res=>{const o=$("cofOv"),reduit
 $("jCoffreB").onclick=async()=>{const c=$("jCoffre"),b=$("jCoffreB");b.disabled=true;
   const r=await sb("POST","/rest/v1/rpc/coffre_ouvrir",{});b.disabled=false;
   if(!r.ok){toast((r.data&&r.data.message)||"Le coffre ne s'ouvre pas pour le moment");chargerPasse();return}
-  const d=r.data||{};await ouvrirCoffreScene(d);c.classList.add("ouvert");
+  const d=r.data||{};await ouvrirCoffreScene(d);c.classList.add("ouvert");chargerPasse();
   $("jCoffreT").textContent=(d.grand?"Grand coffre ! ":"")+"+"+fmtL(d.lumes)+" Lumes";$("jCoffreD").textContent="+"+d.xp+" XP de passe · série de "+d.serie+" jour"+(d.serie>1?"s":"");
   setTimeout(()=>{c.classList.remove("ouvert");chargerPasse()},4200)};
 // ----- passe de combat
