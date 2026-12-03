@@ -1364,6 +1364,10 @@ h2 .opt{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margi
 .push-card[data-st=bloque] .push-st,.push-card[data-st=erreur] .push-st{color:var(--warn)}
 .push-card .sub{margin-top:2px}
 .me-act{display:flex;justify-content:flex-end}
+.mon-code{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.mon-code span{opacity:.7}
+.mon-code b{font-variant-numeric:tabular-nums;letter-spacing:.03em;margin-right:auto}
+.mon-code .btn{min-height:40px;padding:0 15px;font-size:14px}
 .me-act .btn{min-height:40px;padding:0 15px;font-size:14px}
 
 /* ----- amis / messages : bouton d'appel ----- */
@@ -2751,17 +2755,43 @@ async function refreshSess(){if(!sess||!sess.refresh)return false;const r=await 
   if(r.status===400||r.status===401){sess=null;store("am_sb","");showLogin()}return false}
 
 // ----- écran de connexion -----
+// v240 (Louis : « il installe l'appli, il doit mettre le code, ensuite il peut créer son compte ») : d'abord le code du jeu — il ouvre
+// la création du compte et s'y attache ; « J'ai déjà un compte » pour se connecter. Trois états de la même carte.
+let lgMode="code",lgCode="";
 function showLogin(){
   let o=$("login");if(!o){o=document.createElement("div");o.id="login";o.className="dm";o.innerHTML=
-   '<style>#login input{box-sizing:border-box;width:100%}</style><div class="dm-in" style="justify-content:center"><div class="card"><h2>Ton compte Aether</h2>'+
-   '<p class="sub">Le même compte qu\'en jeu.</p>'+
-   '<form id="loginForm" style="display:flex;flex-direction:column;gap:10px"><label class="field"><span>Pseudo</span><input id="lgPseudo" type="text" maxlength="18" autocomplete="username"></label>'+
-   '<label class="field"><span>Mot de passe (6 caractères minimum)</span><input id="lgPass" type="password" maxlength="60" autocomplete="current-password"></label>'+
-   '<div class="row"><button class="btn primary" id="lgIn">Se connecter</button><button class="btn" type="button" id="lgUp">Créer mon compte</button></div>'+
-   '<p class="status" id="lgMsg"></p></form></div></div>';document.body.append(o);
-   $("lgPseudo").value=pseudo||"";
-   $("loginForm").onsubmit=e=>{e.preventDefault();auth(false)};$("lgUp").onclick=()=>auth(true)}
-  o.hidden=false;
+   '<style>#login input{box-sizing:border-box;width:100%}#login .lien{background:none;border:0;color:inherit;opacity:.78;text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:14px;padding:10px 4px;min-height:44px;cursor:pointer;align-self:flex-start}#login .lien:active{opacity:1;transform:scale(.97)}</style>'+
+   '<div class="dm-in" style="justify-content:center"><div class="card"><h2 id="lgT"></h2><p class="sub" id="lgSub"></p>'+
+   '<form id="loginForm" style="display:flex;flex-direction:column;gap:10px">'+
+   '<label class="field" id="lgFCode"><span>Code du jeu</span><input id="lgCode" type="text" maxlength="20" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false" autocomplete="off"></label>'+
+   '<label class="field" id="lgFPseudo"><span>Pseudo</span><input id="lgPseudo" type="text" maxlength="18" autocomplete="username"></label>'+
+   '<label class="field" id="lgFPass"><span>Mot de passe (6 caractères minimum)</span><input id="lgPass" type="password" maxlength="60" autocomplete="current-password"></label>'+
+   '<div class="row"><button class="btn primary" id="lgGo"></button></div>'+
+   '<p class="status" id="lgMsg" aria-live="polite"></p><button class="lien" type="button" id="lgAutre"></button></form></div></div>';document.body.append(o);
+   $("lgCode").addEventListener("input",e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);e.target.value=codeJoli(v)});
+   $("loginForm").onsubmit=e=>{e.preventDefault();lgValider()};
+   $("lgAutre").onclick=()=>lgEtat(lgMode==="connexion"?"code":"connexion")}
+  $("lgPseudo").value=pseudo||"";
+  lgEtat(pseudo?"connexion":"code");o.hidden=false;
+}
+function lgEtat(m,msg){lgMode=m;const c=m==="code",cr=m==="creer";
+  $("lgT").textContent=c?"Active ton jeu":cr?"Crée ton compte":"Ton compte Aether";
+  $("lgSub").textContent=c?"Entre le code reçu avec Aether. Il ouvre la création de ton compte.":cr?"Code "+codeJoli(lgCode)+" accepté. Choisis ton pseudo : ce sera ton nom en jeu.":"Le même compte qu'en jeu.";
+  $("lgFCode").hidden=!c;$("lgFPseudo").hidden=c;$("lgFPass").hidden=c;
+  $("lgPass").autocomplete=cr?"new-password":"current-password";
+  $("lgGo").textContent=c?"Continuer":cr?"Créer mon compte":"Se connecter";
+  $("lgAutre").textContent=m==="connexion"?"J'ai un code du jeu":"J'ai déjà un compte";
+  $("lgMsg").textContent=msg||"";const f=c?$("lgCode"):(cr||!$("lgPseudo").value?$("lgPseudo"):$("lgPass"));setTimeout(()=>{try{f.focus()}catch(e){}},60)}
+async function lgValider(){
+  if(lgMode!=="code"){auth(lgMode==="creer");return}
+  const c=$("lgCode").value.replace(/[^A-Za-z0-9]/g,"").toUpperCase(),m=$("lgMsg");
+  if(c.length<12){m.textContent="Le code compte 12 lettres et chiffres.";$("lgCode").focus();return}
+  const g=$("lgGo");g.disabled=true;m.textContent="Vérification…";
+  const r=await sb("POST","/rest/v1/rpc/code_etat",{p_code:c},false);g.disabled=false;
+  const e=r.ok&&r.data?r.data.etat:null;
+  if(e==="libre"){lgCode=c;$("lgPseudo").value="";$("lgPass").value="";lgEtat("creer");return}
+  if(e==="pris"){$("lgPseudo").value=r.data.pseudo||"";lgEtat("connexion","Ce code est déjà lié au compte « "+(r.data.pseudo||"?")+" ». Connecte-toi avec son mot de passe.");return}
+  m.textContent=e==="attente"?"Trop de demandes en ce moment. Réessaie dans une minute.":e==="inconnu"?"Code inconnu. Vérifie les 12 caractères.":"Vérification impossible pour le moment.";
 }
 async function auth(create){
   const p=$("lgPseudo").value.trim(),pw=$("lgPass").value,m=$("lgMsg");
@@ -2772,7 +2802,11 @@ async function auth(create){
   keep(r.data);sess.pseudo=p;store("am_sb",JSON.stringify(sess));
   if(create){const c=await sb("POST","/rest/v1/profils",{id:sess.id,pseudo:p,look:A.pack(look),face:(look.face==null?A.FACE_NEUTRAL:look.face)>>>0,styles:A.encode(look)});
     if(!c.ok){m.textContent=c.status===409?"Ce pseudo est déjà pris.":"Création du profil impossible.";sess=null;store("am_sb","");return}}
-  pseudo=p;store("am_pseudo",p);$("login").hidden=true;$("lgPass").value="";toast(create?"Bienvenue, "+p+" !":"Connecté");poll(true);pushResync();
+  // v240 : le compte vient d'être créé avec un code : il s'y attache tout de suite (le jeu est activé)
+  let active=false;
+  if(create&&lgCode){const a=await sb("POST","/rest/v1/rpc/activer_code",{p_code:lgCode});active=a.ok;
+    if(!a.ok)setTimeout(()=>toast("Compte créé, mais le code n'a pas pu être activé. Compte › Activer mon jeu."),1800);lgCode="";$("lgCode").value=""}
+  pseudo=p;store("am_pseudo",p);$("login").hidden=true;$("lgPass").value="";toast(create?(active?"Bienvenue, "+p+" ! Ton jeu est activé.":"Bienvenue, "+p+" !"):"Connecté");poll(true);pushResync();
 }
 
 // ----- données -----
@@ -3217,16 +3251,21 @@ async function pushResync(){if(!pushOK()||!sess||Notification.permission!=="gran
 // ===== compte : déconnexion (supprime l'abonnement de ce téléphone) =====
 {const card=$("meName").closest(".card"),d=document.createElement("div");d.className="me-act";d.id="meAct";
   const b=btn("Se déconnecter",false,async()=>{if(!sess)return;if(call)hangup();recCancel();vStop();b.disabled=true;try{await pushForget(false)}catch(e){}
-    sess=null;store("am_sb","");links=[];msgs=[];lastId=0;reacts={};profils={};everyone=[];online.clear();achats=[];achatsOk=false;recompOk=false;vie=null;acces=null;bloque=false;majActBtn();renderMarche();renderJour();
+    sess=null;store("am_sb","");links=[];msgs=[];lastId=0;reacts={};profils={};everyone=[];online.clear();achats=[];achatsOk=false;recompOk=false;vie=null;acces=null;bloque=false;monCode=null;majActBtn();renderMarche();renderJour();
     b.disabled=false;$("dm").hidden=true;dmWith=null;renderFriends();renderChat();$("chat").innerHTML='<div class="empty">Connecte-toi pour lire la discussion générale.</div>';pushUI("horsligne");showLogin()});
-  b.id="logout";const ad=btn("Administration",false,ouvrirAdmin);ad.id="adBtn";ad.hidden=true;const ac=btn("Activer mon jeu",true,ouvrirActivation);ac.id="actBtn";ac.hidden=true;d.append(ac,ad,b);card.append(d)}
+  b.id="logout";const ad=btn("Administration",false,ouvrirAdmin);ad.id="adBtn";ad.hidden=true;const ac=btn("Activer mon jeu",true,ouvrirActivation);ac.id="actBtn";ac.hidden=true;d.append(ac,ad,b);
+  // v240 : le code du jeu lié à ce compte (demandé par le jeu au premier lancement)
+  const mc=document.createElement("div");mc.className="mon-code";mc.id="monCode";mc.hidden=true;mc.innerHTML='<span>Mon code du jeu</span><b id="monCodeT"></b>';
+  mc.append(btn("Copier",false,async()=>{const t=$("monCodeT").textContent;try{await navigator.clipboard.writeText(t);toast("Code copié")}catch(e){toast(t)}}));
+  card.append(mc,d)}
 // v229 : le compte a-t-il accès au jeu ? Sinon, « Activer mon jeu » (code d'activation)
-let acces=null,bloque=false,discordLien="https://discord.gg/3uHCRajGyN";
+let acces=null,bloque=false,monCode=null,discordLien="https://discord.gg/3uHCRajGyN";
 async function chargerAcces(){if(!sess){acces=null;bloque=false;majActBtn();return}const r=await sb("POST","/rest/v1/rpc/mon_acces",{});
-  acces=r.ok&&r.data?!!r.data.acces:null;bloque=!!(r.ok&&r.data&&r.data.bloque);if(r.ok&&r.data&&r.data.discord)discordLien=r.data.discord;majActBtn()}
+  acces=r.ok&&r.data?!!r.data.acces:null;bloque=!!(r.ok&&r.data&&r.data.bloque);monCode=(r.ok&&r.data&&r.data.code)||null;if(r.ok&&r.data&&r.data.discord)discordLien=r.data.discord;majActBtn()}
 // v229 (Louis : « si je retire les droits de jouer à une personne, il faut envoyer le lien du Discord pour contacter un modérateur ») :
 // compte suspendu → la même fiche explique et donne le lien du Discord, au lieu de l'activation par code
-function majActBtn(){const b=$("actBtn");if(!b)return;b.hidden=!(sess&&acces===false);b.textContent=bloque?"Accès suspendu":"Activer mon jeu"}
+function majActBtn(){const b=$("actBtn");if(!b)return;b.hidden=!(sess&&acces===false);b.textContent=bloque?"Accès suspendu":"Activer mon jeu";
+  const mc=$("monCode");if(mc){mc.hidden=!(sess&&monCode);if(monCode)$("monCodeT").textContent=codeJoli(monCode)}}
 function ouvrirActivation(){const susp=bloque;$("actT").textContent=susp?"Accès suspendu":"Activer mon jeu";
   $("actSheet").querySelector(".sub").textContent=susp?"Ton accès à Aether est suspendu. Pour t'expliquer, contacte un modérateur sur le Discord d'Aether : le staff regarde chaque dossier.":"Entre le code reçu avec ton jeu. Il s'attache à ton compte Aether : une fois activé, tu peux jouer en VR avec ce compte.";
   $("actForm").querySelector(".field").hidden=susp;$("actGo").hidden=susp;$("actDiscord").hidden=!susp;$("actDiscord").href=discordLien;
@@ -3238,7 +3277,7 @@ $("actCode").addEventListener("input",e=>{const v=e.target.value.toUpperCase().r
 $("actForm").onsubmit=async e=>{e.preventDefault();const c=$("actCode").value.replace(/[^A-Za-z0-9]/g,"");const m=$("actMsg");
   if(c.length<12){m.textContent="Le code compte 12 lettres et chiffres.";$("actCode").focus();return}
   const g=$("actGo");g.disabled=true;m.textContent="Vérification…";const r=await sb("POST","/rest/v1/rpc/activer_code",{p_code:c});g.disabled=false;
-  if(r.ok){m.textContent="";acces=true;majActBtn();fermerActivation();try{if(navigator.vibrate)navigator.vibrate([18,40,18])}catch(e){}toast("Jeu activé : bon retour en Aether !")}
+  if(r.ok){m.textContent="";acces=true;if(!(r.data&&r.data.deja))monCode=c.toUpperCase();majActBtn();fermerActivation();try{if(navigator.vibrate)navigator.vibrate([18,40,18])}catch(e){}toast("Jeu activé : bon retour en Aether !")}
   else m.textContent=(r.data&&r.data.message)||"Activation impossible pour le moment."};
 
 // ===== liens d'une notification : #dm=<id>, #amis, #appel=<id> =====
