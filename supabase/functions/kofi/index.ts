@@ -20,8 +20,8 @@
 // Réponse 200 quand c'est traité ou refusé (jeton faux, données illisibles) ; 500 seulement si la base n'a pas répondu, pour que
 // Ko-fi réessaie plus tard. Un même message_id n'est traité qu'une fois.
 
-const URL_PROJET = Deno.env.get("SUPABASE_URL") ?? "https://gnbucrallwtnrrnxykuj.supabase.co";
-const CLE_PUBLIQUE = Deno.env.get("SUPABASE_ANON_KEY") ?? "sb_publishable_RhF1vOpjcUTXoXe3qU_gGw_BqBZ0ZgF";
+const URL_PROJET = Deno.env.get("SUPABASE_URL") || "https://gnbucrallwtnrrnxykuj.supabase.co";
+const CLE_PUBLIQUE = "sb_publishable_RhF1vOpjcUTXoXe3qU_gGw_BqBZ0ZgF";   // la clé publique de l'appli (les anciennes clés « anon » peuvent être coupées)
 
 const json = (b: unknown, statut = 200) => new Response(JSON.stringify(b), { status: statut, headers: { "content-type": "application/json" } });
 const txt = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : null);
