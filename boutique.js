@@ -353,6 +353,23 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 @keyframes bq-allume{from{filter:brightness(.5) saturate(.6)}to{filter:none}}
 .bq-scene .av{width:124px;height:124px}
 .vz-sheet{max-height:94dvh;gap:10px}
+.f-tour{position:relative;margin:2px -20px 0;border-radius:0;background:radial-gradient(60% 70% at 50% 62%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%)}
+.f-tour canvas{display:block;width:100%;height:300px;touch-action:none;cursor:grab}
+.f-tour canvas:active{cursor:grabbing}
+.f-tour canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.f-tour-l{position:absolute;left:0;right:0;bottom:6px;margin:0;text-align:center;font-size:12px;color:var(--muted);pointer-events:none}
+.f-prive{display:flex;gap:12px;align-items:center;margin:4px 0 0;padding:14px 16px;border-radius:var(--r-m);background:var(--surface-2);font-size:14px;line-height:1.4;color:var(--muted)}
+.f-prive svg{width:22px;height:22px;flex:none;color:var(--text)}
+.f-prive b{display:block;color:var(--text);font-size:15.5px}
+.bq-prive{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.bq-prive b{display:block;font-size:15px}.bq-prive small{display:block;color:var(--muted);font-size:13px;line-height:1.35;margin-top:2px}
+.bq-sw{flex:none;position:relative;width:52px;height:32px;border-radius:16px;border:0;padding:0;background:var(--surface-3);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;transition:background .2s ease;-webkit-tap-highlight-color:transparent}
+.bq-sw i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.bq-sw[aria-checked="true"]{background:var(--accent)}
+.bq-sw[aria-checked="true"] i{transform:translateX(20px)}
+.bq-sw:active i{width:30px}
+.bq-sw:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.bq-sw,.bq-sw i{transition:none}}
 .vz-ap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 0}
 .vz-ap .av{width:120px;height:120px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .vz-ap .vz-nom{font-weight:650;display:inline-flex;align-items:center;gap:6px}
@@ -1372,8 +1389,123 @@ remplirFiche = function () {
   try {
     const v = vitDe(ficheId); const n = $("fNom");
     if (n && v) { n.querySelectorAll(".bdg").forEach(x => x.remove()); decorerNom(n, v); }
-  } catch (e) {}
+    ficheEnPlus();
+  } catch (e) { console.warn("fiche", e); }
 };
+// ------------------------------------------------------------------------------------------------ compte privé
+// v242f (Louis : « une fonction pour mettre son compte en privé : quand on clique sur notre profil, ça marque qu'il est en
+// privé et ça masque tout sauf le pseudo et la photo de profil avec son cadre, et la bannière s'il y en a une ») : la bio,
+// le niveau, le titre, la guilde, le style et l'avatar ne se voient plus, sauf pour ses compagnons (ses amis).
+const PRIVE = {};   // joueur → true / false (undefined : pas encore su)
+let monPrive = null;
+async function chargerPrive(id) {
+  const r = await sb("GET", "/rest/v1/profils?select=prive&id=eq." + id);
+  PRIVE[id] = !!(r.ok && Array.isArray(r.data) && r.data[0] && r.data[0].prive);   // colonne absente (serveur pas à jour) : public
+  if (sess && id === sess.id) { monPrive = PRIVE[id]; majInterPrive(); }
+  if (ficheId === id) remplirFiche();
+}
+const _ouvrirFiche = ouvrirFiche;
+ouvrirFiche = function (id) { if (id && PRIVE[id] === undefined) chargerPrive(id); return _ouvrirFiche(id); };
+const cache = id => !!sess && id !== sess.id && relation(id) !== "ami" && PRIVE[id] !== false;   // inconnu : rien ne s'affiche avant de savoir
+function ficheEnPlus() {
+  const id = ficheId; if (!id) return;
+  const d = ficheData || {}, prive = cache(id) && !d.erreur;
+  let av = $("fPrive"); if (!av) { av = NE("p", "f-prive"); av.id = "fPrive"; $("fTitre").before(av); }
+  av.hidden = !prive || ficheDon || PRIVE[id] === undefined;
+  av.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b>Ce compte est privé</b>Seuls ses compagnons voient sa fiche.</span>';
+  if (prive) { for (const k of ["fMeta", "fTitre", "fBio", "fStyle"]) { const e = $(k); if (e) e.hidden = true; } }
+  else if (!ficheDon) { $("fMeta").hidden = false; }
+  tourFiche(prive || ficheDon || d.erreur ? null : id);
+}
+// mon réglage, dans « Ta fiche »
+(function () {
+  const mb = document.querySelector(".me-btns"); if (!mb) return;
+  const l = NE("div", "bq-prive");
+  l.innerHTML = '<span><b>Compte privé</b><small id="mePriveT">Seuls tes compagnons voient ta bio, ton niveau et ton avatar.</small></span>';
+  const s = NE("button", "bq-sw"); s.type = "button"; s.id = "mePrive"; s.setAttribute("role", "switch"); s.setAttribute("aria-checked", "false"); s.setAttribute("aria-label", "Compte privé");
+  s.innerHTML = "<i></i>"; s.onclick = basculerPrive; l.append(s); mb.after(l);
+})();
+function majInterPrive() { const s = $("mePrive"); if (s) s.setAttribute("aria-checked", String(!!monPrive)); }
+async function basculerPrive() {
+  if (!sess) { showLogin(); return; }
+  const s = $("mePrive"), voulu = !monPrive; s.disabled = true; s.setAttribute("aria-checked", String(voulu));
+  const r = await sb("PATCH", "/rest/v1/profils?id=eq." + sess.id, { prive: voulu });
+  s.disabled = false;
+  if (r.ok) { monPrive = PRIVE[sess.id] = voulu; try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} toast(voulu ? "Ton compte est privé" : "Ton compte est public"); }
+  else { majInterPrive(); toast("Le compte privé arrive avec la prochaine mise à jour du serveur"); }
+}
+const _renderMe2 = renderMe;
+renderMe = function () { _renderMe2(); if (sess && monPrive === null) { monPrive = false; chargerPrive(sess.id); } };
+// ------------------------------------------------------------------------------------------------ son avatar debout, qui tourne
+// v242f (Louis : « on pourra aussi voir son avatar debout qu'on pourra tourner avec tous ses équipements sur elle ») : les
+// images du cadrage « corps » (une tous les 5°), dessinées à la demande, une sur deux gardée (36 angles), déjà réduites à la
+// taille de l'écran (createImageBitmap). Le doigt fait tourner ; lâché, l'avatar continue un peu sur son élan.
+const T = { id: null, code: null, S: null, P: null, img: new Map(), a: 2, v: 0, file: [], tache: 0, raf: 0, cv: null, k: 1, prise: null };
+function codeDe(id) {
+  if (sess && id === sess.id) { try { return A.encode(look); } catch (e) { return null; } }
+  const i = info(id); return i.code || (i.look != null ? String(i.look >>> 0) + ":" + ((i.face == null ? A.FACE_NEUTRAL : i.face) >>> 0) : null);
+}
+function lookDe(code) { let l = null; if (/^AE/i.test(code)) l = A.decode(code); if (!l) { const [lk] = String(code).split(":"); l = A.unpack(parseInt(lk, 10) >>> 0); } return l; }
+(function () { const f = $("fSheet"); if (f) new MutationObserver(() => { if (f.hidden && T.id) libererTour(); }).observe(f, { attributes: true, attributeFilter: ["hidden"] }); })();   // fiche refermée : la mémoire est rendue
+function libererTour() { for (const b of T.img.values()) if (b && b.close) b.close(); T.img.clear(); T.file = []; T.id = T.code = null; cancelAnimationFrame(T.raf); }
+function tourFiche(id) {
+  let z = $("fTour");
+  if (!id) { if (z) z.hidden = true; if (T.id) libererTour(); return; }
+  const code = codeDe(id); if (!code || !VR.ok || !VR.man) { if (z) z.hidden = true; return; }
+  if (!z) {
+    z = NE("div", "f-tour"); z.id = "fTour";
+    z.innerHTML = '<canvas aria-label="Son avatar : fais-le tourner du doigt" role="img"></canvas><p class="f-tour-l" id="fTourL">Son avatar arrive…</p>';
+    $("fStyle").after(z); T.cv = z.querySelector("canvas"); doigt(T.cv);
+  }
+  z.hidden = false;
+  if (T.id !== id || T.code !== code) {
+    libererTour(); const l = lookDe(code); T.id = id; T.code = code; T.S = vrSex(l); T.P = vrParams(l); T.a = 2; T.v = 0;
+    $("fTourL").textContent = sess && id === sess.id ? "Ton avatar arrive…" : "Son avatar arrive…";
+    T.file = []; for (let d = 0; d <= 36; d++) for (const s of d ? [1, -1] : [1]) { const j = (((2 + s * d) % 36) + 36) % 36; if (!T.file.includes(j)) T.file.push(j); }   // du plus proche au plus loin
+  }
+  dessinerTour(); if (!T.tache) T.tache = auRepos(tourAvatar);
+}
+function tourAvatar(dl) {
+  T.tache = 0; if (!T.id || $("fSheet").hidden || ficheId !== T.id) { if (T.id && ficheId !== T.id) libererTour(); return; }
+  let fait = 0;
+  while (T.file.length && (!fait || (dl && dl.timeRemaining && dl.timeRemaining() > 12))) {
+    const j = T.file[0], i = j * 2; let c;
+    try { c = vrFrame(T.S, "body", i, T.P); } catch (e) { c = 0; }
+    if (c === null) { T.tache = setTimeout(() => { T.tache = auRepos(tourAvatar); }, 400); return; }   // une planche arrive
+    T.file.shift(); fait++;
+    if (!c) continue;
+    const id = new ImageData(c.w, c.h), d = id.data, s = c.data;   // couleurs non prémultipliées
+    for (let o = 0; o < d.length; o += 4) { const al = s[o + 3]; if (!al) continue; const k = 255 / al; d[o] = Math.min(255, s[o] * k); d[o + 1] = Math.min(255, s[o + 1] * k); d[o + 2] = Math.min(255, s[o + 2] * k); d[o + 3] = al; }
+    const k = T.k, w = Math.max(1, Math.round(c.w * k)), h = Math.max(1, Math.round(c.h * k)), qui = T.id;
+    T.img.set(j, null);
+    createImageBitmap(id, { resizeWidth: w, resizeHeight: h, resizeQuality: "high" }).then(b => { if (T.id !== qui) { b.close(); return; } T.img.set(j, { b, x: c.x * k, y: c.y * k }); dessinerTour(); }).catch(() => {});
+  }
+  if (T.file.length) T.tache = auRepos(tourAvatar);
+}
+function dessinerTour() {
+  const cv = T.cv; if (!cv || !T.id) return;
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+  if (!W || !H) return;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const cam = VR.man.cams.body, k = H / cam.H;
+  if (Math.abs(k - T.k) > .01) { T.k = k; for (const b of T.img.values()) if (b && b.b) b.b.close(); T.img.clear(); T.file = [...Array(36).keys()]; if (!T.tache) T.tache = auRepos(tourAvatar); }
+  const n = 36, a = ((Math.round(T.a) % n) + n) % n; let e = T.img.get(a);
+  if (!e || !e.b) for (let d = 1; d < n && !(e && e.b); d++) { e = T.img.get((a + d) % n); if (!(e && e.b)) e = T.img.get((a - d + n) % n); }   // la plus proche déjà prête
+  const cx = cv.getContext("2d"); cx.clearRect(0, 0, W, H);
+  const ox = (W - cam.W * k) / 2;
+  cx.save(); cx.fillStyle = "rgba(0,0,0,.28)"; cx.beginPath(); cx.ellipse(W / 2, H * .955, W * .16, H * .025, 0, 0, 7); cx.fill(); cx.restore();   // l'ombre au sol
+  if (e && e.b) { cx.drawImage(e.b, ox + e.x, e.y); $("fTourL").textContent = "Fais-le tourner du doigt"; }
+}
+function doigt(cv) {
+  let x0 = null, lx = 0, lt = 0;
+  const elan = () => { if (Math.abs(T.v) < .004 || reduit.matches) { T.v = 0; return; } T.a += T.v * 16; T.v *= .93; dessinerTour(); T.raf = requestAnimationFrame(elan); };
+  cv.addEventListener("pointerdown", e => { e.stopPropagation(); cancelAnimationFrame(T.raf); T.v = 0; x0 = lx = e.clientX; lt = e.timeStamp; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+  cv.addEventListener("pointermove", e => { if (x0 == null) return; e.stopPropagation(); const dx = e.clientX - lx, dt = Math.max(1, e.timeStamp - lt), pas = 36 / Math.max(240, cv.clientWidth * 1.3);
+    T.a -= dx * pas; T.v = -dx * pas / dt; lx = e.clientX; lt = e.timeStamp; dessinerTour(); });
+  const fin = e => { if (x0 == null) return; x0 = null; if (e.timeStamp - lt > 80) T.v = 0; T.raf = requestAnimationFrame(elan); };
+  cv.addEventListener("pointerup", fin); cv.addEventListener("pointercancel", fin);
+  cv.tabIndex = 0; cv.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); T.a += e.key === "ArrowLeft" ? 1 : -1; dessinerTour(); } });
+}
 const _openDM = openDM;
 openDM = function (id) { _openDM(id); try { const v = vitDe(id); if (v) decorerNom($("dmName"), v); } catch (e) {} };
 function decorerMoi() {
