@@ -610,21 +610,6 @@ nav.tabs button .tic{width:46px}
 .q-bloc[hidden]{display:none}
 .q-bloc h2{font-size:15px;color:var(--text);font-weight:700;margin:2px 0 0 2px}
 .q-bloc .note{color:var(--muted)}
-.roy-m{font-size:13px;color:var(--accent);font-weight:650;margin:6px 0 0}
-.roy-t{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin:2px 0 6px}
-.roy-x{font-size:14.5px;color:var(--muted);line-height:1.5;margin:0 0 8px}
-.roy-b{font-size:15px;line-height:1.45;margin:0 0 10px}
-.roy-r{font-size:14.5px;line-height:1.45;margin:0 0 8px}
-.roy-p{font-size:13.5px;color:var(--muted);line-height:1.45;margin:4px 0 0}
-.q-roy .q-bar{margin:2px 0 4px}
-.roy-g{margin:10px 0 0;padding:10px 0 0;box-shadow:0 -1px 0 0 var(--line)}
-.roy-g h3{font-size:14px;font-weight:650;margin:0 0 4px}
-.roy-l{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:5px 0;font-variant-numeric:tabular-nums}
-.roy-l span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.roy-l.moi{font-weight:700}
-.q-roy details{margin:10px 0 0;padding:8px 0 0;box-shadow:0 -1px 0 0 var(--line)}
-.q-roy summary{font-size:14px;font-weight:650;cursor:pointer;min-height:32px;display:flex;align-items:center}
-.roy-f{font-size:14px;line-height:1.4;padding:5px 0}.roy-f b{font-weight:650}.roy-f small{display:block;color:var(--muted);font-size:13px}
 @media (prefers-reduced-transparency:reduce){.q-bloc{background:var(--surface)}}
 .q-li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;padding:10px 6px}
 .q-li+.q-li{box-shadow:0 -1px 0 0 var(--line)}
@@ -829,9 +814,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       <div class="q-bloc" id="qDef" hidden><h2>Défis de la semaine</h2><p class="note" id="qDefD" style="margin:-4px 0 8px"></p><div class="list" id="qDefL"></div></div>
     </div>
     <div id="qVueJeu" hidden>
-    <!-- v243 (Louis : « l'histoire, ce serait les quêtes communes de tout le monde ») : le royaume (commun), puis ton histoire -->
-    <div class="q-bloc q-roy" id="qRoy" hidden><h2>Le royaume</h2><p class="note" style="margin:-4px 0 4px">L'histoire commune : tout le serveur avance ensemble, chapitre après chapitre.</p><div id="qRoyC"></div></div>
-    <div class="q-bloc" id="qHist" hidden><h2>Ton histoire</h2><div class="list" id="qHistL"></div></div>
+    <div class="q-bloc" id="qHist" hidden><h2>Histoire</h2><div class="list" id="qHistL"></div></div>
     <div class="q-bloc" id="qEnc" hidden><h2>Missions en cours</h2><div class="list" id="qEncL"></div></div>
     <div class="q-bloc" id="qX" hidden><h2>Habitants, avis et affaires</h2><div class="list" id="qXL"></div></div>
     <div class="q-bloc" id="qAf" hidden><h2>Prochaines missions</h2><div class="list" id="qAfL"></div></div>
@@ -4548,9 +4531,14 @@ function remplirAchat(){const prix=typeof window.prixPasse==="function"?window.p
     else toast((r.data&&r.data.message)||"Impossible pour le moment")});
   box.append(ouvrir,env)}
 // ----- l'heure du royaume (heure de Paris, comme le jeu)
-function heureRoyaume(){let h=new Date().getHours();try{const v=parseInt(new Intl.DateTimeFormat("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:"Europe/Paris"}).format(new Date()),10);if(!isNaN(v))h=v}catch(e){}
-  const p=h>=6&&h<9?"aube":h>=9&&h<18?"jour":h>=18&&h<21?"soir":"nuit";document.body.dataset.heure=p;
-  const leg=$("jHeroLeg"),hero=$("jHero");if(leg&&hero&&hero.classList.contains("defaut"))leg.textContent=p==="aube"?"L'aube se lève sur Aether":p==="jour"?"Plein jour sur le royaume":p==="soir"?"Le soir tombe sur Aether":"La nuit sur Aether"}
+// v243 : la journée du royaume dure 2 heures réelles (comme dans le jeu, AetherTemps243) : la nuit tombe à chaque heure impaire
+// de Paris et dure 28 min, puis l'aube (8 min), le jour (56 min) et le coucher du soleil (28 min).
+function heureRoyaume(){const d=new Date();let h=d.getHours(),m=d.getMinutes(),sec=d.getSeconds();
+  try{const f=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23",timeZone:"Europe/Paris"}).formatToParts(d);
+    const v=k=>parseInt((f.find(x=>x.type===k)||{}).value,10);if(!isNaN(v("hour"))){h=v("hour");m=v("minute")||0;sec=v("second")||0}}catch(e){}
+  const t=(h*3600+m*60+sec+3600)%7200,p=t<1680?"nuit":t<2160?"aube":t<5520?"jour":"soir";document.body.dataset.heure=p;
+  const nuitA=((h%2===1?h+2:h+1)%24)+" h";   // la prochaine tombée de la nuit, à l'heure de Paris
+  const leg=$("jHeroLeg"),hero=$("jHero");if(leg&&hero&&hero.classList.contains("defaut"))leg.textContent=p==="aube"?"L'aube se lève sur Aether":p==="jour"?"Plein jour sur le royaume · nuit à "+nuitA:p==="soir"?"Le soir tombe sur Aether · nuit à "+nuitA:"La nuit sur Aether : les ombres rôdent"}
 $("jHero").classList.add("defaut");heureRoyaume();setInterval(heureRoyaume,60000);
 // ----- sceau « Accomplie » : missions et quêtes finies depuis ta dernière visite
 var qFaites=null;
@@ -4596,50 +4584,7 @@ function renderPq(){const L=$("qPqL");if(!L)return;L.innerHTML="";const pq=(vie&
   L.className="list q-pq";
   pq.forEach(q=>{const qp=QUETES_PASSE[q.id]||{};const fini=!!q.f;
     qLigne(L,fini?I_OK:'<span style="font-size:20px;line-height:1">'+(qp.ic||"📜")+'</span>',fini?"ok":"",q.n,fini?q.c:(q.g==="rune"?"« "+String(q.c||"").replace(/\n/g," ")+" »":String(q.c||"").replace(/\n/g," ")),fini?"Accomplie":(q.s||"").replace("QUÊTE · ","Quête · ").replace("LÉGENDE","légende").replace("ÉNIGME","énigme").replace("HABITANT","habitant")+" · étape "+q.e+" sur "+q.t,fini?0:q.e-1,fini?0:q.t)})}
-// v243 — LE ROYAUME : l'histoire commune, lue en direct sur le serveur (royaume_etat). Un chapitre ouvert à la fois, le même pour
-// tous ; sans guilde on n'a qu'une rumeur, les guildes (et l'administration) ont les chiffres du front et le classement.
-let royaume=null,royT=0,royEnCours=false;
-const RUMEURS=["On dit que c'est à peine entamé.","On dit que ça avance.","On dit qu'on est à mi-chemin.","On dit que c'est bien avancé.","On dit que c'est presque fini.","On dit que l'objectif est atteint : le royaume se prépare pour la suite."];
-const ETAGE_NOM=n=>n===1?"1er étage":n+"e étage";
-async function chargerRoyaume(force){if(!sess||royEnCours)return;if(!force&&Date.now()-royT<60000)return;royT=Date.now();royEnCours=true;
-  try{const r=await sb("POST","/rest/v1/rpc/royaume_etat",{});royaume=r.ok&&r.data&&r.data.ok?r.data:null}catch(e){royaume=null}
-  royEnCours=false;renderRoyaume()}
-function renderRoyaume(){const B=$("qRoy");if(!B)return;const R=royaume;B.hidden=!R;if(!R)return;
-  const C=$("qRoyC");C.innerHTML="";const ch=R.ch;
-  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;C.append(e);return e};
-  if(!ch)el("p","roy-b","Tous les chapitres connus sont achevés. La suite de l'histoire se prépare.");
-  else{
-    el("p","roy-m",ETAGE_NOM(ch.etage|0)+" · chapitre "+(ch.rang|0)+" sur "+(ch.sur|0));
-    el("p","roy-t",ch.titre||"");el("p","roy-x",ch.texte||"");el("p","roy-b",ch.but||"");
-    if(!ch.final){
-      if(ch.cible){   // les chiffres du front (guildes, administration)
-        const b=el("div","q-bar");b.innerHTML="<i><span></span></i><small></small>";
-        b.querySelector("span").style.width=Math.round(Math.min(1,(ch.total|0)/Math.max(1,ch.cible|0))*100)+"%";
-        b.querySelector("small").textContent=fmtL(ch.total|0)+" / "+fmtL(ch.cible|0);
-        const j=ch.joueurs|0;let t=j+" aventurier"+(j>1?"s y participent":" y participe")+".";
-        const d=ch.pas_avant?new Date(ch.pas_avant):null;
-        if(d&&d>new Date())t+=" Le chapitre ne peut pas s'achever avant le "+d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+".";
-        el("p","roy-p",t)}
-      else{el("p","roy-r",RUMEURS[Math.max(0,Math.min(5,ch.rumeur|0))]);
-        el("p","roy-p","Les guildes connaissent l'état exact du front : rejoins-en une pour le voir.")}
-      el("p","roy-p","Ta part : "+fmtL(ch.part|0)+((ch.part_max|0)>0?" (aujourd'hui "+(ch.part_jour|0)+" sur "+(ch.part_max|0)+")":"")+". Elle se compte en jouant.");
-      if((ch.lumes|0)>0)el("p","roy-p","À la fin du chapitre : "+fmtL(ch.lumes|0)+" Lumes pour chaque participant"+((ch.lumes_guilde|0)>0?", et "+fmtL(ch.lumes_guilde|0)+" de plus pour la guilde qui a le plus apporté":"")+".")}
-    const F=R.front;
-    if(F){const g=el("div","roy-g");const h=document.createElement("h3");h.textContent="Le front, guilde par guilde";g.append(h);
-      const li=(n,v,moi)=>{const r=document.createElement("div");r.className="roy-l"+(moi?" moi":"");const a=document.createElement("span"),b=document.createElement("span");a.textContent=n;b.textContent=fmtL(v|0);r.append(a,b);return r};
-      const G=Array.isArray(F.guildes)?F.guildes:[];
-      if(!G.length){const p=document.createElement("p");p.className="roy-p";p.textContent="Aucune guilde n'a encore pris part à ce chapitre.";g.append(p)}
-      G.forEach((x,i)=>g.append(li((i+1)+". "+x.nom+(x.moi?" · ta guilde":""),x.part,x.moi)));
-      if((F.sans_guilde|0)>0)g.append(li("Aventuriers sans guilde",F.sans_guilde,false));
-      const M=Array.isArray(F.membres)?F.membres:[];
-      if(M.length){const d=document.createElement("details"),s=document.createElement("summary");s.textContent="Ta guilde, membre par membre";d.append(s);
-        M.forEach(m=>d.append(li(m.pseudo||"?",m.part,sess&&m.pseudo===sess.pseudo)));g.append(d)}}}
-  const faits=Array.isArray(R.faits)?R.faits:[];
-  if(faits.length){const d=el("details"),s=document.createElement("summary");s.textContent="Chapitres achevés ("+faits.length+")";d.append(s);
-    faits.slice().reverse().forEach(f=>{const r=document.createElement("div");r.className="roy-f";const b=document.createElement("b"),m=document.createElement("small");
-      b.textContent=f.titre||"";const q=f.fini_le?new Date(f.fini_le):null;
-      m.textContent=(f.suite||"")+(q?" Achevé le "+q.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+".":"");r.append(b,m);d.append(r)})}}
-function renderQuetes(){majQVue();renderPq();renderDefis();chargerRoyaume();renderRoyaume();const q=vie&&vie.q;const vide=!q||!Array.isArray(q.m);
+function renderQuetes(){majQVue();renderPq();renderDefis();const q=vie&&vie.q;const vide=!q||!Array.isArray(q.m);
   ["qHist","qEnc","qX","qAf"].forEach(id=>{const e=$(id);if(e)e.hidden=true});
   const mj=$("qMaj");if(!mj)return;
   if(vide){mj.textContent=sess?"Ton journal de quêtes arrivera ici après ta prochaine partie.":"Connecte-toi pour voir ton journal de quêtes.";$("qPied").textContent="";return}
@@ -5144,5 +5089,5 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.fx241={etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2),msAmbiance:+coutF.toFixed(2)})};   // essais
 })();
 </script>
-<script src="boutique.js?v=243a"></script>
+<script src="boutique.js?v=243c"></script>
 </body></html>
