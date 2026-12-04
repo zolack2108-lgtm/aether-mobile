@@ -14,6 +14,10 @@
 // v242c (Louis : « refais bien les sonneries aussi ») : sept vraies sonneries (harpe, cloches, boîte à musique, flûte, tambour,
 // fanfare, et le carillon de départ) au lieu de bips, toutes fabriquées ici sans fichier ; chacune a son instrument dessiné dans
 // sa vitrine, avec un rond doré pour l'écouter sur place.
+// v242c (Louis, 04/12 : « ça fait super chargé comme interface », puis « ne retire pas les filtres, c'est bien comme ça
+// finalement, c'est juste que je n'aimais pas que ça fasse aussi chargé ») : les filtres restent, allégés (de simples mots, le
+// rayon choisi est souligné) ; sur « Tout », chaque rayon tient sur UNE rangée que l'on fait glisser au lieu d'une grille ;
+// le passe n'a plus d'affiche en double de son filtre.
 // =====================================================================================================================
 (function () {
 "use strict";
@@ -87,7 +91,7 @@ let prixSrv = {};   // objet → { prix, actif, fin_vente }
 let serveurPret = false;   // la boutique du serveur (boutique_v242.sql) est-elle en place ? sinon : rien ne se paie encore
 let vit = {};       // joueur → { plus, badges, bulle, cadre, nom }
 let flux = null;    // achat en euros en cours : { obj, code, joli, lien, t0, fini }
-let rayon = (function () { const v = load("am_bq"); return v || "tout"; })();
+let rayon = load("am_bq") || "tout";   // « tout », un rayon ou « passe »
 window.bqInclus = o => !!(o && bq.plus && PLUS_INCLUS.has(o));
 window.bqPret = () => bqOk || !sess;
 const achete = o => achats.some(a => a.objet === o) || recomp.some(x => x.objet === o);
@@ -181,9 +185,7 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 .bq-af.af-plus .bq-af-n{font-family:var(--display);font-size:27px;letter-spacing:.03em;background:linear-gradient(180deg,#fff0c2 0%,#f1cf7a 55%,#c99a3f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .bq-af.af-pack{background:radial-gradient(58% 70% at 82% 36%,rgba(232,196,106,.30),transparent 68%),linear-gradient(165deg,#1d2f72,#0b1335);box-shadow:inset 0 0 0 1.5px rgba(232,196,106,.5),var(--shadow)}
 .bq-af.af-pack .bq-af-c{background:linear-gradient(180deg,#f8e2a0,#d9ae4f);color:#1b1406}
-.bq-af.af-pack .bq-af-c.fait,.bq-af.af-passe .bq-af-c.fait{background:rgba(255,255,255,.15);color:#fff}
-.bq-af.af-passe{background:radial-gradient(58% 70% at 82% 36%,rgba(241,207,122,.26),transparent 68%),linear-gradient(165deg,#3d1433,#170715);box-shadow:inset 0 0 0 1.5px rgba(241,207,122,.38),var(--shadow)}
-.bq-af.af-passe .bq-af-c{background:linear-gradient(180deg,#f8e2a0,#d9ae4f);color:#1b1406}
+.bq-af.af-pack .bq-af-c.fait{background:rgba(255,255,255,.15);color:#fff}
 .bq-lot{position:relative;display:grid;place-items:center}
 .bq-lot .bq-sceau{position:absolute;right:-12px;bottom:-8px;width:44px;height:44px;font-size:21px}
 .bq-sceau{display:grid;place-items:center;border-radius:50%;font:800 26px/1 Cinzel,Georgia,serif;color:#1b1406;background:radial-gradient(circle at 35% 30%,#fff3c9,#e8c46a 45%,#b98a35);box-shadow:0 0 0 3px #0c1436,0 0 0 4.5px #e8c46a,0 8px 20px rgba(232,196,106,.35)}
@@ -192,19 +194,28 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 .bq-pts{display:flex;justify-content:center;gap:6px;margin-top:-8px;min-height:6px}
 .bq-pts i{display:block;width:6px;height:6px;border-radius:3px;background:var(--line-2);transition:background-color .2s ease,width .2s ease}
 .bq-pts i.on{background:var(--accent);width:18px}
-/* --- rayons --- */
-.bq-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-snap-type:x proximity}
+/* --- filtres : de simples mots à faire glisser ; le rayon choisi est souligné --- */
+.bq-chips{display:flex;gap:22px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:-4px -16px -6px;padding:0 16px;scroll-padding:0 16px}
 .bq-chips::-webkit-scrollbar{display:none}
-.bq-chips .pill{flex:none;scroll-snap-align:start;white-space:nowrap;min-height:40px;padding:0 15px}
-#bqCorps{display:flex;flex-direction:column;gap:30px}
-.bq-sec{display:flex;flex-direction:column;gap:12px}
-.bq-sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.bq-sec-h h2{font-size:19px;font-weight:700;margin:0;letter-spacing:-.015em}
-.bq-sec-h .lien{min-height:40px;padding:8px 2px;margin:-8px 0;white-space:nowrap}
+.bq-chips button{position:relative;flex:none;min-height:44px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-weight:600;font-size:15.5px;white-space:nowrap;cursor:pointer;transition:color .15s ease;-webkit-tap-highlight-color:transparent}
+.bq-chips button::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:2.5px;border-radius:2px;background:var(--accent);transform:scaleX(0);transition:transform .18s ease}
+.bq-chips button[aria-selected="true"]{color:var(--text)}
+.bq-chips button[aria-selected="true"]::after{transform:scaleX(1)}
+.bq-chips button:active{opacity:.7}
+.bq-chips button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+#bqCorps{display:flex;flex-direction:column;gap:28px}
+/* page « Tout » : un rayon = son titre (il ouvre le rayon) et une rangée que l'on fait glisser — deux vitrines et le bord de la troisième */
+.bq-sec{display:flex;flex-direction:column;gap:10px}
+.bq-sec-h{margin:0;font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.bq-sec-h button{display:inline-flex;align-items:center;gap:4px;min-height:40px;margin:-8px 0;padding:0;border:0;background:none;color:var(--text);font:inherit;letter-spacing:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bq-sec-h svg{width:16px;height:16px;color:var(--muted);flex:none}
+.bq-sec-h button:active{opacity:.7}
+.bq-sec-h button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.bq-riche .lien,.bq-admin .lien{color:var(--accent)}
+/* page d'un rayon : tous ses articles, deux par ligne */
 .bq-aide{margin:-6px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
-.bq-sec-h .lien,.bq-riche .lien,.bq-admin .lien{color:var(--accent)}
 .bq-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
-.bq-rang{display:grid;grid-auto-flow:column;grid-auto-columns:132px;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px;scroll-snap-type:x proximity;scroll-padding:0 16px}
+.bq-rang{display:grid;grid-auto-flow:column;grid-auto-columns:148px;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px;scroll-snap-type:x proximity;scroll-padding:0 16px}
 .bq-rang::-webkit-scrollbar{display:none}
 .bq-rang>*{scroll-snap-align:start}
 /* --- un article : sa vitrine (la lumière vient de l'article), son nom, son prix --- */
@@ -212,11 +223,9 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 .bq-t:active{transform:scale(.97)}
 .bq-t:focus-visible{outline:none}
 .bq-t:focus-visible .bq-niche{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
-.bq-t.large{grid-column:1/-1}
 .bq-niche{--c1:var(--accent);--c2:var(--surface-3);position:relative;aspect-ratio:1;border-radius:var(--r-l);overflow:hidden;display:grid;place-items:center;isolation:isolate;
   background:radial-gradient(115% 80% at 50% -8%,color-mix(in srgb,var(--c1) 44%,transparent),transparent 64%),radial-gradient(58% 17% at 50% 87%,color-mix(in srgb,var(--c1) 36%,transparent),transparent 74%),color-mix(in srgb,var(--c2) 28%,var(--surface-2));
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c1) 20%,var(--edge))}
-.bq-t.large .bq-niche{aspect-ratio:16/9}
 .bq-t.tel .bq-niche{aspect-ratio:3/4;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}
 .bq-t.on .bq-niche{box-shadow:inset 0 0 0 2px var(--accent)}
 .bq-tn{font-weight:650;font-size:15px;line-height:1.25;padding:0 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -248,7 +257,6 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 .bq-pile .bq-ph{position:absolute;width:74%}
 .bq-pile .bq-ph:nth-child(1){left:0;top:0;transform:rotate(-7deg)}
 .bq-pile .bq-ph:nth-child(2){right:0;bottom:0;transform:rotate(5deg)}
-.bq-t.large .bq-pile{width:56%}
 .bq-emos{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font-size:34px;line-height:1.2;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",var(--body)}
 .bq-ij{width:56%;height:56%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4))}
 .bq-nomdemo{font-weight:800;font-size:22px;letter-spacing:-.01em;max-width:86%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -267,15 +275,14 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 .bq-tel .t-f{display:flex;align-items:center;gap:6px}
 .bq-tel .t-f i{width:15px;height:15px;border-radius:50%;background:var(--surface-3);box-shadow:inset 0 0 0 1px var(--edge);flex:none}
 .bq-tel .t-f span{height:6px;border-radius:3px;background:var(--text);opacity:.34;width:54%}.bq-tel .t-f span.c{width:38%}
-.bq-rang .bq-tel .t-f{display:none}
 .bq-tel .t-n{margin-top:auto;display:flex;justify-content:space-around;align-items:center;height:19px;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--edge)}
 .bq-tel .t-n i{width:8px;height:8px;border-radius:50%;background:var(--muted);opacity:.55}.bq-tel .t-n i.on{background:var(--accent);opacity:1}
 /* sonneries : chacune a son instrument dans sa vitrine ; le rond doré la fait entendre sans ouvrir la fiche */
 .bq-ts{position:relative;min-width:0}
-.bq-ts.large{grid-column:1/-1}
 .bq-ts>.bq-t{width:100%}
 .bq-sp-z{position:absolute;left:0;right:0;top:0;aspect-ratio:1;pointer-events:none}
-.bq-ts.large .bq-sp-z{aspect-ratio:16/9}
+.bq-ts.large{grid-column:1/-1}
+.bq-ts.large .bq-niche,.bq-ts.large .bq-sp-z{aspect-ratio:16/9}
 .bq-sp{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;pointer-events:auto;color:var(--on-accent);background:var(--accent-grad);
   box-shadow:0 4px 12px rgba(0,0,0,.34);transition:transform .1s ease;-webkit-tap-highlight-color:transparent}
 .bq-sp:active{transform:scale(.92)}
@@ -427,28 +434,30 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 @media (prefers-reduced-transparency:reduce){.bq-tag{-webkit-backdrop-filter:none;backdrop-filter:none;background:#0a0c1c}}
 @media (max-width:359px){.bq-niche .bq-conv .bq-m0{display:none}#mSBtns .btn{font-size:15px}#mSBtns .btn:not(.primary){padding:0 14px}.bq-af{grid-template-columns:minmax(0,1fr) 92px;padding:16px 12px 14px 14px;min-height:204px}.bq-af-v .av{width:72px;height:72px}.bq-af-n{font-size:21px}.bq-af.af-plus .bq-af-n{font-size:24px}.bq-af-d{font-size:13.5px}.bq-af-b.msg{display:none}
   .bq-couronne{width:76px;height:76px}.bq-couronne svg{width:42px;height:42px}.bq-lot .bq-sceau{width:36px;height:36px;font-size:17px;right:-10px}.bq-af-q{font-size:13px}}
-@media (min-width:520px){.bq-grille{grid-template-columns:repeat(3,minmax(0,1fr))}.bq-rang{grid-auto-columns:150px}.bq-une{grid-auto-columns:calc(72% - 10px)}}
+@media (max-width:359px){.bq-rang{grid-auto-columns:128px}.bq-chips{gap:18px}}
+@media (min-width:520px){.bq-grille{grid-template-columns:repeat(3,minmax(0,1fr))}.bq-rang{grid-auto-columns:164px}.bq-une{grid-auto-columns:calc(72% - 10px)}}
 `;
 const st = document.createElement("style"); st.id = "bqCss"; document.head.append(st);
 
 // ------------------------------------------------------------------------------------------------ la page
-// v242b (Louis : « refais bien l'interface des articles à vendre, que ça donne envie ») : en haut, trois affiches à faire glisser
-// (Aether+, le pack Bêta testeur, le passe royal) ; puis chaque rayon dans la forme qui lui va — décorations, bulles, fonds et
-// photos en vitrines carrées éclairées de la couleur de l'article, thèmes en petits téléphones, sonneries en liste à écouter.
+// Les filtres (des mots à faire glisser). Sur « Tout » : deux affiches (Aether+, le pack Bêta testeur), puis une rangée par rayon ;
+// sur un rayon : tous ses articles, deux par ligne — décorations, bulles, fonds et photos en vitrines carrées éclairées de la
+// couleur de l'article, thèmes en petits téléphones, sonneries avec leur instrument.
 const sec = document.querySelector('section[data-tab="marche"]');
 const RAYONS = [["tout", "Tout"], ["cadre", "Décorations"], ["bulle", "Bulles"], ["theme", "Thèmes"], ["sonnerie", "Sonneries"], ["photo", "Photo"],
-  ["fond", "Fonds"], ["emo", "Émojis"], ["pack", "Packs"], ["jeu", "Dans le jeu"], ["passe", "Passe"]];
+  ["fond", "Fonds"], ["emo", "Émojis"], ["jeu", "Dans le jeu"], ["passe", "Passe"]];
+if (!RAYONS.some(r => r[0] === rayon)) rayon = "tout";
 if (sec) {
   const h = sec.querySelector(".page-h");
   if (h) h.innerHTML = '<h1>Boutique</h1><p class="sub" id="bqSous"></p>';
   const une = NE("div", "bq-une"); une.id = "bqUne"; une.setAttribute("role", "group"); une.setAttribute("aria-label", "À la une");
   const pts = NE("div", "bq-pts"); pts.id = "bqPts"; pts.setAttribute("aria-hidden", "true");
   const chips = NE("div", "bq-chips"); chips.id = "bqChips"; chips.setAttribute("role", "tablist"); chips.setAttribute("aria-label", "Rayons de la boutique");
-  for (const [v, l] of RAYONS) { const b = NE("button", "pill"); b.type = "button"; b.setAttribute("role", "tab"); b.dataset.bq = v; b.textContent = l; b.onclick = () => choisirRayon(v); chips.append(b); }
+  for (const [v, l] of RAYONS) { const b = NE("button"); b.type = "button"; b.setAttribute("role", "tab"); b.dataset.bq = v; b.textContent = l; b.onclick = () => choisirRayon(v); chips.append(b); }
   const corps = NE("div"); corps.id = "bqCorps";
   const ad = NE("div", "card bq-admin"); ad.id = "bqAdmin"; ad.hidden = true;
   const bourse = sec.querySelector(".card.bourse");
-  (bourse || h).after(une); une.after(pts); pts.after(chips); chips.after(corps);
+  (bourse || h).after(chips); chips.after(une); une.after(pts); pts.after(corps);
   const info = $("mInfo"); if (info) info.after(ad); else sec.append(ad);
   // le point allumé suit l'affiche que l'on regarde
   let af = 0;
@@ -683,8 +692,7 @@ const instrument = id => '<svg class="bq-ins" viewBox="0 0 120 120" aria-hidden=
 // ------------------------------------------------------------------------------------------------ les cartes
 function carte(a) {
   const e = etatArticle(a), on = a.kind !== "emo" && actif(a);
-  const large = a.kind === "pack" || a.kind === "plus" || a.kind === "passe" || (a.kind === "photo" && a.contenu);
-  const b = NE("button", "bq-t" + (large ? " large" : "") + (a.kind === "theme" ? " tel" : "") + (on ? " on" : "")); b.type = "button";
+  const b = NE("button", "bq-t" + (a.kind === "theme" ? " tel" : "") + (on ? " on" : "")); b.type = "button";
   let tag = "";
   if (a.soon && !enVente(a)) tag = "Bientôt";
   else if (a.kind === "theme" && a.anim) tag = "Animé";
@@ -699,7 +707,7 @@ function carte(a) {
 // (deux boutons côte à côte dans un cadre : un bouton ne peut pas en contenir un autre)
 function tuileSon(a, large) {
   const e = etatArticle(a), d = NE("div", "bq-ts" + (large ? " large" : ""));
-  const b = NE("button", "bq-t" + (large ? " large" : "") + (actif(a) ? " on" : "")); b.type = "button";
+  const b = NE("button", "bq-t" + (actif(a) ? " on" : "")); b.type = "button";
   b.innerHTML = '<span class="bq-niche"' + lum(teinte(a)) + '>' + (a.plus ? '<span class="bq-tag"><span class="bq-plusmini">+</span>Aether+</span>' : "") + instrument(a.id) + '</span><span class="bq-tn">' + vEsc(a.nom) + '</span><span class="bq-tp ' + e.c + '">' + e.t + '</span>';
   b.setAttribute("aria-label", a.nom + ", " + texte(e.t));
   b.onclick = () => ouvrirArticle(a.kind, a.id);
@@ -716,20 +724,18 @@ function listeDe(r) {
   if (r === "bulle") return avec("bulle")(BULLES.filter(c => !c.pack || aMoi(c.obj)));
   if (r === "sonnerie") return avec("sonnerie")(SONNERIES);
   if (r === "photo") return avec("photo")(PHOTOS);
-  if (r === "pack") return avec("pack")(PACKS.filter(p => enVente(p) || aMoi(p.obj))).concat(avec("photo")(PHOTOS.filter(p => p.contenu)));
   if (r === "jeu") return avec("jeu")(JEU);
   return [];
 }
-// les rayons de la page « Tout » : [rayon, titre, combien d'articles on montre (0 : tous, en rangée)]
-const SECTIONS = [["cadre", "Décorations d'avatar", 4], ["bulle", "Bulles de discussion", 4], ["theme", "Thèmes de l'appli", 0], ["sonnerie", "Sonneries d'appel", 4],
-  ["photo", "Atelier photo", 3], ["fond", "Fonds de photo", 4], ["emo", "Émojis du jeu", 2], ["jeu", "Bientôt dans le jeu", 2]];
-const AIDE = { theme: "Touche un thème pour l'essayer : toute l'appli change derrière la fiche. Les quatre thèmes animés s'ouvrent aussi avec Aether+.", fond: "Le fond se voit derrière ta photo, partout dans l'appli.",
+// les rayons, dans l'ordre de la page « Tout » : [rayon, titre]
+const SECTIONS = [["cadre", "Décorations d'avatar"], ["bulle", "Bulles de discussion"], ["theme", "Thèmes de l'appli"], ["sonnerie", "Sonneries d'appel"],
+  ["photo", "Atelier photo"], ["fond", "Fonds de photo"], ["emo", "Émojis du jeu"], ["jeu", "Bientôt dans le jeu"]];
+const AIDE = { theme: "Touche un thème pour l'essayer : toute l'appli change derrière la fiche.", fond: "Le fond se voit derrière ta photo, partout dans l'appli.",
   emo: "Dans le jeu : Menu → Amis → Émojis.", cadre: "Ta décoration se voit autour de ta photo, chez tous tes amis.", bulle: "Ta bulle habille tes messages dans Général et en privé.",
   sonnerie: "Touche le rond doré pour écouter. C'est la sonnerie que tu entends quand un ami t'appelle.", photo: "Dans tes photos du jeu : touche une photo pour choisir un cadre et un filtre.",
-  jeu: "Les apparences ne changent que l'allure : jamais les dégâts ni la protection. Seules les armes et armures éligibles peuvent les porter.", pack: "" };
-function corpsDe(r, L, entier) {   // les articles d'un rayon ; entier : tout le rayon (la fanfare d'Aether+ y a sa grande vitrine)
-  const g = NE("div", "bq-grille"); for (const a of L) g.append(r === "sonnerie" ? tuileSon(a, entier && a.plus) : carte(a)); return g;
-}
+  jeu: "Les apparences ne changent que l'allure, jamais les dégâts ni la protection." };
+const tuile = (r, a, entier) => r === "sonnerie" ? tuileSon(a, entier && a.plus) : carte(a);
+const SVG_CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
 
 // ------------------------------------------------------------------------------------------------ à la une
 function affiche(cls, a, titre, texteA, cta, fait, visuel, clic) {
@@ -743,9 +749,9 @@ function jourFr(d) { return new Date(d).toLocaleDateString("fr-FR", { day: "nume
 let cleUne = "";
 function renderUne() {
   const une = $("bqUne"), pts = $("bqPts"); if (!une || !pts) return;
-  const pk = Object.assign({ kind: "pack" }, PACKS[0]), pkMoi = aMoi(pk.obj) && !!sess, pkOk = enVente(pk) || pkMoi, royal = !!(passe && passe.premium);
+  const pk = Object.assign({ kind: "pack" }, PACKS[0]), pkMoi = aMoi(pk.obj) && !!sess, pkOk = enVente(pk) || pkMoi;
   let lk = ""; try { lk = A.encode(look); } catch (e) {}
-  const cle = JSON.stringify([bq.plus, bq.plus_jusqua, prixDe(PLUS), prixDe(pk), pkOk, pkMoi, royal, prixDe(PASSE_ART), myName(), lk, (monPortrait() || "").length]);
+  const cle = JSON.stringify([bq.plus, bq.plus_jusqua, prixDe(PLUS), prixDe(pk), pkOk, pkMoi, myName(), lk, (monPortrait() || "").length]);
   if (cle === cleUne && une.childElementCount) return;
   cleUne = cle; une.innerHTML = "";
   const qui = '<span class="bq-af-q"><span class="nm nm-or">' + vEsc(myName()) + '</span><span class="bdg bdg-plus">+</span></span>';
@@ -755,8 +761,6 @@ function renderUne() {
   if (pkOk) une.append(affiche("af-pack", pk, "Pack Bêta testeur", "Le badge, le sceau, la bulle, le titre et la cape des pionniers. Vendu seulement pendant la bêta.",
     pkMoi ? "À toi" : eur(prixDe(pk)), pkMoi, '<span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">β</span></span><span class="bq-af-q"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-beta">β</span></span>',
     () => ouvrirArticle("pack", "beta")));
-  une.append(affiche("af-passe", PASSE_ART, "Passe royal", "La piste dorée de la saison : fonds, thème, émojis, parures et 7 500 Lumes.",
-    royal ? "Ouvert" : eur(prixDe(PASSE_ART)), royal, '<span class="bq-couronne">' + SVG_COURONNE + '</span>', () => choisirRayon("passe")));
   une.classList.toggle("seule", une.childElementCount === 1);
   pts.innerHTML = ""; if (une.childElementCount > 1) for (let i = 0; i < une.childElementCount; i++) pts.append(NE("i", i ? "" : "on"));
   une.scrollLeft = 0;
@@ -776,7 +780,7 @@ renderMarche = function () {
   const sous = $("bqSous");
   if (sous) sous.innerHTML = !sess ? "Connecte-toi avec ton compte Aether pour voir ta bourse." : so == null ? "Ta bourse de Lumes apparaîtra après ta première partie."
     : "Ta bourse : " + LUME + "<b>" + fmtL(so) + " Lumes</b>" + (att ? ". " + fmtL(att) + " seront retirées à ta prochaine partie." : "");
-  document.querySelectorAll("#bqChips [data-bq]").forEach(b => b.setAttribute("aria-pressed", b.dataset.bq === rayon));
+  document.querySelectorAll("#bqChips [data-bq]").forEach(b => b.setAttribute("aria-selected", b.dataset.bq === rayon));
   const enPasse = rayon === "passe", tout = rayon === "tout";
   const une = $("bqUne"), pts = $("bqPts"); if (une) une.hidden = !tout; if (pts) pts.hidden = !tout;
   $("mPasse").hidden = !enPasse; corps.hidden = enPasse;
@@ -786,30 +790,27 @@ renderMarche = function () {
   if (tout) renderUne();
   const cle = cleEtat();
   if (cle === cleRendu && corps.childElementCount) { majAdminCarte(); return; }   // rien n'a changé : les rangées gardent leur place, les aperçus ne clignotent pas
+  const ou = {}; corps.querySelectorAll(".bq-sec").forEach(x => { ou[x.id] = x.lastChild.scrollLeft; });   // chaque rangée reste là où on l'avait fait glisser
   cleRendu = cle; corps.innerHTML = "";
   if (tout) {
-    for (const [r, titre, max] of SECTIONS) {
-      const T = listeDe(r), L = T.filter(a => !a.base); if (!L.length) continue;   // la sonnerie de départ : dans son rayon seulement
-      const s = NE("section", "bq-sec"), hd = NE("div", "bq-sec-h"); hd.innerHTML = "<h2>" + titre + "</h2>";
-      const coupe = max > 0 && L.length > max;
-      if (coupe || r === "theme" || T.length > L.length) { const voir = NE("button", "lien"); voir.type = "button"; voir.textContent = "Tout voir (" + T.length + ")"; voir.setAttribute("aria-label", "Tout voir : " + titre); voir.onclick = () => choisirRayon(r); hd.append(voir); }
-      let c;
-      if (r === "theme") { c = NE("div", "bq-rang"); for (const a of L) c.append(carte(a)); }
-      else c = corpsDe(r, coupe ? L.slice(0, max) : L);
-      s.append(hd, c); corps.append(s);
+    for (const [r, titre] of SECTIONS) {
+      const L = listeDe(r); if (!L.length) continue;
+      const s = NE("section", "bq-sec"), c = NE("div", "bq-rang"), hd = NE("h2", "bq-sec-h"), hb = NE("button", "", vEsc(titre) + SVG_CHEV); s.id = "bqSec-" + r;
+      hb.type = "button"; hb.setAttribute("aria-label", titre + " : voir tout le rayon"); hb.onclick = () => choisirRayon(r); hd.append(hb);
+      for (const a of L) c.append(tuile(r, a, false));
+      s.append(hd, c); corps.append(s); if (ou[s.id]) c.scrollLeft = ou[s.id];
     }
     $("mInfo").textContent = "Rien ici ne rend plus fort en combat : seulement ton style, et le soutien au jeu.";
   } else {
-    const L = listeDe(rayon);
+    const g = NE("div", "bq-grille"); for (const a of listeDe(rayon)) g.append(tuile(rayon, a, true));
     if (AIDE[rayon]) corps.append(NE("p", "bq-aide", AIDE[rayon]));
-    corps.append(corpsDe(rayon, L, true));
-    $("mInfo").textContent = "";
+    corps.append(g); $("mInfo").textContent = "";
   }
   if (ecouteB && !ecouteB.isConnected) stopEcoute();   // la sonnerie qu'on écoutait n'est plus à l'écran
   majAdminCarte();
 };
 choisirRayon = function (v) {
-  const m = { themes: "theme", fonds: "fond", emojis: "emo" }; v = m[v] || v;
+  const m = { themes: "theme", fonds: "fond", emojis: "emo", pack: "tout" }; v = m[v] || v;
   rayon = RAYONS.some(r => r[0] === v) ? v : "tout"; store("am_bq", rayon);
   segActuel = rayon === "passe" ? "passe" : rayon === "fond" ? "fonds" : rayon === "emo" ? "emojis" : "themes";
   renderMarche(); window.scrollTo({ top: 0 });
