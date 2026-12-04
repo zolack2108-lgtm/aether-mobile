@@ -3743,8 +3743,9 @@ const LUME='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><
 function lumesConnues(){return !!(sess&&vie&&typeof vie.lumes==="number")}
 function enAttente(){const m=+(vie&&vie.achats)||0,d=+(vie&&vie.dons)||0;return achats.filter(a=>a.id>m).reduce((s,a)=>s+(a.prix|0),0)+dons.filter(x=>x.id>d).reduce((s,x)=>s+(x.montant|0),0)}
 function solde(){return lumesConnues()?Math.max(0,Math.floor(vie.lumes)-enAttente()):null}
-const aAchete=obj=>!obj||achats.some(a=>a.objet===obj)||recomp.some(x=>x.objet===obj);
-const possede=id=>id==="nuit"||achats.some(a=>a.objet==="theme_"+id)||recomp.some(x=>x.objet==="theme_"+id);
+// v241 : l'admin (toi) possède tous les cosmétiques, pour pouvoir essayer n'importe quel thème/fond (dont les thèmes animés) sans achat
+const aAchete=obj=>!obj||(passe&&passe.admin)||achats.some(a=>a.objet===obj)||recomp.some(x=>x.objet===obj);
+const possede=id=>id==="nuit"||(passe&&passe.admin)||achats.some(a=>a.objet==="theme_"+id)||recomp.some(x=>x.objet==="theme_"+id);
 function monFond(){const p=sess&&profils[sess.id];const f=p&&p.fond;return f&&FONDS.some(x=>x.id===f&&x.obj)?f:"aucun"}
 function appliquerTheme(id,garder){const r=document.documentElement;if(!TCOL[id])id="nuit";if(id==="nuit")delete r.dataset.theme;else r.dataset.theme=id;
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",TCOL[id]);
