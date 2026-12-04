@@ -1,71 +1,65 @@
-// Fonction Edge « kofi » — reçoit les webhooks Ko-fi et débloque automatiquement un thème Prestige (1,99 €).
-// Louis, 04/12 : « une vérification automatique : une fois qu'il a donné la bonne somme voire plus, son achat est accepté tout seul. »
+// Fonction Edge « kofi » (v242) — reçoit les webhooks Ko-fi et donne automatiquement ce qui a été payé (boutique de l'appli).
+// Louis, 04/12 : « une vérification automatique : une fois qu'il a donné la bonne somme voire plus, son achat est accepté tout seul » ;
+// « Aether+ … s'il annule son abonnement sur Ko-fi, il n'a plus accès ».
 //
-// Déploiement (à faire une fois, par Louis) :
-//   1) Installer la CLI Supabase, puis :  supabase functions deploy kofi --project-ref gnbucrallwtnrrnxykuj --no-verify-jwt
-//      (--no-verify-jwt : Ko-fi appelle sans jeton d'utilisateur ; la sécurité vient du verification_token ci-dessous)
-//   2) Secrets :  supabase secrets set KOFI_TOKEN="<le Verification Token de Ko-fi>" --project-ref gnbucrallwtnrrnxykuj
-//      (SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement à la fonction)
-//   3) Dans Ko-fi → Settings → Webhooks (ou API) : coller l'URL de la fonction
-//      ( https://gnbucrallwtnrrnxykuj.supabase.co/functions/v1/kofi ) et copier le "Verification Token" dans le secret KOFI_TOKEN.
+// Tout le raisonnement est dans la base (fonction SQL kofi_traiter, fichier boutique_v242.sql) : jeton de Ko-fi vérifié, code dans le
+// message, prix, abonnement (31 jours + 3 de marge à chaque paiement), adresse e-mail gardée seulement en empreinte. Cette fonction
+// ne fait que traduire l'envoi de Ko-fi (formulaire) en appel à la base, avec la clé PUBLIQUE : aucune clé secrète ici, et rien
+// n'est écrit dans les journaux (ni adresse, ni message).
 //
-// Ko-fi envoie un POST x-www-form-urlencoded avec un champ "data" = JSON :
-//   { verification_token, message_id, type, amount, currency, message, ... }
-// On vérifie le token, on cherche le code (8 lettres/chiffres) dans le message, et si le montant ≥ le prix de l'article,
-// on insère la récompense (source 'don') et on marque la demande payée. Tout est idempotent (message_id unique).
+// Mise en place (une fois, par Louis) :
+//   1) Supabase → Edge Functions → nouvelle fonction « kofi » : coller ce fichier, et DÉCOCHER « Verify JWT »
+//      (Ko-fi appelle sans compte d'utilisateur ; la sécurité vient du jeton de vérification de Ko-fi, gardé dans la base)
+//      — ou en ligne de commande : supabase functions deploy kofi --project-ref gnbucrallwtnrrnxykuj --no-verify-jwt
+//   2) Ko-fi → Settings → API → Webhook URL : https://gnbucrallwtnrrnxykuj.supabase.co/functions/v1/kofi
+//   3) le jeton (« Verification Token ») de cette même page, dans l'éditeur SQL : voir l'en-tête de boutique_v242.sql
+//
+// Ko-fi envoie un POST x-www-form-urlencoded avec un champ « data » = JSON :
+//   { verification_token, message_id, type, amount, currency, message, email, is_subscription_payment,
+//     is_first_subscription_payment, tier_name, kofi_transaction_id, … }
+// Réponse 200 quand c'est traité ou refusé (jeton faux, données illisibles) ; 500 seulement si la base n'a pas répondu, pour que
+// Ko-fi réessaie plus tard. Un même message_id n'est traité qu'une fois.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+const URL_PROJET = Deno.env.get("SUPABASE_URL") ?? "https://gnbucrallwtnrrnxykuj.supabase.co";
+const CLE_PUBLIQUE = Deno.env.get("SUPABASE_ANON_KEY") ?? "sb_publishable_RhF1vOpjcUTXoXe3qU_gGw_BqBZ0ZgF";
 
-const OK = (b: unknown) => new Response(JSON.stringify(b), { status: 200, headers: { "content-type": "application/json" } });
+const json = (b: unknown, statut = 200) => new Response(JSON.stringify(b), { status: statut, headers: { "content-type": "application/json" } });
+const txt = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : null);
 
 Deno.serve(async (req) => {
   try {
-    if (req.method !== "POST") return OK({ ok: false, raison: "methode" });
+    if (req.method !== "POST") return json({ ok: false, raison: "methode" });
     const form = await req.formData();
     const brut = form.get("data");
-    if (typeof brut !== "string") return OK({ ok: false, raison: "pas de data" });
+    if (typeof brut !== "string" || brut.length > 20000) return json({ ok: false, raison: "pas de data" });
     let d: Record<string, unknown>;
-    try { d = JSON.parse(brut); } catch { return OK({ ok: false, raison: "json" }); }
+    try { d = JSON.parse(brut); } catch { return json({ ok: false, raison: "json" }); }
+    if (typeof d.verification_token !== "string") return json({ ok: false, raison: "jeton" });
 
-    const token = Deno.env.get("KOFI_TOKEN") || "";
-    if (!token || d.verification_token !== token) return OK({ ok: false, raison: "token" });
+    // seulement les champs utiles
+    const p = {
+      message_id: txt(d.message_id, 120),
+      kofi_transaction_id: txt(d.kofi_transaction_id, 120),
+      type: txt(d.type, 40),
+      amount: d.amount == null ? null : String(d.amount).slice(0, 20),
+      currency: txt(d.currency, 8),
+      message: txt(d.message, 1000),
+      email: txt(d.email, 320),
+      is_subscription_payment: d.is_subscription_payment === true,
+      is_first_subscription_payment: d.is_first_subscription_payment === true,
+      tier_name: txt(d.tier_name, 80),
+    };
 
-    const url = Deno.env.get("SUPABASE_URL")!;
-    const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const sb = createClient(url, key, { auth: { persistSession: false } });
-
-    const messageId = String(d.message_id ?? d.kofi_transaction_id ?? "");
-    const montant = parseFloat(String(d.amount ?? "0")) || 0;
-    const devise = String(d.currency ?? "");
-    const message = String(d.message ?? "");
-
-    // le code : 8 caractères A-Z/2-9 (on enlève tirets/espaces, on met en majuscules, on prend le 1er groupe de 8)
-    const net = message.toUpperCase().replace(/[^A-Z0-9]/g, "");
-    const m = net.match(/[A-HJ-NP-Z2-9]{8}/);
-    if (!m) return OK({ ok: true, traite: false, raison: "pas de code dans le message" });
-    const code = m[0];
-
-    // déjà traité ? (idempotence)
-    if (messageId) {
-      const { data: deja } = await sb.from("dons_attente").select("code").eq("kofi_id", messageId).maybeSingle();
-      if (deja) return OK({ ok: true, traite: true, raison: "déjà crédité" });
-    }
-
-    const { data: dem } = await sb.from("dons_attente").select("code,joueur,objet,paye_le").eq("code", code).maybeSingle();
-    if (!dem) return OK({ ok: true, traite: false, raison: "code inconnu" });
-    if (dem.paye_le) return OK({ ok: true, traite: true, raison: "déjà payé" });
-
-    const { data: art } = await sb.from("dons_articles").select("prix").eq("objet", dem.objet).maybeSingle();
-    const prix = art ? Number(art.prix) : 1.99;
-    if (montant + 1e-6 < prix) return OK({ ok: true, traite: false, raison: "montant insuffisant", montant, prix });
-
-    // crédite : la récompense (l'appli et le jeu lisent la table recompenses) + marque la demande payée
-    const { error: e1 } = await sb.from("recompenses").insert({ joueur: dem.joueur, source: "don", objet: dem.objet });
-    if (e1) return OK({ ok: false, raison: "recompense", detail: e1.message });
-    await sb.from("dons_attente").update({ paye_le: new Date().toISOString(), montant, devise, kofi_id: messageId || null }).eq("code", code);
-
-    return OK({ ok: true, traite: true, objet: dem.objet });
+    const r = await fetch(URL_PROJET + "/rest/v1/rpc/kofi_traiter", {
+      method: "POST",
+      headers: { "content-type": "application/json", apikey: CLE_PUBLIQUE },   // comme l'appli sans compte : clé publique seule
+      body: JSON.stringify({ p, p_jeton: d.verification_token }),
+    });
+    const t = await r.text();
+    // la base n'a pas répondu : 500, pour que Ko-fi renvoie le même message plus tard (traité une seule fois de toute façon)
+    if (!r.ok) return json({ ok: false, raison: "base", statut: r.status }, 500);
+    try { return json(JSON.parse(t)); } catch { return json({ ok: true }); }
   } catch (e) {
-    return OK({ ok: false, raison: "exception", detail: String(e) });
+    return json({ ok: false, raison: "exception", detail: String(e).slice(0, 200) });
   }
 });
