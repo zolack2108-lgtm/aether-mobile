@@ -158,6 +158,10 @@
      vivent autour et entre elles, derrière l'en-tête sans cadre et, flous, sous la barre du bas. Mouvement réduit : image fixe. */
 #fxFond,#fxAvant{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}
 #fxFond,#fxAvant{z-index:-1}   /* #fxAvant, ajoutée après, passe devant #fxFond */
+/* la barre du bas reste un panneau plein (Louis : « que la vignette du bas où je choisis Amis et le reste ne soit pas affectée
+   par l'écran animé ») : pas de verre flou au-dessus des effets — et un flou de moins à recalculer à chaque image */
+[data-theme="orage"] nav.tabs,[data-theme="brasier"] nav.tabs,[data-theme="boreale"] nav.tabs,[data-theme="astral"] nav.tabs{
+  background:var(--surface-2);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 var(--edge),0 -10px 30px rgba(0,0,0,.18)}
 /* aperçus du Marché : les thèmes animés bougent déjà dans leur vignette */
 .mock[data-theme="orage"]::after,.mock[data-theme="brasier"]::after,.mock[data-theme="boreale"]::after,.mock[data-theme="astral"]::after,
 .mock[data-theme="orage"]::before,.mock[data-theme="boreale"]::before,.mock[data-theme="astral"]::before{
