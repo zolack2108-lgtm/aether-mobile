@@ -150,39 +150,41 @@
   --sky:radial-gradient(ellipse 110% 50% at 50% -10%,#3a2170 0%,transparent 60%),radial-gradient(1px 1px at 18% 26%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 76% 18%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 44% 12%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 88% 34%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 32% 44%,#fff4 50%,transparent 51%);
   color-scheme:dark;
 }
-/* la couche animée (fixe, derrière le contenu) — une par thème prestige */
-[data-theme="orage"] body::before,[data-theme="orage"] body::after,
-[data-theme="brasier"] body::before,[data-theme="brasier"] body::after,
-[data-theme="boreale"] body::before,
-[data-theme="astral"] body::before,[data-theme="astral"] body::after{
-  content:"";position:fixed;inset:-10% 0;z-index:-1;pointer-events:none;will-change:transform,opacity}
-/* Orage : pluie fine + éclairs */
-[data-theme="orage"] body::before{background:repeating-linear-gradient(104deg,transparent 0 7px,rgba(175,205,255,.10) 7px 8px);background-size:auto 180px;opacity:.5}
-[data-theme="orage"] body::after{background:radial-gradient(ellipse 80% 50% at 60% 10%,rgba(200,220,255,.9) 0%,transparent 60%);opacity:0;mix-blend-mode:screen}
-/* Brasier : braises qui montent + lueur */
-[data-theme="brasier"] body::before{background:radial-gradient(2px 2px at 20% 90%,#ffb35a 50%,transparent 51%),radial-gradient(1.5px 1.5px at 44% 95%,#ff8a3d 50%,transparent 51%),radial-gradient(2px 2px at 68% 92%,#ffc879 50%,transparent 51%),radial-gradient(1.5px 1.5px at 84% 96%,#ff7a2a 50%,transparent 51%),radial-gradient(1.5px 1.5px at 32% 93%,#ffd08a 50%,transparent 51%),radial-gradient(2px 2px at 56% 97%,#ff9a4d 50%,transparent 51%);background-size:100% 120%;opacity:.0}
-[data-theme="brasier"] body::after{background:radial-gradient(ellipse 120% 40% at 50% 118%,rgba(255,110,30,.28) 0%,transparent 70%)}
-/* Boréale : rideaux de lumière */
-[data-theme="boreale"] body::before{background:linear-gradient(100deg,transparent 10%,rgba(90,240,190,.16) 30%,rgba(120,180,255,.10) 45%,transparent 62%),linear-gradient(80deg,transparent 40%,rgba(160,120,255,.10) 62%,transparent 80%);background-size:200% 100%;opacity:.8;filter:blur(6px)}
-/* Astral : nébuleuse qui dérive + scintillement */
-[data-theme="astral"] body::before{background:radial-gradient(ellipse 50% 40% at 30% 30%,rgba(150,110,255,.22) 0%,transparent 60%),radial-gradient(ellipse 45% 35% at 72% 60%,rgba(240,190,110,.14) 0%,transparent 60%),radial-gradient(ellipse 40% 50% at 55% 80%,rgba(90,160,255,.12) 0%,transparent 60%);transform-origin:55% 50%}
-[data-theme="astral"] body::after{background:radial-gradient(1px 1px at 24% 40%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 66% 28%,#fff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 50% 60%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 82% 52%,#fff 50%,transparent 51%);opacity:.5}
+/* v241b (Louis : « plus animé, on ne voit pas la différence ; des paillettes vertes pour le thème vert ») — les effets des thèmes
+   Prestige sont dessinés par un petit moteur de particules (script « fx241 » en bas de page), sur DEUX toiles :
+   · #fxFond, DERRIÈRE le contenu : l'ambiance (nuages d'orage et éclairs, lueur du brasier, rideaux d'aurore, nébuleuse) ;
+   · #fxAvant, PAR-DESSUS le contenu (sous les fiches, le chat et les toasts), sans jamais bloquer un toucher : pluie, braises,
+     paillettes vertes, étoiles et étoiles filantes. Mouvement réduit : une image fixe, rien ne bouge. */
+#fxFond,#fxAvant{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}
+#fxFond{z-index:-1}
+#fxAvant{z-index:30}
+/* aperçus du Marché : les thèmes animés bougent déjà dans leur vignette */
+.mock[data-theme="orage"]::after,.mock[data-theme="brasier"]::after,.mock[data-theme="boreale"]::after,.mock[data-theme="astral"]::after,
+.mock[data-theme="orage"]::before,.mock[data-theme="boreale"]::before,.mock[data-theme="astral"]::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:2}
+.mock[data-theme="orage"]::after{background:repeating-linear-gradient(105deg,transparent 0 6px,rgba(190,215,255,.32) 6px 7px);background-size:auto 60px}
+.mock[data-theme="orage"]::before{background:rgba(205,225,255,.55);opacity:0}
+.mock[data-theme="brasier"]::after{background:radial-gradient(2px 2px at 18% 80%,#ffc26a 50%,transparent 60%),radial-gradient(1.6px 1.6px at 42% 92%,#ff8a3d 50%,transparent 60%),radial-gradient(2.2px 2.2px at 66% 86%,#ffd38a 50%,transparent 60%),radial-gradient(1.6px 1.6px at 84% 95%,#ff7a2a 50%,transparent 60%),radial-gradient(1.8px 1.8px at 30% 70%,#ffb35a 50%,transparent 60%),radial-gradient(1.4px 1.4px at 74% 64%,#ffe0a0 50%,transparent 60%);background-size:100% 100%;background-repeat:repeat-y}
+.mock[data-theme="boreale"]::before{background:linear-gradient(100deg,transparent 15%,rgba(80,240,170,.35) 38%,rgba(120,170,255,.2) 52%,transparent 70%);background-size:220% 100%;filter:blur(3px)}
+.mock[data-theme="boreale"]::after{background:radial-gradient(1.6px 1.6px at 14% 30%,#b4ffd8 50%,transparent 60%),radial-gradient(1.2px 1.2px at 32% 62%,#5ff0b0 50%,transparent 60%),radial-gradient(1.8px 1.8px at 52% 22%,#d8ffe9 50%,transparent 60%),radial-gradient(1.3px 1.3px at 70% 54%,#3ee6a0 50%,transparent 60%),radial-gradient(1.6px 1.6px at 86% 34%,#8ff0c4 50%,transparent 60%),radial-gradient(1.2px 1.2px at 24% 84%,#8ff0c4 50%,transparent 60%),radial-gradient(1.5px 1.5px at 62% 80%,#b4ffd8 50%,transparent 60%)}
+.mock[data-theme="astral"]::before{background:radial-gradient(ellipse 45% 40% at 30% 35%,rgba(160,120,255,.35),transparent 70%),radial-gradient(ellipse 40% 35% at 72% 62%,rgba(245,195,110,.22),transparent 70%)}
+.mock[data-theme="astral"]::after{background:linear-gradient(115deg,transparent 46%,rgba(255,255,255,.9) 50%,transparent 53%);background-size:300% 300%;background-position:100% 0;opacity:0}
 @media (prefers-reduced-motion:no-preference){
-  [data-theme="orage"] body::before{animation:pluie241 .9s linear infinite}
-  [data-theme="orage"] body::after{animation:eclair241 9s ease-out infinite}
-  [data-theme="brasier"] body::before{animation:braises241 7s linear infinite}
-  [data-theme="brasier"] body::after{animation:lueur241 4.5s ease-in-out infinite}
-  [data-theme="boreale"] body::before{animation:aurore241 14s ease-in-out infinite}
-  [data-theme="astral"] body::before{animation:nebuleuse241 40s linear infinite}
-  [data-theme="astral"] body::after{animation:scintille241 5s ease-in-out infinite}
+  .mock[data-theme="orage"]::after{animation:mkPluie .5s linear infinite}
+  .mock[data-theme="orage"]::before{animation:mkEclair 4.2s ease-out infinite}
+  .mock[data-theme="brasier"]::after{animation:mkBraises 2.6s linear infinite}
+  .mock[data-theme="boreale"]::before{animation:mkAurore 5s ease-in-out infinite}
+  .mock[data-theme="boreale"]::after{animation:mkPaillettes 1.6s steps(1,end) infinite}
+  .mock[data-theme="astral"]::before{animation:mkNebuleuse 6s ease-in-out infinite}
+  .mock[data-theme="astral"]::after{animation:mkFilante 3.4s ease-in infinite}
 }
-@keyframes pluie241{to{background-position:0 180px}}
-@keyframes eclair241{0%,88%,100%{opacity:0}89%{opacity:.5}90%{opacity:.05}91%{opacity:.7}94%{opacity:0}}
-@keyframes braises241{0%{background-position:0 0;opacity:0}12%{opacity:.9}88%{opacity:.9}100%{background-position:0 -120%;opacity:0}}
-@keyframes lueur241{0%,100%{opacity:.6}50%{opacity:1}}
-@keyframes aurore241{0%,100%{background-position:0% 0;opacity:.6}50%{background-position:60% 0;opacity:.95}}
-@keyframes nebuleuse241{0%{transform:rotate(0) scale(1.05)}50%{transform:rotate(180deg) scale(1.18)}100%{transform:rotate(360deg) scale(1.05)}}
-@keyframes scintille241{0%,100%{opacity:.3}50%{opacity:.7}}
+@keyframes mkPluie{to{background-position:0 60px}}
+@keyframes mkEclair{0%,86%,100%{opacity:0}87%{opacity:.7}89%{opacity:.08}91%{opacity:.85}95%{opacity:0}}
+@keyframes mkBraises{0%{background-position:0 0;opacity:.9}100%{background-position:0 -100%;opacity:.9}}
+@keyframes mkAurore{0%,100%{background-position:0% 0;opacity:.7}50%{background-position:100% 0;opacity:1}}
+@keyframes mkPaillettes{0%{opacity:1;transform:translateY(0)}25%{opacity:.35;transform:translateY(-2px)}50%{opacity:.9;transform:translateY(-4px)}75%{opacity:.25;transform:translateY(-2px)}}
+@keyframes mkNebuleuse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(8deg)}}
+@keyframes mkFilante{0%,70%{opacity:0;background-position:100% 0}74%{opacity:1}100%{opacity:0;background-position:0 100%}}
 
 :root{
   /* anciens noms gardés pour le reste de la feuille */
@@ -3707,10 +3709,10 @@ var THEMES=[
   {id:"ciel",obj:"theme_ciel",nom:"Ciel d'Aether",court:"Ciel",prix:2500,desc:"Le seul thème clair : bleu ciel et blanc, pour lire en plein soleil."},
   {id:"cristal",obj:"theme_cristal",nom:"Éclat de cristal",court:"Cristal",prix:3000,desc:"Le plus rare : noir profond, liserés irisés et boutons de cristal."},
   // v241 — thèmes PRESTIGE, animés : non pas des Lumes mais 1,99 € (un don au jeu), débloqués automatiquement
-  {id:"orage",obj:"theme_orage",nom:"Orage d'Aether",court:"Orage",don:true,eur:"1,99 €",anim:true,desc:"Un ciel d'orage sur le royaume : ardoise et bleu électrique, la pluie tombe et l'éclair déchire la nuit."},
+  {id:"orage",obj:"theme_orage",nom:"Orage d'Aether",court:"Orage",don:true,eur:"1,99 €",anim:true,desc:"Un ciel d'orage sur le royaume : la pluie tombe en biais sur tout l'écran et l'éclair déchire la nuit."},
   {id:"brasier",obj:"theme_brasier",nom:"Brasier",court:"Brasier",don:true,eur:"1,99 €",anim:true,desc:"La forge au cœur de la nuit : des braises s'envolent sans fin et une lueur rouge respire sous l'écran."},
-  {id:"boreale",obj:"theme_boreale",nom:"Aurore boréale",court:"Boréale",don:true,eur:"1,99 €",anim:true,desc:"Des rideaux de lumière verte et violette qui ondulent lentement dans un ciel polaire étoilé."},
-  {id:"astral",obj:"theme_astral",nom:"Voie astrale",court:"Astral",don:true,eur:"1,99 €",anim:true,desc:"Une nébuleuse violette et or qui tourne doucement, piquée d'étoiles qui scintillent."},
+  {id:"boreale",obj:"theme_boreale",nom:"Aurore boréale",court:"Boréale",don:true,eur:"1,99 €",anim:true,desc:"Des rideaux de lumière verte et violette qui ondulent dans un ciel polaire, et des paillettes vertes qui scintillent partout."},
+  {id:"astral",obj:"theme_astral",nom:"Voie astrale",court:"Astral",don:true,eur:"1,99 €",anim:true,desc:"Une nébuleuse violette et or qui tourne doucement, des étoiles qui scintillent et des étoiles filantes."},
   {id:"aurore",obj:"theme_aurore",nom:"Aurore royale",court:"Aurore",prix:0,passe:true,desc:"Exclusif au passe royal : le ciel juste avant le lever du soleil, violet profond et or rose."}];
 // v201 (Louis : « des fonds à acheter pour notre photo de profil, derrière nous, avec des émojis utilisables en jeu »)
 var FONDS=[
@@ -4547,5 +4549,196 @@ if(look.body==null)look.body=A.BODY_NEUTRAL;look.body&=0xfff;look.height=hOf(hIn
 pseudo=load("am_pseudo")||"";   // pseudo du compte (fixé à la création, non modifiable dans l'appli)
 initThree();refresh();show(routeTab||"jour");connect();
 loadParts().then(()=>renderFriends());
+</script>
+<script>
+// v241b — moteur des thèmes Prestige animés (Louis, 04/12 : « il faudrait qu'il soit plus animé, on ne voit pas trop la
+// différence ; tu peux même rajouter des petites paillettes vertes pour le thème vert »).
+// Deux toiles : #fxFond (derrière le contenu : l'ambiance) et #fxAvant (devant le contenu, sous les fiches, le chat et les
+// toasts, sans jamais capter un toucher : les particules). Rien ne tourne hors des 4 thèmes Prestige ; tout s'arrête quand
+// l'appli passe en arrière-plan ; « mouvement réduit » : une image fixe.
+(function(){
+"use strict";
+const PRESTIGE={orage:1,brasier:1,boreale:1,astral:1};
+const mqReduit=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):{matches:false};
+const root=document.documentElement;
+const ECH=0.34;   // l'ambiance (douce) est dessinée au tiers de la taille puis agrandie : plus légère et plus fondue
+let fond=null,av=null,cf=null,ca=null,W=0,H=0,DPR=1,theme=null,raf=0,last=0,T=0,impair=false,S=null,SP=null;
+const rnd=(a,b)=>a+Math.random()*(b-a),TAU=Math.PI*2;
+const densite=()=>Math.max(0.6,Math.min(2.2,(W*H)/(390*844)));
+
+// ------------------------------------------------------------------ sprites (dessinés une fois)
+function rond(r,stops){const c=document.createElement("canvas");c.width=c.height=r*2;const g=c.getContext("2d");
+  const gr=g.createRadialGradient(r,r,0,r,r,r);for(const s of stops)gr.addColorStop(s[0],s[1]);g.fillStyle=gr;g.fillRect(0,0,r*2,r*2);return c}
+function glint(r,col){   // une paillette : cœur doux + étoile à 4 branches qui s'évanouit
+  const c=document.createElement("canvas");c.width=c.height=r*2;const g=c.getContext("2d");
+  const gr=g.createRadialGradient(r,r,0,r,r,r*0.42);gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(0.3,col);gr.addColorStop(1,"rgba(0,0,0,0)");
+  g.fillStyle=gr;g.fillRect(0,0,r*2,r*2);g.globalCompositeOperation="lighter";
+  for(const d of [[1,0],[0,1]]){const lg=g.createLinearGradient(r-d[0]*r,r-d[1]*r,r+d[0]*r,r+d[1]*r);
+    lg.addColorStop(0,"rgba(0,0,0,0)");lg.addColorStop(0.5,col);lg.addColorStop(1,"rgba(0,0,0,0)");
+    g.strokeStyle=lg;g.lineWidth=Math.max(1,r*0.08);g.beginPath();g.moveTo(r-d[0]*r,r-d[1]*r);g.lineTo(r+d[0]*r,r+d[1]*r);g.stroke()}
+  return c}
+function rideau(rgb){   // une colonne d'aurore : ourlet lumineux en bas, qui s'efface vers le haut ; bords en triangle, pour que
+  // les colonnes voisines (posées tous les « pas », larges de deux pas) se fondent sans rayures
+  const w=16,h=128,c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");
+  const lg=g.createLinearGradient(0,0,0,h);lg.addColorStop(0,"rgba("+rgb+",0)");lg.addColorStop(0.5,"rgba("+rgb+",.2)");
+  lg.addColorStop(0.88,"rgba("+rgb+",.7)");lg.addColorStop(0.96,"rgba("+rgb+",1)");lg.addColorStop(1,"rgba("+rgb+",0)");
+  g.fillStyle=lg;g.fillRect(0,0,w,h);
+  const tri=g.createLinearGradient(0,0,w,0);tri.addColorStop(0,"rgba(0,0,0,0)");tri.addColorStop(0.5,"rgba(0,0,0,1)");tri.addColorStop(1,"rgba(0,0,0,0)");
+  g.globalCompositeOperation="destination-in";g.fillStyle=tri;g.fillRect(0,0,w,h);return c}
+function sprites(){if(SP)return SP;SP={
+  braise:rond(16,[[0,"rgba(255,240,200,1)"],[0.18,"rgba(255,170,70,.95)"],[0.45,"rgba(255,90,20,.35)"],[1,"rgba(255,60,0,0)"]]),
+  etincelle:rond(10,[[0,"rgba(255,255,230,1)"],[0.3,"rgba(255,210,120,.8)"],[1,"rgba(255,140,40,0)"]]),
+  vertDoux:rond(14,[[0,"rgba(225,255,238,1)"],[0.22,"rgba(120,245,190,.9)"],[0.55,"rgba(40,220,150,.25)"],[1,"rgba(0,200,120,0)"]]),
+  vertGlint:glint(24,"rgba(140,255,200,.95)"),blancGlint:glint(20,"rgba(235,242,255,.95)"),orGlint:glint(20,"rgba(255,225,160,.95)"),
+  etoile:rond(6,[[0,"rgba(255,255,255,1)"],[0.4,"rgba(220,225,255,.5)"],[1,"rgba(200,210,255,0)"]]),
+  rVert:rideau("80,245,170"),rTeal:rideau("70,215,225"),rViolet:rideau("165,125,255"),
+  halo:rond(64,[[0,"rgba(215,230,255,.9)"],[0.3,"rgba(150,185,255,.35)"],[1,"rgba(80,110,200,0)"]])};return SP}
+
+// ------------------------------------------------------------------ Orage d'Aether : pluie oblique, nuages, éclairs
+const ORAGE={
+  init(){this.g=Array.from({length:Math.round(120*densite())},()=>this.goutte(true));
+    this.n=Array.from({length:7},()=>({x:rnd(-0.2,1.2)*W,y:rnd(-0.08,0.38)*H,r:rnd(0.35,0.75)*Math.max(W,H)*0.5,v:rnd(5,16)*(Math.random()<.5?-1:1),a:rnd(.3,.55)}));
+    this.prochain=rnd(1,2.5);this.flash=-1;this.e=null},
+  goutte(debut){return{x:rnd(-0.15,1.05)*W,y:debut?rnd(-H,H):rnd(-0.25*H,-20),l:rnd(14,28),v:rnd(850,1300),a:Math.random()}},
+  k(){const f=this.flash;   // un double éclair puis le fondu
+    if(f<0.06)return f/0.06*0.9;if(f<0.12)return 0.9-(f-0.06)/0.06*0.75;if(f<0.17)return 0.15+(f-0.12)/0.05*0.85;return Math.max(0,1-(f-0.17)/0.45)},
+  fond(t,dt){cf.clearRect(0,0,W,H);const lum=this.flash>=0?this.k():0;
+    for(const n of this.n){n.x+=n.v*dt;if(n.x<-n.r)n.x=W+n.r;else if(n.x>W+n.r)n.x=-n.r;
+      const c=Math.round(38+lum*160),g=cf.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r);
+      g.addColorStop(0,"rgba("+c+","+(c+16)+","+(c+44)+","+n.a+")");g.addColorStop(1,"rgba(20,28,50,0)");
+      cf.fillStyle=g;cf.fillRect(n.x-n.r,n.y-n.r,n.r*2,n.r*2)}},
+  avant(t,dt){ca.clearRect(0,0,W,H);const sn=Math.sin(0.27),cs=Math.cos(0.27);
+    for(const lot of [[0,0.6,1,"rgba(185,210,255,.32)"],[0.6,1.01,1.4,"rgba(210,228,255,.6)"]]){ca.beginPath();
+      for(const g of this.g){if(g.a<lot[0]||g.a>=lot[1])continue;ca.moveTo(g.x,g.y);ca.lineTo(g.x-sn*g.l,g.y-cs*g.l)}
+      ca.strokeStyle=lot[3];ca.lineWidth=lot[2];ca.stroke()}
+    for(const g of this.g){g.y+=g.v*dt;g.x+=g.v*dt*0.28;if(g.y-g.l>H||g.x>W+40)Object.assign(g,this.goutte(false))}
+    this.prochain-=dt;
+    if(this.prochain<=0&&this.flash<0){this.flash=0;this.prochain=rnd(4,8.5);this.e=this.foudre()}
+    if(this.flash>=0){this.flash+=dt;const k=this.k();
+      ca.fillStyle="rgba(200,220,255,"+(0.14*k)+")";ca.fillRect(0,0,W,H);
+      if(this.e&&this.flash<0.34)this.tracer(this.e,k);
+      if(this.flash>0.62){this.flash=-1;this.e=null}}},
+  foudre(){const p=[];let x=rnd(0.15,0.85)*W,y=-10;const fin=rnd(0.3,0.55)*H;p.push([x,y]);
+    while(y<fin){y+=rnd(18,42);x+=rnd(-26,26);p.push([x,y])}
+    const br=[];for(let i=2;i<p.length-1;i++)if(Math.random()<.3){const b=[[p[i][0],p[i][1]]];let bx=p[i][0],by=p[i][1];const d=Math.random()<.5?-1:1;
+      for(let j=0;j<4;j++){by+=rnd(14,30);bx+=d*rnd(8,24);b.push([bx,by])}br.push(b)}
+    return{p,br}},
+  tracer(e,k){ca.save();ca.globalCompositeOperation="lighter";ca.lineJoin="round";ca.lineCap="round";
+    const ligne=(pts,w,a)=>{ca.beginPath();ca.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ca.lineTo(pts[i][0],pts[i][1]);ca.lineWidth=w;ca.strokeStyle="rgba(200,220,255,"+a+")";ca.stroke()};
+    ligne(e.p,7,0.18*k);ligne(e.p,2.2,0.9*k);for(const b of e.br){ligne(b,4,0.12*k);ligne(b,1.2,0.6*k)}
+    ca.globalAlpha=0.5*k;ca.drawImage(sprites().halo,e.p[0][0]-90,-60,180,120);ca.restore()}};
+
+// ------------------------------------------------------------------ Brasier : braises qui montent, étincelles, lueur
+const BRASIER={
+  init(){this.b=Array.from({length:Math.round(80*densite())},()=>this.braise(true));this.e=[];this.te=0},
+  braise(debut){const vie=rnd(3.2,7);return{x:rnd(0,W),y:debut?rnd(0.15*H,H+20):H+rnd(5,40),vy:-rnd(40,110),ph:rnd(0,TAU),f:rnd(0.8,2.2),amp:rnd(10,34),t:debut?rnd(0,vie):0,vie,taille:rnd(1.2,3.2)}},
+  fond(t,dt){cf.clearRect(0,0,W,H);const res=0.75+0.25*Math.sin(t*1.25)+0.08*Math.sin(t*4.3),R=Math.max(W,H);
+    let g=cf.createRadialGradient(W*0.5,H*1.08,0,W*0.5,H*1.08,R*0.95);
+    g.addColorStop(0,"rgba(255,120,40,"+(0.45*res)+")");g.addColorStop(0.35,"rgba(220,70,20,"+(0.24*res)+")");g.addColorStop(1,"rgba(120,30,10,0)");
+    cf.fillStyle=g;cf.fillRect(0,0,W,H);
+    g=cf.createRadialGradient(W*0.5,-H*0.15,0,W*0.5,-H*0.15,W*0.9);g.addColorStop(0,"rgba(255,90,40,.10)");g.addColorStop(1,"rgba(0,0,0,0)");cf.fillStyle=g;cf.fillRect(0,0,W,H)},
+  avant(t,dt){ca.clearRect(0,0,W,H);const sp=sprites();ca.globalCompositeOperation="lighter";
+    for(const b of this.b){b.t+=dt;b.y+=b.vy*dt;
+      if(b.t>b.vie||b.y<-30){Object.assign(b,this.braise(false));continue}
+      const u=b.t/b.vie,ox=Math.sin(b.t*b.f+b.ph)*b.amp;
+      let a=Math.min(1,b.t/0.35)*(u>0.6?Math.max(0,1-(u-0.6)/0.4):1);a*=0.75+0.25*Math.sin(b.t*17+b.ph);
+      const s=b.taille*(1-u*0.45)*6.5;ca.globalAlpha=Math.max(0,a);ca.drawImage(sp.braise,b.x+ox-s/2,b.y-s/2,s,s)}
+    this.te-=dt;if(this.te<=0){this.te=rnd(0.08,0.3);this.e.push({x:rnd(0.1,0.9)*W,y:H+5,vx:rnd(-60,60),vy:-rnd(240,380),t:0,vie:rnd(0.7,1.4)})}
+    ca.strokeStyle="rgba(255,200,110,1)";ca.lineWidth=1.2;
+    for(let i=this.e.length-1;i>=0;i--){const e=this.e[i];e.t+=dt;e.x+=e.vx*dt;e.y+=e.vy*dt;e.vy+=120*dt;
+      if(e.t>e.vie||e.y<-20){this.e.splice(i,1);continue}const a=1-e.t/e.vie;
+      ca.globalAlpha=a*0.9;ca.beginPath();ca.moveTo(e.x,e.y);ca.lineTo(e.x-e.vx*0.035,e.y-e.vy*0.035);ca.stroke();
+      ca.drawImage(sp.etincelle,e.x-5,e.y-5,10,10)}
+    ca.globalAlpha=1;ca.globalCompositeOperation="source-over"}};
+
+// ------------------------------------------------------------------ Aurore boréale : rideaux de lumière + PAILLETTES VERTES
+const BOREALE={
+  init(){const d=densite();
+    this.r=[{y:0.30,A:0.06,k1:2.1,s1:0.35,k2:5.3,s2:0.22,h:0.32,sp:"rVert",a:0.9},
+            {y:0.41,A:0.05,k1:3.4,s1:-0.27,k2:1.7,s2:0.31,h:0.25,sp:"rTeal",a:0.62},
+            {y:0.22,A:0.04,k1:1.6,s1:0.21,k2:4.1,s2:-0.18,h:0.21,sp:"rViolet",a:0.48}];
+    this.et=Array.from({length:Math.round(60*d)},()=>({x:rnd(0,W),y:rnd(0,H*0.75),r:rnd(0.5,1.3),ph:rnd(0,TAU),f:rnd(0.6,2)}));
+    this.p=Array.from({length:Math.round(100*d)},()=>this.paillette(true));this.fl=[];this.tf=0},
+  paillette(debut){return{x:rnd(0,W),y:debut?rnd(0,H):H+rnd(4,30),vy:-rnd(8,26),vx:rnd(-6,6),ph:rnd(0,TAU),tw:rnd(1.4,4.2),r:rnd(0.8,2),blanc:Math.random()>0.78}},
+  fond(t,dt){cf.clearRect(0,0,W,H);const sp=sprites();
+    for(const e of this.et){const a=0.35+0.35*Math.sin(t*e.f+e.ph);cf.globalAlpha=Math.max(0,a);cf.drawImage(sp.etoile,e.x-e.r*2,e.y-e.r*2,e.r*4,e.r*4)}
+    cf.globalCompositeOperation="lighter";const n=Math.max(30,Math.round(W/4.5)),cw=W/n*2;
+    for(const r of this.r){const img=sp[r.sp];
+      for(let i=0;i<=n;i++){const x=i/n*W,u=x/W;
+        const y=(r.y+r.A*Math.sin(u*TAU*r.k1*0.5+t*r.s1)+r.A*0.6*Math.sin(u*TAU*r.k2*0.5-t*r.s2))*H;
+        const h=r.h*H*(0.65+0.35*Math.sin(u*9.1+t*0.7+r.k1));
+        const a=r.a*(0.55+0.45*Math.sin(u*6.3-t*0.9+r.k2))*(0.6+0.4*Math.sin(t*0.5+r.k1));
+        if(a<=0.02)continue;cf.globalAlpha=a;cf.drawImage(img,x-cw/2,y-h,cw,h)}}
+    cf.globalAlpha=1;cf.globalCompositeOperation="source-over"},
+  avant(t,dt){ca.clearRect(0,0,W,H);const sp=sprites();ca.globalCompositeOperation="lighter";
+    for(const p of this.p){p.y+=p.vy*dt;p.x+=(p.vx+Math.sin(t*0.8+p.ph)*8)*dt;
+      if(p.y<-12||p.x<-12||p.x>W+12){Object.assign(p,this.paillette(false));continue}
+      // le scintillement d'une paillette : doux la plupart du temps, avec des pics vifs
+      const s=0.5+0.5*Math.sin(t*p.tw+p.ph),a=0.25+0.75*s*s*s,d=p.r*7;
+      ca.globalAlpha=0.55*a+0.15;ca.drawImage(sp.vertDoux,p.x-d/2,p.y-d/2,d,d);
+      if(a>0.55){const g=p.r*(9+9*a);ca.globalAlpha=(a-0.55)*1.9;ca.drawImage(p.blanc?sp.blancGlint:sp.vertGlint,p.x-g/2,p.y-g/2,g,g)}}
+    // de temps en temps, une paillette éclate : grande croix verte qui s'évanouit
+    this.tf-=dt;if(this.tf<=0){this.tf=rnd(0.15,0.5);this.fl.push({x:rnd(0.05,0.95)*W,y:rnd(0.05,0.92)*H,t:0,vie:rnd(0.5,0.9),g:rnd(24,44)})}
+    for(let i=this.fl.length-1;i>=0;i--){const f=this.fl[i];f.t+=dt;if(f.t>f.vie){this.fl.splice(i,1);continue}
+      const u=f.t/f.vie,a=u<0.25?u/0.25:1-(u-0.25)/0.75,g=f.g*(0.6+0.4*a);ca.globalAlpha=a;ca.drawImage(sp.vertGlint,f.x-g/2,f.y-g/2,g,g)}
+    ca.globalAlpha=1;ca.globalCompositeOperation="source-over"}};
+
+// ------------------------------------------------------------------ Voie astrale : nébuleuse qui tourne, étoiles, étoiles filantes
+const ASTRAL={
+  init(){const d=densite();
+    this.nb=[{c:"150,110,255",a:0.36,r:0.62,o:0.0,d:0.18},{c:"245,190,110",a:0.22,r:0.48,o:2.1,d:0.24},{c:"90,160,255",a:0.25,r:0.55,o:4.2,d:0.2},{c:"220,120,255",a:0.17,r:0.4,o:5.3,d:0.3}];
+    this.et=Array.from({length:Math.round(90*d)},()=>({x:rnd(0,W),y:rnd(0,H),r:rnd(0.5,1.5),ph:rnd(0,TAU),f:rnd(0.8,3),or:Math.random()<0.18}));
+    this.fi=[];this.tf=rnd(0.6,1.6)},
+  fond(t,dt){cf.clearRect(0,0,W,H);cf.globalCompositeOperation="lighter";const R=Math.max(W,H);
+    for(const n of this.nb){const ang=n.o+t*0.06,cx=W*0.5+Math.cos(ang)*W*n.d,cy=H*0.42+Math.sin(ang*1.3)*H*n.d*0.8;
+      const rr=R*n.r*(0.9+0.1*Math.sin(t*0.4+n.o)),g=cf.createRadialGradient(cx,cy,0,cx,cy,rr);
+      g.addColorStop(0,"rgba("+n.c+","+n.a+")");g.addColorStop(0.5,"rgba("+n.c+","+(n.a*0.35)+")");g.addColorStop(1,"rgba("+n.c+",0)");
+      cf.fillStyle=g;cf.fillRect(cx-rr,cy-rr,rr*2,rr*2)}
+    cf.globalCompositeOperation="source-over"},
+  avant(t,dt){ca.clearRect(0,0,W,H);const sp=sprites();ca.globalCompositeOperation="lighter";
+    for(const e of this.et){const s=0.5+0.5*Math.sin(t*e.f+e.ph),a=0.25+0.75*s*s,d=e.r*4;
+      ca.globalAlpha=a;ca.drawImage(sp.etoile,e.x-d/2,e.y-d/2,d,d);
+      if(s>0.86){const g=e.r*4+e.r*14*(s-0.86)/0.14;ca.globalAlpha=(s-0.86)/0.14*0.85;ca.drawImage(e.or?sp.orGlint:sp.blancGlint,e.x-g/2,e.y-g/2,g,g)}}
+    this.tf-=dt;if(this.tf<=0){this.tf=rnd(1.8,4);const dir=Math.random()<0.5?1:-1,v=rnd(650,1000),ang=rnd(0.42,0.7);
+      this.fi.push({x:dir>0?rnd(-0.1,0.6)*W:rnd(0.4,1.1)*W,y:rnd(-0.05,0.4)*H,vx:dir*Math.cos(ang)*v,vy:Math.sin(ang)*v,t:0,vie:rnd(0.7,1.1),l:rnd(110,210)})}
+    for(let i=this.fi.length-1;i>=0;i--){const f=this.fi[i];f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
+      if(f.t>f.vie){this.fi.splice(i,1);continue}const u=f.t/f.vie,a=u<0.15?u/0.15:1-(u-0.15)/0.85;
+      const n=Math.hypot(f.vx,f.vy),tx=f.x-f.vx/n*f.l,ty=f.y-f.vy/n*f.l,g=ca.createLinearGradient(f.x,f.y,tx,ty);
+      g.addColorStop(0,"rgba(255,255,255,"+(0.95*a)+")");g.addColorStop(0.25,"rgba(210,190,255,"+(0.5*a)+")");g.addColorStop(1,"rgba(150,120,255,0)");
+      ca.globalAlpha=1;ca.strokeStyle=g;ca.lineWidth=1.8;ca.lineCap="round";ca.beginPath();ca.moveTo(f.x,f.y);ca.lineTo(tx,ty);ca.stroke();
+      ca.globalAlpha=a;ca.drawImage(sp.blancGlint,f.x-9,f.y-9,18,18)}
+    ca.globalAlpha=1;ca.globalCompositeOperation="source-over"}};
+
+const EFFETS={orage:ORAGE,brasier:BRASIER,boreale:BOREALE,astral:ASTRAL};
+
+// ------------------------------------------------------------------ les toiles et la boucle
+function creer(){if(fond)return;
+  fond=document.createElement("canvas");fond.id="fxFond";av=document.createElement("canvas");av.id="fxAvant";
+  for(const c of [fond,av]){c.setAttribute("aria-hidden","true");document.body.appendChild(c)}
+  cf=fond.getContext("2d");ca=av.getContext("2d");
+  addEventListener("resize",()=>{if(!theme)return;taille();if(S)S.init();if(!raf)lancer()},{passive:true});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)arreter();else if(theme)lancer()});
+  if(mqReduit.addEventListener)mqReduit.addEventListener("change",()=>{if(theme){arreter();lancer()}})}
+function taille(){W=Math.max(1,innerWidth);H=Math.max(1,innerHeight);DPR=Math.min(window.devicePixelRatio||1,1.75);
+  av.width=Math.round(W*DPR);av.height=Math.round(H*DPR);ca.setTransform(DPR,0,0,DPR,0,0);
+  fond.width=Math.max(1,Math.round(W*ECH));fond.height=Math.max(1,Math.round(H*ECH));cf.setTransform(ECH,0,0,ECH,0,0)}
+function image(now){raf=0;const dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;T+=dt;
+  try{S.avant(T,dt);impair=!impair;if(impair)S.fond(T,dt*2)}catch(e){console.warn("[fx241]",e);return}
+  raf=requestAnimationFrame(image)}
+function lancer(){if(!S||raf||document.hidden)return;
+  if(mqReduit.matches){S.fond(T,0);S.avant(T,0);return}   // mouvement réduit : une image fixe
+  last=performance.now();raf=requestAnimationFrame(image)}
+function arreter(){if(raf){cancelAnimationFrame(raf);raf=0}}
+function majTheme(){const id=root.dataset.theme;
+  if(PRESTIGE[id]&&document.body){
+    if(id===theme&&S)return;
+    creer();arreter();theme=id;S=EFFETS[id];sprites();taille();T=0;S.init();
+    fond.style.display=av.style.display="block";lancer()}
+  else if(theme){arreter();theme=null;S=null;
+    if(fond){ca.clearRect(0,0,W,H);cf.clearRect(0,0,W,H);fond.style.display=av.style.display="none"}}}
+new MutationObserver(majTheme).observe(root,{attributes:true,attributeFilter:["data-theme"]});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",majTheme);else majTheme();
+window.fx241={etat:()=>({theme,actif:!!raf,W,H,DPR})};   // essais
+})();
 </script>
 </body></html>
