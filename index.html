@@ -157,7 +157,7 @@
      vignettes ») : pluie, braises, paillettes vertes, étoiles et étoiles filantes. Les cartes restent nettes ; les effets
      vivent autour et entre elles, derrière l'en-tête sans cadre et, flous, sous la barre du bas. Mouvement réduit : image fixe. */
 #fxFond,#fxAvant{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}
-#fxFond,#fxAvant{z-index:-1}   /* #fxAvant, ajoutée après, passe devant #fxFond */
+#fxFond,#fxAvant{z-index:-1;animation:fxEntree .9s ease-out both}@keyframes fxEntree{from{opacity:0}}   /* #fxAvant, ajoutée après, passe devant #fxFond */
 /* la barre du bas reste un panneau plein (Louis : « que la vignette du bas où je choisis Amis et le reste ne soit pas affectée
    par l'écran animé ») : pas de verre flou au-dessus des effets — et un flou de moins à recalculer à chaque image */
 [data-theme="orage"] nav.tabs,[data-theme="brasier"] nav.tabs,[data-theme="boreale"] nav.tabs,[data-theme="astral"] nav.tabs{
@@ -601,8 +601,15 @@ body[data-heure="nuit"] .une-guirlande .lant rect,body[data-heure="soir"] .une-g
 .lien:active{transform:scale(.97)}
 nav.tabs button{font-size:11px}
 nav.tabs button .tic{width:46px}
-.q-bloc{display:flex;flex-direction:column;gap:6px;padding:2px 2px 0}
-.q-bloc h2{font-size:15px;color:var(--muted);font-weight:650;margin:6px 0 0 4px}
+/* v242i (Louis : « derrière les quêtes c'est transparent, on voit le fond d'écran… mettre un petit widget pour mieux lire ») :
+   chaque bloc de quêtes est un panneau de la couleur des cartes du thème, légèrement translucide avec flou */
+.q-bloc{display:flex;flex-direction:column;gap:6px;padding:12px 14px 8px;margin:0 0 12px;border-radius:var(--r-l);
+  background:color-mix(in srgb,var(--surface) 90%,transparent);box-shadow:inset 0 0 0 1px var(--edge),0 8px 24px rgba(0,0,0,.18);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.q-bloc[hidden]{display:none}
+.q-bloc h2{font-size:15px;color:var(--text);font-weight:700;margin:2px 0 0 2px}
+.q-bloc .note{color:var(--muted)}
+@media (prefers-reduced-transparency:reduce){.q-bloc{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
 .q-li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;padding:10px 6px}
 .q-li+.q-li{box-shadow:0 -1px 0 0 var(--line)}
 .q-li b{display:block;font-size:15.5px;font-weight:650;line-height:1.3}
@@ -802,7 +809,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     <div class="seg seg2 q-seg" role="tablist" aria-label="Quêtes"><button type="button" role="tab" data-qv="passe" aria-selected="true">Passe de combat</button><button type="button" role="tab" data-qv="jeu" aria-selected="false">Aventure</button></div>
     <div id="qVuePasse">
       <button type="button" class="q-passe" id="qPasseCarte"><span class="q-pal"><b id="qPal">0</b><small>palier</small></span><span class="q-pt"><b>Passe de l'Aube</b><span class="q-bar"><i><span id="qPBar"></span></i><small id="qPXp"></small></span></span><span class="chev" aria-hidden="true">›</span></button>
-      <div class="q-bloc" id="qPq"><h2>Quêtes du passe</h2><div class="list" id="qPqL"></div></div>
+      <div class="q-bloc" id="qPq" hidden><h2>Quêtes du passe</h2><div class="list" id="qPqL"></div></div>
       <div class="q-bloc" id="qDef" hidden><h2>Défis de la semaine</h2><p class="note" id="qDefD" style="margin:-4px 0 8px"></p><div class="list" id="qDefL"></div></div>
     </div>
     <div id="qVueJeu" hidden>
@@ -1761,12 +1768,21 @@ async function loadParts(){   // écran d'accueil : manifeste + planches du pers
     await Promise.all(need.map(f=>vrImg(f,n=>{got[f]=n;upd()})));
     VR.ok=true;
   }catch(e){console.warn("aperçu",e);VR.ok=false;VR.err=String(e&&e.message||e);txt.textContent="Aperçu indisponible, le reste de l'appli fonctionne.";$("stageLoading").textContent="Aperçu indisponible (réseau ?)"}
+  // v242i (Louis : « l'animation laggue pendant 6-7 secondes… mettre l'écran de chargement plus longtemps ») : le gros du
+  // démarrage (cadrage « Visage », portraits des amis, photos) se fait SOUS l'écran de chargement ; il ne s'efface que quand
+  // le fil principal est calme (aucune longue tâche depuis 0,6 s), au plus 5 s de plus ; les thèmes animés démarrent ensuite.
+  if(VR.ok){txt.textContent="Préparation du royaume…";bar.style.width="97%";
+    await Promise.race([Promise.all([vrImgs(vrFiles(vrSex(),"face",vrHair(look.hair))).catch(()=>{}),
+      vrImg(VR.man.portrait.file).then(()=>{try{renderFriends()}catch(e){}}).catch(()=>{})]),new Promise(r=>setTimeout(r,4000))]);
+    await calme(600,5000)}
   bar.style.width="100%";if(VR.ok)txt.textContent="Le royaume est prêt";
   {const t0=window.__sp0||0,reste=Math.max(0,1700-(performance.now()-t0));   // v229 : laisser l'aube se lever (1,7 s au moins)
-    setTimeout(()=>$("splash").classList.add("done"),(VR.ok?350:1200)+reste)}
-  // ensuite, sans bloquer : cadrage « Visage » du même corps, puis les portraits des amis
-  if(VR.ok)setTimeout(()=>{vrImgs(vrFiles(vrSex(),"face",vrHair(look.hair))).catch(()=>{});vrImg(VR.man.portrait.file).then(()=>{try{renderFriends()}catch(e){}}).catch(()=>{})},1200);
+    setTimeout(()=>{$("splash").classList.add("done");window.__pret=true;dispatchEvent(new Event("aether:pret"))},(VR.ok?300:1200)+reste)}
 }
+function calme(ms,max){   // attend que le fil principal soit libre depuis « ms » (aucune longue tâche), au plus « max »
+  return new Promise(fin=>{const t0=performance.now();let der=t0,ob=null;
+    try{ob=new PerformanceObserver(l=>{for(const e of l.getEntries())der=Math.max(der,e.startTime+e.duration)});ob.observe({type:"longtask"})}catch(e){ob=null}
+    const tic=()=>{const n=performance.now();if(n-der>=ms||n-t0>=max||(!ob&&n-t0>=ms)){if(ob)ob.disconnect();fin()}else setTimeout(tic,100)};setTimeout(tic,ms)})}
 const vrImgs=names=>Promise.all(names.map(n=>vrImg(n)));
 
 // ---------- contrôles ----------
@@ -4545,7 +4561,8 @@ $("qPasseCarte").onclick=()=>{show("marche");const b=document.querySelector('[da
 function renderPq(){const L=$("qPqL");if(!L)return;L.innerHTML="";const pq=(vie&&Array.isArray(vie.pq))?vie.pq:[];
   const xp=passe?passe.xp|0:0,pal=palierDe(xp);$("qPal").textContent=pal;$("qPBar").style.width=(pal>=20?100:(xp%XP_PAL)/XP_PAL*100)+"%";$("qPXp").textContent=pal>=20?"Passe terminé":fmtL(xp%XP_PAL)+" / "+fmtL(XP_PAL)+" XP";
   $("qPasseCarte").hidden=!sess;
-  if(!pq.length){const e=document.createElement("p");e.className="note";e.textContent="Les quêtes du passe s'ouvrent aux paliers 10, 15 et 20 de la piste royale : énigmes à résoudre dans le royaume, habitants à aider.";L.append(e);return}
+  // v242i (Louis : « retire Quêtes du passe avec sa description ») : le bloc n'apparaît que s'il y a vraiment des quêtes du passe
+  $("qPq").hidden=!pq.length;if(!pq.length)return;
   L.className="list q-pq";
   pq.forEach(q=>{const qp=QUETES_PASSE[q.id]||{};const fini=!!q.f;
     qLigne(L,fini?I_OK:'<span style="font-size:20px;line-height:1">'+(qp.ic||"📜")+'</span>',fini?"ok":"",q.n,fini?q.c:(q.g==="rune"?"« "+String(q.c||"").replace(/\n/g," ")+" »":String(q.c||"").replace(/\n/g," ")),fini?"Accomplie":(q.s||"").replace("QUÊTE · ","Quête · ").replace("LÉGENDE","légende").replace("ÉNIGME","énigme").replace("HABITANT","habitant")+" · étape "+q.e+" sur "+q.t,fini?0:q.e-1,fini?0:q.t)})}
@@ -4869,13 +4886,13 @@ function glint(r,col){   // une paillette : cœur doux + étoile à 4 branches q
     lg.addColorStop(0,"rgba(0,0,0,0)");lg.addColorStop(0.5,col);lg.addColorStop(1,"rgba(0,0,0,0)");
     g.strokeStyle=lg;g.lineWidth=Math.max(1,r*0.08);g.beginPath();g.moveTo(r-d[0]*r,r-d[1]*r);g.lineTo(r+d[0]*r,r+d[1]*r);g.stroke()}
   return c}
-function rideau(rgb){   // une colonne d'aurore : ourlet lumineux en bas, qui s'efface vers le haut ; bords en triangle, pour que
-  // les colonnes voisines (posées tous les « pas », larges de deux pas) se fondent sans rayures
-  const w=16,h=128,c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");
-  const lg=g.createLinearGradient(0,0,0,h);lg.addColorStop(0,"rgba("+rgb+",0)");lg.addColorStop(0.5,"rgba("+rgb+",.2)");
-  lg.addColorStop(0.88,"rgba("+rgb+",.7)");lg.addColorStop(0.96,"rgba("+rgb+",1)");lg.addColorStop(1,"rgba("+rgb+",0)");
+function rideau(rgb){   // v242i : une colonne d'aurore lisse : ourlet lumineux en bas, long fondu vers le haut, profil en cloche
+  // (cosinus) sur la largeur, pour que les colonnes voisines (tous les « pas », larges de deux pas) se fondent sans rayures
+  const w=32,h=256,c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");
+  const lg=g.createLinearGradient(0,0,0,h),st=[[0,0],[0.25,0.04],[0.5,0.15],[0.7,0.32],[0.84,0.56],[0.92,0.84],[0.95,1],[0.975,0.55],[0.99,0.15],[1,0]];
+  for(const q of st)lg.addColorStop(q[0],"rgba("+rgb+","+q[1]+")");
   g.fillStyle=lg;g.fillRect(0,0,w,h);
-  const tri=g.createLinearGradient(0,0,w,0);tri.addColorStop(0,"rgba(0,0,0,0)");tri.addColorStop(0.5,"rgba(0,0,0,1)");tri.addColorStop(1,"rgba(0,0,0,0)");
+  const tri=g.createLinearGradient(0,0,w,0);for(let i=0;i<=8;i++){const u=i/8;tri.addColorStop(u,"rgba(0,0,0,"+(0.5-0.5*Math.cos(u*TAU)).toFixed(3)+")")}
   g.globalCompositeOperation="destination-in";g.fillStyle=tri;g.fillRect(0,0,w,h);return c}
 function sprites(){if(SP)return SP;SP={
   braise:rond(16,[[0,"rgba(255,240,200,1)"],[0.18,"rgba(255,170,70,.95)"],[0.45,"rgba(255,90,20,.35)"],[1,"rgba(255,60,0,0)"]]),
@@ -4948,23 +4965,30 @@ const BOREALE={
   init(){const d=densite();
     // v242h (Louis : « les aurores vont partout sur ma bannière en haut… la descendre ») : les rideaux commencent sous la
     // bannière et l'avatar (le haut de leur fondu ne remonte pas au-dessus d'environ 36 % de l'écran)
-    this.r=[{y:0.64,A:0.045,k1:2.1,s1:0.35,k2:5.3,s2:0.22,h:0.24,sp:"rVert",a:0.9},
-            {y:0.73,A:0.04,k1:3.4,s1:-0.27,k2:1.7,s2:0.31,h:0.2,sp:"rTeal",a:0.62},
-            {y:0.57,A:0.03,k1:1.6,s1:0.21,k2:4.1,s2:-0.18,h:0.17,sp:"rViolet",a:0.48}];
+    this.r=[{y:0.66,A:0.035,k1:2.1,s1:0.35,k2:5.3,s2:0.22,h:0.27,sp:"rVert",a:0.95},
+            {y:0.76,A:0.03,k1:3.4,s1:-0.27,k2:1.7,s2:0.31,h:0.24,sp:"rTeal",a:0.7},
+            {y:0.6,A:0.025,k1:1.6,s1:0.21,k2:4.1,s2:-0.18,h:0.2,sp:"rViolet",a:0.55}];
     this.et=Array.from({length:Math.round(60*d)},()=>({x:rnd(0,W),y:rnd(0,H*0.75),r:rnd(0.5,1.3),ph:rnd(0,TAU),f:rnd(0.6,2)}));
     this.p=Array.from({length:Math.round(100*d)},()=>this.paillette(true));this.fl=[];this.tf=0},
   paillette(debut){return{x:rnd(0,W),y:debut?rnd(0,H):H+rnd(4,30),vy:-rnd(8,26),vx:rnd(-6,6),ph:rnd(0,TAU),tw:rnd(1.4,4.2),r:rnd(0.8,2),blanc:Math.random()>0.78}},
-  fond(t,dt){cf.clearRect(0,0,W,H);const sp=sprites();
-    for(const e of this.et){const a=0.35+0.35*Math.sin(t*e.f+e.ph);cf.globalAlpha=Math.max(0,a);cf.drawImage(sp.etoile,e.x-e.r*2,e.y-e.r*2,e.r*4,e.r*4)}
-    cf.globalCompositeOperation="lighter";const n=Math.max(30,Math.round(W/4.5)),cw=W/n*2;
+  ech:0.62,   // v242i (Louis : « ça fait plein de petits pixels ») : l'aurore est dessinée presque à la taille de l'écran
+  fond(t,dt){cf.clearRect(0,0,W,H);const sp=sprites(),e=this.ech;
+    cf.globalCompositeOperation="lighter";const n=Math.max(64,Math.round(W/2.5)),pas=W/n,cw=pas*3,ys=this.ys||(this.ys=new Float32Array(n+3));
     for(const r of this.r){const img=sp[r.sp];
-      for(let i=0;i<=n;i++){const x=i/n*W,u=x/W;
-        const y=(r.y+r.A*Math.sin(u*TAU*r.k1*0.5+t*r.s1)+r.A*0.6*Math.sin(u*TAU*r.k2*0.5-t*r.s2))*H;
-        const h=r.h*H*(0.65+0.35*Math.sin(u*9.1+t*0.7+r.k1));
-        const a=r.a*(0.55+0.45*Math.sin(u*6.3-t*0.9+r.k2))*(0.6+0.4*Math.sin(t*0.5+r.k1));
-        if(a<=0.02)continue;cf.globalAlpha=a;cf.drawImage(img,x-cw/2,y-h,cw,h)}}
+      for(let i=-1;i<=n+1;i++){const u=i/n;ys[i+1]=(r.y+r.A*Math.sin(u*TAU*r.k1*0.5+t*r.s1)+r.A*0.6*Math.sin(u*TAU*r.k2*0.5-t*r.s2))*H}
+      for(let i=0;i<=n;i++){const x=i*pas,u=i/n,y=ys[i+1];
+        // chaque colonne est inclinée comme la courbe (pente entre ses voisines) : l'ourlet est une ligne continue, sans marches
+        const pente=(ys[i+2]-ys[i])/(2*pas);
+        const h=r.h*H*(0.7+0.3*Math.sin(u*9.1+t*0.7+r.k1));
+        // rayons : de fines stries verticales plus claires qui glissent lentement, comme dans une vraie aurore
+        const ray=0.74+0.16*Math.sin(u*61+t*0.45+r.k2)+0.1*Math.sin(u*137-t*0.8+r.k1);
+        const a=r.a*ray*(0.55+0.45*Math.sin(u*6.3-t*0.9+r.k2))*(0.6+0.4*Math.sin(t*0.5+r.k1));
+        if(a<=0.02)continue;cf.globalAlpha=a;cf.setTransform(e,e*pente,0,e,e*x,e*y);cf.drawImage(img,-cw/2,-h,cw,h)}}
+    cf.setTransform(e,0,0,e,0,0);
     cf.globalAlpha=1;cf.globalCompositeOperation="source-over"},
-  avant(t,dt){ca.clearRect(0,0,W,H);const sp=sprites();ca.globalCompositeOperation="lighter";
+  avant(t,dt){ca.clearRect(0,0,W,H);const sp=sprites();
+    for(const e of this.et){const a=0.35+0.35*Math.sin(t*e.f+e.ph);ca.globalAlpha=Math.max(0,a);ca.drawImage(sp.etoile,e.x-e.r*2,e.y-e.r*2,e.r*4,e.r*4)}
+    ca.globalCompositeOperation="lighter";
     for(const p of this.p){p.y+=p.vy*dt;p.x+=(p.vx+Math.sin(t*0.8+p.ph)*8)*dt;
       if(p.y<-12||p.x<-12||p.x>W+12){Object.assign(p,this.paillette(false));continue}
       // le scintillement d'une paillette : doux la plupart du temps, avec des pics vifs
@@ -5015,15 +5039,17 @@ function creer(){if(fond)return;
   if(mqReduit.addEventListener)mqReduit.addEventListener("change",()=>{if(theme){arreter();lancer()}})}
 function taille(){W=Math.max(1,innerWidth);H=Math.max(1,innerHeight);DPR=Math.min(window.devicePixelRatio||1,1.75);
   av.width=Math.round(W*DPR);av.height=Math.round(H*DPR);ca.setTransform(DPR,0,0,DPR,0,0);
-  fond.width=Math.max(1,Math.round(W*ECH));fond.height=Math.max(1,Math.round(H*ECH));cf.setTransform(ECH,0,0,ECH,0,0)}
+  const e=(S&&S.ech)||ECH;fond.width=Math.max(1,Math.round(W*e));fond.height=Math.max(1,Math.round(H*e));cf.setTransform(e,0,0,e,0,0)}
 // v242h (Louis : « mettre les animations à 60 fps ») : les deux toiles à 60 images/s, plafonnées à 60 même sur un écran
 // 90/120 Hz (la batterie ne dessine pas d'images en trop) ; un écran 90 Hz garde une moyenne de 60
 let prochaine=0;const PAS=1000/60;
 function image(now){raf=requestAnimationFrame(image);
   if(now<prochaine-2)return;prochaine=Math.max(prochaine+PAS,now);
   const dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;T+=dt;
-  try{S.avant(T,dt);S.fond(T,dt)}catch(e){console.warn("[fx241]",e);arreter()}}
+  try{const t1=performance.now();S.avant(T,dt);const t2=performance.now();S.fond(T,dt);const t3=performance.now();coutA=coutA*0.95+(t2-t1)*0.05;coutF=coutF*0.95+(t3-t2)*0.05}catch(e){console.warn("[fx241]",e);arreter()}}
+let coutA=0,coutF=0;
 function lancer(){if(!S||raf||document.hidden)return;
+  if(!window.__pret){if(!lancer.att){lancer.att=1;addEventListener("aether:pret",()=>{if(!theme)return;fond.style.display=av.style.display="none";void fond.offsetWidth;fond.style.display=av.style.display="block";lancer()},{once:true})}return}   // après l'écran de chargement
   if(mqReduit.matches){S.fond(T,0);S.avant(T,0);return}   // mouvement réduit : une image fixe
   last=prochaine=performance.now();raf=requestAnimationFrame(image)}
 function arreter(){if(raf){cancelAnimationFrame(raf);raf=0}}
@@ -5036,8 +5062,8 @@ function majTheme(){const id=root.dataset.theme;
     if(fond){ca.clearRect(0,0,W,H);cf.clearRect(0,0,W,H);fond.style.display=av.style.display="none"}}}
 new MutationObserver(majTheme).observe(root,{attributes:true,attributeFilter:["data-theme"]});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",majTheme);else majTheme();
-window.fx241={etat:()=>({theme,actif:!!raf,W,H,DPR})};   // essais
+window.fx241={etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2),msAmbiance:+coutF.toFixed(2)})};   // essais
 })();
 </script>
-<script src="boutique.js?v=242h"></script>
+<script src="boutique.js?v=242i"></script>
 </body></html>
