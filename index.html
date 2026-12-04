@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080d1c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.json"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png"><script>try{var t=localStorage.getItem("am_theme");if(t&&t!=="nuit"&&/^(prairie|lac|forge|crypte|ciel|cristal)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}</script><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style></head><body><title>Aether Mobile</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080d1c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.json"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png"><script>try{var t=localStorage.getItem("am_theme");if(t&&t!=="nuit"&&/^(prairie|lac|forge|crypte|ciel|cristal|orage|brasier|boreale|astral)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}</script><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style></head><body><title>Aether Mobile</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=JetBrains+Mono:wght@500&display=swap">
@@ -99,6 +99,91 @@
   --sky:radial-gradient(ellipse 120% 55% at 50% -12%,var(--bg-glow) 0%,transparent 60%),radial-gradient(ellipse 50% 28% at 18% 8%,#a9d9ff14 0%,transparent 70%),radial-gradient(ellipse 50% 28% at 84% 14%,#d9c6ff12 0%,transparent 70%),radial-gradient(1px 1px at 22% 30%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 70% 22%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 46% 12%,#fff8 50%,transparent 51%);
   color-scheme:dark;
 }
+
+/* ===== v241 : thèmes PRESTIGE, animés (Louis : « plein de thèmes qui se démarquent, vraiment classe, animés »). Le mouvement
+   vit dans une couche fixe body::before / ::after (transform + opacity seulement), coupée si « mouvement réduit ». ===== */
+[data-theme="orage"]{
+  --bg:#070a14; --bg-glow:#243a6e; --surface:#0e1424; --surface-2:#090e1b; --surface-3:#172038; --hi:#1f2c4e;
+  --line:#243256; --line-2:#3a4e82; --edge:rgba(180,205,255,.08);
+  --text:#eaf0fb; --muted:#93a3c6;
+  --accent:#8fb6ff; --accent-2:#5f86d8; --accent-soft:#111a30; --accent-line:#39508a; --on-accent:#070e22;
+  --accent-grad:linear-gradient(180deg,#c3d6ff,#6f97e6);
+  --crystal:#aecbff; --ok:#7fe0b0; --warn:#ff9a8e; --warn-soft:#2a1518; --warn-line:#7a3a3a;
+  --bar:rgba(8,12,22,.74); --sheet:rgba(14,20,36,.92);
+  --stage-a:#243a6e; --stage-b:#111b36; --stage-c:#070b16;
+  --sky:linear-gradient(180deg,#0b1328 0%,#070a14 55%),radial-gradient(ellipse 120% 50% at 50% -8%,#2b4a7a33 0%,transparent 60%);
+  color-scheme:dark;
+}
+[data-theme="brasier"]{
+  --bg:#130a07; --bg-glow:#742c10; --surface:#1d130e; --surface-2:#150d09; --surface-3:#2b1a12; --hi:#3a2117;
+  --line:#3e2a1f; --line-2:#64402e; --edge:rgba(255,220,190,.08);
+  --text:#fdf0e7; --muted:#caa492;
+  --accent:#ff8a3d; --accent-2:#e0591f; --accent-soft:#2f170c; --accent-line:#7c3c1b; --on-accent:#240d03;
+  --accent-grad:linear-gradient(180deg,#ffc07a,#f1702a);
+  --crystal:#ffc879; --ok:#a6e097; --warn:#ff8a74; --warn-soft:#2c120f; --warn-line:#833829;
+  --bar:rgba(19,10,7,.76); --sheet:rgba(29,19,14,.93);
+  --stage-a:#7a3415; --stage-b:#2c150c; --stage-c:#140a06;
+  --sky:radial-gradient(ellipse 120% 60% at 50% 112%,#ff6a1e2a 0%,transparent 60%),linear-gradient(180deg,#1a0e09 0%,#0f0806 60%);
+  color-scheme:dark;
+}
+[data-theme="boreale"]{
+  --bg:#05110f; --bg-glow:#0f4a46; --surface:#0b1d1b; --surface-2:#071513; --surface-3:#122e2a; --hi:#174039;
+  --line:#1b4139; --line-2:#2c6a5c; --edge:rgba(190,255,235,.08);
+  --text:#e9f8f3; --muted:#92bcb0;
+  --accent:#8ff0c4; --accent-2:#45c8a0; --accent-soft:#0e2a24; --accent-line:#2a6b58; --on-accent:#042019;
+  --accent-grad:linear-gradient(180deg,#c6fbe4,#67dcae);
+  --crystal:#a9e8ff; --ok:#8ff0c4; --warn:#ff9a9a; --warn-soft:#2a1518; --warn-line:#7a3a3a;
+  --bar:rgba(6,18,16,.74); --sheet:rgba(11,29,27,.92);
+  --stage-a:#16514a; --stage-b:#0b2722; --stage-c:#051210;
+  --sky:linear-gradient(180deg,#07201d 0%,#05110f 60%),radial-gradient(1px 1px at 20% 24%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 72% 16%,#fff6 50%,transparent 51%),radial-gradient(1.4px 1.4px at 48% 30%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 86% 40%,#fff5 50%,transparent 51%);
+  color-scheme:dark;
+}
+[data-theme="astral"]{
+  --bg:#09061a; --bg-glow:#3a2170; --surface:#120d2a; --surface-2:#0c081f; --surface-3:#1d153f; --hi:#271a50;
+  --line:#271d4e; --line-2:#453076; --edge:rgba(210,200,255,.08);
+  --text:#f3effd; --muted:#ada3cf;
+  --accent:#c9b2ff; --accent-2:#f0c266; --accent-soft:#1a1338; --accent-line:#453076; --on-accent:#0c0824;
+  --accent-grad:linear-gradient(135deg,#e7dcff 0%,#b79bff 45%,#ffd98a 100%);
+  --crystal:#cbbcff; --ok:#8fe8c6; --warn:#ff9ab0; --warn-soft:#271220; --warn-line:#7a3552;
+  --bar:rgba(9,6,26,.74); --sheet:rgba(18,13,42,.92);
+  --stage-a:#33215f; --stage-b:#17102e; --stage-c:#09061a;
+  --sky:radial-gradient(ellipse 110% 50% at 50% -10%,#3a2170 0%,transparent 60%),radial-gradient(1px 1px at 18% 26%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 76% 18%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 44% 12%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 88% 34%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 32% 44%,#fff4 50%,transparent 51%);
+  color-scheme:dark;
+}
+/* la couche animée (fixe, derrière le contenu) — une par thème prestige */
+[data-theme="orage"] body::before,[data-theme="orage"] body::after,
+[data-theme="brasier"] body::before,[data-theme="brasier"] body::after,
+[data-theme="boreale"] body::before,
+[data-theme="astral"] body::before,[data-theme="astral"] body::after{
+  content:"";position:fixed;inset:-10% 0;z-index:-1;pointer-events:none;will-change:transform,opacity}
+/* Orage : pluie fine + éclairs */
+[data-theme="orage"] body::before{background:repeating-linear-gradient(104deg,transparent 0 7px,rgba(175,205,255,.10) 7px 8px);background-size:auto 180px;opacity:.5}
+[data-theme="orage"] body::after{background:radial-gradient(ellipse 80% 50% at 60% 10%,rgba(200,220,255,.9) 0%,transparent 60%);opacity:0;mix-blend-mode:screen}
+/* Brasier : braises qui montent + lueur */
+[data-theme="brasier"] body::before{background:radial-gradient(2px 2px at 20% 90%,#ffb35a 50%,transparent 51%),radial-gradient(1.5px 1.5px at 44% 95%,#ff8a3d 50%,transparent 51%),radial-gradient(2px 2px at 68% 92%,#ffc879 50%,transparent 51%),radial-gradient(1.5px 1.5px at 84% 96%,#ff7a2a 50%,transparent 51%),radial-gradient(1.5px 1.5px at 32% 93%,#ffd08a 50%,transparent 51%),radial-gradient(2px 2px at 56% 97%,#ff9a4d 50%,transparent 51%);background-size:100% 120%;opacity:.0}
+[data-theme="brasier"] body::after{background:radial-gradient(ellipse 120% 40% at 50% 118%,rgba(255,110,30,.28) 0%,transparent 70%)}
+/* Boréale : rideaux de lumière */
+[data-theme="boreale"] body::before{background:linear-gradient(100deg,transparent 10%,rgba(90,240,190,.16) 30%,rgba(120,180,255,.10) 45%,transparent 62%),linear-gradient(80deg,transparent 40%,rgba(160,120,255,.10) 62%,transparent 80%);background-size:200% 100%;opacity:.8;filter:blur(6px)}
+/* Astral : nébuleuse qui dérive + scintillement */
+[data-theme="astral"] body::before{background:radial-gradient(ellipse 50% 40% at 30% 30%,rgba(150,110,255,.22) 0%,transparent 60%),radial-gradient(ellipse 45% 35% at 72% 60%,rgba(240,190,110,.14) 0%,transparent 60%),radial-gradient(ellipse 40% 50% at 55% 80%,rgba(90,160,255,.12) 0%,transparent 60%);transform-origin:55% 50%}
+[data-theme="astral"] body::after{background:radial-gradient(1px 1px at 24% 40%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 66% 28%,#fff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 50% 60%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 82% 52%,#fff 50%,transparent 51%);opacity:.5}
+@media (prefers-reduced-motion:no-preference){
+  [data-theme="orage"] body::before{animation:pluie241 .9s linear infinite}
+  [data-theme="orage"] body::after{animation:eclair241 9s ease-out infinite}
+  [data-theme="brasier"] body::before{animation:braises241 7s linear infinite}
+  [data-theme="brasier"] body::after{animation:lueur241 4.5s ease-in-out infinite}
+  [data-theme="boreale"] body::before{animation:aurore241 14s ease-in-out infinite}
+  [data-theme="astral"] body::before{animation:nebuleuse241 40s linear infinite}
+  [data-theme="astral"] body::after{animation:scintille241 5s ease-in-out infinite}
+}
+@keyframes pluie241{to{background-position:0 180px}}
+@keyframes eclair241{0%,88%,100%{opacity:0}89%{opacity:.5}90%{opacity:.05}91%{opacity:.7}94%{opacity:0}}
+@keyframes braises241{0%{background-position:0 0;opacity:0}12%{opacity:.9}88%{opacity:.9}100%{background-position:0 -120%;opacity:0}}
+@keyframes lueur241{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes aurore241{0%,100%{background-position:0% 0;opacity:.6}50%{background-position:60% 0;opacity:.95}}
+@keyframes nebuleuse241{0%{transform:rotate(0) scale(1.05)}50%{transform:rotate(180deg) scale(1.18)}100%{transform:rotate(360deg) scale(1.05)}}
+@keyframes scintille241{0%,100%{opacity:.3}50%{opacity:.7}}
+
 :root{
   /* anciens noms gardés pour le reste de la feuille */
   --night:var(--bg); --night-2:var(--surface); --glass:var(--surface); --glass-2:var(--surface-2); --gold:var(--accent); --gold-2:var(--accent-2);
@@ -569,6 +654,7 @@ details.start .in{display:flex;flex-direction:column;gap:14px;margin-top:4px}
 .theme:active{transform:scale(.97)}
 .theme.on{box-shadow:inset 0 0 0 2px var(--accent),var(--shadow)}
 .theme .tn{font-weight:650;font-size:15px;padding:0 6px;line-height:1.25}
+.theme .tn-anim{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;padding:1px 6px;margin-left:2px;border-radius:var(--r-pill);color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}
 .theme .tp{font-size:13.5px;color:var(--muted);padding:0 6px;display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
 .theme .tp.a{color:var(--ok)}
 .theme .tp.u{color:var(--accent);font-weight:600}
@@ -3620,6 +3706,11 @@ var THEMES=[
   {id:"crypte",obj:"theme_crypte",nom:"Crypte de l'Aube",court:"Crypte",prix:2000,desc:"La pierre froide de la crypte et la première lueur rose du matin."},
   {id:"ciel",obj:"theme_ciel",nom:"Ciel d'Aether",court:"Ciel",prix:2500,desc:"Le seul thème clair : bleu ciel et blanc, pour lire en plein soleil."},
   {id:"cristal",obj:"theme_cristal",nom:"Éclat de cristal",court:"Cristal",prix:3000,desc:"Le plus rare : noir profond, liserés irisés et boutons de cristal."},
+  // v241 — thèmes PRESTIGE, animés : non pas des Lumes mais 1,99 € (un don au jeu), débloqués automatiquement
+  {id:"orage",obj:"theme_orage",nom:"Orage d'Aether",court:"Orage",don:true,eur:"1,99 €",anim:true,desc:"Un ciel d'orage sur le royaume : ardoise et bleu électrique, la pluie tombe et l'éclair déchire la nuit."},
+  {id:"brasier",obj:"theme_brasier",nom:"Brasier",court:"Brasier",don:true,eur:"1,99 €",anim:true,desc:"La forge au cœur de la nuit : des braises s'envolent sans fin et une lueur rouge respire sous l'écran."},
+  {id:"boreale",obj:"theme_boreale",nom:"Aurore boréale",court:"Boréale",don:true,eur:"1,99 €",anim:true,desc:"Des rideaux de lumière verte et violette qui ondulent lentement dans un ciel polaire étoilé."},
+  {id:"astral",obj:"theme_astral",nom:"Voie astrale",court:"Astral",don:true,eur:"1,99 €",anim:true,desc:"Une nébuleuse violette et or qui tourne doucement, piquée d'étoiles qui scintillent."},
   {id:"aurore",obj:"theme_aurore",nom:"Aurore royale",court:"Aurore",prix:0,passe:true,desc:"Exclusif au passe royal : le ciel juste avant le lever du soleil, violet profond et or rose."}];
 // v201 (Louis : « des fonds à acheter pour notre photo de profil, derrière nous, avec des émojis utilisables en jeu »)
 var FONDS=[
@@ -3643,7 +3734,7 @@ var EMOS=[
   {id:"legende",obj:"emo_legende",nom:"Légendes",prix:3000,e:["🐉","👑","💎","🔥"],desc:"Le plus rare : dragon, couronne, trésor et feu."},
   {id:"passe",obj:"emo_passe",nom:"Royal",prix:0,passe:true,e:["🏆","🗡️","🌟","🦅"],desc:"Exclusif au passe royal : trophée, lame, étoile et aigle."},
   {id:"cour",obj:"emo_cour",nom:"Cour royale",prix:0,passe:true,e:["🦁","🏰","⚜️","🔱"],desc:"Exclusif au passe royal : lion, château, fleur de lys et trident."}];
-var TCOL={aurore:"#120a1c",nuit:"#070c1a",prairie:"#08130e",lac:"#061316",forge:"#120a07",crypte:"#0d0b14",ciel:"#eef3fa",cristal:"#05060c"};
+var TCOL={aurore:"#120a1c",nuit:"#070c1a",prairie:"#08130e",lac:"#061316",forge:"#120a07",crypte:"#0d0b14",ciel:"#eef3fa",cristal:"#05060c",orage:"#070a14",brasier:"#130a07",boreale:"#05110f",astral:"#09061a"};
 var dons=[],donsOk=false,monProfil={bio:"",theme:null,banniere:null,lu:false};   // v219 : mes envois de Lumes, ma fiche
 var achats=[],achatsOk=false,themeActuel=(function(){const t=load("am_theme");return t&&TCOL[t]?t:"nuit"})(),sheetArt=null,sheetEtape=0,jourPret=false,routeTab=null,
   segActuel=(function(){const v=load("am_seg");return v==="fonds"||v==="emojis"||v==="passe"?v:"themes"})();
@@ -3773,8 +3864,8 @@ function renderMarche(){const g=$("mThemes");if(!g||!jourPret)return;const so=so
   g.className="themes"+(kind==="emo"?" emos":"");g.innerHTML="";
   for(const a0 of L){if(a0.passe&&!aAchete(a0.obj))continue;const a=Object.assign({kind},a0),own=aAchete(a.obj),on=actif(a);const b=document.createElement("button");b.type="button";b.className="theme"+(on&&kind!=="emo"?" on":"");
     const etat=kind==="emo"?(own?"Dans ton jeu":""):(on?(kind==="theme"?"Utilisé":"Sur ta photo"):own?"À toi":"");
-    b.setAttribute("aria-label",a.nom+", "+(etat||(a.prix?fmtL(a.prix)+" Lumes":"offert")));
-    b.innerHTML=apercu(a,false)+'<div class="tn">'+vEsc(a.nom)+'</div><div class="tp'+(etat?(on&&kind!=="emo"?" u":" a"):"")+'">'+(etat||(a.prix?LUME+fmtL(a.prix):"Offert"))+'</div>';
+    b.setAttribute("aria-label",a.nom+", "+(etat||(a.eur?a.eur:a.prix?fmtL(a.prix)+" Lumes":"offert")));
+    b.innerHTML=apercu(a,false)+'<div class="tn">'+vEsc(a.nom)+(a.anim?' <span class="tn-anim" aria-hidden="true">animé</span>':'')+'</div><div class="tp'+(etat?(on&&kind!=="emo"?" u":" a"):"")+'">'+(etat||(a.eur?a.eur:a.prix?LUME+fmtL(a.prix):"Offert"))+'</div>';
     b.onclick=()=>ouvrirArticle(kind,a.id);g.append(b)}
   const h=$("hLumesN");if(h)h.textContent=so==null?"—":fmtL(so)}
 function choisirRayon(v){segActuel=v;store("am_seg",v);renderMarche();window.scrollTo({top:0})}
@@ -3792,13 +3883,14 @@ async function mettreFond(id){const f=id==="aucun"?null:id;
   return false}
 function remplirSheet(){const a=sheetArt;if(!a)return;const own=aAchete(a.obj),on=actif(a),so=solde(),k=a.kind;
   const vis=$("mSVis");vis.hidden=k==="theme";vis.innerHTML=k==="theme"?"":apercu(a,true);
-  $("mSNom").textContent=a.nom;$("mSPrix").textContent=a.prix?fmtL(a.prix)+" Lumes":"Offert";$("mSDesc").textContent=a.desc;
+  $("mSNom").textContent=a.nom;$("mSPrix").textContent=a.eur?a.eur:a.prix?fmtL(a.prix)+" Lumes":"Offert";$("mSDesc").textContent=a.desc;
   const box=$("mSBtns");box.innerHTML="";
   let etat=k==="theme"?"Aperçu : toute l'appli est déjà dans ce thème, derrière cette fiche.":k==="fond"?"Aperçu : ta photo avec ce fond. Tes amis le verront aussi.":"Utilisables dans le jeu : menu → Amis → Émojis.";
   const fermer=btn("Fermer",false,fermerArticle);const off=(l)=>{const b=btn(l,false,()=>{});b.disabled=true;return b};
   if(own&&k==="emo"){box.append(fermer,off(a.prix?"Dans ton jeu":"Offert à tous"));etat="Dans le jeu : menu → Amis → Émojis, puis touche un émoji : il apparaît à côté de ta tête pendant 3 secondes."}
   else if(on){box.append(fermer,off(k==="theme"?"Thème utilisé":"Sur ta photo"));etat=k==="theme"?"C'est le thème de ton appli.":"C'est le fond de ta photo."}
   else if(own&&k==="theme")box.append(fermer,btn("Utiliser ce thème",true,()=>{appliquerTheme(a.id,true);toast("Thème « "+a.nom+" » appliqué");fermerArticle()}));
+  else if(a.don){box.append(fermer,off("Bientôt · "+a.eur));etat="Ce thème animé arrive très vite. Il s'obtiendra pour "+a.eur+" (un don au jeu, via Ko-fi) et se débloquera tout seul une fois le don reçu. Tu peux déjà le voir en entier, derrière cette fiche."}
   else if(own&&k==="fond"){if(!sess){box.append(fermer,btn("Se connecter",true,()=>{fermerArticle();showLogin()}))}
     else box.append(fermer,btn(a.id==="aucun"?"Retirer mon fond":"Mettre ce fond",true,async()=>{box.querySelectorAll("button").forEach(b=>b.disabled=true);
       if(await mettreFond(a.id)){toast(a.id==="aucun"?"Fond retiré":"Fond « "+a.nom+" » sur ta photo");fermerArticle()}else{$("mSEtat").textContent="Impossible pour le moment, réessaie dans un instant.";remplirSheet()}}))}
