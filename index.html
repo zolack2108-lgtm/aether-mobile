@@ -153,15 +153,17 @@
 /* v241b (Louis : « plus animé, on ne voit pas la différence ; des paillettes vertes pour le thème vert ») — les effets des thèmes
    Prestige sont dessinés par un petit moteur de particules (script « fx241 » en bas de page), sur DEUX toiles :
    · #fxFond, DERRIÈRE le contenu : l'ambiance (nuages d'orage et éclairs, lueur du brasier, rideaux d'aurore, nébuleuse) ;
-   · #fxAvant, PAR-DESSUS le contenu (sous les fiches, le chat et les toasts), sans jamais bloquer un toucher : pluie, braises,
-     paillettes vertes, étoiles et étoiles filantes. Mouvement réduit : une image fixe, rien ne bouge. */
+   · #fxAvant, juste devant elle mais toujours DERRIÈRE le contenu (Louis, 04/12 : « l'écran animé prend le dessus sur les
+     vignettes ») : pluie, braises, paillettes vertes, étoiles et étoiles filantes. Les cartes restent nettes ; les effets
+     vivent autour et entre elles, derrière l'en-tête sans cadre et, flous, sous la barre du bas. Mouvement réduit : image fixe. */
 #fxFond,#fxAvant{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;display:none}
-#fxFond{z-index:-1}
-#fxAvant{z-index:30}
+#fxFond,#fxAvant{z-index:-1}   /* #fxAvant, ajoutée après, passe devant #fxFond */
 /* aperçus du Marché : les thèmes animés bougent déjà dans leur vignette */
 .mock[data-theme="orage"]::after,.mock[data-theme="brasier"]::after,.mock[data-theme="boreale"]::after,.mock[data-theme="astral"]::after,
 .mock[data-theme="orage"]::before,.mock[data-theme="boreale"]::before,.mock[data-theme="astral"]::before{
-  content:"";position:absolute;inset:0;pointer-events:none;z-index:2}
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0}
+/* dans la vignette aussi, l'effet reste derrière la mini-carte */
+.mock[data-theme="orage"]>*,.mock[data-theme="brasier"]>*,.mock[data-theme="boreale"]>*,.mock[data-theme="astral"]>*{position:relative;z-index:1}
 .mock[data-theme="orage"]::after{background:repeating-linear-gradient(105deg,transparent 0 6px,rgba(190,215,255,.32) 6px 7px);background-size:auto 60px}
 .mock[data-theme="orage"]::before{background:rgba(205,225,255,.55);opacity:0}
 .mock[data-theme="brasier"]::after{background:radial-gradient(2px 2px at 18% 80%,#ffc26a 50%,transparent 60%),radial-gradient(1.6px 1.6px at 42% 92%,#ff8a3d 50%,transparent 60%),radial-gradient(2.2px 2.2px at 66% 86%,#ffd38a 50%,transparent 60%),radial-gradient(1.6px 1.6px at 84% 95%,#ff7a2a 50%,transparent 60%),radial-gradient(1.8px 1.8px at 30% 70%,#ffb35a 50%,transparent 60%),radial-gradient(1.4px 1.4px at 74% 64%,#ffe0a0 50%,transparent 60%);background-size:100% 100%;background-repeat:repeat-y}
@@ -4553,8 +4555,8 @@ loadParts().then(()=>renderFriends());
 <script>
 // v241b — moteur des thèmes Prestige animés (Louis, 04/12 : « il faudrait qu'il soit plus animé, on ne voit pas trop la
 // différence ; tu peux même rajouter des petites paillettes vertes pour le thème vert »).
-// Deux toiles : #fxFond (derrière le contenu : l'ambiance) et #fxAvant (devant le contenu, sous les fiches, le chat et les
-// toasts, sans jamais capter un toucher : les particules). Rien ne tourne hors des 4 thèmes Prestige ; tout s'arrête quand
+// Deux toiles, toutes deux DERRIÈRE le contenu (les cartes restent nettes) : #fxFond (l'ambiance, au tiers de la taille) et
+// #fxAvant (les particules, à pleine résolution). Rien ne tourne hors des 4 thèmes Prestige ; tout s'arrête quand
 // l'appli passe en arrière-plan ; « mouvement réduit » : une image fixe.
 (function(){
 "use strict";
