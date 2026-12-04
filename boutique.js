@@ -54,17 +54,19 @@ const SONNERIES = [   // base : la sonnerie de départ (rien à acheter, on la c
 const NOMS = [
   { id: "or", obj: "nom_or", nom: "Or royal", plus: true }, { id: "aurore", obj: "nom_aurore", nom: "Aurore", plus: true },
   { id: "cristal", obj: "nom_cristal", nom: "Cristal", plus: true }, { id: "braise", obj: "nom_braise", nom: "Braise", plus: true }];
-// v242d (Louis : « ce serait sympa de pouvoir mettre des animations de visage à notre avatar que l'on met à notre photo de
-// profil ») : ton visage s'anime sur ta photo, partout dans l'appli et chez tes amis. Deux offertes à tous, quatre en Lumes,
-// une avec Aether+. Les images sont fabriquées ici, à partir de TA photo (aucun fichier) : voir vzBande dans index.html.
+// v242e (Louis : « ce serait sympa de pouvoir mettre des animations de visage à notre avatar que l'on met à notre photo de
+// profil », puis : « je ne voulais pas une animation, juste une photo ») : une EXPRESSION fixe sur ta photo, partout dans
+// l'appli et chez tes amis. Deux offertes à tous, cinq en Lumes, une avec Aether+. L'image est fabriquée ici, à partir de TA
+// photo (aucun fichier) : voir vzPose dans index.html.
 const VISAGES = [
-  { id: "clignement", obj: "visage_clignement", nom: "Clignement", base: true, desc: "Tes yeux clignent de temps en temps, tout naturellement. Offert à tous." },
-  { id: "regard", obj: "visage_regard", nom: "Coup d'œil", base: true, desc: "Ton regard file à gauche, puis à droite, et revient vers toi. Offert à tous." },
-  { id: "sourcils", obj: "visage_sourcils", nom: "Sourcils malins", prix: 500, desc: "Deux petits haussements de sourcils, l'air de dire « tu as vu ? »." },
+  { id: "doux", obj: "visage_doux", nom: "Petit sourire", base: true, desc: "Un sourire léger, bouche fermée. Offerte à tous." },
+  { id: "regard", obj: "visage_regard", nom: "Regard en coin", base: true, desc: "Tu regardes de côté, l'air de rien. Offerte à tous." },
+  { id: "serein", obj: "visage_serein", nom: "Serein", prix: 500, desc: "Les yeux fermés, apaisé, un léger sourire." },
+  { id: "sourcils", obj: "visage_sourcils", nom: "Sourcils levés", prix: 500, desc: "Les sourcils levés, l'air de dire « tu as vu ? »." },
   { id: "clin", obj: "visage_clin", nom: "Clin d'œil", prix: 800, desc: "Un clin d'œil complice, avec un demi-sourire." },
-  { id: "sourire", obj: "visage_sourire", nom: "Grand sourire", prix: 1000, desc: "Ton visage s'éclaire d'un grand sourire, puis revient au calme." },
-  { id: "surprise", obj: "visage_surprise", nom: "Surprise", prix: 1200, desc: "Les yeux grands ouverts, la bouche en « o » : tu n'en reviens pas." },
-  { id: "rire", obj: "visage_rire", nom: "Fou rire", plus: true, desc: "Tu fermes les yeux et tu éclates de rire. Réservé à Aether+." }];
+  { id: "sourire", obj: "visage_sourire", nom: "Grand sourire", prix: 1000, desc: "Un grand sourire, les yeux plissés." },
+  { id: "surprise", obj: "visage_surprise", nom: "Surprise", prix: 1200, desc: "Les yeux grands ouverts, la bouche en « o »." },
+  { id: "rire", obj: "visage_rire", nom: "Fou rire", plus: true, desc: "Les yeux fermés, tu éclates de rire. Réservé à Aether+." }];
 const PHOTOS = [
   { id: "pack", obj: "pack_photo", nom: "Pack photo", eur: 1.99, plusLot: true, contenu: ["photo_cadre_or", "photo_cadre_polaroid", "photo_cadre_vitrail", "photo_filtre_crepuscule", "photo_filtre_givre", "photo_filtre_nuit"],
     desc: "Trois cadres (or, polaroïd, vitrail) et trois filtres (crépuscule, givre, nuit) pour tes photos du jeu. Inclus dans Aether+." },
@@ -89,6 +91,9 @@ const JEU = [
   { id: "pseudo", obj: "jeton_pseudo", nom: "Jeton de pseudo", eur: 2.99, soon: true, k: "jeton", desc: "Change ton pseudo une fois, dans le jeu et dans l'appli." }];
 const PLUS = { kind: "plus", id: "plus", obj: "aether_plus", nom: "Aether+", eur: 3.99, mensuel: true,
   desc: "L'abonnement qui soutient Aether, chaque mois. Tu arrêtes quand tu veux." };
+// v242e (Louis, 04/12 : « dans le passe, le côté gauche coûte 2 500 et à droite le royal à 9,99 € »)
+const PASSE_ARGENT = { kind: "passe", id: "argent", obj: "passe_argent", nom: "Piste d'argent", prix: 2500,
+  desc: "La piste de gauche du passe de l'Aube : ses 20 récompenses, palier après palier, pour toute la saison. Le passe royal l'ouvre aussi." };
 const PASSE_ART = { kind: "passe", id: "royal", obj: "passe_royal", nom: "Passe royal", eur: 9.99,
   desc: "La piste dorée du passe de combat : 3 fonds, un thème, 2 packs d'émojis, 4 parures rares, 7 500 Lumes et 3 quêtes à vivre en jeu." };
 const PLUS_INCLUS = new Set(["theme_orage", "theme_brasier", "theme_boreale", "theme_astral", "bulle_plus", "sonnerie_plus", "cadre_plus", "nom_or", "nom_aurore", "nom_cristal", "nom_braise",
@@ -108,20 +113,26 @@ window.bqPret = () => bqOk || !sess;
 const achete = o => achats.some(a => a.objet === o) || recomp.some(x => x.objet === o);
 const admin = () => !!((passe && passe.admin) || bq.admin);
 const aMoi = o => !o || admin() || achete(o) || bqInclus(o);
+// v242f (Louis : « pas mal de cosmétiques que je mets me marquent impossible pour le moment ») : tant que le serveur n'a pas
+// la boutique (boutique_v242.sql), le choix est gardé sur ce téléphone ; il est envoyé au serveur dès qu'il peut.
+let etatSrv = false;   // boutique_etat a répondu
+const STY = "am_styles", aLui = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+function stylesLoc() { try { const o = JSON.parse(load(STY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
+function garderLoc(t, o) { const L = stylesLoc(); if (o) L[t] = o; else delete L[t]; store(STY, JSON.stringify(L)); }
+const surServeur = t => etatSrv && aLui(bq.styles, t);
+const styleBrut = t => surServeur(t) ? bq.styles[t] || null : stylesLoc()[t] || null;
 function monStyle(t) {
-  const o = bq.styles && bq.styles[t];
+  const o = styleBrut(t);
   if (!o) return null;
   if (PLUS_INCLUS.has(o) && !bq.plus && !admin()) return null;
+  if (!surServeur(t) && !aMoi(o)) return null;   // gardé sur ce téléphone : seulement ce qu'on possède
   return o;
 }
-// mon animation de visage : celle du serveur dès qu'il la connaît (boutique_v242.sql à jour), sinon celle gardée sur ce téléphone
-const VZ_LOC = "am_visage";
-const visageDe = o => { const v = o && VISAGES.find(x => x.obj === o); return v && typeof VZ_ANIMS !== "undefined" && VZ_ANIMS[v.id] ? v : null; };
-const visageServeur = () => !!(bq.styles && Object.prototype.hasOwnProperty.call(bq.styles, "visage"));
-function monVisage() {
-  const v = visageDe(visageServeur() ? bq.styles.visage : load(VZ_LOC));
-  return v && (v.base || aMoi(v.obj)) ? v.obj : null;
-}
+// l'expression et la vue de ma photo (vue : « vue_tqg »… ; rien = le portrait classique)
+const visageDe = o => { const v = o && VISAGES.find(x => x.obj === o); return v && typeof VZ_POSES !== "undefined" && VZ_POSES[v.id] ? v : null; };
+function monVisage() { const v = visageDe(styleBrut("visage")); return v && (v.base || aMoi(v.obj)) ? v.obj : null; }
+const vueDe = o => { const k = o && String(o).replace(/^vue_/, ""); return k && typeof VZ_VUES !== "undefined" && VZ_VUES[k] != null ? k : "classique"; };
+const maVue = () => vueDe(styleBrut("vue"));
 function prixDe(a) {   // prix en euros (le serveur d'abord ; les anciens thèmes animés notaient « 1,99 € » en texte)
   const s = prixSrv[a.obj];
   if (s && s.prix != null) return Number(s.prix);
@@ -144,8 +155,9 @@ async function chargerBoutique(force) {
   bqT = Date.now();
   const [e, p] = await Promise.all([sb("POST", "/rest/v1/rpc/boutique_etat", {}), sb("GET", "/rest/v1/dons_articles?select=objet,prix,actif,fin_vente")]);
   const avant = JSON.stringify([bq.plus, bq.badges, bq.styles]);
-  if (e.ok && e.data && typeof e.data === "object") bq = Object.assign({ styles: {}, badges: [], attente: [] }, e.data);
-  if (visageServeur() && !bq.styles.visage) { const l = load(VZ_LOC); if (visageDe(l) && load("am_visage_ok") !== l) envoyerVisage(l); }
+  if (e.ok && e.data && typeof e.data === "object") { bq = Object.assign({ styles: {}, badges: [], attente: [] }, e.data); etatSrv = true;
+    const L = stylesLoc(); for (const t in L) if (aLui(bq.styles, t) && !bq.styles[t]) ecrireStyle(t, L[t]);   // choisis avant la mise à jour du serveur
+    setTimeout(majPhotoServeur, 1500); }
   if (JSON.stringify([bq.plus, bq.badges, bq.styles]) !== avant) { try { renderFriends(); renderChat(); if (dmWith) renderDM(); } catch (x) {} }
   if (p.ok && Array.isArray(p.data)) { prixSrv = {}; for (const x of p.data) prixSrv[x.objet] = x; serveurPret = p.data.length > 0 && e.ok; }
   bqOk = true;
@@ -340,7 +352,23 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 #mSheet.bq-ouvre .bq-scene{animation:bq-allume .55s ease-out both}
 @keyframes bq-allume{from{filter:brightness(.5) saturate(.6)}to{filter:none}}
 .bq-scene .av{width:124px;height:124px}
-.av img.vz.fixe{animation:none!important}
+.vz-sheet{max-height:94dvh;gap:10px}
+.vz-ap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 0}
+.vz-ap .av{width:120px;height:120px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.vz-ap .vz-nom{font-weight:650;display:inline-flex;align-items:center;gap:6px}
+.vz-sheet h2{margin:0;font-size:20px;letter-spacing:-.01em;text-align:center}
+.vz-h{margin:2px 0 -2px;font-size:14px;font-weight:650;color:var(--muted)}
+.vz-choix{display:flex;gap:8px;overflow-x:auto;touch-action:pan-x;overscroll-behavior-x:contain;scroll-snap-type:x proximity;margin:0 -20px;padding:4px 20px 6px;scrollbar-width:none}
+.vz-choix::-webkit-scrollbar{display:none}
+.vz-c{flex:none;width:78px;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:var(--text);font:inherit;font-size:12.5px;line-height:1.2;text-align:center;padding:0;cursor:pointer;scroll-snap-align:start;-webkit-tap-highlight-color:transparent}
+.vz-c .av{width:62px;height:62px;transition:transform .1s ease,box-shadow .15s ease}
+.vz-c:active .av{transform:scale(.94)}
+.vz-c[aria-checked="true"] .av{box-shadow:0 0 0 2.5px var(--accent),0 0 0 6px color-mix(in srgb,var(--accent) 22%,transparent)}
+.vz-c[aria-checked="true"] .vz-n{font-weight:650}
+.vz-c small{display:flex;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:11.5px;margin-top:1px}
+.vz-c.ferme .av img{filter:saturate(.7) brightness(.85)}
+.vz-c:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:12px}
+.bq-studio{margin:-4px 0 14px}
 .bq-scene .av:not([data-cad]){box-shadow:0 14px 30px rgba(0,0,0,.36)}
 .bq-profil{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%}
 .bq-qui{display:flex;align-items:center;justify-content:center;max-width:100%;font-weight:750;font-size:19px;letter-spacing:-.01em;line-height:1.2}
@@ -465,8 +493,8 @@ const st = document.createElement("style"); st.id = "bqCss"; document.head.appen
 // sur un rayon : tous ses articles, deux par ligne — décorations, bulles, fonds et photos en vitrines carrées éclairées de la
 // couleur de l'article, thèmes en petits téléphones, sonneries avec leur instrument.
 const sec = document.querySelector('section[data-tab="marche"]');
-const RAYONS = [["tout", "Tout"], ["cadre", "Décorations"], ["visage", "Visages"], ["bulle", "Bulles"], ["theme", "Thèmes"], ["sonnerie", "Sonneries"], ["photo", "Photo"],
-  ["fond", "Fonds"], ["emo", "Émojis"], ["jeu", "Dans le jeu"], ["passe", "Passe"]];
+const RAYONS = [["tout", "Tout"], ["passe", "Passe"], ["cadre", "Décorations"], ["visage", "Expressions"], ["bulle", "Bulles"], ["theme", "Thèmes"], ["sonnerie", "Sonneries"],
+  ["photo", "Photo"], ["fond", "Fonds"], ["emo", "Émojis"], ["jeu", "Dans le jeu"]];
 if (!RAYONS.some(r => r[0] === rayon)) rayon = "tout";
 if (sec) {
   const h = sec.querySelector(".page-h");
@@ -502,7 +530,7 @@ if (sec) {
 const _art = art;
 art = function (kind, id) {
   if (kind === "plus") return Object.assign({}, PLUS);
-  if (kind === "passe") return Object.assign({}, PASSE_ART);
+  if (kind === "passe") return Object.assign({}, id === "argent" ? PASSE_ARGENT : PASSE_ART);
   const L = LISTES[kind];
   if (L) { const a = L.find(x => x.id === id); return a ? Object.assign({ kind }, a) : null; }
   return _art(kind, id);
@@ -516,12 +544,12 @@ actif = function (a) {
 };
 const SVG_OK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.6l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PORTE = { theme: "Ton thème", cadre: "Sur ta photo", bulle: "Ta bulle", sonnerie: "Ta sonnerie", nom: "Ton nom", fond: "Sur ta photo", visage: "Sur ta photo" };
-const offert = a => a.kind === "visage" ? "Offert" : "Offerte";
+const offert = () => "Offerte";
 const texte = h => String(h).replace(/<span class="bq-plusmini">\+<\/span>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 function etatArticle(a) {   // ce qu'affiche la carte sous le nom
   if (a.base) return actif(a) ? { t: PORTE[a.kind], c: "u", own: true } : { t: offert(a), c: "", own: true };
   if (a.kind === "emo") { const o = aMoi(a.obj); return o ? { t: SVG_OK + (a.prix ? "Dans ton jeu" : "Offert à tous"), c: "a", own: true } : { t: a.prix ? LUME + "<b>" + fmtL(a.prix) + "</b>" : "Offert", c: "", own: false }; }
-  const own = a.kind === "plus" ? bq.plus : a.kind === "passe" ? !!(passe && passe.premium) : a.kind === "photo" && a.contenu ? a.contenu.every(aMoi) && (achete(a.obj) || bq.plus || admin()) : aMoi(a.obj);
+  const own = a.kind === "plus" ? bq.plus : a.kind === "passe" ? (a.id === "argent" ? argentOk() : !!(passe && passe.premium)) : a.kind === "photo" && a.contenu ? a.contenu.every(aMoi) && (achete(a.obj) || bq.plus || admin()) : aMoi(a.obj);
   const on = actif(a);
   if (on) return { t: a.kind === "fond" && a.id === "aucun" ? "Choisi" : PORTE[a.kind] || "Utilisé", c: "u", own };
   if (own) return { t: SVG_OK + (bqInclus(a.obj) && !achete(a.obj) ? "Avec ton Aether+" : "À toi"), c: "a", own };
@@ -613,7 +641,7 @@ function vis(a) {
   if (k === "theme") return tel(a.id);
   if (k === "fond") { const s = monPortrait(); return '<span class="av' + (a.c ? " fd-" + a.id : "") + (s ? "" : " ph") + '">' + (s ? '<img alt="" src="' + s + '">' : "") + '</span>'; }
   if (k === "emo") return '<span class="bq-emos">' + a.e.map(x => "<span>" + x + "</span>").join("") + '</span>';
-  if (k === "visage") return avAnim(a.id);
+  if (k === "visage") return avPose(a.id);
   return "";
 }
 // la scène de la fiche : l'article sur moi, en grand
@@ -755,13 +783,13 @@ function listeDe(r) {
   return [];
 }
 // les rayons, dans l'ordre de la page « Tout » : [rayon, titre]
-const SECTIONS = [["cadre", "Décorations d'avatar"], ["visage", "Visages animés"], ["bulle", "Bulles de discussion"], ["theme", "Thèmes de l'appli"], ["sonnerie", "Sonneries d'appel"],
+const SECTIONS = [["cadre", "Décorations d'avatar"], ["visage", "Expressions du visage"], ["bulle", "Bulles de discussion"], ["theme", "Thèmes de l'appli"], ["sonnerie", "Sonneries d'appel"],
   ["photo", "Atelier photo"], ["fond", "Fonds de photo"], ["emo", "Émojis du jeu"], ["jeu", "Bientôt dans le jeu"]];
 const AIDE = { theme: "Touche un thème pour l'essayer : toute l'appli change derrière la fiche.", fond: "Le fond se voit derrière ta photo, partout dans l'appli.",
   emo: "Dans le jeu : Menu → Amis → Émojis.", cadre: "Ta décoration se voit autour de ta photo, chez tous tes amis.", bulle: "Ta bulle habille tes messages dans Général et en privé.",
   sonnerie: "Touche le rond doré pour écouter. C'est la sonnerie que tu entends quand un ami t'appelle.", photo: "Dans tes photos du jeu : touche une photo pour choisir un cadre et un filtre.",
   jeu: "Les apparences ne changent que l'allure, jamais les dégâts ni la protection.",
-  visage: "Ton visage s'anime sur ta photo de profil, partout dans l'appli et chez tes amis." };
+  visage: "L'expression de ta photo de profil, partout dans l'appli et chez tes amis. Tu peux aussi la prendre de trois quarts ou de profil." };
 const tuile = (r, a, entier) => r === "sonnerie" ? tuileSon(a, entier && a.plus) : carte(a);
 const SVG_CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
 
@@ -798,7 +826,7 @@ let cleRendu = "", essaisPortrait = 0, portraitT = 0;
 function cleEtat() {
   let lk = "", fd = ""; try { lk = A.encode(look); } catch (e) {} try { fd = monFond(); } catch (e) {}
   return JSON.stringify([rayon, sess ? sess.id : 0, bq.plus, bq.plus_jusqua, bq.styles, bq.badges, bq.admin, achats.map(a => a.objet), recomp.map(x => x.objet), prixSrv, solde(), themeActuel, fd,
-    !!(passe && passe.premium), !!(passe && passe.admin), myName(), lk, (monPortrait() || "").length, serveurPret, achatsOk, monVisage()]);
+    !!(passe && passe.premium), !!(passe && passe.admin), myName(), lk, (monPortrait() || "").length, serveurPret, achatsOk, monVisage(), maVue()]);
 }
 renderMarche = function () {
   const corps = $("bqCorps"); if (!corps || !jourPret) return;
@@ -832,6 +860,7 @@ renderMarche = function () {
   } else {
     const g = NE("div", "bq-grille"); for (const a of listeDe(rayon)) g.append(tuile(rayon, a, true));
     if (AIDE[rayon]) corps.append(NE("p", "bq-aide", AIDE[rayon]));
+    if (rayon === "visage") { const b = NE("button", "btn bq-studio", "Choisir ma vue et mon expression"); b.type = "button"; b.onclick = () => ouvrirPhotoProfil(); corps.append(b); }
     corps.append(g); $("mInfo").textContent = "";
   }
   if (ecouteB && !ecouteB.isConnected) stopEcoute();   // la sonnerie qu'on écoutait n'est plus à l'écran
@@ -885,17 +914,17 @@ remplirSheet = function () {
   const etat = $("mSEtat"); etat.textContent = "";
   const e = etatArticle(a);
   // déjà à moi : l'utiliser
-  if (e.own || (k === "passe" && passe && passe.premium)) {
+  if (e.own || (k === "passe" && a.id !== "argent" && passe && passe.premium)) {
     if (k === "cadre" || k === "bulle" || k === "sonnerie" || k === "nom") {
       const on = monStyle(k) === a.obj;
       if (a.base) { box.append(fermer, on ? off("Sonnerie utilisée") : btn("Choisir cette sonnerie", true, () => mettreStyle(k, null, a))); etat.textContent = on ? "C'est ta sonnerie en ce moment." : "Elle est à toi : tu peux y revenir quand tu veux."; return; }
       box.append(fermer, on ? btn("Retirer", false, () => mettreStyle(k, null, a)) : btn(k === "cadre" ? "Mettre autour de ma photo" : k === "bulle" ? "Utiliser cette bulle" : k === "sonnerie" ? "Choisir cette sonnerie" : "Utiliser", true, () => mettreStyle(k, a.obj, a)));
-      etat.textContent = on ? "C'est " + (k === "sonnerie" ? "ta sonnerie." : k === "bulle" ? "ta bulle." : k === "cadre" ? "ta décoration." : "la couleur de ton nom.") : bqInclus(a.obj) && !achete(a.obj) ? "Inclus dans ton Aether+." : "À toi pour toujours.";
+      etat.textContent = on ? "C'est " + (k === "sonnerie" ? "ta sonnerie." : k === "bulle" ? "ta bulle." : k === "cadre" ? "ta décoration." : "la couleur de ton nom.") + (surServeur(k) || k === "sonnerie" ? "" : SEUL) : bqInclus(a.obj) && !achete(a.obj) ? "Inclus dans ton Aether+." : "À toi pour toujours.";
     } else if (k === "visage") {
       const on = monVisage() === a.obj;
       box.append(fermer, on ? btn("Retirer", false, () => mettreVisage(null)) : btn("Mettre sur ma photo", true, () => mettreVisage(a.obj)));
-      etat.textContent = on ? (visageServeur() ? "Ton visage s'anime sur ta photo, chez tous tes amis." : "Ton visage s'anime sur ta photo. Pour l'instant, toi seul le vois : tes amis le verront après la prochaine mise à jour du serveur.")
-        : a.base ? "Offert à tous : à toi de le mettre." : bqInclus(a.obj) && !achete(a.obj) ? "Inclus dans ton Aether+." : "À toi pour toujours.";
+      etat.textContent = on ? "C'est l'expression de ta photo." + (surServeur("visage") ? "" : SEUL)
+        : a.base ? "Offerte à tous : à toi de la mettre." : bqInclus(a.obj) && !achete(a.obj) ? "Inclus dans ton Aether+." : "À toi pour toujours.";
     } else if (k === "theme") {
       const on = themeActuel === a.id;
       box.append(fermer, on ? off("Thème utilisé") : btn("Utiliser ce thème", true, () => { appliquerTheme(a.id, true); toast("Thème « " + a.nom + " »"); fermerArticle(); }));
@@ -903,7 +932,8 @@ remplirSheet = function () {
     } else if (k === "photo") {
       box.append(fermer, btn("Mes photos du jeu", true, () => { fermerArticle(); ouvrirPhotos(); }));
       etat.textContent = "Touche une de tes photos du jeu pour choisir un cadre et un filtre.";
-    } else if (k === "passe") { box.append(fermer, off("Passe royal ouvert")); etat.textContent = "La piste dorée est à toi pour toute la saison."; }
+    } else if (k === "passe" && a.id === "argent") { box.append(fermer, off("Piste d'argent ouverte")); etat.textContent = passe && passe.premium ? "Ton passe royal l'ouvre aussi." : "Elle est à toi pour toute la saison."; }
+    else if (k === "passe") { box.append(fermer, off("Passe royal ouvert")); etat.textContent = "La piste dorée et la piste d'argent sont à toi pour toute la saison."; }
     else { box.append(fermer, off("À toi")); etat.textContent = k === "pack" ? "Le badge, la décoration et la bulle sont dans tes rayons. Le titre et la cape arrivent dans le jeu avec la prochaine version." : "À toi pour toujours."; }
     return;
   }
@@ -925,28 +955,37 @@ function icone(o) {
   if (o.startsWith("photo_cadre")) return '<span class="bq-ph" data-c="' + o + '"></span>';
   if (o.startsWith("photo_filtre")) return '<span class="bq-ph" data-f="' + o + '"></span>';
   if (o.startsWith("sonnerie_")) return SVG_NOTE;
-  if (o.startsWith("visage_")) return avAnim(o.slice(7));
+  if (o.startsWith("visage_")) return avPose(o.slice(7));
   if (o.startsWith("titre:")) return IC_TITRE;
   if (o.startsWith("cape:")) return IC_CAPE;
   return IC_COEUR;
 }
 function ligne(o, t, s) { const li = NE("li"); li.innerHTML = '<span class="ic" aria-hidden="true">' + icone(o) + '</span><span>' + vEsc(t) + (s ? "<small>" + vEsc(s) + "</small>" : "") + '</span>'; return li; }
 function nomPhoto(o) { const x = PH_CADRES.concat(PH_FILTRES).find(z => z[0] === o); return x ? (o.startsWith("photo_cadre") ? "Cadre " : "Filtre ") + x[1].toLowerCase() : o; }
+// écrit un style : { ok } (serveur ou, s'il n'est pas encore à jour, ce téléphone) ou { refus } (pas possédé) ou { panne }
+async function ecrireStyle(type, obj) {
+  const r = await sb("POST", "/rest/v1/rpc/choisir_style", { p_type: type, p_objet: obj }, true, "return=representation");
+  if (r.ok) { bq.styles = Object.assign({}, bq.styles, { [type]: obj }); garderLoc(type, null); return { ok: true }; }
+  const m = String((r.data && (r.data.message || r.data.hint)) || "");
+  if (/possèdes|invalide/.test(m)) return { refus: true };
+  if (surServeur(type)) return { panne: true };
+  garderLoc(type, obj); return { ok: true, local: true };
+}
 async function mettreStyle(type, obj, a) {
   const box = $("mSBtns"); box.querySelectorAll("button").forEach(b => b.disabled = true);
-  const r = await sb("POST", "/rest/v1/rpc/choisir_style", { p_type: type, p_objet: obj }, true, "return=representation");
+  const r = await ecrireStyle(type, obj);
   if (r.ok) {
-    bq.styles = Object.assign({}, bq.styles, { [type]: obj }); if (dmWith) try { renderDM(); } catch (x) {}
+    if (dmWith) try { renderDM(); } catch (x) {}
     try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) {}
     toast(obj || (a && a.base) ? (type === "cadre" ? "Décoration posée" : type === "bulle" ? "Nouvelle bulle" : type === "sonnerie" ? "Nouvelle sonnerie" : "Nom en couleur") : "Retiré");
-    decorerMoi(); renderFriends(); renderChat(); renderMarche();
+    decorerMoi(); renderFriends(); renderChat(); renderMarche(); try { renderMe(); } catch (x) {}
     if (sheetArt) remplirSheet();
   } else {
-    const m = String((r.data && (r.data.message || r.data.hint)) || "");
-    $("mSEtat").textContent = /possèdes/.test(m) ? "Tu ne possèdes pas encore cet article." : "Impossible pour le moment, réessaie dans un instant.";
+    $("mSEtat").textContent = r.refus ? "Tu ne possèdes pas encore cet article." : "Impossible pour le moment, réessaie dans un instant.";
     box.querySelectorAll("button").forEach(b => b.disabled = false);
   }
 }
+const SEUL = " Pour l'instant, toi seul le vois : tes amis le verront dès que le serveur sera à jour.";
 // achat en Lumes (nouveaux rayons) : même fonction du serveur que les thèmes
 function remplirLumes(a, box, fermer, off, etat) {
   const so = solde();
@@ -962,14 +1001,16 @@ function remplirLumes(a, box, fermer, off, etat) {
       achats.push({ id: d.id, objet: d.objet || a.obj, prix: d.prix || a.prix });
       try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
       sheetEtape = 0; toast("« " + a.nom + " » est à toi");
-      if (a.kind === "cadre" || a.kind === "bulle" || a.kind === "sonnerie") await mettreStyle(a.kind, a.obj, a); else { renderMarche(); remplirSheet(); }
+      if (a.kind === "cadre" || a.kind === "bulle" || a.kind === "sonnerie") await mettreStyle(a.kind, a.obj, a);
+      else if (a.kind === "visage") await mettreVisage(a.obj);
+      else { if (a.kind === "passe") try { await chargerPasse(); } catch (x) {} renderMarche(); remplirSheet(); }
       return;
     }
     const m = String((r.data && (r.data.message || r.data.hint)) || ""); sheetEtape = 0; remplirSheet();
     $("mSEtat").textContent = /pas assez/.test(m) ? "Pas assez de Lumes pour le moment." : /deja/.test(m) ? "Tu l'as déjà." : /inconnu/.test(m) ? "Cet article arrive bientôt." : "Achat impossible pour le moment, réessaie dans un instant.";
     chargerAchats();
   }));
-  etat.textContent = fmtL(a.prix) + " Lumes seront retirées de ta bourse dans le jeu ; il t'en restera " + fmtL(so - a.prix) + ". Il reste à toi pour toujours.";
+  etat.textContent = fmtL(a.prix) + " Lumes seront retirées de ta bourse dans le jeu ; il t'en restera " + fmtL(so - a.prix) + (a.kind === "passe" ? ". La piste est à toi pour toute la saison." : ". Il reste à toi pour toujours.");
 }
 
 // ------------------------------------------------------------------------------------------------ achat en euros (Ko-fi)
@@ -1075,7 +1116,7 @@ const AVANTAGES = [
   ["theme_orage", "Les 4 thèmes animés", "Orage, Brasier, Aurore boréale et Voie astrale"],
   ["nom_or", "Ton pseudo qui brille", "En or, aurore, cristal ou braise, partout dans l'appli"],
   ["cadre_plus", "La Couronne d'Aether", "Un anneau de lumière autour de ta photo"],
-  ["visage_rire", "Le fou rire", "Ton visage qui éclate de rire sur ta photo"],
+  ["visage_rire", "L'expression Fou rire", "Ta photo qui éclate de rire"],
   ["badge_plus", "Le badge Aether+", "À côté de ton nom, chez tous tes amis"],
   ["bulle_plus", "Bulle et sonnerie Aether+", "La bulle prismatique et la fanfare d'Aether"],
   ["photo_cadre_or", "Le pack photo", "3 cadres et 3 filtres pour tes photos du jeu"],
@@ -1122,7 +1163,7 @@ function remplirPlus(riche) {
 
 // ------------------------------------------------------------------------------------------------ décorations chez les autres
 function vitDe(id) {
-  if (sess && id === sess.id) return { plus: bq.plus, badges: bq.badges || [], cadre: monStyle("cadre"), bulle: monStyle("bulle"), nom: monStyle("nom"), visage: monVisage() };
+  if (sess && id === sess.id) return { plus: bq.plus, badges: bq.badges || [], cadre: monStyle("cadre"), bulle: monStyle("bulle"), nom: monStyle("nom"), visage: monVisage(), vue: "vue_" + maVue(), moi: true };
   return vit[id] || null;
 }
 function badgesHtml(v) {
@@ -1144,79 +1185,172 @@ pic = function (i) {
     const id = i && i.id ? i.id : (sess && i && i.code && i.code === A.encode(look) ? sess.id : null);
     const v = id ? vitDe(id) : null;
     if (v && v.cadre) w.dataset.cad = v.cadre.slice(6);
-    const vz = v && visageDe(v.visage);
-    if (vz) animer(w, i.code || (i.look != null ? String(i.look >>> 0) + ":" + ((i.face == null ? A.FACE_NEUTRAL : i.face) >>> 0) : null), vz.id);
+    if (v && (v.visage || (v.vue && v.vue !== "vue_classique"))) photoDe(w, id, v, i.code || (i.look != null ? String(i.look >>> 0) + ":" + ((i.face == null ? A.FACE_NEUTRAL : i.face) >>> 0) : null));
   } catch (e) {}
   return w;
 };
-// ------------------------------------------------------------------------------------------------ visages animés
-// Une bande d'images par (visage, animation), fabriquée une seule fois quand le téléphone est libre, puis gardée : toutes les
-// photos de cette personne la reprennent. En attendant (ou si on a réduit les animations du téléphone), la photo reste fixe.
-// Dans la boutique, avec les animations réduites, la vitrine montre l'expression la plus marquée, sans mouvement.
-const VZ_FIXE = { clignement: 2, clin: 2, sourcils: 2, regard: 2, sourire: 3, surprise: 2, rire: 3 };
+// ------------------------------------------------------------------------------------------------ la photo de profil
+// v242f (Louis : « je ne voulais pas une animation, juste une photo », « avec plusieurs vues » : trois quarts et profil) :
+// une vue (classique, trois quarts ou profil, des deux côtés) et une expression. Chaque photo est fabriquée une seule fois
+// quand le téléphone est libre (les grandes planches se décodent hors du fil principal), puis gardée. La mienne est aussi
+// envoyée au serveur (stockage « profils », 20 à 40 Ko) : mes amis la téléchargent au lieu de la refaire ; s'ils ne l'ont
+// pas, ou si elle ne correspond plus à mon avatar, ils voient mon portrait classique avec mon expression.
+const VUES = [["classique", "Classique", ""], ["tqg", "Trois quarts", "à gauche"], ["tqd", "Trois quarts", "à droite"], ["pg", "Profil", "à gauche"], ["pd", "Profil", "à droite"]];
 const vzFile = [], vzVu = new Set(), vzEssais = {};
 let vzTache = 0;
 const auRepos = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 900 }) : setTimeout(f, 120);
-function demanderBande(code, anim) {
-  const cle = code + "|" + anim; if (VZ.bandes[cle] !== undefined || vzVu.has(cle)) return;
-  vzVu.add(cle); vzFile.push([code, anim]); if (!vzTache) vzTache = auRepos(tourBandes);
-}
-function tourBandes(dl) {
-  vzTache = 0; let fait = 0, pasPret = 0;
-  while (vzFile.length > pasPret && (!fait || (dl && dl.timeRemaining && dl.timeRemaining() > 24))) {
-    const [code, anim] = vzFile.shift(), cle = code + "|" + anim; let b;
-    try { b = vzBande(code, anim); } catch (e) { b = 0; }
-    if (b === null) { if ((vzEssais[cle] = (vzEssais[cle] || 0) + 1) < 40) { vzFile.push([code, anim]); pasPret++; } else vzVu.delete(cle); continue; }   // les planches arrivent
-    fait++; vzVu.delete(cle);
-    if (b) quandPrete(b, () => { for (const im of document.querySelectorAll("img[data-vz]")) if (im.dataset.vz === cle) poserBande(im, b, anim); });
-  }
-  if (vzFile.length) vzTache = pasPret >= vzFile.length ? setTimeout(() => { vzTache = auRepos(tourBandes); }, 500) : auRepos(tourBandes);
-}
 const quandPrete = (b, f) => { if (b.url) f(); else b.attente.push(f); };   // l'image s'encode hors du fil principal
-function poserBande(im, b, anim) {
-  const fixe = reduit.matches;
-  if (fixe && !im.dataset.vzFixe) return;
-  if (im.dataset.vzOk === anim) return;
-  im.src = b.url; im.className = "vz vz-" + anim + (fixe ? " fixe" : ""); im.dataset.vzOk = anim;
-  im.style.transform = fixe ? "translateX(-" + (VZ_FIXE[anim] / b.n * 100).toFixed(4) + "%)" : "";
+const idDe = o => { const v = visageDe(o); return v ? v.id : ""; };
+const cleDe = (code, vue, id) => code + "|" + vue + "|" + id;
+const relancer = () => { if (!vzTache) vzTache = auRepos(tourPoses); };
+function demanderPose(code, vue, id) {
+  const cle = cleDe(code, vue, id); if (VZ.poses[cle] !== undefined || vzVu.has(cle)) return;
+  vzVu.add(cle); vzFile.push([code, vue, id]); relancer();
 }
-function animer(w, code, anim) {
+function tourPoses(dl) {
+  vzTache = 0; let fait = 0, pasPret = 0;
+  while (vzFile.length > pasPret && (!fait || (dl && dl.timeRemaining && dl.timeRemaining() > 16))) {
+    const [code, vue, id] = vzFile.shift(), cle = cleDe(code, vue, id); let b;
+    VR_ASYNC = [];
+    try { b = vzPose(code, vue, id); } catch (e) { b = e === VR_ASYNC ? null : 0; }
+    const L = VR_ASYNC; VR_ASYNC = null;
+    if (L.length) { vzFile.unshift([code, vue, id]); vzTache = 1; vrDecoder(L).then(() => { vzTache = 0; relancer(); }); return; }   // une planche se décode hors du fil principal
+    if (b === VZ_SUITE) { vzFile.unshift([code, vue, id]); fait++; continue; }   // étape suivante au prochain moment libre
+    if (b === null) { if ((vzEssais[cle] = (vzEssais[cle] || 0) + 1) < 40) { vzFile.push([code, vue, id]); pasPret++; } else vzVu.delete(cle); continue; }
+    fait++; vzVu.delete(cle);
+    if (b) quandPrete(b, () => { for (const im of document.querySelectorAll("img[data-vz]")) if (im.dataset.vz === cle && im.src !== b.url) im.src = b.url; });
+  }
+  if (vzFile.length) vzTache = pasPret >= vzFile.length ? setTimeout(() => { vzTache = 0; relancer(); }, 500) : auRepos(tourPoses);
+  else vrLiberer();
+}
+// une image de photo : tout de suite si elle est prête, sinon dès qu'elle l'est (le portrait classique attend à sa place)
+function photoEl(im, code, vue, id) {
+  const cle = cleDe(code, vue, id), b = VZ.poses[cle]; im.dataset.vz = cle;
+  if (b) quandPrete(b, () => { if (im.dataset.vz === cle) im.src = b.url; }); else if (b !== 0) demanderPose(code, vue, id);
+}
+function hashPhoto(code, vue, id) { let h = 0x811c9dc5; const t = cleDe(code, vue, id) + "|1"; for (let k = 0; k < t.length; k++) { h ^= t.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
+const urlPhoto = (id, h) => SB_URL + "/storage/v1/object/public/profils/" + id + "/" + h + ".webp";
+function photoDe(w, id, v, code) {
   const im = w.querySelector("img"); if (!im || !code) return;
-  const cle = code + "|" + anim, b = VZ.bandes[cle]; im.dataset.vz = cle;
-  if (b) quandPrete(b, () => poserBande(im, b, anim)); else if (b !== 0 && !reduit.matches) demanderBande(code, anim);
+  const vue = vueDe(v.vue), vid = idDe(v.visage);
+  if (v.moi) return photoEl(im, code, vue, vid);
+  if (v.photo && /^[a-z0-9]{3,16}$/.test(v.photo) && v.photo === hashPhoto(code, vue, vid)) {   // sa photo envoyée, à jour
+    im.dataset.vz = ""; im.decoding = "async"; im.onerror = () => { im.onerror = null; if (vid) photoEl(im, code, "classique", vid); };
+    im.src = urlPhoto(id, v.photo); return;
+  }
+  if (vid) photoEl(im, code, "classique", vid);
 }
-// ma photo animée, dans la boutique (vitrines, fiche, liste d'Aether+)
-function avAnim(anim) {
+// ma photo dans la boutique (vitrines, fiche, liste d'Aether+) : l'expression dans ma vue
+function avPose(id) {
   const s = monPortrait(); let code = ""; try { code = A.encode(look); } catch (e) {}
   if (!s || !code) return '<span class="av ph"></span>';
-  const cle = code + "|" + anim, b = VZ.bandes[cle];
-  if (b && b.url) { const fixe = reduit.matches;
-    return '<span class="av"><img alt="" class="vz vz-' + anim + (fixe ? ' fixe" style="transform:translateX(-' + (VZ_FIXE[anim] / b.n * 100).toFixed(4) + '%)' : "") + '" data-vz="' + vEsc(cle) + '" data-vz-ok="' + anim + '" data-vz-fixe="1" src="' + b.url + '"></span>'; }
-  if (b === undefined) demanderBande(code, anim);
-  return '<span class="av"><img alt="" data-vz="' + vEsc(cle) + '" data-vz-fixe="1" src="' + s + '"></span>';
+  const vue = maVue(), cle = cleDe(code, vue, id), b = VZ.poses[cle];
+  if (b === undefined) demanderPose(code, vue, id);
+  return '<span class="av"><img alt="" data-vz="' + vEsc(cle) + '" src="' + (b && b.url || s) + '"></span>';
 }
-// choisir son animation (le serveur la fait voir aux amis ; tant qu'il ne la connaît pas, elle reste sur ce téléphone)
-async function envoyerVisage(o) {
-  const r = await sb("POST", "/rest/v1/rpc/choisir_style", { p_type: "visage", p_objet: o }, true, "return=representation");
-  if (r.ok) { bq.styles = Object.assign({}, bq.styles, { visage: o }); store("am_visage_ok", o || ""); }
-  return r;
+function majPhotos() {
+  decorerMoi(); for (const f of [renderMe, renderJour, renderFriends, renderChat]) try { f(); } catch (e) {}
+  if (dmWith) try { renderDM(); } catch (e) {}
+  renderMarche();
+}
+// ma photo sur le serveur : envoyée quand elle change (vue, expression ou avatar), retirée quand je reviens au classique
+let photoEnvoi = false;
+function poseAttendue(code, vue, id) {
+  return new Promise(ok => { let n = 0; const voir = () => { const b = VZ.poses[cleDe(code, vue, id)]; if (b) return quandPrete(b, () => ok(b)); if (b === 0 || ++n > 90) return ok(null); demanderPose(code, vue, id); setTimeout(voir, 500); }; voir(); });
+}
+async function majPhotoServeur() {
+  if (!sess || !etatSrv || photoEnvoi || !aLui(bq, "photo")) return;   // serveur sans « photo » : pas encore à jour
+  let code = ""; try { code = A.encode(look); } catch (e) { return; }
+  const vue = maVue(), vid = idDe(monVisage()), h = vue === "classique" && !vid ? null : hashPhoto(code, vue, vid), avant = bq.photo || null;
+  if (avant === h) return;
+  photoEnvoi = true;
+  try {
+    if (h) {
+      const b = await poseAttendue(code, vue, vid); if (!b || !b.blob) return;
+      const r = await fetch(SB_URL + "/storage/v1/object/profils/" + sess.id + "/" + h + ".webp", { method: "POST", headers: Object.assign(vHdr(b.blob.type || "image/webp"), { "x-upsert": "true" }), body: b.blob });
+      if (!r.ok) return;
+    }
+    const r2 = await sb("POST", "/rest/v1/rpc/ma_photo", { p_photo: h }, true, "return=representation");
+    if (!r2.ok) return;
+    bq.photo = h;
+    if (avant && avant !== h) sb("DELETE", "/storage/v1/object/profils", { prefixes: [sess.id + "/" + avant + ".webp"] });   // l'ancienne photo
+  } catch (e) {} finally { photoEnvoi = false; }
 }
 async function mettreVisage(o) {
   const box = $("mSBtns"); box.querySelectorAll("button").forEach(b => b.disabled = true);
-  const avant = load(VZ_LOC) || "";
-  store(VZ_LOC, o || "");
-  const r = await envoyerVisage(o);
-  if (!r.ok) {
-    const m = String((r.data && (r.data.message || r.data.hint)) || "");
-    if (/possèdes|invalide/.test(m)) { store(VZ_LOC, avant); $("mSEtat").textContent = "Tu ne possèdes pas encore cette animation."; box.querySelectorAll("button").forEach(b => b.disabled = false); return; }
-    if (visageServeur()) bq.styles = Object.assign({}, bq.styles, { visage: o });   // réseau coupé : on garde le choix, il repartira
-  }
+  const r = await ecrireStyle("visage", o);
+  if (!r.ok) { $("mSEtat").textContent = r.refus ? "Tu ne possèdes pas encore cette expression." : "Impossible pour le moment, réessaie dans un instant."; box.querySelectorAll("button").forEach(b => b.disabled = false); return; }
   try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) {}
-  toast(o ? "Ton visage s'anime sur ta photo" : "Animation retirée");
-  decorerMoi(); for (const f of [renderMe, renderJour, renderFriends, renderChat]) try { f(); } catch (e) {}
-  if (dmWith) try { renderDM(); } catch (e) {}
-  renderMarche(); if (sheetArt) remplirSheet();
+  toast(o ? "Nouvelle expression sur ta photo" : "Expression retirée");
+  majPhotos(); if (sheetArt) remplirSheet(); majPhotoServeur();
 }
+// ------------------------------------------------------------------------------------------------ « Ma photo de profil »
+// La vue et l'expression se choisissent ensemble, avec l'aperçu en grand. On peut essayer une expression qu'on n'a pas
+// encore : le bouton mène alors à la boutique.
+let choixPhoto = null;   // { vue, vis } en cours de choix
+function ouvrirPhotoProfil() {
+  if (!sess) { showLogin(); return; }
+  construireStudio(); choixPhoto = { vue: maVue(), vis: monVisage() || "" };
+  remplirStudio(); montrerSheet("vzSheet", "vzVoile");
+}
+function fermerPhotoProfil() { if (!choixPhoto) return; choixPhoto = null; cacherSheet("vzSheet", "vzVoile"); }
+window.ouvrirPhotoProfil = ouvrirPhotoProfil;
+function construireStudio() {
+  if ($("vzSheet")) return;
+  const v = NE("div", "sheet-v dim"); v.id = "vzVoile"; v.hidden = true; v.onclick = fermerPhotoProfil;
+  const sh = NE("div", "sheet vz-sheet"); sh.id = "vzSheet"; sh.hidden = true; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); sh.setAttribute("aria-labelledby", "vzTitre");
+  sh.innerHTML = '<div class="grab" aria-hidden="true"></div><div class="vz-ap" id="vzAp"></div><h2 id="vzTitre">Ma photo de profil</h2>'
+    + '<h3 class="vz-h" id="vzHV">Vue</h3><div class="vz-choix" id="vzVues" role="radiogroup" aria-labelledby="vzHV"></div>'
+    + '<h3 class="vz-h" id="vzHE">Expression</h3><div class="vz-choix" id="vzExprs" role="radiogroup" aria-labelledby="vzHE"></div>'
+    + '<p class="note" id="vzEtat" aria-live="polite"></p><div class="s-row" id="vzBtns"></div>';
+  document.body.append(v, sh);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && choixPhoto) fermerPhotoProfil(); });
+  try { glisserPourFermer(sh, fermerPhotoProfil, ".vz-choix"); } catch (e) {}
+}
+function puce(code, vue, id, nom, sous, choisi, clic) {
+  const b = NE("button", "vz-c"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(choisi));
+  const s = monPortrait(), im = NE("img"); im.alt = ""; if (s) im.src = s;
+  const av = NE("span", "av"); av.append(im); photoEl(im, code, vue, id);
+  b.append(av, NE("span", "vz-n", vEsc(nom) + (sous ? "<small>" + sous + "</small>" : "")));
+  b.onclick = clic; return b;
+}
+function remplirStudio() {
+  if (!choixPhoto) return;
+  let code = ""; try { code = A.encode(look); } catch (e) { return; }
+  const { vue, vis } = choixPhoto, ap = $("vzAp");
+  ap.innerHTML = ""; const w = pic({ code, fond: monFond() }), im = w.querySelector("img"); if (im) photoEl(im, code, vue, vis);
+  ap.append(w, NE("span", "vz-nom", nomDeco()));
+  const lv = $("vzVues"), le = $("vzExprs"), gl = lv.scrollLeft, ge = le.scrollLeft; lv.innerHTML = ""; le.innerHTML = "";
+  for (const [k, n, s] of VUES) lv.append(puce(code, k, vis, n, s, k === vue, () => { choixPhoto.vue = k; remplirStudio(); }));
+  le.append(puce(code, vue, "", "Aucune", "", !vis, () => { choixPhoto.vis = ""; remplirStudio(); }));
+  for (const x of VISAGES) {
+    const a = Object.assign({ kind: "visage" }, x), moi = x.base || aMoi(x.obj);
+    const sous = moi ? "" : x.plus ? '<span class="bq-plusmini">+</span>Aether+' : LUME + fmtL(x.prix);
+    const p = puce(code, vue, x.id, x.nom, sous, vis === x.id, () => { choixPhoto.vis = x.id; remplirStudio(); }); if (!moi) p.classList.add("ferme"); le.append(p);
+  }
+  lv.scrollLeft = gl; le.scrollLeft = ge;
+  const x = VISAGES.find(z => z.id === vis), moi = !x || x.base || aMoi(x.obj);
+  const memes = vue === maVue() && (vis || "") === idDe(monVisage()), box = $("vzBtns"); box.innerHTML = "";
+  box.append(btn("Fermer", false, fermerPhotoProfil));
+  if (!moi) box.append(btn(x.plus ? "Découvrir Aether+" : "Débloquer pour " + fmtL(x.prix) + " Lumes", true, () => { fermerPhotoProfil(); x.plus ? ouvrirArticle("plus", "plus") : ouvrirArticle("visage", x.id); }));
+  else { const e = btn(memes ? "C'est ta photo" : "Enregistrer", true, enregistrerPhoto); e.disabled = memes; box.append(e); }
+  $("vzEtat").textContent = !moi ? "Tu essaies « " + x.nom + " » : " + (x.plus ? "elle s'ouvre avec Aether+." : "elle se débloque dans la boutique.") : surServeur("vue") ? "Tes amis voient cette photo partout où tu apparais." : "Pour l'instant, toi seul la vois : tes amis la verront dès que le serveur sera à jour.";
+}
+async function enregistrerPhoto() {
+  if (!choixPhoto) return;
+  const box = $("vzBtns"); box.querySelectorAll("button").forEach(b => b.disabled = true);
+  const x = VISAGES.find(z => z.id === choixPhoto.vis);
+  const r1 = await ecrireStyle("vue", choixPhoto.vue === "classique" ? null : "vue_" + choixPhoto.vue), r2 = r1.ok ? await ecrireStyle("visage", x ? x.obj : null) : r1;
+  if (!r1.ok || !r2.ok) { $("vzEtat").textContent = r2.refus ? "Tu ne possèdes pas encore cette expression." : "Impossible pour le moment, réessaie dans un instant."; box.querySelectorAll("button").forEach(b => b.disabled = false); return; }
+  try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) {}
+  toast("Photo de profil enregistrée"); fermerPhotoProfil(); majPhotos(); majPhotoServeur();
+}
+// les portes : toucher ma photo dans « Ta fiche », le bouton à côté, et le rayon des expressions
+(function () {
+  const mp = $("mePic"); if (mp) { mp.setAttribute("role", "button"); mp.tabIndex = 0; mp.setAttribute("aria-label", "Changer ma photo de profil"); mp.style.cursor = "pointer";
+    mp.addEventListener("click", ouvrirPhotoProfil); mp.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrirPhotoProfil(); } }); }
+  const mb = document.querySelector(".me-btns"); if (mb) { const b = NE("button", "btn", "Ma photo de profil"); b.type = "button"; b.id = "mePhotoProfil"; b.onclick = ouvrirPhotoProfil; mb.prepend(b); }
+})();
 const _row = row;
 row = function (i, actions, extra) { const r = _row(i, actions, extra); try { decorerNom(r.querySelector(".n"), vitDe(i.id)); } catch (e) {} return r; };
 const _bubble = bubble;
@@ -1619,9 +1753,10 @@ remplirPhotos = function () {
 
 // ------------------------------------------------------------------------------------------------ passe royal : même paiement automatique
 (function () {
-  const pa = $("pAcheter"); if (!pa) return;
-  pa.onclick = () => { if (!sess) { showLogin(); return; } ouvrirArticle("passe", "royal"); };
+  const pa = $("pAcheter"); if (pa) pa.onclick = () => { if (!sess) { showLogin(); return; } ouvrirArticle("passe", "royal"); };
+  const pg = $("pArgent"); if (pg) pg.onclick = () => { if (!sess) { showLogin(); return; } ouvrirArticle("passe", "argent"); };
 })();
+window.prixPasse = () => eur(prixDe(PASSE_ART));   // 9,99 € (dons_articles a le dernier mot)
 
 // ------------------------------------------------------------------------------------------------ administration (Louis)
 let adminListe = [], adminT = 0;

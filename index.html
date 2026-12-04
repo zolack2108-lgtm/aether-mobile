@@ -489,6 +489,11 @@ html.vue-chat .send{flex:none}
   background:linear-gradient(135deg,#ffe7a8,#e8b54a 55%,#c98a22);box-shadow:0 6px 20px rgba(232,181,74,.25)}
 .passe-royal b{display:block;font-size:17px}.passe-royal small{font-size:13px;line-height:1.35;color:#4a3210}
 .passe-royal .btn{background:#2a1a04;color:#ffe7a8;border:0}
+.passe-argent{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:14px 16px;margin-bottom:10px;border-radius:var(--r-l);color:#18202e;
+  background:linear-gradient(135deg,#f4f7fb,#c9d3e2 55%,#9aa8bd);box-shadow:0 6px 20px rgba(160,176,200,.22)}
+.passe-argent b{display:block;font-size:17px}.passe-argent small{font-size:13px;line-height:1.35;color:#2c3648}
+.passe-argent .btn{background:#18202e;color:#eef3fa;border:0}
+.p-case .lock.ar{color:#b9c4d6}
 .p-admin{margin:12px 0;padding:14px 16px;border-radius:var(--r-l);background:var(--surface-2);display:flex;flex-direction:column;gap:4px}
 .p-admin>small{color:var(--muted);font-size:13px}
 .p-dm{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -1088,13 +1093,17 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       </div>
       <div class="q-bar grand"><i><span id="pBar"></span></i><small id="pXp">0 / 1 000 XP</small></div>
       <p class="note" id="pAide">L'expérience du passe se gagne en jeu et avec le coffre du jour.</p>
+      <div class="passe-argent">
+        <div><b>Piste d'argent</b><small>La piste de gauche : ses 20 récompenses, palier après palier. Le passe royal l'ouvre aussi.</small></div>
+        <button type="button" class="btn primary" id="pArgent">2 500 Lumes</button>
+      </div>
       <div class="passe-royal">
         <div><b>Passe royal</b><small>La piste dorée : 3 fonds, un thème et 2 packs d'émojis introuvables au marché, 4 parures rares, 7 500 Lumes et 3 quêtes à vivre en jeu, dont celle d'un artefact légendaire.</small></div>
         <button type="button" class="btn primary" id="pAcheter">9,99 €</button>
       </div>
       <p class="note" id="pDemande" hidden></p>
       <div class="p-admin" id="pAdmin" hidden><b>Demandes du passe royal</b><small>Vérifie la participation sur la cagnotte avant de valider.</small><div id="pAdminL"></div></div>
-      <div class="passe-tete"><span>Palier</span><span>Offert</span><span>Royal</span></div>
+      <div class="passe-tete"><span>Palier</span><span>Argent</span><span>Royal</span></div>
       <div class="passe-grille" id="pGrille"></div>
     </div>
     <p class="note" id="mInfo"></p>
@@ -1732,7 +1741,7 @@ function vrImg(name,onp){
     else blob=await r.blob();
     const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(new Error(name+" : image illisible"));im.src=URL.createObjectURL(blob)});
     if(im.decode)await im.decode().catch(()=>{});
-    VR.img[name]=im;return im})().catch(e=>{delete VR.wait[name];VR.fail[name]=Date.now();throw e});
+    im.__blob=blob;VR.img[name]=im;return im})().catch(e=>{delete VR.wait[name];VR.fail[name]=Date.now();throw e});
 }
 const vrSex=l=>(l||look).female?"F":"M";
 // fichiers nécessaires pour un corps, un cadrage et une coiffure
@@ -1813,10 +1822,24 @@ $("copy").onclick=async()=>{const t=$("code").textContent;try{await navigator.cl
 // (couverture, zone × 36, sourcil a | assombrissement des mèches de barbe) ; (sourcil alpha, barbe, crâne rasé) ;
 // lunettes (gris × couverture, couverture, profondeur) ; mèches (a, b, couverture) + profondeur des mèches près des lunettes.
 const vrCv=document.createElement("canvas"),vrCx=vrCv.getContext("2d",{willReadFrequently:true});
+// v242f : la première lecture d'une grande planche la décode sur le fil principal (90 à 250 ms). Pour la photo de profil, on
+// travaille « sans attendre » (VR_ASYNC) : une région pas encore prête est notée, puis décodée hors du fil principal
+// (createImageBitmap) avant de recommencer ; les régions décodées sont gardées (les 8 dernières).
+let VR_ASYNC=null;const VR_BM=new Map();
 function vrRead(im,x,y,w,h){
   if(vrCv.width<w||vrCv.height<h){vrCv.width=Math.max(vrCv.width,w);vrCv.height=Math.max(vrCv.height,h)}
-  vrCx.imageSmoothingEnabled=false;vrCx.clearRect(0,0,w,h);vrCx.drawImage(im,x,y,w,h,0,0,w,h);return vrCx.getImageData(0,0,w,h).data;
+  const bm=VR_BM.get(im)&&VR_BM.get(im).get(x+","+y+","+w+","+h);
+  if(!bm&&VR_ASYNC&&!im.__lu&&im.__blob&&window.createImageBitmap){VR_ASYNC.push([im,x,y,w,h]);throw VR_ASYNC}
+  vrCx.imageSmoothingEnabled=false;vrCx.clearRect(0,0,w,h);if(bm)vrCx.drawImage(bm,0,0);else{vrCx.drawImage(im,x,y,w,h,0,0,w,h);im.__lu=true}
+  return vrCx.getImageData(0,0,w,h).data;
 }
+async function vrDecoder(L){
+  for(const [im,x,y,w,h] of L){const k=x+","+y+","+w+","+h;let m=VR_BM.get(im);if(m&&m.has(k))continue;
+    try{const bm=await createImageBitmap(im.__blob,x,y,w,h);if(!m)VR_BM.set(im,m=new Map());m.set(k,bm)}catch(e){im.__lu=true}}   // en cas d'échec : lecture ordinaire
+  let n=0;for(const m of VR_BM.values())n+=m.size;
+  for(const [im,m] of VR_BM)for(const [k,bm] of m){if(n<=8)return;bm.close&&bm.close();m.delete(k);n--;if(!m.size)VR_BM.delete(im)}
+}
+function vrLiberer(){for(const m of VR_BM.values())for(const bm of m.values())bm.close&&bm.close();VR_BM.clear()}   // plus rien à fabriquer : la mémoire est rendue
 const lum3=c=>.2126*c[0]+.7152*c[1]+.0722*c[2];
 // réglages d'un look (couleurs : AetherVrmLook.ApplyPlayer) ; barbe d'une autre teinte que les cheveux (cheveux teints) : la
 // barbe prend cette teinte, les sourcils vont à mi-chemin
@@ -2162,108 +2185,137 @@ function portrait(code){
   }catch(e){console.warn("portrait",e);return null}
 }
 
-// ---------- visages animés (v242c — Louis, 04/12 : « ce serait sympa de pouvoir mettre des animations de visage à notre
-// avatar que l'on met à notre photo de profil ») ----------
-// Le portrait est redessiné quelques fois avec les paupières, le regard, les sourcils ou la bouche déplacés — sur le visage
-// seulement : les mèches et les lunettes ne bougent pas — et ces images sont rangées côte à côte dans une bande. L'animation
-// est un simple défilement de cette bande (CSS, par à-coups) : aucun calcul pendant qu'elle joue. Seule la zone des yeux et de
-// la bouche est recalculée d'une image à l'autre.
-// Une image = { g, d : paupières de l'œil de gauche / de droite sur la photo (0 ouvert … 1 fermé), arc : forme de l'œil fermé
+// ---------- la photo de profil : vue et expression (v242f — Louis, 04/12 : « pouvoir mettre des animations de visage à notre
+// avatar que l'on met à notre photo de profil », puis : « je ne voulais pas une animation, juste une photo, avec plusieurs
+// vues » : trois quarts et profil) ----------
+// L'image est redessinée une fois avec les paupières, le regard, les sourcils ou la bouche déplacés — sur le visage
+// seulement : les mèches et les lunettes ne bougent pas. Seule la zone des yeux et de la bouche est recalculée.
+// Une expression = { g, d : paupières de l'œil de gauche / de droite sur la photo (0 ouvert … 1 fermé), arc : forme de l'œil fermé
 // (−1 détendu ∪ … +1 rieur ∩), ouv : yeux agrandis, reg : regard (−1 … 1), sg, sd : sourcils levés, ris : coins de la bouche,
-// el : bouche élargie (ou resserrée si < 0), b : bouche dessinée ("d" sourire ouvert, "o" étonné), bo : son ouverture, dy : tête }
-const VZ_ANIMS={
-  clignement:{periode:5600,images:[{},{g:.55,d:.55},{g:1,d:1}],temps:[[0,0],[2000,1],[2055,2],[2150,1],[2215,0],[4380,1],[4435,2],[4530,1],[4595,0]]},
-  clin:{periode:4200,images:[{},{p:.5,ris:.5},{p:1,arc:.5,ris:1,el:.5,l:.14,sl:.5}],temps:[[0,0],[1800,1],[1860,2],[2380,1],[2450,0]]},
-  sourcils:{periode:4800,images:[{},{sg:.5,sd:.5},{sg:1,sd:1,ouv:.35}],temps:[[0,0],[1600,1],[1660,2],[1900,1],[1960,0],[2200,1],[2260,2],[2500,1],[2560,0]]},
-  regard:{periode:5800,images:[{},{reg:-.55},{reg:-1},{reg:.55},{reg:1},{g:1,d:1}],temps:[[0,0],[1200,1],[1265,2],[2300,1],[2365,0],[2430,3],[2495,4],[3600,3],[3665,0],[4700,5],[4800,0]]},
-  sourire:{periode:5200,images:[{},{ris:.6,el:.3},{ris:1,el:.5,b:"d",bo:.3,g:.16,d:.16,arc:1},{ris:1,el:.5,b:"d",bo:.6,g:.26,d:.26,arc:1}],temps:[[0,0],[1500,1],[1570,2],[1650,3],[3400,2],[3480,1],[3560,0]]},
-  surprise:{periode:4600,images:[{},{ouv:.5,sg:.5,sd:.5},{ouv:1,sg:1,sd:1,el:-.55,b:"o",bo:1,dy:1}],temps:[[0,0],[1800,1],[1850,2],[2950,1],[3030,0]]},
-  rire:{periode:4800,images:[{},{g:.55,d:.55,arc:1,ris:1,el:.4,b:"d",bo:.4},{g:1,d:1,arc:1,ris:1,el:.5,b:"d",bo:.85},{g:1,d:1,arc:1,ris:1,el:.5,b:"d",bo:1,dy:2}],
-    temps:[[0,0],[1500,1],[1560,2],[1720,3],[1880,2],[2040,3],[2200,2],[2360,3],[2520,2],[2640,1],[2720,0]]}};
-const VZ={bandes:{},faces:[]};
-// cartes de départ du portrait : pour chaque pixel, le pixel du dessin (sculpture du visage comprise), le poids de la barbe, la partie du visage
-function vzBase(S,P){
-  const M=VR.man,c=M.sex[S].portrait,W=c.W,H=c.H,pm=vrPosMap(S,"portrait",0);if(!pm)return pm===0?0:null;
-  const WP=vrWarp(S,"portrait",0,P);if(WP===null)return null;
-  const n=W*H,src=new Float32Array(n*2),ws=new Float32Array(n),part=new Int8Array(n).fill(-1),wb0=WP?1:(P.bst>0?0:1);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=y*W+x;let sx=x,sy=y,wb=wb0;
-    if(WP){const wx=x-WP.x0,wy=y-WP.y0;if(wx>=0&&wy>=0&&wx<WP.w&&wy<WP.h){const q=wy*WP.w+wx;sx=WP.src[q*2];sy=WP.src[q*2+1];wb=WP.ws[q]}}
+// el : bouche élargie (ou resserrée si < 0), b : bouche dessinée ("d" sourire ouvert, "o" étonné), bo : son ouverture }
+const VZ_POSES={
+  doux:{b:"s",bo:.5},                                             // petit sourire, bouche fermée
+  regard:{reg:-1,b:"s",bo:0},                                     // regard en coin
+  serein:{g:1,d:1,arc:-.4,b:"s",bo:.3},                           // yeux fermés, apaisé
+  sourcils:{sg:1.5,sd:1.5,ouv:.45,b:"s",bo:0},                    // sourcils levés
+  clin:{p:1,arc:.5,l:.14,sl:.5,b:"s",bo:.7},                      // clin d'œil
+  sourire:{ris:1,el:.5,b:"d",bo:.6,g:.26,d:.26,arc:1},            // grand sourire
+  surprise:{ouv:1,sg:1,sd:1,el:-.55,b:"o",bo:1},                  // surprise
+  rire:{g:1,d:1,arc:1,ris:1,el:.5,b:"d",bo:1}};                   // fou rire
+const VZ={poses:{},faces:[],encours:{}};
+// la prise de vue : le portrait de toujours (« classique »), ou une image du cadrage « visage » (768 px) tournée de l'angle
+// voulu et recadrée comme le portrait (de la tête aux épaules). s : l'échelle du visage par rapport au portrait (tous les
+// réglages en pixels du moteur en dépendent) ; ox, oy : le coin du recadrage dans l'image du cadrage
+const VZ_VUES={classique:null,tqg:35,tqd:-35,pg:60,pd:-60};   // angle du visage, en degrés
+function vzPx(c,X,Y,Z){   // un point du monde → pixel de l'image d'une caméra
+  const f=[c.at[0]-c.pos[0],c.at[1]-c.pos[1],c.at[2]-c.pos[2]],n=Math.hypot(...f);f[0]/=n;f[1]/=n;f[2]/=n;
+  let r=[-f[2],0,f[0]];const rn=Math.hypot(...r)||1;r=[r[0]/rn,0,r[2]/rn];const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];
+  const t=Math.tan(c.fov*Math.PI/360),wx=X-c.pos[0],wy=Y-c.pos[1],wz=Z-c.pos[2],d=wx*f[0]+wy*f[1]+wz*f[2];
+  return[((wx*r[0]+wy*r[1]+wz*r[2])/d/t/(c.W/c.H)+1)/2*c.W,(1-(wx*u[0]+wy*u[1]+wz*u[2])/d/t)/2*c.H]}
+function vzVue(S,P,vue){
+  const M=VR.man,a=VZ_VUES[vue],cp=M.sex[S].portrait;
+  if(a==null){const pe=M.portrait[S],im=VR.img[M.portrait.file];if(!im)return null;
+    return{v:"portrait",i:0,b:pe.b,bim:im,g:P.gs>=0&&pe.g?pe.g:null,gim:im,h:P.hair>0&&pe.h[P.hair]?pe.h[P.hair]:null,him:im,ox:0,oy:0,W:cp.W,H:cp.H,s:1}}
+  const vw=M.views[S].face;let i=0,e=1e9;vw.yaw.forEach((y,k)=>{const q=Math.abs(y-a*Math.PI/180);if(q<e){e=q;i=k}});
+  const fr=vw.fr[i],he=P.hair>0?M.hair[S][P.hair]:null,g=P.gs>=0&&fr.g?fr.g:null;
+  const fb=vw.files[fr.b[0]],fg=g?vw.files[g[0]]:null,fh=he?vrHairFile(he,"face"):null,bim=VR.img[fb],gim=fg?VR.img[fg]:null,him=fh?VR.img[fh]:null;
+  if(!bim||(fg&&!gim)||(fh&&!him)){vrImgs([fb,fg,fh].filter(Boolean)).catch(()=>{});return null}
+  const c=M.sex[S].face,dp=Math.hypot(cp.pos[0]-cp.at[0],cp.pos[1]-cp.at[1],cp.pos[2]-cp.at[2]),hp=2*dp*Math.tan(cp.fov*Math.PI/360);
+  const q0=vzPx(c,cp.at[0],cp.at[1]+hp/2,cp.at[2]),q1=vzPx(c,cp.at[0],cp.at[1]-hp/2,cp.at[2]),cote=Math.min(c.W,c.H,Math.round(q1[1]-q0[1]));
+  const ox=Math.max(0,Math.min(c.W-cote,Math.round(q0[0]-cote/2))),oy=Math.max(0,Math.min(c.H-cote,Math.round(q0[1])));
+  return{v:"face",i,b:fr.b,bim,g,gim,h:he?he.face[i]||null:null,him,ox,oy,W:cote,H:cote,s:cote/cp.H};
+}
+// cartes de départ : pour chaque pixel du recadrage, le pixel du dessin (sculpture du visage comprise), le poids de la barbe,
+// la partie du visage
+function vzBase(S,P,V){
+  const pm=vrPosMap(S,V.v,V.i);if(!pm)return pm===0?0:null;
+  const WP=vrWarp(S,V.v,V.i,P);if(WP===null)return null;
+  const {W,H,ox,oy}=V,n=W*H,src=new Float32Array(n*2),ws=new Float32Array(n),part=new Int8Array(n).fill(-1),wb0=WP?1:(P.bst>0?0:1);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=y*W+x,X=x+ox,Y=y+oy;let sx=X,sy=Y,wb=wb0;
+    if(WP){const wx=X-WP.x0,wy=Y-WP.y0;if(wx>=0&&wy>=0&&wx<WP.w&&wy<WP.h){const q=wy*WP.w+wx;sx=WP.src[q*2];sy=WP.src[q*2+1];wb=WP.ws[q]}}
     src[o*2]=sx;src[o*2+1]=sy;ws[o]=wb;
     const u=Math.floor((sx+.5-pm.fx)/pm.k),v=Math.floor((sy+.5-pm.fy)/pm.k);if(u>=0&&v>=0&&u<pm.w&&v<pm.h)part[o]=pm.part[v*pm.w+u]}
-  return{W,H,src,ws,part};
+  return{W,H,ox,oy,s:V.s,V,src,ws,part};
 }
-// où sont les yeux et les sourcils sur ce portrait (deux amas de colonnes pour les yeux, de part et d'autre du nez)
+const vzWP=(B,src,ws)=>({x0:B.ox,y0:B.oy,w:B.W,h:B.H,src,ws});
+// où sont les yeux et les sourcils (deux amas de colonnes pour les yeux, de part et d'autre du nez ; un seul de profil)
 function vzGeo(B){
-  const {W,H,part}=B;
+  const {W,H,part,s}=B;
   const amas=(a,b)=>{const n=new Int32Array(W),L=[];for(let j=0;j<W*H;j++){const p=part[j];if(p>=a&&p<=b)n[j%W]++}
-    let d=-1,trou=0;for(let x=0;x<=W;x++){if(x<W&&n[x]>0){if(d<0)d=x;trou=0}else if(d>=0&&++trou>3){L.push([d,x-trou]);d=-1;trou=0}}
+    let d=-1,trou=0;for(let x=0;x<=W;x++){if(x<W&&n[x]>0){if(d<0)d=x;trou=0}else if(d>=0&&++trou>3*s){L.push([d,x-trou]);d=-1;trou=0}}
     return L.sort((p,q)=>(q[1]-q[0])-(p[1]-p[0])).slice(0,2).sort((p,q)=>p[0]-q[0])};
-  const yeux=amas(1,3).filter(a=>a[1]-a[0]>=5).map(([x0,x1])=>{
+  const yeux=amas(1,3).filter(a=>a[1]-a[0]>=5*s).map(([x0,x1])=>{
     const n=x1-x0+1,T=new Float32Array(n).fill(-1),Bt=new Float32Array(n).fill(-1),Le=new Uint8Array(n),ep=[];let yT=1e9,yB=-1e9;
     for(let x=x0;x<=x1;x++){let t=-1,b=-1,e=0,fin=false;
       for(let y=0;y<H;y++){const p=part[y*W+x];if(p>=1&&p<=3){if(t<0)t=y;b=y;if(!fin){if(p===3)e++;else fin=true}}else if(t>=0)fin=true}
       T[x-x0]=t;Bt[x-x0]=b;Le[x-x0]=e;if(t>=0){yT=Math.min(yT,t);yB=Math.max(yB,b);if(e)ep.push(e)}}
     for(let k=0;k<n;k++)if(T[k]<0){let v=k;while(v<n-1&&T[v]<0)v++;if(T[v]<0){v=k;while(v>0&&T[v]<0)v--}T[k]=T[v];Bt[k]=Bt[v];Le[k]=0}   // trou d'une colonne : comme la voisine
-    ep.sort((a,b)=>a-b);const lh=Math.max(2,Math.min(5,ep.length?ep[ep.length>>1]:2));   // épaisseur du trait
-    const m=Math.min(2,n-1),yL=(T[0]+Bt[0]+T[m]+Bt[m])/4,yR=(T[n-1]+Bt[n-1]+T[n-1-m]+Bt[n-1-m])/4;   // hauteur des deux coins
+    ep.sort((a,b)=>a-b);const lh=Math.max(2*s,Math.min(5*s,ep.length?ep[ep.length>>1]:2*s));   // épaisseur du trait
+    const m=Math.min(Math.round(2*s),n-1),yL=(T[0]+Bt[0]+T[m]+Bt[m])/4,yR=(T[n-1]+Bt[n-1]+T[n-1-m]+Bt[n-1-m])/4;   // hauteur des deux coins
     return{x0,x1,T,Bt,Le,yT,yB,lh,yL,yR,rx:(x0+x1)>>1,ry:yT}});
-  // chaque sourcil : au-dessus de son œil ; son masque est élargi d'un pixel (le bord adouci du trait en fait partie)
-  const sourcils=yeux.map(E=>{const mg=(E.x1-E.x0)*.45,xa=Math.max(1,Math.round(E.x0-mg)),xb=Math.min(W-2,Math.round(E.x1+mg));let X0=1e9,Y0=1e9,X1=-1,Y1=-1;
-    for(let y=1;y<Math.min(H-1,E.yB);y++)for(let x=xa;x<=xb;x++)if(part[y*W+x]===4){if(x<X0)X0=x;if(x>X1)X1=x;if(y<Y0)Y0=y;if(y>Y1)Y1=y}
-    if(X1<0)return null;X0--;Y0--;X1++;Y1++;const w=X1-X0+1,h=Y1-Y0+1,m=new Uint8Array(w*h);
-    for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){let v=0;for(let dy=-1;dy<=1&&!v;dy++)for(let dx=-1;dx<=1;dx++)if(part[(y+dy)*W+x+dx]===4){v=1;break}m[(y-Y0)*w+x-X0]=v}
+  // chaque sourcil : au-dessus de son œil ; son masque est élargi (le bord adouci du trait en fait partie)
+  const r=Math.max(1,Math.round(s));
+  const sourcils=yeux.map(E=>{const mg=(E.x1-E.x0)*.45,xa=Math.max(r,Math.round(E.x0-mg)),xb=Math.min(W-1-r,Math.round(E.x1+mg));let X0=1e9,Y0=1e9,X1=-1,Y1=-1;
+    for(let y=r;y<Math.min(H-r,E.yB);y++)for(let x=xa;x<=xb;x++)if(part[y*W+x]===4){if(x<X0)X0=x;if(x>X1)X1=x;if(y<Y0)Y0=y;if(y>Y1)Y1=y}
+    if(X1<0)return null;X0=Math.max(r,X0-r);Y0=Math.max(r,Y0-r);X1=Math.min(W-1-r,X1+r);Y1=Math.min(H-1-r,Y1+r);const w=X1-X0+1,h=Y1-Y0+1,m=new Uint8Array(w*h);
+    for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){let v=0;for(let dy=-r;dy<=r&&!v;dy++)for(let dx=-r;dx<=r;dx++)if(part[(y+dy)*W+x+dx]===4){v=1;break}m[(y-Y0)*w+x-X0]=v}
     return{x0:X0,y0:Y0,x1:X1,y1:Y1,w,m}});
-  return{yeux,sourcils,bouche:null,pres:yeux.length===2&&yeux[1].x1-yeux[1].x0>yeux[0].x1-yeux[0].x0?1:0};   // pres : l'œil le plus large (le plus proche)
+  return{yeux,sourcils,bouche:null,s,pres:yeux.length===2&&yeux[1].x1-yeux[1].x0>yeux[0].x1-yeux[0].x0?1:0};   // pres : l'œil le plus large (le plus proche)
 }
-// le visage nu (sans barbe, mèches ni lunettes) dans une zone : couleurs non prémultipliées
-function vzNu(S,P,B,pe,im,K,zone){
-  K.clip=zone;const r=vrCompose(pe.b,im,null,im,null,im,Object.assign({},P,{beard:false,shaved:false}),{x0:0,y0:0,w:B.W,h:B.H,src:B.src,ws:B.ws},K),n=r.w*r.h,C=new Float32Array(n*3);
+// le visage nu (sans barbe, mèches ni lunettes) dans une zone du recadrage : couleurs non prémultipliées
+function vzNu(P,B,K,zone){
+  K.clip=[zone[0]+B.ox,zone[1]+B.oy,zone[2]+B.ox,zone[3]+B.oy];
+  const r=vrCompose(B.V.b,B.V.bim,null,null,null,null,Object.assign({},P,{beard:false,shaved:false}),vzWP(B,B.src,B.ws),K),n=r.w*r.h,C=new Float32Array(n*3);
   for(let j=0;j<n;j++){const al=r.data[j*4+3]||255;C[j*3]=r.data[j*4]*255/al;C[j*3+1]=r.data[j*4+1]*255/al;C[j*3+2]=r.data[j*4+2]*255/al}
-  return{x:r.x,y:r.y,w:r.w,h:r.h,C};
+  return{x:r.x-B.ox,y:r.y-B.oy,w:r.w,h:r.h,C};
 }
 // le trait des cils fermés : la couleur du pixel le plus sombre du trait du haut de chaque œil (un trait net, sans trous)
-// La carte des parties est plus grossière que le dessin : le haut du trait (et de l'iris) dépasse parfois d'un ou deux pixels
-// au-dessus, et le blanc de l'œil en dessous. On suit le dessin (plus sombre que la peau en haut, différent de la peau en bas),
-// sinon ces pixels restaient en place quand la paupière descend (petits pics noirs au-dessus de l'œil, points blancs dessous).
-function vzCils(S,P,B,G,pe,im,K){
-  for(const E of G.yeux){const r=vzNu(S,P,B,pe,im,K,[E.x0,E.yT-3,E.x1,E.yB+6]),C=r.C,px=(x,y)=>{x-=r.x;y-=r.y;return x<0||y<0||x>=r.w||y>=r.h?-1:(y*r.w+x)*3};
-    const pk=[[],[],[]];for(let y=E.yB+3;y<=E.yB+5;y++)for(let x=E.x0;x<=E.x1;x++){const j=px(x,y);if(j>=0)for(let c=0;c<3;c++)pk[c].push(C[j+c])}
+// La carte des parties est plus grossière que le dessin : le haut du trait (et de l'iris) dépasse parfois au-dessus, et le
+// blanc de l'œil en dessous. On suit le dessin (plus sombre que la peau en haut, différent de la peau en bas), sinon ces
+// pixels restaient en place quand la paupière descend (petits pics noirs au-dessus de l'œil, points blancs dessous).
+function vzCils(P,B,G,K){
+  const s=B.s,d3=Math.round(3*s),d5=Math.round(5*s);
+  for(const E of G.yeux){const r=vzNu(P,B,K,[E.x0,E.yT-d3,E.x1,E.yB+Math.round(6*s)]),C=r.C,px=(x,y)=>{x-=r.x;y-=r.y;return x<0||y<0||x>=r.w||y>=r.h?-1:(y*r.w+x)*3};
+    const pk=[[],[],[]];for(let y=E.yB+d3;y<=E.yB+d5;y++)for(let x=E.x0;x<=E.x1;x++){const j=px(x,y);if(j>=0)for(let c=0;c<3;c++)pk[c].push(C[j+c])}
     const pc=pk.map(t=>t.length?t.sort((a,b)=>a-b)[t.length>>1]:200),lp=pc[0]*.3+pc[1]*.59+pc[2]*.11,lum=j=>C[j]*.3+C[j+1]*.59+C[j+2]*.11;
     for(let k=0;k<=E.x1-E.x0;k++){const x=E.x0+k;if(E.T[k]<0)continue;
-      for(let y=E.T[k];y<=E.T[k]+5&&y<E.Bt[k];y++){const j=px(x,y);if(j>=0&&lum(j)<=lp-28){E.T[k]=y;break}}   // la carte monte parfois trop haut (sur le reflet du pli)
-      for(let n=0;n<3;n++){const j=px(x,E.T[k]-1);if(j<0||lum(j)>lp-28)break;E.T[k]--}
-      for(let n=0;n<3;n++){const j=px(x,E.Bt[k]+1);if(j<0||Math.abs(C[j]-pc[0])+Math.abs(C[j+1]-pc[1])+Math.abs(C[j+2]-pc[2])<45)break;E.Bt[k]++}
+      for(let y=E.T[k];y<=E.T[k]+d5&&y<E.Bt[k];y++){const j=px(x,y);if(j>=0&&lum(j)<=lp-28){E.T[k]=y;break}}   // la carte monte parfois trop haut (sur le reflet du pli)
+      for(let n=0;n<d3;n++){const j=px(x,E.T[k]-1);if(j<0||lum(j)>lp-28)break;E.T[k]--}
+      for(let n=0;n<d3;n++){const j=px(x,E.Bt[k]+1);if(j<0||Math.abs(C[j]-pc[0])+Math.abs(C[j+1]-pc[1])+Math.abs(C[j+2]-pc[2])<45)break;E.Bt[k]++}
       if(E.T[k]<E.yT)E.yT=E.T[k];if(E.Bt[k]>E.yB)E.yB=E.Bt[k]}
     let m=1e9;
     for(let k=0;k<=E.x1-E.x0;k++){const x=E.x0+k-r.x;if(x<0||x>=r.w)continue;
-      for(let y=E.T[k];y<E.T[k]+Math.max(1,E.Le[k]);y++){const yy=y-r.y;if(yy<0||yy>=r.h)continue;const j=(yy*r.w+x)*3,lu=r.C[j]*.3+r.C[j+1]*.59+r.C[j+2]*.11;if(lu<m){m=lu;E.rx=E.x0+k;E.ry=y}}}}
+      for(let y=E.T[k];y<E.T[k]+Math.max(1,E.Le[k]);y++){const yy=y-r.y;if(yy<0||yy>=r.h)continue;const j=(yy*r.w+x)*3,lu=C[j]*.3+C[j+1]*.59+C[j+2]*.11;if(lu<m){m=lu;E.rx=E.x0+k;E.ry=y}}}}
 }
 // où est le trait de la bouche : la carte des parties n'en marque qu'un bout, alors on le cherche à la couleur, sur le visage nu,
 // autour de l'endroit où le modèle la place
-function vzOuEstLaBouche(S,P,B,pe,im,K){
+function vzOuEstLaBouche(S,P,B,K){
   const L=VR.man.sculpt&&VR.man.sculpt[S];if(!L)return null;
-  const pr=vrProj(S,"portrait",0),a=[0,0,0],q=[0,0];
+  const s=B.s,pr=vrProj(S,B.V.v,B.V.i),a=[0,0,0],q=[0,0];
   if(!sculpt(0,L.mouthY,L.mouthZ,5,L,P.m,a)){a[0]=0;a[1]=L.mouthY;a[2]=L.mouthZ}pr(a[0],a[1],a[2],q);
-  const cx=Math.round(q[0]),cy=Math.round(q[1]),x0=cx-26,y0=cy-7,x1=cx+26,y1=cy+11,{W,H}=B;if(x0<0||y0<0||x1>=W||y1>=H)return null;
-  const r=vzNu(S,P,B,pe,im,K,[x0,y0,x1,y1]);if(r.w<40||r.h<10)return null;
+  const cx=Math.round(q[0]-B.ox),cy=Math.round(q[1]-B.oy),x0=cx-Math.round(26*s),y0=cy-Math.round(7*s),x1=cx+Math.round(26*s),y1=cy+Math.round(11*s),{W,H}=B;
+  if(x0<0||y0<0||x1>=W||y1>=H)return null;
+  const r=vzNu(P,B,K,[x0,y0,x1,y1]);if(r.w<40*s||r.h<10*s)return null;
   const n=r.w*r.h,C=r.C,tri=[[],[],[]];for(let j=0;j<n;j++)for(let k=0;k<3;k++)tri[k].push(C[j*3+k]);
   const peau=tri.map(t=>t.sort((u,v)=>u-v)[t.length>>1]),D=new Uint8Array(n);
   for(let j=0;j<n;j++)D[j]=Math.abs(C[j*3]-peau[0])+Math.abs(C[j*3+1]-peau[1])+Math.abs(C[j*3+2]-peau[2])>30?1:0;
-  // la ligne la plus fournie près du centre, puis le trait qui passe par le milieu (trous de 3 pixels admis)
-  const mil=cx-r.x;let my=-1,mn=0;for(let y=0;y<r.h;y++){let c=0;for(let x=Math.max(0,mil-16);x<=Math.min(r.w-1,mil+16);x++)c+=D[y*r.w+x];if(c>mn){mn=c;my=y}}
-  if(my<0||mn<4)return null;
-  const col=x=>{for(let y=Math.max(0,my-1);y<=Math.min(r.h-1,my+1);y++)if(D[y*r.w+x])return true;return false};
-  let m0=-1;for(let d=0;d<10&&m0<0;d++){if(col(mil-d))m0=mil-d;else if(col(mil+d))m0=mil+d}if(m0<0)return null;
-  let a0=m0,a1=m0;for(let x=m0,t=0;x>=0&&t<=3;x--){if(col(x)){a0=x;t=0}else t++}for(let x=m0,t=0;x<r.w&&t<=3;x++){if(col(x)){a1=x;t=0}else t++}
-  if(a1-a0<5||a1-a0>44)return null;
-  let b0=my,b1=my;for(let y=my-1;y>=Math.max(0,my-2);y--){let c=0;for(let x=a0;x<=a1;x++)c+=D[y*r.w+x];if(c>=3)b0=y;else break}
-  for(let y=my+1;y<=Math.min(r.h-1,my+2);y++){let c=0;for(let x=a0;x<=a1;x++)c+=D[y*r.w+x];if(c>=3)b1=y;else break}
+  // la ligne la plus fournie près du centre, puis le trait qui passe par le milieu (petits trous admis)
+  const mil=cx-r.x,l16=Math.round(16*s),e1=Math.max(1,Math.round(s));let my=-1,mn=0;
+  for(let y=0;y<r.h;y++){let c=0;for(let x=Math.max(0,mil-l16);x<=Math.min(r.w-1,mil+l16);x++)c+=D[y*r.w+x];if(c>mn){mn=c;my=y}}
+  if(my<0||mn<4*s)return null;
+  const col=x=>{for(let y=Math.max(0,my-e1);y<=Math.min(r.h-1,my+e1);y++)if(D[y*r.w+x])return true;return false};
+  let m0=-1;for(let d=0;d<10*s&&m0<0;d++){if(col(mil-d))m0=mil-d;else if(col(mil+d))m0=mil+d}if(m0<0)return null;
+  let a0=m0,a1=m0;for(let x=m0,t=0;x>=0&&t<=3*s;x--){if(col(x)){a0=x;t=0}else t++}for(let x=m0,t=0;x<r.w&&t<=3*s;x++){if(col(x)){a1=x;t=0}else t++}
+  if(a1-a0<5*s||a1-a0>44*s)return null;
+  const e2=Math.round(2*s),c3=3*s;let b0=my,b1=my;
+  for(let y=my-1;y>=Math.max(0,my-e2);y--){let c=0;for(let x=a0;x<=a1;x++)c+=D[y*r.w+x];if(c>=c3)b0=y;else break}
+  for(let y=my+1;y<=Math.min(r.h-1,my+e2);y++){let c=0;for(let x=a0;x<=a1;x++)c+=D[y*r.w+x];if(c>=c3)b1=y;else break}
   return{x0:r.x+a0,x1:r.x+a1,y0:r.y+b0,y1:r.y+b1};
 }
-// la carte d'une image : pour chaque pixel de la zone touchée, où le lire dans le portrait de départ (rien n'est étiré : ce que la
-// paupière ou le sourcil découvre est repeint avec la peau voisine)
+// la carte d'une expression : pour chaque pixel de la zone touchée, où le lire dans l'image de départ (rien n'est étiré : ce
+// que la paupière ou le sourcil découvre est repeint avec la peau voisine)
 function vzCarte(B,G,e){
-  const {W,H}=B,S0=B.src,src=S0.slice(),ws=B.ws.slice();let c0=W,c1=H,c2=-1,c3=-1;
+  const {W,H,s}=B,S0=B.src,src=S0.slice(),ws=B.ws.slice();let c0=W,c1=H,c2=-1,c3=-1;
   const zone=(x0,y0,x1,y1)=>{x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(W-1,Math.ceil(x1));y1=Math.min(H-1,Math.ceil(y1));
     if(x0<c0)c0=x0;if(y0<c1)c1=y0;if(x1>c2)c2=x1;if(y1>c3)c3=y1;return[x0,y0,x1,y1]};
   const lire=(u,v,o)=>{u=u<0?0:u>W-1.001?W-1.001:u;v=v<0?0:v>H-1.001?H-1.001:v;const x=u|0,y=v|0,tx=u-x,ty=v-y,j=(y*W+x)*2,k=j+W*2;
@@ -2273,95 +2325,102 @@ function vzCarte(B,G,e){
   G.yeux.forEach((E,i)=>{
     const f=Math.max(i?e.d||0:e.g||0,i===pres?p:l),sr=Math.max((i?e.sd:e.sg)||0,i===pres?0:(e.sl||0)),ouv=e.ouv||0,reg=e.reg||0;
     if(!f&&!sr&&!ouv&&!reg)return;
-    const {x0,x1,T,Bt,yT,yB,lh,yL,yR}=E,nx=x1-x0,ew=nx/2,cx=(x0+x1)/2,eh=Math.max(2,(yB-yT)/2),So=G.sourcils[i];
-    const lev=So?Math.round(sr*Math.max(2,eh*.45)):0,arc=e.arc==null?-1:e.arc,fl=arc<0?-arc*eh*.42:-arc*eh*.5;   // ∪ : le milieu descend ; ∩ : il monte
-    const [X0,Y0,X1,Y1]=zone(Math.min(x0,So?So.x0:x0)-1,Math.min(yT-eh*.5,So?So.y0-lev:yT)-1,Math.max(x1,So?So.x1:x1)+1,yB+eh*.6+2);
+    const {x0,x1,T,Bt,yT,yB,lh,yL,yR}=E,nx=x1-x0,ew=nx/2,cx=(x0+x1)/2,eh=Math.max(2*s,(yB-yT)/2),So=G.sourcils[i];
+    const lev=So?Math.round(sr*Math.max(2*s,eh*.45)):0,arc=e.arc==null?-1:e.arc,fl=arc<0?-arc*eh*.42:-arc*eh*.5;   // ∪ : le milieu descend ; ∩ : il monte
+    const [X0,Y0,X1,Y1]=zone(Math.min(x0,So?So.x0:x0)-s,Math.min(yT-eh*.5,So?So.y0-lev:yT)-s,Math.max(x1,So?So.x1:x1)+s,yB+eh*.6+2*s);
     const sourcil=(X,Y)=>So&&X>=So.x0&&X<=So.x1&&Y>=So.y0&&Y<=So.y1&&So.m[(Y-So.y0)*So.w+X-So.x0]===1;
     for(let Y=Y0;Y<=Y1;Y++)for(let X=X0;X<=X1;X++){let u=X,v=Y,fait=false;
       if(lev){   // sourcil levé d'un bloc ; la place qu'il laisse est repeinte avec la peau du front
-        if(sourcil(X,Y+lev)){v=Y+lev;fait=true}else if(sourcil(X,Y)){v=So.y0-2-(Y-So.y0)*.25;fait=true}}
+        if(sourcil(X,Y+lev)){v=Y+lev;fait=true}else if(sourcil(X,Y)){v=So.y0-2*s-(Y-So.y0)*.25;fait=true}}
       const k=X-x0;
       if(!fait&&k>=0&&k<=nx){const t=T[k],b=Bt[k]+1,tt=nx?k/nx:.5;
-        if(b-t>1.5){
+        if(b-t>1.5*s){
           if(f>0){   // la paupière descend : le trait des cils reste entier, l'œil se resserre dessous, la paupière prend la peau du dessous de l'œil
-            const lc=Math.min(lh+1,b-t),yC=yL+(yR-yL)*tt+fl*4*tt*(1-tt),Tf=t+f*(yC-lc/2-t),Bf=b-f*(b-(yC+lc/2));
+            const lc=Math.min(lh+s,b-t),yC=yL+(yR-yL)*tt+fl*4*tt*(1-tt),Tf=t+f*(yC-lc/2-t),Bf=b-f*(b-(yC+lc/2));
             if(v>=Math.min(t,Tf)&&v<Math.max(b,Tf+lc)){
-              if(v<Tf)v=b+3.5+(v-t)*.12;
+              if(v<Tf)v=b+3.5*s+(v-t)*.12;
               else if(v<Tf+lc){u=E.rx;v=E.ry}
               else if(v<Bf)v=Bf-Tf-lc>.05?t+lc+(v-Tf-lc)*(b-t-lc)/(Bf-Tf-lc):t+lc;
-              else v=b+3+(v-Bf)*.12}
+              else v=b+3*s+(v-Bf)*.12}
           }else if(ouv){   // yeux agrandis (surtout vers le bas : le sourcil est tout près)
-            const cy=(t+b)/2,s=1+.24*ouv,Tw=Math.max(So?So.y1-lev+1.5:-1e9,t-(cy-t)*(s-1)*.6),Bw=b+(b-cy)*(s-1)*1.4;
+            const cy=(t+b)/2,k2=1+.24*ouv,Tw=Math.max(So?So.y1-lev+1.5*s:-1e9,t-(cy-t)*(k2-1)*.6),Bw=b+(b-cy)*(k2-1)*1.4;
             if(v>=Tw&&v<Bw)v=t+(v-Tw)*(b-t)/(Bw-Tw)}
           if(reg&&!f){const wu=1-((u-cx)/(ew+.5))**2,wv=1-((2*v-t-b)/Math.max(1,b-t-lh))**2;if(wu>0&&wv>0&&v>t+lh*.5&&v<b)u-=reg*ew*.36*wu*wv}}}   // regard : l'iris glisse, les bords de l'œil ne bougent pas
       lire(u,v,Y*W+X)}
   });
   const m=G.bouche;
   if(m&&(e.ris||e.el||e.b)){
-    const mx=(m.x0+m.x1)/2,my=(m.y0+m.y1)/2,mw=(m.x1-m.x0)/2+1,ris=e.ris||0,el=e.el||0,cm=Math.max(2,mw*.26),R=Math.max(4,mw*.5);
-    const [X0,Y0,X1,Y1]=zone(m.x0-mw*.6-3,m.y0-cm-R,m.x1+mw*.6+3,m.y1+R+2);
+    const mx=(m.x0+m.x1)/2,my=(m.y0+m.y1)/2,mw=(m.x1-m.x0)/2+s,ris=e.ris||0,el=e.el||0,cm=Math.max(2*s,mw*.26),R=Math.max(4*s,mw*.5);
+    const [X0,Y0,X1,Y1]=zone(m.x0-mw*.6-3*s,m.y0-cm-R,m.x1+mw*.6+3*s,m.y1+R+2*s);
     for(let Y=Y0;Y<=Y1;Y++)for(let X=X0;X<=X1;X++){let u=X,v=Y;
-      if(e.b){if(X>=m.x0-2&&X<=m.x1+2&&Y>=m.y0-1.5&&Y<=m.y1+1.5)v=m.y1+3.5+(Y-m.y0)*.3;else continue}   // bouche dessinée : le trait du dessin s'efface (peau du dessous)
+      if(e.b){if(X>=m.x0-2*s&&X<=m.x1+2*s&&Y>=m.y0-1.5*s&&Y<=m.y1+1.5*s)v=m.y1+3.5*s+(Y-m.y0)*.3;else continue}   // bouche dessinée : le trait du dessin s'efface (peau du dessous)
       else for(let it=0;it<2;it++){   // bouche fermée : les coins montent, elle s'élargit un peu
         const q=(u-mx)/mw,aq=Math.abs(q),wy=Math.exp(-(((v-my)/R)**2)),fx=aq<1.3?1:Math.max(0,1-(aq-1.3)/.8);
         v=Y+ris*cm*Math.min(1.3,aq)**1.7/1.56*wy*fx;u=X-el*.2*q*mw*wy*fx}
       lire(u,v,Y*W+X)}
   }
-  return{x0:0,y0:0,w:W,h:H,src,ws,gsrc:S0,clip:c2<0?null:[c0,c1,c2,c3]};
+  return Object.assign(vzWP(B,src,ws),{gsrc:S0,clip:c2<0?null:[c0+B.ox,c1+B.oy,c2+B.ox,c3+B.oy]});
 }
-// bouche dessinée par-dessus (sourire ouvert, étonnement) : la petite bouche du dessin ne s'ouvre pas toute seule
-function vzBouche(cx,ox,oy,G,e){
+// bouche dessinée par-dessus (sourires, étonnement) : la petite bouche du dessin ne s'ouvre pas toute seule
+function vzBouche(cx,G,e){
   const m=G.bouche;if(!m||!e.b)return;
-  const mx=ox+(m.x0+m.x1+1)/2,my=oy+(m.y0+m.y1+1)/2,mw=(m.x1-m.x0+1)/2,o=e.bo||0;
-  cx.save();cx.lineJoin=cx.lineCap="round";cx.lineWidth=1.1;cx.strokeStyle="#3a1414";cx.fillStyle="#5c1d24";cx.beginPath();
-  if(e.b==="o"){const rx=mw*(.34+.08*o),ry=mw*(.32+.24*o);cx.ellipse(mx,my+ry*.35,rx,ry,0,0,7);cx.fill();cx.stroke()}
+  const s=G.s,mx=(m.x0+m.x1+1)/2,my=(m.y0+m.y1+1)/2,mw=(m.x1-m.x0+1)/2,o=e.bo||0;
+  cx.save();cx.lineJoin=cx.lineCap="round";cx.lineWidth=1.1*s;cx.strokeStyle="#3a1414";cx.fillStyle="#5c1d24";cx.beginPath();
+  if(e.b==="s"){const w=mw*(.72+.16*o),c=mw*(.16+.2*o);   // sourire bouche fermée : un trait en arc
+    cx.lineWidth=1.35*s;cx.strokeStyle="rgba(74,28,28,.9)";cx.moveTo(mx-w,my-c*.4);cx.quadraticCurveTo(mx,my+c*1.4,mx+w,my-c*.4);cx.stroke()}
+  else if(e.b==="o"){const rx=mw*(.34+.08*o),ry=mw*(.32+.24*o);cx.ellipse(mx,my+ry*.35,rx,ry,0,0,7);cx.fill();cx.stroke()}
   else{const w=mw*(.9+.28*o),hh=mw*(.26+.66*o),y0=my-mw*.12*o;   // un « D » couché : dents en haut, langue en bas
     cx.moveTo(mx-w,y0-hh*.2);cx.quadraticCurveTo(mx,y0+hh*.25,mx+w,y0-hh*.2);cx.quadraticCurveTo(mx+w*.74,y0+hh*1.05,mx,y0+hh*1.08);cx.quadraticCurveTo(mx-w*.74,y0+hh*1.05,mx-w,y0-hh*.2);cx.closePath();
-    cx.fill();cx.save();cx.clip();cx.fillStyle="#fff";cx.fillRect(mx-w,y0-hh*.3,w*2,hh*.5+.4);
+    cx.fill();cx.save();cx.clip();cx.fillStyle="#fff";cx.fillRect(mx-w,y0-hh*.3,w*2,hh*.5+.4*s);
     cx.fillStyle="#e37a80";cx.beginPath();cx.ellipse(mx,y0+hh*1.1,w*.58,hh*.44,0,0,7);cx.fill();cx.restore();cx.stroke()}
   cx.restore();
 }
-// ce qui ne dépend que du visage (cartes, yeux, bouche, portrait fixe) : gardé pour les deux derniers visages, la boutique en
-// anime sept d'affilée ; null tant qu'une planche manque (portrait(code) la demande) ; 0 si ce visage ne peut pas s'animer
-function vzVisage(code){
-  const F=VZ.faces.find(f=>f.code===code);if(F)return F;
-  const M=VR.man;if(!M||!M.portrait||!M.pos||!M.pos.portrait)return M?0:null;
-  const im=VR.img[M.portrait.file];if(!im||!portrait(code))return null;
-  let l=null;if(/^AE/i.test(code))l=A.decode(code);if(!l){const [lk]=String(code).split(":");l=A.unpack(parseInt(lk,10)>>>0)}
-  const S=vrSex(l),P=vrParams(l),pe=M.portrait[S],c=M.sex[S].portrait,W=c.W,H=c.H,g=P.gs>=0&&pe.g?pe.g:null,h=P.hair>0&&pe.h[P.hair]?pe.h[P.hair]:null;
-  const B=vzBase(S,P);if(!B)return B;
-  const G=vzGeo(B);if(G.yeux.length<2)return 0;
-  const N={},K={};vzCils(S,P,B,G,pe,im,N);   // N : les lectures du visage nu ; K : celles du portrait habillé
-  const fixe=new Uint8ClampedArray(W*H*4);vzPoser(fixe,vrCompose(pe.b,im,g,im,h,im,P,{x0:0,y0:0,w:W,h:H,src:B.src,ws:B.ws},K),W,H);
-  const f={code,S,P,pe,im,g,h,W,H,B,G,K,N,fixe,bouche:false};VZ.faces.unshift(f);if(VZ.faces.length>2)VZ.faces.length=2;return f;
+// ce qui ne dépend que du visage et de la vue (cartes, yeux, image de départ) : gardé pour les deux derniers ; null tant
+// qu'une planche manque (elle est demandée) ; 0 si ce visage ne peut pas prendre d'expression dans cette vue
+// Le travail est coupé en trois étapes (cartes ; yeux ; image de départ) : entre deux, vzVisage rend VZ_SUITE et le
+// téléphone peut répondre (une vue de trois quarts fait 390 000 pixels).
+const VZ_SUITE={};
+function vzVisage(code,vue){
+  const cle=code+"|"+vue,F=VZ.faces.find(f=>f.cle===cle);if(F)return F;
+  let w=VZ.encours[cle];
+  if(!w){const M=VR.man;if(!M||!M.portrait||!M.pos||!M.pos.portrait)return M?0:null;
+    if(!VR.img[M.portrait.file]||!portrait(code))return null;   // portrait(code) demande les planches qui manquent
+    let l=null;if(/^AE/i.test(code))l=A.decode(code);if(!l){const [lk]=String(code).split(":");l=A.unpack(parseInt(lk,10)>>>0)}
+    const S=vrSex(l),P=vrParams(l),V=vzVue(S,P,vue);if(!V)return null;
+    w=VZ.encours[cle]={cle,S,P,V,e:0}}
+  const {S,P,V}=w;
+  if(w.e===0){const B=vzBase(S,P,V);if(!B){if(B===0)delete VZ.encours[cle];return B}w.B=B;w.e=1;return VZ_SUITE}
+  if(w.e===1){const G=vzGeo(w.B),N={};vzCils(P,w.B,G,N);w.G=G;w.N=N;w.e=2;return VZ_SUITE}   // N : les lectures du visage nu
+  const B=w.B,K={},fixe=new Uint8ClampedArray(B.W*B.H*4);vzPoser(fixe,vrCompose(V.b,V.bim,V.g,V.gim,V.h,V.him,P,vzWP(B,B.src,B.ws),K),B);   // K : celles de l'image habillée
+  delete VZ.encours[cle];
+  const f={cle,S,P,V,B,G:w.G,K,N:w.N,fixe,bouche:false,neuf:true};VZ.faces.unshift(f);if(VZ.faces.length>2)VZ.faces.length=2;return f;
 }
-function vzPoser(d,r,W,H){for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++){const X=r.x+x,Y=r.y+y;if(X<0||Y<0||X>=W||Y>=H)continue;
+function vzPoser(d,r,B){const W=B.W,H=B.H;for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++){const X=r.x-B.ox+x,Y=r.y-B.oy+y;if(X<0||Y<0||X>=W||Y>=H)continue;
   const s=(y*r.w+x)*4,o=(Y*W+X)*4,al=r.data[s+3];if(!al){d[o]=d[o+1]=d[o+2]=d[o+3]=0;continue}const k=255/al;
   d[o]=Math.min(255,r.data[s]*k);d[o+1]=Math.min(255,r.data[s+1]*k);d[o+2]=Math.min(255,r.data[s+2]*k);d[o+3]=al}}
-// la bande d'un portrait animé : { url, n, attente } ; url reste vide le temps que le navigateur encode l'image, hors du fil
-// principal (toBlob) : les fonctions de « attente » sont appelées quand elle est prête. null tant qu'une planche manque ; 0 si
-// ce visage ne peut pas s'animer
-function vzBande(code,anim){
-  const cle=code+"|"+anim;if(VZ.bandes[cle]!==undefined)return VZ.bandes[cle];
-  const def=VZ_ANIMS[anim];if(!def)return 0;
+// la photo de profil : une vue et une expression (ou aucune) → { url, blob, attente } ; url reste vide le temps que le
+// navigateur encode l'image, hors du fil principal (toBlob) : les fonctions de « attente » sont appelées quand elle est prête.
+// null tant qu'une planche manque ; 0 si impossible. La photo fait au plus 288 px de côté.
+const VZ_COTE=288;
+function vzPose(code,vue,id){
+  vue=VZ_VUES[vue]===undefined?"classique":vue;id=VZ_POSES[id]?id:"";
+  const cle=code+"|"+vue+"|"+id;if(VZ.poses[cle]!==undefined)return VZ.poses[cle];
+  const e=id?VZ_POSES[id]:null;
   try{
-    const F=vzVisage(code);if(!F)return F===0?(VZ.bandes[cle]=0):null;
-    const {P,pe,im,g,h,W,H,B,G,K}=F;
-    if(!F.bouche&&def.images.some(e=>e.ris||e.el||e.b)){F.bouche=true;G.bouche=vzOuEstLaBouche(F.S,P,B,pe,im,F.N)}
-    const n=def.images.length,cv=document.createElement("canvas");cv.width=W*n;cv.height=H;const cx=cv.getContext("2d");
-    def.images.forEach((e,k)=>{const id=cx.createImageData(W,H);id.data.set(F.fixe);
-      const C=vzCarte(B,G,e);if(C.clip){K.clip=C.clip;vzPoser(id.data,vrCompose(pe.b,im,g,im,h,im,P,C,K),W,H);K.clip=null}
-      const dy=Math.max(0,e.dy|0);cx.putImageData(id,k*W,dy);vzBouche(cx,k*W,dy,G,e)});
-    const r=VZ.bandes[cle]={url:null,n,attente:[]},fin=u=>{r.url=u;const a=r.attente;r.attente=[];for(const f of a)try{f(r)}catch(x){}};
-    if(cv.toBlob)cv.toBlob(b=>fin(b?URL.createObjectURL(b):cv.toDataURL("image/png")),"image/webp",.92);else fin(cv.toDataURL("image/png"));
+    const F=vzVisage(code,vue);if(F===VZ_SUITE)return F;if(!F)return F===0?(VZ.poses[cle]=0):null;
+    if(F.neuf){F.neuf=false;return VZ_SUITE}   // l'image finale au prochain moment libre
+    const {P,V,B,G,K}=F;
+    if(e&&!G.yeux.length)return VZ.poses[cle]=0;
+    if(e&&!F.bouche&&(e.ris||e.el||e.b)){F.bouche=true;G.bouche=vzOuEstLaBouche(F.S,P,B,F.N)}
+    const cv=document.createElement("canvas");cv.width=B.W;cv.height=B.H;let cx=cv.getContext("2d");const d=cx.createImageData(B.W,B.H);d.data.set(F.fixe);
+    if(e){const C=vzCarte(B,G,e);if(C.clip){K.clip=C.clip;vzPoser(d.data,vrCompose(V.b,V.bim,V.g,V.gim,V.h,V.him,P,C,K),B);K.clip=null}}
+    cx.putImageData(d,0,0);if(e)vzBouche(cx,G,e);
+    let out=cv;if(B.W>VZ_COTE){out=document.createElement("canvas");out.width=out.height=VZ_COTE;const o2=out.getContext("2d");o2.imageSmoothingQuality="high";o2.drawImage(cv,0,0,VZ_COTE,VZ_COTE)}
+    const r=VZ.poses[cle]={url:null,blob:null,attente:[]},fin=(u,b)=>{r.url=u;r.blob=b||null;const a=r.attente;r.attente=[];for(const f of a)try{f(r)}catch(x){}};
+    if(out.toBlob)out.toBlob(b=>b?fin(URL.createObjectURL(b),b):fin(out.toDataURL("image/png")),"image/webp",.9);else fin(out.toDataURL("image/png"));
     return r;
-  }catch(e){console.warn("visage animé",e);return VZ.bandes[cle]=0}
+  }catch(x){if(x===VR_ASYNC)throw x;console.warn("photo de profil",x);return VZ.poses[cle]=0}
 }
-// le défilement de chaque animation (une seule fois, à l'ouverture) : la bande avance d'une image aux instants voulus
-(function(){let css=".av img.vz{max-width:none;object-fit:fill;animation-timing-function:step-end;animation-iteration-count:infinite}";
-  for(const id in VZ_ANIMS){const d=VZ_ANIMS[id],n=d.images.length;
-    css+=".av img.vz-"+id+"{width:"+n*100+"%;animation-name:vz-"+id+";animation-duration:"+d.periode+"ms}@keyframes vz-"+id+"{"+d.temps.map(([t,k])=>(t/d.periode*100).toFixed(2)+"%{transform:translateX(-"+(k/n*100).toFixed(4)+"%)}").join("")+"}"}
-  const st=document.createElement("style");st.textContent=css;document.head.appendChild(st)})();
 
 // ---------- analyse de la photo ----------
 function lab(c){let [r,g,b]=c.map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));let x=(r*.4124+g*.3576+b*.1805)/.95047,y=r*.2126+g*.7152+b*.0722,z=(r*.0193+g*.1192+b*.9505)/1.08883;
@@ -4273,12 +4332,17 @@ $("jCoffreB").onclick=async()=>{const c=$("jCoffre"),b=$("jCoffreB");b.disabled=
 // ----- passe de combat
 const XP_PAL=1000;   // v229 : 1 000 XP par palier (Louis : « 100 XP, c'est beaucoup trop simple »)
 function palierDe(xp){return Math.min(20,Math.floor((xp|0)/XP_PAL))}
+// v242e (Louis, 04/12 : « dans le passe, le côté gauche coûte 2 500 et à droite le royal à 9,99 € ») : la piste de gauche
+// (piste d'argent) s'ouvre pour 2 500 Lumes ; le passe royal l'ouvre aussi. Tant que le serveur ne connaît pas encore la
+// piste d'argent (passe_etat sans « argent »), elle reste offerte comme avant.
+function argentOk(){return !passe||!("argent" in passe)||!!passe.argent||!!passe.premium||achats.some(a=>a.objet==="passe_argent")}
 function renderPasse(){const g=$("pGrille");if(!g)return;const xp=passe?passe.xp|0:0,pal=palierDe(xp),prem=!!(passe&&passe.premium);
   const jours=Math.max(0,Math.ceil((SAISON_FIN-Date.now())/864e5));$("pSaison").textContent="Saison 1 · encore "+jours+" jour"+(jours>1?"s":"");
   $("pPal").textContent=pal;$("pBar").style.width=(pal>=20?100:(xp%XP_PAL)/XP_PAL*100)+"%";$("pXp").textContent=pal>=20?"Passe terminé !":fmtL(xp%XP_PAL)+" / "+fmtL(XP_PAL)+" XP";
   $("pAide").textContent=!sess?"Connecte-toi pour avancer dans le passe.":passeOk===false?"Le passe ouvre très bientôt.":"Le gros de l'expérience vient des défis de la semaine (onglet Quêtes : 300 à 1 000 XP chacun). En plus : les monstres et missions en jeu (jusqu'à 300 XP par jour"+(passe&&passe.jeu?", "+fmtL(passe.jeu)+" aujourd'hui":"")+") et le coffre du jour."+(recompAttente()?" "+fmtL(recompAttente())+" Lumes t'attendent à ta prochaine partie.":"");
-  const prix=reglages.passe_prix||"9,99 €",dm=passe&&passe.demande;
+  const prix=typeof window.prixPasse==="function"?window.prixPasse():"9,99 €",dm=passe&&passe.demande,ar=argentOk();
   const pa=$("pAcheter");pa.textContent=prem?"Actif":dm==="attente"?"En vérification":prix;pa.disabled=prem;
+  const pg=$("pArgent");pg.textContent=ar?"Ouverte":"2 500 Lumes";pg.disabled=ar;pg.closest(".passe-argent").hidden=prem||!passe||!("argent" in passe);
   const pd=$("pDemande");pd.hidden=prem||!dm||dm==="valide";
   pd.textContent=dm==="attente"?"Ta participation est en cours de vérification. La piste royale s'ouvre dès qu'elle est validée.":dm==="refuse"?"Ta dernière demande n'a pas été validée (participation introuvable sur la cagnotte). Tu peux en refaire une.":"";
   renderAdmin();majAdminBtn();
@@ -4286,9 +4350,9 @@ function renderPasse(){const g=$("pGrille");if(!g)return;const xp=passe?passe.xp
   for(let i=1;i<=20;i++){const ligne=document.createElement("div");ligne.className="p-ligne"+(i<=pal?" atteint":"");
     const n=document.createElement("div");n.className="p-num";n.textContent=i;ligne.append(n);
     ["g","r"].forEach((piste,j)=>{const x=PALIERS[i][j],inf=infoRec(x),liste=(passe&&(piste==="g"?passe.gratuit:passe.royal))||[],pris=liste.includes(i);
-      const ok=i<=pal&&(piste==="g"||prem);const b=document.createElement("button");b.type="button";
-      b.className="p-case"+(piste==="r"?" royal":"")+(pris?" pris":ok?" pret":i>pal?" ferme":"")+(piste==="r"&&!prem?" cadenas":"");
-      b.innerHTML='<span class="pv">'+inf.ic+'</span><span><b></b><small></small></span>'+(piste==="r"&&!prem?'<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'');b.querySelector("b").textContent=inf.nom;b.querySelector("small").textContent=pris?"Reçu":ok?"À prendre":inf.sous;
+      const ouv=piste==="g"?ar:prem,ok=i<=pal&&ouv;const b=document.createElement("button");b.type="button";
+      b.className="p-case"+(piste==="r"?" royal":"")+(pris?" pris":ok?" pret":i>pal?" ferme":"")+(!ouv?" cadenas":"");
+      b.innerHTML='<span class="pv">'+inf.ic+'</span><span><b></b><small></small></span>'+(!ouv&&!pris?'<svg class="lock'+(piste==="g"?" ar":"")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'');b.querySelector("b").textContent=inf.nom;b.querySelector("small").textContent=pris?"Reçu":ok?"À prendre":inf.sous;
       b.onclick=()=>ouvrirRec(i,piste);ligne.append(b)});
     g.append(ligne)}}
 function renderAdmin(){const a=$("pAdmin");a.hidden=!(passe&&passe.admin);if(a.hidden)return;const L=$("pAdminL");L.innerHTML="";
@@ -4404,12 +4468,13 @@ function fermerRec(){recOuverte=null;cacherSheet("pSheet","pVoile");setTimeout((
 function remplirRec(){if(!recOuverte)return;document.querySelectorAll("#pSheet .p-form").forEach(f=>f.remove());if(recOuverte.achat)return remplirAchat();const{i,piste}=recOuverte,x=PALIERS[i][piste==="g"?0:1],inf=infoRec(x);
   const xp=passe?passe.xp|0:0,pal=palierDe(xp),prem=!!(passe&&passe.premium),liste=(passe&&(piste==="g"?passe.gratuit:passe.royal))||[],pris=liste.includes(i);
   $("pSVis").innerHTML='<div class="pv-big">'+inf.ic+'</div>';$("pSNom").textContent=inf.nom;
-  $("pSPl").textContent="Palier "+i+" · piste "+(piste==="g"?"offerte":"royale")+(inf.sous?" · "+inf.sous:"");$("pSDesc").textContent=inf.desc||"";
+  $("pSPl").textContent="Palier "+i+" · piste "+(piste==="g"?"d'argent":"royale")+(inf.sous?" · "+inf.sous:"");$("pSDesc").textContent=inf.desc||"";
   const ef=$("pSEff");ef.hidden=!inf.eff;if(inf.eff)ef.innerHTML="<b>"+(x.o&&x.o.startsWith("quete:")?"La récompense":"Ce qu'elle donne en jeu")+"</b>"+vEsc(inf.eff);
   const box=$("pSBtns");box.innerHTML="";const fer=btn("Fermer",false,fermerRec);
   if(pris)box.append(fer,Object.assign(btn("Déjà reçu",false,()=>{}),{disabled:true}));
   else if(!sess)box.append(fer,btn("Se connecter",true,()=>{fermerRec();showLogin()}));
   else if(i>pal)box.append(fer,Object.assign(btn("Palier "+i+" : encore "+fmtL(i*XP_PAL-xp)+" XP",false,()=>{}),{disabled:true}));
+  else if(piste==="g"&&!argentOk())box.append(fer,btn("Ouvrir la piste d'argent",true,()=>{fermerRec();ouvrirArticle("passe","argent")}));
   else if(piste==="r"&&!prem)box.append(fer,passe&&passe.demande==="attente"?Object.assign(btn("Passe royal en vérification",false,()=>{}),{disabled:true}):btn("Avoir le passe royal",true,()=>{recOuverte={achat:true};remplirRec()}));
   else box.append(fer,btn("Prendre",true,async()=>{box.querySelectorAll("button").forEach(b=>b.disabled=true);
     const r=await sb("POST","/rest/v1/rpc/passe_reclamer",{p_palier:i,p_piste:piste});
@@ -4419,7 +4484,7 @@ $("pVoile").onclick=fermerRec;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&recOuverte)fermerRec()});
 // v229 (Louis : « ils devront envoyer sur la cagnotte, et une fois vérifié le passe est ouvert ») : participer, puis le dire
 $("pAcheter").onclick=()=>{if(!sess){showLogin();return}recOuverte={achat:true};remplirRec();montrerSheet("pSheet","pVoile")};
-function remplirAchat(){const prix=reglages.passe_prix||"9,99 €",lien=reglages.cagnotte_lien||"",dm=passe&&passe.demande;
+function remplirAchat(){const prix=typeof window.prixPasse==="function"?window.prixPasse():"9,99 €",lien=reglages.cagnotte_lien||"",dm=passe&&passe.demande;
   $("pSVis").innerHTML='<div class="pv-big">👑</div>';$("pSNom").textContent="Passe royal · saison "+(reglages.passe_saison||"1");
   $("pSPl").textContent=prix+" · par la cagnotte d'Aether";$("pSEff").hidden=false;
   $("pSEff").innerHTML='<b>Comment ça marche</b><ol class="p-etapes"><li>Participe à la cagnotte d\'Aether : '+vEsc(prix)+'. Dans le message, écris ton pseudo du jeu.</li><li>Reviens ici et donne le nom que tu as mis sur la cagnotte.</li><li>Ta participation est vérifiée à la main, puis la piste royale s\'ouvre sur ton compte.</li></ol>';
@@ -4967,5 +5032,5 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.fx241={etat:()=>({theme,actif:!!raf,W,H,DPR})};   // essais
 })();
 </script>
-<script src="boutique.js?v=242e"></script>
+<script src="boutique.js?v=242f"></script>
 </body></html>
