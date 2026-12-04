@@ -2180,7 +2180,7 @@ const VZ_ANIMS={
   surprise:{periode:4600,images:[{},{ouv:.5,sg:.5,sd:.5},{ouv:1,sg:1,sd:1,el:-.55,b:"o",bo:1,dy:1}],temps:[[0,0],[1800,1],[1850,2],[2950,1],[3030,0]]},
   rire:{periode:4800,images:[{},{g:.55,d:.55,arc:1,ris:1,el:.4,b:"d",bo:.4},{g:1,d:1,arc:1,ris:1,el:.5,b:"d",bo:.85},{g:1,d:1,arc:1,ris:1,el:.5,b:"d",bo:1,dy:2}],
     temps:[[0,0],[1500,1],[1560,2],[1720,3],[1880,2],[2040,3],[2200,2],[2360,3],[2520,2],[2640,1],[2720,0]]}};
-const VZ={bandes:{}};
+const VZ={bandes:{},faces:[]};
 // cartes de départ du portrait : pour chaque pixel, le pixel du dessin (sculpture du visage comprise), le poids de la barbe, la partie du visage
 function vzBase(S,P){
   const M=VR.man,c=M.sex[S].portrait,W=c.W,H=c.H,pm=vrPosMap(S,"portrait",0);if(!pm)return pm===0?0:null;
@@ -2222,8 +2222,19 @@ function vzNu(S,P,B,pe,im,K,zone){
   return{x:r.x,y:r.y,w:r.w,h:r.h,C};
 }
 // le trait des cils fermés : la couleur du pixel le plus sombre du trait du haut de chaque œil (un trait net, sans trous)
+// La carte des parties est plus grossière que le dessin : le haut du trait (et de l'iris) dépasse parfois d'un ou deux pixels
+// au-dessus, et le blanc de l'œil en dessous. On suit le dessin (plus sombre que la peau en haut, différent de la peau en bas),
+// sinon ces pixels restaient en place quand la paupière descend (petits pics noirs au-dessus de l'œil, points blancs dessous).
 function vzCils(S,P,B,G,pe,im,K){
-  for(const E of G.yeux){const r=vzNu(S,P,B,pe,im,K,[E.x0,E.yT,E.x1,E.yB]);let m=1e9;
+  for(const E of G.yeux){const r=vzNu(S,P,B,pe,im,K,[E.x0,E.yT-3,E.x1,E.yB+6]),C=r.C,px=(x,y)=>{x-=r.x;y-=r.y;return x<0||y<0||x>=r.w||y>=r.h?-1:(y*r.w+x)*3};
+    const pk=[[],[],[]];for(let y=E.yB+3;y<=E.yB+5;y++)for(let x=E.x0;x<=E.x1;x++){const j=px(x,y);if(j>=0)for(let c=0;c<3;c++)pk[c].push(C[j+c])}
+    const pc=pk.map(t=>t.length?t.sort((a,b)=>a-b)[t.length>>1]:200),lp=pc[0]*.3+pc[1]*.59+pc[2]*.11,lum=j=>C[j]*.3+C[j+1]*.59+C[j+2]*.11;
+    for(let k=0;k<=E.x1-E.x0;k++){const x=E.x0+k;if(E.T[k]<0)continue;
+      for(let y=E.T[k];y<=E.T[k]+5&&y<E.Bt[k];y++){const j=px(x,y);if(j>=0&&lum(j)<=lp-28){E.T[k]=y;break}}   // la carte monte parfois trop haut (sur le reflet du pli)
+      for(let n=0;n<3;n++){const j=px(x,E.T[k]-1);if(j<0||lum(j)>lp-28)break;E.T[k]--}
+      for(let n=0;n<3;n++){const j=px(x,E.Bt[k]+1);if(j<0||Math.abs(C[j]-pc[0])+Math.abs(C[j+1]-pc[1])+Math.abs(C[j+2]-pc[2])<45)break;E.Bt[k]++}
+      if(E.T[k]<E.yT)E.yT=E.T[k];if(E.Bt[k]>E.yB)E.yB=E.Bt[k]}
+    let m=1e9;
     for(let k=0;k<=E.x1-E.x0;k++){const x=E.x0+k-r.x;if(x<0||x>=r.w)continue;
       for(let y=E.T[k];y<E.T[k]+Math.max(1,E.Le[k]);y++){const yy=y-r.y;if(yy<0||yy>=r.h)continue;const j=(yy*r.w+x)*3,lu=r.C[j]*.3+r.C[j+1]*.59+r.C[j+2]*.11;if(lu<m){m=lu;E.rx=E.x0+k;E.ry=y}}}}
 }
@@ -2310,27 +2321,40 @@ function vzBouche(cx,ox,oy,G,e){
     cx.fillStyle="#e37a80";cx.beginPath();cx.ellipse(mx,y0+hh*1.1,w*.58,hh*.44,0,0,7);cx.fill();cx.restore();cx.stroke()}
   cx.restore();
 }
-// la bande d'un portrait animé : { url, n } ; null tant qu'une planche manque (elle est demandée) ; 0 si ce visage ne peut pas l'être
+// ce qui ne dépend que du visage (cartes, yeux, bouche, portrait fixe) : gardé pour les deux derniers visages, la boutique en
+// anime sept d'affilée ; null tant qu'une planche manque (portrait(code) la demande) ; 0 si ce visage ne peut pas s'animer
+function vzVisage(code){
+  const F=VZ.faces.find(f=>f.code===code);if(F)return F;
+  const M=VR.man;if(!M||!M.portrait||!M.pos||!M.pos.portrait)return M?0:null;
+  const im=VR.img[M.portrait.file];if(!im||!portrait(code))return null;
+  let l=null;if(/^AE/i.test(code))l=A.decode(code);if(!l){const [lk]=String(code).split(":");l=A.unpack(parseInt(lk,10)>>>0)}
+  const S=vrSex(l),P=vrParams(l),pe=M.portrait[S],c=M.sex[S].portrait,W=c.W,H=c.H,g=P.gs>=0&&pe.g?pe.g:null,h=P.hair>0&&pe.h[P.hair]?pe.h[P.hair]:null;
+  const B=vzBase(S,P);if(!B)return B;
+  const G=vzGeo(B);if(G.yeux.length<2)return 0;
+  const N={},K={};vzCils(S,P,B,G,pe,im,N);   // N : les lectures du visage nu ; K : celles du portrait habillé
+  const fixe=new Uint8ClampedArray(W*H*4);vzPoser(fixe,vrCompose(pe.b,im,g,im,h,im,P,{x0:0,y0:0,w:W,h:H,src:B.src,ws:B.ws},K),W,H);
+  const f={code,S,P,pe,im,g,h,W,H,B,G,K,N,fixe,bouche:false};VZ.faces.unshift(f);if(VZ.faces.length>2)VZ.faces.length=2;return f;
+}
+function vzPoser(d,r,W,H){for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++){const X=r.x+x,Y=r.y+y;if(X<0||Y<0||X>=W||Y>=H)continue;
+  const s=(y*r.w+x)*4,o=(Y*W+X)*4,al=r.data[s+3];if(!al){d[o]=d[o+1]=d[o+2]=d[o+3]=0;continue}const k=255/al;
+  d[o]=Math.min(255,r.data[s]*k);d[o+1]=Math.min(255,r.data[s+1]*k);d[o+2]=Math.min(255,r.data[s+2]*k);d[o+3]=al}}
+// la bande d'un portrait animé : { url, n, attente } ; url reste vide le temps que le navigateur encode l'image, hors du fil
+// principal (toBlob) : les fonctions de « attente » sont appelées quand elle est prête. null tant qu'une planche manque ; 0 si
+// ce visage ne peut pas s'animer
 function vzBande(code,anim){
   const cle=code+"|"+anim;if(VZ.bandes[cle]!==undefined)return VZ.bandes[cle];
-  const def=VZ_ANIMS[anim],M=VR.man;if(!def)return 0;if(!M||!M.portrait||!M.pos||!M.pos.portrait)return M?0:null;
-  const im=VR.img[M.portrait.file];if(!im||!portrait(code))return null;   // portrait(code) demande les planches qui manquent
+  const def=VZ_ANIMS[anim];if(!def)return 0;
   try{
-    let l=null;if(/^AE/i.test(code))l=A.decode(code);if(!l){const [lk]=String(code).split(":");l=A.unpack(parseInt(lk,10)>>>0)}
-    const S=vrSex(l),P=vrParams(l),pe=M.portrait[S],c=M.sex[S].portrait,W=c.W,H=c.H,g=P.gs>=0&&pe.g?pe.g:null,h=P.hair>0&&pe.h[P.hair]?pe.h[P.hair]:null;
-    const B=vzBase(S,P);if(!B)return B===0?(VZ.bandes[cle]=0):null;
-    const G=vzGeo(B);if(G.yeux.length<2)return VZ.bandes[cle]=0;
-    const K={},n=def.images.length,cv=document.createElement("canvas");cv.width=W*n;cv.height=H;const cx=cv.getContext("2d");
-    const poser=(d,r)=>{for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++){const X=r.x+x,Y=r.y+y;if(X<0||Y<0||X>=W||Y>=H)continue;
-      const s=(y*r.w+x)*4,o=(Y*W+X)*4,al=r.data[s+3];if(!al){d[o]=d[o+1]=d[o+2]=d[o+3]=0;continue}const k=255/al;
-      d[o]=Math.min(255,r.data[s]*k);d[o+1]=Math.min(255,r.data[s+1]*k);d[o+2]=Math.min(255,r.data[s+2]*k);d[o+3]=al}};
-    {const N={};vzCils(S,P,B,G,pe,im,N);if(def.images.some(e=>e.ris||e.el||e.b))G.bouche=vzOuEstLaBouche(S,P,B,pe,im,N)}   // N : les lectures du visage nu
-    const fixe=new Uint8ClampedArray(W*H*4);poser(fixe,vrCompose(pe.b,im,g,im,h,im,P,{x0:0,y0:0,w:W,h:H,src:B.src,ws:B.ws},K));
-    def.images.forEach((e,k)=>{const id=cx.createImageData(W,H);id.data.set(fixe);
-      const C=vzCarte(B,G,e);if(C.clip){K.clip=C.clip;poser(id.data,vrCompose(pe.b,im,g,im,h,im,P,C,K))}
+    const F=vzVisage(code);if(!F)return F===0?(VZ.bandes[cle]=0):null;
+    const {P,pe,im,g,h,W,H,B,G,K}=F;
+    if(!F.bouche&&def.images.some(e=>e.ris||e.el||e.b)){F.bouche=true;G.bouche=vzOuEstLaBouche(F.S,P,B,pe,im,F.N)}
+    const n=def.images.length,cv=document.createElement("canvas");cv.width=W*n;cv.height=H;const cx=cv.getContext("2d");
+    def.images.forEach((e,k)=>{const id=cx.createImageData(W,H);id.data.set(F.fixe);
+      const C=vzCarte(B,G,e);if(C.clip){K.clip=C.clip;vzPoser(id.data,vrCompose(pe.b,im,g,im,h,im,P,C,K),W,H);K.clip=null}
       const dy=Math.max(0,e.dy|0);cx.putImageData(id,k*W,dy);vzBouche(cx,k*W,dy,G,e)});
-    let url=cv.toDataURL("image/webp",.92);if(url.indexOf("data:image/webp")!==0)url=cv.toDataURL("image/png");
-    return VZ.bandes[cle]={url,n};
+    const r=VZ.bandes[cle]={url:null,n,attente:[]},fin=u=>{r.url=u;const a=r.attente;r.attente=[];for(const f of a)try{f(r)}catch(x){}};
+    if(cv.toBlob)cv.toBlob(b=>fin(b?URL.createObjectURL(b):cv.toDataURL("image/png")),"image/webp",.92);else fin(cv.toDataURL("image/png"));
+    return r;
   }catch(e){console.warn("visage animé",e);return VZ.bandes[cle]=0}
 }
 // le défilement de chaque animation (une seule fois, à l'ouverture) : la bande avance d'une image aux instants voulus
@@ -4943,5 +4967,5 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.fx241={etat:()=>({theme,actif:!!raf,W,H,DPR})};   // essais
 })();
 </script>
-<script src="boutique.js?v=242d"></script>
+<script src="boutique.js?v=242e"></script>
 </body></html>
