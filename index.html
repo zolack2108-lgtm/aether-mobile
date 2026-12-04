@@ -399,6 +399,14 @@ html.vue-chat .send{flex:none}
 .ad-code b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;letter-spacing:.04em;font-weight:650}
 .ad-code small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .ad-code.pris b{color:var(--muted);text-decoration:line-through}
+/* v241 : corbeille d'un code libre (confirmation avant de supprimer) */
+.ad-code-act{display:flex;align-items:center;gap:8px;flex:none}
+.ad-code .btn.ic{padding:0;min-width:44px;width:44px;height:44px;display:grid;place-items:center}
+.ad-code .btn.ad-sup{color:var(--warn)}
+.ad-code .btn.ad-sup svg{width:20px;height:20px}
+.ad-code{transition:opacity .2s ease,transform .2s ease}
+.ad-code.parti{opacity:0;transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.ad-code{transition:opacity .15s ease}.ad-code.parti{transform:none}}
 .ad-signe{padding:10px 12px;margin-bottom:8px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}
 .ad-signe .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ad-signe small{color:var(--muted);font-size:12.5px;display:block;margin-top:3px}
@@ -3990,7 +3998,19 @@ function codeJoli(c){return(c||"").replace(/(.{4})(?=.)/g,"$1-")}
 function ligneCode(c){const d=document.createElement("div");d.className="ad-code"+(c.par||c.le?" pris":"");
   const t=document.createElement("div");t.innerHTML="<b></b><small></small>";t.querySelector("b").textContent=codeJoli(c.code);
   t.querySelector("small").textContent=(c.par?"activé par "+c.par:c.le?"activé":"libre")+(c.note?" · "+c.note:"");d.append(t);
-  if(!c.par&&!c.le)d.append(btn("Copier",false,async()=>{try{await navigator.clipboard.writeText(codeJoli(c.code));toast("Code copié")}catch(e){toast(codeJoli(c.code))}}));
+  if(!c.par&&!c.le){
+    const acts=document.createElement("div");acts.className="ad-code-act";
+    acts.append(btn("Copier",false,async()=>{try{await navigator.clipboard.writeText(codeJoli(c.code));toast("Code copié")}catch(e){toast(codeJoli(c.code))}}));
+    // v241 (Louis : « supprimer les codes créés sans faire exprès, avec une confirmation ») : seulement un code libre
+    const sup=btn("",false,async()=>{
+      if(!confirm("Supprimer le code "+codeJoli(c.code)+(c.note?" ("+c.note+")":"")+" ?\nIl ne pourra plus servir à créer un compte."))return;
+      sup.disabled=true;const r=await sb("POST","/rest/v1/rpc/admin_codes_supprimer",{p_code:c.code});
+      if(!r.ok){sup.disabled=false;toast((r.data&&r.data.message)||"Impossible pour le moment");return}
+      try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}
+      d.classList.add("parti");setTimeout(()=>{d.remove();if(!$("adCodes").children.length)$("adCodes").innerHTML='<div class="ad-vide">Aucun code pour l\'instant</div>'},220);toast("Code supprimé")});
+    sup.classList.add("ic","ad-sup");sup.innerHTML=ICO('<path d="M3.5 6.5h17"/><path d="M9 6.5V4.8c0-.7.6-1.3 1.3-1.3h3.4c.7 0 1.3.6 1.3 1.3v1.7"/><path d="M18.5 6.5l-.8 12.2c-.1 1-.9 1.8-1.9 1.8H8.2c-1 0-1.8-.8-1.9-1.8L5.5 6.5"/><path d="M10 10.5v6M14 10.5v6"/>');
+    sup.setAttribute("aria-label","Supprimer le code "+codeJoli(c.code));sup.title="Supprimer";
+    acts.append(sup);d.append(acts)}
   return d}
 async function adCodesListe(){const L=$("adCodes");L.innerHTML='<div class="ad-vide">Chargement…</div>';
   const r=await sb("POST","/rest/v1/rpc/admin_codes_liste",{});L.innerHTML="";
