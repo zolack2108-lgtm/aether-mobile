@@ -11,6 +11,9 @@
 // est dans sa vitrine, éclairée de SA couleur (le lierre en vert, les flammes en orange, le givre en bleu…) et montré sur toi
 // (ta photo, ton nom, ta réponse dans une conversation) ; trois affiches à la une ; les sonneries s'écoutent sans ouvrir la fiche ;
 // la fiche montre l'article en grand sur une scène, son prix sur une étiquette dorée, un seul gros bouton pour acheter.
+// v242c (Louis : « refais bien les sonneries aussi ») : sept vraies sonneries (harpe, cloches, boîte à musique, flûte, tambour,
+// fanfare, et le carillon de départ) au lieu de bips, toutes fabriquées ici sans fichier ; chacune a son instrument dessiné dans
+// sa vitrine, avec un rond doré pour l'écouter sur place.
 // =====================================================================================================================
 (function () {
 "use strict";
@@ -36,13 +39,14 @@ const BULLES = [
   { id: "aurore", obj: "bulle_aurore", nom: "Aurore", eur: 0.99, desc: "Le vert et le violet d'une nuit polaire." },
   { id: "parchemin", obj: "bulle_parchemin", nom: "Parchemin", prix: 800, desc: "Tes messages écrits sur un vieux parchemin." },
   { id: "feuille", obj: "bulle_feuille", nom: "Feuille de chêne", prix: 1200, desc: "Le vert profond de la forêt des collines." }];
-const SONNERIES = [
-  { id: "plus", court: "Les cuivres du palais", obj: "sonnerie_plus", nom: "Fanfare d'Aether", plus: true, desc: "Les cuivres du palais annoncent ton appel. Réservée à Aether+." },
-  { id: "harpe", court: "Un arpège clair comme l'eau", obj: "sonnerie_harpe", nom: "Harpe du lac", eur: 0.99, desc: "Un arpège de harpe, clair comme l'eau du lac." },
-  { id: "beffroi", court: "Les cloches de la tour", obj: "sonnerie_beffroi", nom: "Beffroi", eur: 0.99, desc: "Les cloches de la tour sonnent quand on t'appelle." },
-  { id: "boite", court: "Une mélodie toute douce", obj: "sonnerie_boite", nom: "Boîte à musique", eur: 0.99, desc: "Une petite mélodie de boîte à musique, toute en douceur." },
-  { id: "flute", court: "L'air des bergers des collines", obj: "sonnerie_flute", nom: "Flûte des bergers", prix: 600, desc: "L'air des bergers des collines." },
-  { id: "tambour", court: "Le tambour des gardes", obj: "sonnerie_tambour", nom: "Tambour de guerre", prix: 900, desc: "Le tambour des gardes : impossible de le manquer." }];
+const SONNERIES = [   // base : la sonnerie de départ (rien à acheter, on la choisit comme les autres)
+  { id: "plus", obj: "sonnerie_plus", nom: "Fanfare d'Aether", plus: true, desc: "Les cuivres et les timbales du palais annoncent ton appel. Réservée à Aether+." },
+  { id: "carillon", obj: null, base: true, nom: "Carillon d'Aether", desc: "La sonnerie de départ : des cristaux qui tintent, clairs et légers. Offerte à tous." },
+  { id: "harpe", obj: "sonnerie_harpe", nom: "Harpe du lac", eur: 0.99, desc: "Deux arpèges de harpe, clairs comme l'eau du lac." },
+  { id: "beffroi", obj: "sonnerie_beffroi", nom: "Beffroi", eur: 0.99, desc: "Quatre cloches descendent, puis le bourdon de la tour répond." },
+  { id: "boite", obj: "sonnerie_boite", nom: "Boîte à musique", eur: 0.99, desc: "Une berceuse de boîte à musique qui tourne, toute en douceur." },
+  { id: "flute", obj: "sonnerie_flute", nom: "Flûte des bergers", prix: 600, desc: "L'air des bergers des collines, sur un bourdon." },
+  { id: "tambour", obj: "sonnerie_tambour", nom: "Tambour de guerre", prix: 900, desc: "Le tambour des gardes : impossible de le manquer." }];
 const NOMS = [
   { id: "or", obj: "nom_or", nom: "Or royal", plus: true }, { id: "aurore", obj: "nom_aurore", nom: "Aurore", plus: true },
   { id: "cristal", obj: "nom_cristal", nom: "Cristal", plus: true }, { id: "braise", obj: "nom_braise", nom: "Braise", plus: true }];
@@ -266,19 +270,31 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 .bq-rang .bq-tel .t-f{display:none}
 .bq-tel .t-n{margin-top:auto;display:flex;justify-content:space-around;align-items:center;height:19px;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--edge)}
 .bq-tel .t-n i{width:8px;height:8px;border-radius:50%;background:var(--muted);opacity:.55}.bq-tel .t-n i.on{background:var(--accent);opacity:1}
-/* sonneries : une liste que l'on écoute sans ouvrir la fiche */
-.bq-sons{display:flex;flex-direction:column;border-radius:var(--r-l);background:var(--surface);box-shadow:inset 0 0 0 1px var(--edge),var(--shadow);overflow:hidden}
-.bq-son{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
-.bq-son+.bq-son::before{content:"";position:absolute;left:68px;right:0;top:0;height:1px;background:var(--line);opacity:.7}
-.bq-sp{--c1:var(--accent);width:44px;height:44px;margin:10px 0 10px 12px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--text);
-  background:radial-gradient(circle at 50% 26%,color-mix(in srgb,var(--c1) 58%,var(--surface-3)),color-mix(in srgb,var(--c1) 20%,var(--surface-2)));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c1) 42%,transparent);transition:transform .1s ease}
+/* sonneries : chacune a son instrument dans sa vitrine ; le rond doré la fait entendre sans ouvrir la fiche */
+.bq-ts{position:relative;min-width:0}
+.bq-ts.large{grid-column:1/-1}
+.bq-ts>.bq-t{width:100%}
+.bq-sp-z{position:absolute;left:0;right:0;top:0;aspect-ratio:1;pointer-events:none}
+.bq-ts.large .bq-sp-z{aspect-ratio:16/9}
+.bq-sp{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;pointer-events:auto;color:var(--on-accent);background:var(--accent-grad);
+  box-shadow:0 4px 12px rgba(0,0,0,.34);transition:transform .1s ease;-webkit-tap-highlight-color:transparent}
 .bq-sp:active{transform:scale(.92)}
-.bq-sp svg{width:18px;height:18px}
-.bq-so{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;align-items:center;min-height:64px;padding:8px 14px 8px 12px;border:0;background:none;color:var(--text);text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.bq-so:active{background:color-mix(in srgb,var(--text) 5%,transparent)}
-.bq-so b{font-weight:650;font-size:15px;line-height:1.25;display:flex;align-items:center;gap:6px;min-width:0}
-.bq-so small{grid-column:1;color:var(--muted);font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bq-so .bq-tp{grid-column:2;grid-row:1/3;margin:0;padding:0;justify-content:flex-end;white-space:nowrap}
+.bq-sp:focus-visible,.bq-play:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.bq-sp svg,.bq-play svg{width:18px;height:18px;flex:none}
+.bq-sp svg+svg,.bq-play svg+svg,.bq-sp.joue svg:first-child,.bq-play.joue svg:first-child{display:none}
+.bq-sp.joue svg+svg,.bq-play.joue svg+svg{display:block}
+.bq-ins{display:block;width:70%;height:auto;aspect-ratio:1;overflow:visible}
+.bq-ts .bq-ins{transform:translate(-5%,-5%)}
+.bq-ts.large .bq-ins{width:50%;transform:translate(0,-1%)}
+.bq-ins .i-bal,.bq-ins .i-sc{transform-box:fill-box;transform-origin:50% 0}
+.joue .bq-ins .i-bal{animation:bq-ibal var(--bd,.62s) ease-in-out infinite alternate}
+.joue .bq-ins .i-sc{animation:bq-isc .42s ease-in-out infinite alternate}
+@keyframes bq-ibal{from{transform:rotate(var(--r0,-5deg))}to{transform:rotate(var(--r1,5deg))}}
+@keyframes bq-isc{from{opacity:.4}to{opacity:1}}
+/* pendant l'écoute, la vitrine s'éclaire */
+.bq-ts .bq-niche::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s ease;background:radial-gradient(64% 54% at 50% 50%,color-mix(in srgb,var(--c1) 36%,transparent),transparent 72%)}
+.bq-ts.joue .bq-niche::after{opacity:1}
+@supports selector(:has(*)){.bq-ts{transition:transform .12s ease}.bq-ts>.bq-t:active{transform:none}.bq-ts:has(>.bq-t:active){transform:scale(.97)}}
 /* --- la fiche d'un article : la scène, puis le nom et son étiquette --- */
 #mSheet{max-height:min(92vh,880px);max-height:min(92dvh,880px)}
 #mSheet .s-h{align-items:center}
@@ -312,11 +328,16 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 .bq-scene .bq-nomdemo{font-size:30px}
 .bq-scene .bq-lot .av{width:116px;height:116px}
 .bq-scene .bq-lot .bq-sceau{width:56px;height:56px;font-size:27px;right:-16px;bottom:-10px}
-.bq-appel{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-.bq-appel small{color:var(--text);opacity:.82;font-size:13.5px}
-.bq-play{width:76px;height:76px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--accent-grad);color:var(--on-accent);cursor:pointer;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 32%,transparent);transition:transform .1s ease}
-.bq-play:active{transform:scale(.94)}
-.bq-play svg{width:30px;height:30px}
+/* la fiche d'une sonnerie : l'instrument en grand, et un bouton qui se remplit pendant l'écoute */
+.bq-appel{display:flex;flex-direction:column;align-items:center;gap:4px}
+.bq-appel .bq-ins{width:148px}
+.bq-play{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:136px;min-height:44px;padding:0 20px 0 16px;border:0;border-radius:var(--r-pill);background:var(--accent-grad);color:var(--on-accent);
+  font:inherit;font-weight:650;font-size:15px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.3);transition:transform .1s ease;-webkit-tap-highlight-color:transparent}
+.bq-play:active{transform:scale(.96)}
+.bq-play>*{position:relative;z-index:1}
+.bq-play::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.17);transform-origin:0 50%;transform:scaleX(0)}
+.bq-play.joue::after{animation:bq-av var(--d,4s) linear var(--dd,0s) forwards}
+@keyframes bq-av{to{transform:scaleX(1)}}
 .bq-riche{display:flex;flex-direction:column;gap:12px;flex:1 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;margin:0 -20px;padding:0 20px}
 .bq-riche:empty{display:none}
 .bq-code{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--accent-line)}
@@ -402,7 +423,7 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 .ps-l .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}
 .ps-l .pill{flex:none}
 .pill .cad{font-size:12px;opacity:.7}
-@media (prefers-reduced-motion:reduce){.av[data-cad]::after,.av[data-cad]::before,.nm,.bq-spin,#mSheet.bq-ouvre .bq-scene{animation:none!important}.bq-t,.bq-af,.bq-sp,.bq-play{transition:none}}
+@media (prefers-reduced-motion:reduce){.av[data-cad]::after,.av[data-cad]::before,.nm,.bq-spin,#mSheet.bq-ouvre .bq-scene{animation:none!important}.bq-t,.bq-ts,.bq-af,.bq-sp,.bq-play{transition:none}}
 @media (prefers-reduced-transparency:reduce){.bq-tag{-webkit-backdrop-filter:none;backdrop-filter:none;background:#0a0c1c}}
 @media (max-width:359px){.bq-niche .bq-conv .bq-m0{display:none}#mSBtns .btn{font-size:15px}#mSBtns .btn:not(.primary){padding:0 14px}.bq-af{grid-template-columns:minmax(0,1fr) 92px;padding:16px 12px 14px 14px;min-height:204px}.bq-af-v .av{width:72px;height:72px}.bq-af-n{font-size:21px}.bq-af.af-plus .bq-af-n{font-size:24px}.bq-af-d{font-size:13.5px}.bq-af-b.msg{display:none}
   .bq-couronne{width:76px;height:76px}.bq-couronne svg{width:42px;height:42px}.bq-lot .bq-sceau{width:36px;height:36px;font-size:17px;right:-10px}.bq-af-q{font-size:13px}}
@@ -466,6 +487,7 @@ const SVG_OK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="tru
 const PORTE = { theme: "Ton thème", cadre: "Sur ta photo", bulle: "Ta bulle", sonnerie: "Ta sonnerie", nom: "Ton nom", fond: "Sur ta photo" };
 const texte = h => String(h).replace(/<span class="bq-plusmini">\+<\/span>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 function etatArticle(a) {   // ce qu'affiche la carte sous le nom
+  if (a.base) return actif(a) ? { t: PORTE[a.kind], c: "u", own: true } : { t: "Offerte", c: "", own: true };
   if (a.kind === "emo") { const o = aMoi(a.obj); return o ? { t: SVG_OK + (a.prix ? "Dans ton jeu" : "Offert à tous"), c: "a", own: true } : { t: a.prix ? LUME + "<b>" + fmtL(a.prix) + "</b>" : "Offert", c: "", own: false }; }
   const own = a.kind === "plus" ? bq.plus : a.kind === "passe" ? !!(passe && passe.premium) : a.kind === "photo" && a.contenu ? a.contenu.every(aMoi) && (achete(a.obj) || bq.plus || admin()) : aMoi(a.obj);
   const on = actif(a);
@@ -481,6 +503,7 @@ function etatArticle(a) {   // ce qu'affiche la carte sous le nom
 // l'étiquette de la fiche (à côté du nom)
 function etiquette(a) {
   const e = etatArticle(a), k = a.kind;
+  if (a.base) return actif(a) ? '<span class="bq-etq ok">' + SVG_OK + PORTE[k] + '</span>' : '<span class="bq-etq calme">Offerte</span>';
   if (e.own) return '<span class="bq-etq ok">' + SVG_OK + (k !== "emo" && actif(a) ? (k === "fond" && a.id === "aucun" ? "Choisi" : PORTE[k] || "Utilisé") : k === "plus" ? "Actif" : k === "passe" ? "Ouvert" : "À toi") + '</span>';
   const p = prixDe(a);
   if (k === "plus") return '<span class="bq-etq">' + eur(p) + ' par mois</span>';
@@ -504,14 +527,14 @@ const TEINTES = {
   cadre_plus: ["#8fa2ff", "#16224f"], cadre_beta: ["#e8c46a", "#1b2a5c"], cadre_lierre: ["#63c957", "#143a1c"], cadre_flammes: ["#ff8a3d", "#4a1206"], cadre_givre: ["#8fd0ff", "#123a66"], cadre_runes: ["#8fe8ff", "#1d2a33"],
   bulle_plus: ["#8fa2ff", "#16224f"], bulle_beta: ["#e8c46a", "#1b2a5c"], bulle_cristal: ["#7cc4ff", "#0f2f52"], bulle_braise: ["#ff8a3d", "#4a1708"], bulle_aurore: ["#5ff0b0", "#2a1d4a"],
   bulle_parchemin: ["#e3cb95", "#4a3a1c"], bulle_feuille: ["#7fd06a", "#1d3f1c"],
-  sonnerie_plus: ["#8fa2ff", "#16224f"], sonnerie_harpe: ["#7fd3e6", "#0f3a44"], sonnerie_beffroi: ["#d9ae4f", "#3a2a0c"], sonnerie_boite: ["#f2a7c8", "#4a1f33"], sonnerie_flute: ["#9ccf7a", "#24401a"], sonnerie_tambour: ["#e0704f", "#4a160c"],
+  sonnerie_plus: ["#8fa2ff", "#16224f"], sonnerie_carillon: ["#dfe3ff", "#262c52"], sonnerie_harpe: ["#7fd3e6", "#0f3a44"], sonnerie_beffroi: ["#d9ae4f", "#3a2a0c"], sonnerie_boite: ["#f2a7c8", "#4a1f33"], sonnerie_flute: ["#9ccf7a", "#24401a"], sonnerie_tambour: ["#e0704f", "#4a160c"],
   nom_or: ["#f1cf7a", "#3a2a0c"], nom_aurore: ["#c59bff", "#2a1a40"], nom_cristal: ["#8fd0ff", "#123a66"], nom_braise: ["#ff8a3d", "#4a1206"],
   pack_photo: ["#f4c58a", "#2c3d5c"], photo_cadre_bois: ["#c98a4f", "#3a220e"], photo_filtre_sepia: ["#d6b48a", "#3a2a1a"],
   pack_beta: ["#e8c46a", "#16245a"], aether_plus: ["#8fa2ff", "#0c1230"], passe_royal: ["#f1cf7a", "#3d1433"],
   fond_etoiles: ["#8f8cff", "#141033"], fond_coeurs: ["#ff9fc4", "#4a1630"], fond_flammes: ["#ff8a3d", "#4a1206"], fond_fleurs: ["#9fd97a", "#1f3f1a"], fond_couronne: ["#c59bff", "#2a1040"],
   skin_arme_obsidienne: ["#9a7dff", "#1b1424"], skin_arme_celeste: ["#7cc4ff", "#123a66"], skin_armure_aube: ["#f1cf7a", "#4a3410"], skin_armure_givre: ["#9fd8ff", "#123a66"], jeton_pseudo: ["#e8c46a", "#3a2a0c"],
   fond_dragon: ["#4fcf8a", "#0f3a26"], fond_aurore: ["#c59bff", "#2a1a40"], fond_sceau: ["#d0607f", "#3a0f20"], fond_eclipse: ["#c9d3e6", "#1a2030"] };
-function teinte(a) { return TEINTES[a.obj] || null; }
+function teinte(a) { return TEINTES[a.obj || a.kind + "_" + a.id] || null; }
 const lum = t => t ? ' style="--c1:' + t[0] + ';--c2:' + t[1] + '"' : "";
 function monPortrait() { try { return portrait(A.encode(look)); } catch (e) { return null; } }
 function avDeco(cad, src) {
@@ -563,12 +586,99 @@ function scene(a) {
   const k = a.kind; let h;
   if (k === "cadre" || k === "fond") h = '<div class="bq-profil">' + vis(a) + '<span class="bq-qui">' + nomDeco() + '</span></div>';
   else if (k === "bulle") h = conv("bul-" + a.id, true);
-  else if (k === "sonnerie") h = '<div class="bq-appel"><span data-play></span><small>La sonnerie que tu entendras quand un ami t\'appelle.</small></div>';
+  else if (k === "sonnerie") h = '<div class="bq-appel">' + instrument(a.id) + '<span data-play></span></div>';
   else if (k === "pack") h = '<div class="bq-profil"><span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">β</span></span><span class="bq-qui"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-beta">β</span></span></div>';
   else h = vis(a);
   return '<div class="bq-scene"' + lum(teinte(a)) + '>' + h + '</div>';
 }
 apercu = function (a, grand) { return grand ? scene(a) : vis(a); };
+
+// ------------------------------------------------------------------------------------------------ les instruments des sonneries
+// v242c : chaque sonnerie a son instrument, dessiné ici (aucune image) et posé dans sa vitrine. Les parties marquées i-bal
+// (qui se balancent) et i-sc (qui scintillent) ne s'animent que pendant l'écoute.
+const OR = '<stop offset="0" stop-color="#fff6cf"/><stop offset=".42" stop-color="#eec565"/><stop offset="1" stop-color="#9a6f22"/>';
+const OMBRE = '<ellipse cx="60" cy="109" rx="34" ry="4.2" fill="#000" opacity=".3"/>';
+const CRISTAUX = [[28, 40, 74, 0], [44, 33, 79, -.5], [60, 28, 86, -.2], [76, 33, 79, -.7], [92, 40, 74, -.35]].map(([x, h, b, r]) => {
+  const y0 = (24 - 28 * ((x - 20) / 80) * (1 - (x - 20) / 80)).toFixed(1);   // là où le fil s'accroche à la barre
+  return '<g class="i-bal" style="--r0:-5deg;--r1:5deg;animation-delay:' + r + 's"><path d="M' + x + " " + y0 + "V" + h + '" stroke="#e8ecff" stroke-width=".9" opacity=".8"/>'
+    + '<path d="M' + x + " " + h + "l5.5 8V" + (b - 10) + "L" + x + " " + b + "l-5.5-10V" + (h + 8) + 'z" fill="url(#biC1)" stroke="#6f7bd6" stroke-width="1" stroke-linejoin="round"/>'
+    + '<path d="M' + (x - 5.5) + " " + (h + 8) + "l5.5 3 5.5-3M" + x + " " + (h + 11) + "V" + b + '" fill="none" stroke="#fff" stroke-width=".7" opacity=".55"/>'
+    + '<path d="M' + (x - 2.9) + " " + (h + 13) + "V" + (b - 17) + '" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".8"/></g>';
+}).join("");
+const TUYAUX = [74, 66, 58, 51, 44, 38, 32].map((l, i) => {
+  const x = 25 + i * 10.2;
+  return '<rect x="' + x.toFixed(1) + '" y="20" width="9.4" height="' + l + '" rx="4.4" fill="url(#biF1)" stroke="#6b4a1e" stroke-width="1"/><ellipse cx="' + (x + 4.7).toFixed(1) + '" cy="22.7" rx="3.2" ry="1.6" fill="#3a2610"/>'
+    + '<path d="M' + (x + 1.2).toFixed(1) + " " + (20 + l * (.62 + (i % 3) * .08)).toFixed(1) + 'h7" stroke="#8a6630" stroke-width="1" stroke-linecap="round" opacity=".65"/>';
+}).join("");
+const INSTR = {
+  // harpe : colonne à gauche, console en haut, caisse en diagonale, huit cordes
+  harpe: '<defs><linearGradient id="biH1" x1="0" y1="0" x2="1" y2="1">' + OR + '</linearGradient><linearGradient id="biH2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d09a5c"/><stop offset="1" stop-color="#7a4a22"/></linearGradient></defs>' + OMBRE
+    + '<g fill="none" stroke="#eafcff" stroke-width="1.15" stroke-linecap="round">' + [[42, 20.2, 92.7], [48, 23.8, 84.2], [54, 27.2, 75.7], [60, 29, 67.2], [66, 28.3, 58.7], [72, 25.4, 50.2], [78, 22.7, 41.7], [84, 21.8, 33.2]]
+      .map(([x, a, b], i) => '<path class="i-sc" style="animation-delay:' + (-i * .09).toFixed(2) + "s" + (i % 3 === 1 ? ";stroke:var(--c1)" : "") + '" d="M' + x + " " + a + "V" + b + '"/>').join("") + "</g>"
+    + '<path d="M33 105h17l48-70-10-9z" fill="url(#biH2)" stroke="#5a3414" stroke-width="1.2" stroke-linejoin="round"/><path d="M33 105 88 26l3 2.6L37.4 105z" fill="#edc48c" opacity=".8"/>'
+    + '<path d="M26.5 17C24 46 26 78 30.5 104h8C33.5 78 31.5 46 34 17z" fill="url(#biH1)" stroke="#7a5618" stroke-width="1.2" stroke-linejoin="round"/>'
+    + '<path d="M26 18c14-10 26 16 42 8 10-5 16-10 26 0" fill="none" stroke="#7a5618" stroke-width="10.4" stroke-linecap="round"/><path d="M26 18c14-10 26 16 42 8 10-5 16-10 26 0" fill="none" stroke="#eec565" stroke-width="8" stroke-linecap="round"/>'
+    + '<path d="M27 16.2c13-9.5 25 15.8 41 8 9.6-4.8 15.6-9.6 24.6-1.6" fill="none" stroke="#fff8d8" stroke-width="1.7" stroke-linecap="round" opacity=".75"/>'
+    + '<circle cx="27" cy="15" r="6.6" fill="url(#biH1)" stroke="#7a5618" stroke-width="1.2"/><circle cx="27" cy="15" r="2.3" fill="#7a5618" opacity=".5"/>'
+    + '<path d="M25 104h28l3 6H22z" fill="#a87a2c" stroke="#5a3414" stroke-width="1.2" stroke-linejoin="round"/>',
+  // cloche du beffroi : sous son joug de bois, elle se balance pendant l'écoute
+  beffroi: '<defs><linearGradient id="biB1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f8dc94"/><stop offset=".34" stop-color="#dcac4c"/><stop offset=".76" stop-color="#a87424"/><stop offset="1" stop-color="#6f4812"/></linearGradient>'
+    + '<linearGradient id="biB2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bd8048"/><stop offset="1" stop-color="#6b3f1c"/></linearGradient></defs>' + OMBRE
+    + '<rect x="24" y="11" width="72" height="13.5" rx="4" fill="url(#biB2)" stroke="#3f230e" stroke-width="1.2"/><path d="M29 14.8h62" stroke="#e7b27c" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>'
+    + '<rect x="35" y="10" width="5.5" height="15.5" rx="1.6" fill="#3d4352"/><rect x="79.5" y="10" width="5.5" height="15.5" rx="1.6" fill="#3d4352"/>'
+    + '<g class="i-bal" style="--r0:-6deg;--r1:6deg"><path d="M53 24.5v8M67 24.5v8" stroke="#8a5f1e" stroke-width="4.2" stroke-linecap="round"/>'
+    + '<path d="M60 80v16" stroke="#6f4812" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="99" r="5.2" fill="#9a6c22" stroke="#4f3410" stroke-width="1.2"/>'
+    + '<path d="M48 36c0-7 24-7 24 0 1 20 6 35 21 47v6c-13 3.5-53 3.5-66 0v-6c15-12 20-27 21-47z" fill="url(#biB1)" stroke="#5a3a0c" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<path d="M27 83c15 4.5 51 4.5 66 0v6c-13 3.5-53 3.5-66 0z" fill="#7d5418" opacity=".5"/><path d="M27.6 83.2c14.4 4.4 50.4 4.4 64.8 0" fill="none" stroke="#ffe9a8" stroke-width="1" opacity=".75"/>'
+    + '<path d="M48.6 47c7.4 2.5 15.4 2.5 22.8 0M49.3 52c6.7 2.5 14.7 2.5 21.4 0" fill="none" stroke="#7a5216" stroke-width="1.2" opacity=".8"/>'
+    + '<path d="M53 38.5c-.5 17-4 29-13.5 41" fill="none" stroke="#fff6cf" stroke-width="3.2" stroke-linecap="round" opacity=".5"/></g>',
+  // boîte à musique : couvercle ouvert, cylindre à picots et peigne, manivelle
+  boite: '<defs><linearGradient id="biM1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbcfe2"/><stop offset=".5" stop-color="#e88db6"/><stop offset="1" stop-color="#b3527f"/></linearGradient><linearGradient id="biM2" x1="0" y1="0" x2="0" y2="1">' + OR + '</linearGradient></defs>' + OMBRE
+    + '<path d="M26 55h68l-5-34q-.4-3-3.4-3H34.4q-3 0-3.4 3z" fill="url(#biM1)" stroke="#7a2f52" stroke-width="1.3" stroke-linejoin="round"/><path d="M32.5 50.5h55L83.8 24H36.2z" fill="#fdeaf2"/>'
+    + '<path d="M45 45.5h30L73.2 29H46.8z" fill="#cfe4ff" stroke="#e9bd5a" stroke-width="1.2" stroke-linejoin="round"/><path d="M49 43l6-8" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/>'
+    + '<g class="i-bal" style="--r0:-9deg;--r1:9deg;--bd:.42s;transform-origin:50% 100%"><path d="M60 47v7.5" stroke="#b3527f" stroke-width="1.5" stroke-linecap="round"/><path d="M53.8 47.6 60 41.6l6.2 6z" fill="#fff" stroke="#b3527f" stroke-width=".9" stroke-linejoin="round"/>'
+    + '<path d="M60 42v-4.4" stroke="#b3527f" stroke-width="2.2" stroke-linecap="round"/><path d="M55.6 34.6q4.4 5 8.8 0" fill="none" stroke="#b3527f" stroke-width="1.4" stroke-linecap="round"/><circle cx="60" cy="34.6" r="2.2" fill="#fde7f0" stroke="#b3527f" stroke-width=".9"/></g>'
+    + '<g class="i-sc" style="fill:var(--c1);stroke:#7a2f52" stroke-width=".7" stroke-linejoin="round"><path d="M100.6 30.5v-10.5l6-1.8v3l-4.2 1.3v8.3a2.6 2 0 1 1-1.8-.3z"/><path d="M108.5 14.5v-7l4.2-1.2v2.2l-2.8.8v5.6a1.9 1.5 0 1 1-1.4-.4z"/></g>'
+    + '<path d="M21 65h78l-5-10H26z" fill="#3a1628" stroke="#7a2f52" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<rect x="32" y="56.4" width="43" height="6.6" rx="3.3" fill="url(#biM2)" stroke="#7a5618" stroke-width=".8"/><g fill="#fffbe6"><circle cx="37" cy="58.4" r=".85"/><circle cx="43" cy="60.6" r=".85"/><circle cx="48.5" cy="58.2" r=".85"/><circle cx="54.5" cy="60.4" r=".85"/><circle cx="60" cy="58.6" r=".85"/><circle cx="66" cy="60.8" r=".85"/><circle cx="71" cy="58.3" r=".85"/></g>'
+    + '<path d="M79 56.5h12.5l1.5 6.5H79z" fill="#d5dcea" stroke="#6b7890" stroke-width=".8" stroke-linejoin="round"/><path d="M81.5 57v6M84.3 57v6M87.1 57v6M89.9 57v6" stroke="#6b7890" stroke-width=".8"/>'
+    + '<rect x="21" y="65" width="78" height="36" rx="5" fill="url(#biM1)" stroke="#7a2f52" stroke-width="1.3"/><path d="M25 68.6h70" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".5"/>'
+    + '<rect x="27.5" y="72" width="65" height="23" rx="3" fill="none" stroke="#f3d27e" stroke-width="1.3"/><path d="M60 76.5l5.2 7-5.2 7-5.2-7z" fill="#f3d27e" stroke="#9a6f22" stroke-width=".8" stroke-linejoin="round"/>'
+    + '<circle cx="30" cy="103.5" r="3" fill="#eec565" stroke="#7a5618" stroke-width=".8"/><circle cx="90" cy="103.5" r="3" fill="#eec565" stroke="#7a5618" stroke-width=".8"/>'
+    + '<path d="M99 81h7.5" stroke="#9a6f22" stroke-width="3" stroke-linecap="round"/><g class="i-bal" style="--r0:-34deg;--r1:34deg;--bd:.36s;transform-origin:50% 100%"><path d="M106.5 81V69" stroke="#eec565" stroke-width="2.6" stroke-linecap="round"/><circle cx="106.5" cy="66.5" r="3.7" fill="#fff6cf" stroke="#7a5618" stroke-width=".9"/></g>',
+  // flûte de Pan des bergers : sept tuyaux de roseau liés d'une bande
+  flute: '<defs><linearGradient id="biF1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b98f4a"/><stop offset=".32" stop-color="#f6e4b0"/><stop offset=".62" stop-color="#e2c27c"/><stop offset="1" stop-color="#a37a38"/></linearGradient></defs>' + OMBRE
+    + '<g class="i-bal" style="--r0:-2.5deg;--r1:2.5deg;--bd:1.05s;transform-origin:50% 50%"><g transform="rotate(-9 60 58)">' + TUYAUX
+    + '<path d="M22 33.5h77.6v8H22z" style="fill:var(--c1);stroke:color-mix(in srgb,var(--c1) 50%,#000)" stroke-width="1" stroke-linejoin="round"/><path d="M25 37.5h72" stroke="#fff" stroke-width="1.1" stroke-dasharray="3 4.2" stroke-linecap="round" opacity=".6"/>'
+    + '<path d="M22 52.5h56.6v3.6H22z" style="fill:color-mix(in srgb,var(--c1) 62%,#000)"/><path d="M99.6 37.5q6 3 4.6 13M99.6 37.5q9.5 4 10.5 10.5" fill="none" style="stroke:var(--c1)" stroke-width="1.6" stroke-linecap="round"/></g></g>',
+  // tambour de guerre : fût laqué, peau, lacets, deux mailloches qui frappent pendant l'écoute
+  tambour: '<defs><linearGradient id="biT1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c2482a"/><stop offset=".3" stop-color="#f29070"/><stop offset=".66" stop-color="#b93c22"/><stop offset="1" stop-color="#6f1a0e"/></linearGradient>'
+    + '<linearGradient id="biT2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9a94a"/><stop offset=".3" stop-color="#fff1b8"/><stop offset=".7" stop-color="#c9973f"/><stop offset="1" stop-color="#7a5618"/></linearGradient>'
+    + '<radialGradient id="biT3" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff8e4"/><stop offset="1" stop-color="#d9c08a"/></radialGradient></defs><ellipse cx="60" cy="109" rx="38" ry="4.6" fill="#000" opacity=".3"/>'
+    + '<path d="M26 46v44a34 10 0 0 0 68 0V46z" fill="url(#biT1)" stroke="#4a160c" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<path d="M27.5 53.9 35.6 88l8.2-28.2L51.9 90.7 60 61l8.1 29.7 8.1-30.9L84.4 88l8.1-34.1" fill="none" stroke="#f6e8c6" stroke-width="1.6" stroke-linejoin="round" opacity=".9"/>'
+    + '<path d="M26 46a34 10 0 0 0 68 0v6a34 10 0 0 1-68 0z" fill="url(#biT2)" stroke="#5a3a0c" stroke-width="1"/><path d="M26 84a34 10 0 0 0 68 0v6a34 10 0 0 1-68 0z" fill="url(#biT2)" stroke="#5a3a0c" stroke-width="1"/>'
+    + '<ellipse cx="60" cy="46" rx="34" ry="10" fill="url(#biT3)" stroke="#5a3a0c" stroke-width="1.2"/><ellipse cx="60" cy="46" rx="26.5" ry="6.8" fill="none" stroke="#c9ad74" stroke-width=".8" opacity=".7"/>'
+    + '<g class="i-bal" style="--r0:-15deg;--r1:0deg;--bd:.2s;transform-origin:0 0"><path d="M21 9l27 30" stroke="#5a3414" stroke-width="5" stroke-linecap="round"/><path d="M21 9l27 30" stroke="#b97c45" stroke-width="3.2" stroke-linecap="round"/><circle cx="49.5" cy="40.5" r="5.6" fill="#fff3d6" stroke="#5a3414" stroke-width="1.2"/></g>'
+    + '<g class="i-bal" style="--r0:15deg;--r1:0deg;--bd:.2s;animation-delay:-.2s;transform-origin:100% 0"><path d="M99 9 72 39" stroke="#5a3414" stroke-width="5" stroke-linecap="round"/><path d="M99 9 72 39" stroke="#b97c45" stroke-width="3.2" stroke-linecap="round"/><circle cx="70.5" cy="40.5" r="5.6" fill="#fff3d6" stroke="#5a3414" stroke-width="1.2"/></g>',
+  // trompette du héraut (Aether+) : pavillon doré, bannière qui pend sous le tube
+  plus: '<defs><linearGradient id="biP1" x1="0" y1="0" x2="0" y2="1">' + OR + '</linearGradient><linearGradient id="biP2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b3beff"/><stop offset="1" stop-color="#5262d8"/></linearGradient></defs>' + OMBRE
+    + '<g class="i-bal" style="--r0:-4deg;--r1:4deg;--bd:.9s"><path d="M33.5 79 64 60v36l-15.2-4-15.3 15z" fill="url(#biP2)" stroke="#2b3478" stroke-width="1.2" stroke-linejoin="round"/>'
+    + '<path d="M37 82 60.5 67.4v24l-12.5-3.3L37 99z" fill="none" stroke="#f3d27e" stroke-width="1.1"/><path d="M48.7 72v11.5M43 77.7h11.5" stroke="#fff6cf" stroke-width="2.7" stroke-linecap="round"/></g>'
+    + '<g transform="rotate(-32 60 60)"><path d="M1.5 55.5 9 57.5v5l-7.5 2z" fill="#eec565" stroke="#7a5618" stroke-width="1" stroke-linejoin="round"/>'
+    + '<rect x="8" y="57" width="76" height="6" rx="3" fill="url(#biP1)" stroke="#7a5618" stroke-width="1.1"/>'
+    + '<path d="M78 57c13-1 23-7.5 32-21.5v49c-9-14-19-20.5-32-21.5z" fill="url(#biP1)" stroke="#7a5618" stroke-width="1.2" stroke-linejoin="round"/>'
+    + '<ellipse cx="110" cy="60" rx="4" ry="24.5" fill="#fff1b8" stroke="#7a5618" stroke-width="1.2"/><ellipse cx="110.6" cy="60" rx="1.9" ry="18.5" fill="#8a5f1e" opacity=".55"/>'
+    + '<rect x="26.5" y="55.3" width="5" height="9.4" rx="1.6" fill="#fff1b8" stroke="#7a5618" stroke-width=".9"/><rect x="61" y="55.3" width="5" height="9.4" rx="1.6" fill="#fff1b8" stroke="#7a5618" stroke-width=".9"/>'
+    + '<path d="M11 58.6h65" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>',
+  // carillon d'Aether (la sonnerie de départ) : cinq cristaux pendus à une barre dorée
+  carillon: '<defs><linearGradient id="biC1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e6eaff"/><stop offset=".5" stop-color="#b4beff"/><stop offset="1" stop-color="#8794ee"/></linearGradient><linearGradient id="biC2" x1="0" y1="0" x2="0" y2="1">' + OR + '</linearGradient></defs>'
+    + '<ellipse cx="60" cy="109" rx="30" ry="3.6" fill="#000" opacity=".22"/><g transform="translate(0 7)"><circle cx="60" cy="9.5" r="4.2" fill="none" stroke="#eec565" stroke-width="2"/>' + CRISTAUX
+    + '<path d="M20 24q40-14 80 0" fill="none" stroke="#7a5618" stroke-width="7.2" stroke-linecap="round"/><path d="M20 24q40-14 80 0" fill="none" stroke="url(#biC2)" stroke-width="5" stroke-linecap="round"/>'
+    + '<path d="M22 22.6q38-13 76 0" fill="none" stroke="#fff8d8" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>'
+    + '<path class="i-sc" d="M37 84.5l1.3 3.7 3.7 1.3-3.7 1.3L37 94.5l-1.3-3.7-3.7-1.3 3.7-1.3zM86 56l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z" fill="#fff" opacity=".9"/></g>'
+};
+const instrument = id => '<svg class="bq-ins" viewBox="0 0 120 120" aria-hidden="true">' + (INSTR[id] || INSTR.carillon) + "</svg>";
 
 // ------------------------------------------------------------------------------------------------ les cartes
 function carte(a) {
@@ -585,17 +695,17 @@ function carte(a) {
   b.onclick = () => ouvrirArticle(a.kind, a.id);
   return b;
 }
-// une sonnerie : on l'écoute sur place, on touche son nom pour ouvrir sa fiche
-function ligneSon(a) {
-  const e = etatArticle(a), t = teinte(a);
-  const d = NE("div", "bq-son");
-  const p = NE("button", "bq-sp"); p.type = "button"; p.innerHTML = SVG_PLAY; p.setAttribute("aria-label", "Écouter « " + a.nom + " »"); if (t) p.style.setProperty("--c1", t[0]);
-  p.onclick = ev => { ev.stopPropagation(); ecouter(a, p); };
-  const o = NE("button", "bq-so"); o.type = "button";
-  o.innerHTML = "<b>" + vEsc(a.nom) + "</b><small>" + vEsc(a.court || a.desc || "") + '</small><span class="bq-tp ' + e.c + '">' + e.t + "</span>";
-  o.setAttribute("aria-label", a.nom + ", " + texte(e.t));
-  o.onclick = () => ouvrirArticle(a.kind, a.id);
-  d.append(p, o); return d;
+// une sonnerie : son instrument dans sa vitrine ; le rond doré la fait entendre sur place, le reste de la tuile ouvre sa fiche
+// (deux boutons côte à côte dans un cadre : un bouton ne peut pas en contenir un autre)
+function tuileSon(a, large) {
+  const e = etatArticle(a), d = NE("div", "bq-ts" + (large ? " large" : ""));
+  const b = NE("button", "bq-t" + (large ? " large" : "") + (actif(a) ? " on" : "")); b.type = "button";
+  b.innerHTML = '<span class="bq-niche"' + lum(teinte(a)) + '>' + (a.plus ? '<span class="bq-tag"><span class="bq-plusmini">+</span>Aether+</span>' : "") + instrument(a.id) + '</span><span class="bq-tn">' + vEsc(a.nom) + '</span><span class="bq-tp ' + e.c + '">' + e.t + '</span>';
+  b.setAttribute("aria-label", a.nom + ", " + texte(e.t));
+  b.onclick = () => ouvrirArticle(a.kind, a.id);
+  const z = NE("span", "bq-sp-z"), p = NE("button", "bq-sp", SVG_PLAY + SVG_STOP); p.type = "button"; p.dataset.nom = a.nom; p.setAttribute("aria-label", "Écouter « " + a.nom + " »");
+  p.onclick = () => ecouter(a, p);
+  z.append(p); d.append(b, z); reprendreEcoute(a, p); return d;
 }
 function listeDe(r) {
   const avec = k => L => L.map(x => Object.assign({ kind: k }, x));
@@ -611,15 +721,14 @@ function listeDe(r) {
   return [];
 }
 // les rayons de la page « Tout » : [rayon, titre, combien d'articles on montre (0 : tous, en rangée)]
-const SECTIONS = [["cadre", "Décorations d'avatar", 4], ["bulle", "Bulles de discussion", 4], ["theme", "Thèmes de l'appli", 0], ["sonnerie", "Sonneries d'appel", 3],
+const SECTIONS = [["cadre", "Décorations d'avatar", 4], ["bulle", "Bulles de discussion", 4], ["theme", "Thèmes de l'appli", 0], ["sonnerie", "Sonneries d'appel", 4],
   ["photo", "Atelier photo", 3], ["fond", "Fonds de photo", 4], ["emo", "Émojis du jeu", 2], ["jeu", "Bientôt dans le jeu", 2]];
 const AIDE = { theme: "Touche un thème pour l'essayer : toute l'appli change derrière la fiche. Les quatre thèmes animés s'ouvrent aussi avec Aether+.", fond: "Le fond se voit derrière ta photo, partout dans l'appli.",
   emo: "Dans le jeu : Menu → Amis → Émojis.", cadre: "Ta décoration se voit autour de ta photo, chez tous tes amis.", bulle: "Ta bulle habille tes messages dans Général et en privé.",
-  sonnerie: "Touche le rond pour écouter. C'est la sonnerie que tu entends quand un ami t'appelle.", photo: "Dans tes photos du jeu : touche une photo pour choisir un cadre et un filtre.",
+  sonnerie: "Touche le rond doré pour écouter. C'est la sonnerie que tu entends quand un ami t'appelle.", photo: "Dans tes photos du jeu : touche une photo pour choisir un cadre et un filtre.",
   jeu: "Les apparences ne changent que l'allure : jamais les dégâts ni la protection. Seules les armes et armures éligibles peuvent les porter.", pack: "" };
-function corpsDe(r, L) {   // les articles d'un rayon, dans la forme qui lui va
-  if (r === "sonnerie") { const d = NE("div", "bq-sons"); for (const a of L) d.append(ligneSon(a)); return d; }
-  const g = NE("div", "bq-grille"); for (const a of L) g.append(carte(a)); return g;
+function corpsDe(r, L, entier) {   // les articles d'un rayon ; entier : tout le rayon (la fanfare d'Aether+ y a sa grande vitrine)
+  const g = NE("div", "bq-grille"); for (const a of L) g.append(r === "sonnerie" ? tuileSon(a, entier && a.plus) : carte(a)); return g;
 }
 
 // ------------------------------------------------------------------------------------------------ à la une
@@ -671,19 +780,19 @@ renderMarche = function () {
   const enPasse = rayon === "passe", tout = rayon === "tout";
   const une = $("bqUne"), pts = $("bqPts"); if (une) une.hidden = !tout; if (pts) pts.hidden = !tout;
   $("mPasse").hidden = !enPasse; corps.hidden = enPasse;
-  if (enPasse) { $("mInfo").textContent = ""; cleRendu = ""; renderPasse(); majAdminCarte(); return; }
+  if (enPasse) { $("mInfo").textContent = ""; cleRendu = ""; if (ecouteB && corps.contains(ecouteB)) stopEcoute(); renderPasse(); majAdminCarte(); return; }
   // la photo du joueur se dessine un peu après le lancement : les vitrines la reprennent dès qu'elle est prête
   if (!monPortrait() && essaisPortrait < 14) { essaisPortrait++; clearTimeout(portraitT); portraitT = setTimeout(() => { try { renderMarche(); } catch (e) {} }, 700); }
   if (tout) renderUne();
   const cle = cleEtat();
   if (cle === cleRendu && corps.childElementCount) { majAdminCarte(); return; }   // rien n'a changé : les rangées gardent leur place, les aperçus ne clignotent pas
-  cleRendu = cle; stopEcoute(); corps.innerHTML = "";
+  cleRendu = cle; corps.innerHTML = "";
   if (tout) {
     for (const [r, titre, max] of SECTIONS) {
-      const L = listeDe(r); if (!L.length) continue;
+      const T = listeDe(r), L = T.filter(a => !a.base); if (!L.length) continue;   // la sonnerie de départ : dans son rayon seulement
       const s = NE("section", "bq-sec"), hd = NE("div", "bq-sec-h"); hd.innerHTML = "<h2>" + titre + "</h2>";
       const coupe = max > 0 && L.length > max;
-      if (coupe || r === "theme") { const voir = NE("button", "lien"); voir.type = "button"; voir.textContent = "Tout voir (" + L.length + ")"; voir.setAttribute("aria-label", "Tout voir : " + titre); voir.onclick = () => choisirRayon(r); hd.append(voir); }
+      if (coupe || r === "theme" || T.length > L.length) { const voir = NE("button", "lien"); voir.type = "button"; voir.textContent = "Tout voir (" + T.length + ")"; voir.setAttribute("aria-label", "Tout voir : " + titre); voir.onclick = () => choisirRayon(r); hd.append(voir); }
       let c;
       if (r === "theme") { c = NE("div", "bq-rang"); for (const a of L) c.append(carte(a)); }
       else c = corpsDe(r, coupe ? L.slice(0, max) : L);
@@ -693,9 +802,10 @@ renderMarche = function () {
   } else {
     const L = listeDe(rayon);
     if (AIDE[rayon]) corps.append(NE("p", "bq-aide", AIDE[rayon]));
-    corps.append(corpsDe(rayon, L));
+    corps.append(corpsDe(rayon, L, true));
     $("mInfo").textContent = "";
   }
+  if (ecouteB && !ecouteB.isConnected) stopEcoute();   // la sonnerie qu'on écoutait n'est plus à l'écran
   majAdminCarte();
 };
 choisirRayon = function (v) {
@@ -731,7 +841,7 @@ remplirSheet = function () {
   if (!vis.hidden) {
     vis.innerHTML = scene(a);
     const pp = vis.querySelector("[data-play]");
-    if (pp) { const pb = NE("button", "bq-play"); pb.type = "button"; pb.setAttribute("aria-label", "Écouter « " + a.nom + " »"); pb.innerHTML = SVG_PLAY; pb.onclick = () => ecouter(a, pb); pp.replaceWith(pb); }
+    if (pp) { const pb = NE("button", "bq-play", SVG_PLAY + SVG_STOP + '<span class="l">Écouter</span>'); pb.type = "button"; pb.dataset.nom = a.nom; pb.setAttribute("aria-label", "Écouter « " + a.nom + " »"); pb.onclick = () => ecouter(a, pb); pp.replaceWith(pb); reprendreEcoute(a, pb); }
   }
   $("mSNom").textContent = a.nom;
   const p = prixDe(a);
@@ -749,6 +859,7 @@ remplirSheet = function () {
   if (e.own || (k === "passe" && passe && passe.premium)) {
     if (k === "cadre" || k === "bulle" || k === "sonnerie" || k === "nom") {
       const on = monStyle(k) === a.obj;
+      if (a.base) { box.append(fermer, on ? off("Sonnerie utilisée") : btn("Choisir cette sonnerie", true, () => mettreStyle(k, null, a))); etat.textContent = on ? "C'est ta sonnerie en ce moment." : "Elle est à toi : tu peux y revenir quand tu veux."; return; }
       box.append(fermer, on ? btn("Retirer", false, () => mettreStyle(k, null, a)) : btn(k === "cadre" ? "Mettre autour de ma photo" : k === "bulle" ? "Utiliser cette bulle" : k === "sonnerie" ? "Choisir cette sonnerie" : "Utiliser", true, () => mettreStyle(k, a.obj, a)));
       etat.textContent = on ? "C'est " + (k === "sonnerie" ? "ta sonnerie." : k === "bulle" ? "ta bulle." : k === "cadre" ? "ta décoration." : "la couleur de ton nom.") : bqInclus(a.obj) && !achete(a.obj) ? "Inclus dans ton Aether+." : "À toi pour toujours.";
     } else if (k === "theme") {
@@ -792,7 +903,7 @@ async function mettreStyle(type, obj, a) {
   if (r.ok) {
     bq.styles = Object.assign({}, bq.styles, { [type]: obj }); if (dmWith) try { renderDM(); } catch (x) {}
     try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) {}
-    toast(obj ? (type === "cadre" ? "Décoration posée" : type === "bulle" ? "Nouvelle bulle" : type === "sonnerie" ? "Nouvelle sonnerie" : "Nom en couleur") : "Retiré");
+    toast(obj || (a && a.base) ? (type === "cadre" ? "Décoration posée" : type === "bulle" ? "Nouvelle bulle" : type === "sonnerie" ? "Nouvelle sonnerie" : "Nom en couleur") : "Retiré");
     decorerMoi(); renderFriends(); renderChat(); renderMarche();
     if (sheetArt) remplirSheet();
   } else {
@@ -1039,57 +1150,233 @@ const _chargerAchats = chargerAchats;
 chargerAchats = async function () { const r = await _chargerAchats.apply(this, arguments); chargerBoutique(); return r; };
 
 // ------------------------------------------------------------------------------------------------ sonneries (WebAudio, aucun fichier)
-function son(a, t, f, d, v, o) {   // une note : o = { type, part: [[rapport, gain]], att, vib, filtre }
-  o = o || {};
-  const g = a.createGain(); let sortie = g;
-  if (o.filtre) { const fl = a.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = o.filtre; fl.Q.value = .7; g.connect(fl); sortie = fl; }
-  sortie.connect(a.destination);
-  const att = o.att || .005;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + att);
-  if (o.tenu) { g.gain.setValueAtTime(v, t + d - .08); g.gain.linearRampToValueAtTime(0, t + d); }
-  else g.gain.exponentialRampToValueAtTime(.0005, t + d);
-  for (const [r, gp] of (o.part || [[1, 1]])) {
-    const os = a.createOscillator(), go = a.createGain(); os.type = o.type || "sine"; os.frequency.value = f * r; go.gain.value = gp;
-    if (o.vib) { const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = 5.2; lg.gain.value = f * r * .006; l.connect(lg); lg.connect(os.frequency); l.start(t); l.stop(t + d + .05); toneNodes.add(l); }
-    os.connect(go); go.connect(g); os.start(t); os.stop(t + d + .05); toneNodes.add(os); os.onended = () => toneNodes.delete(os);
+// v242c (Louis : « refais bien les sonneries aussi ») : de vrais timbres au lieu de bips, tous fabriqués ici, sans aucun fichier :
+//  - harpe : cordes pincées (une ligne à retard qui s'amortit, comme une vraie corde) ;
+//  - beffroi : cloches à partiels de fonderie (bourdon, tierce mineure, quinte…) dont les voisins « battent », coup du battant ;
+//  - boîte à musique : lames d'acier, une mélodie, une basse et une voix du milieu ; - carillon de départ : cristaux ;
+//  - tambour : peaux dont la hauteur tombe, un peu saturées pour passer dans un petit haut-parleur, baguette sur le cercle ;
+//  - flûte : souffle plus fort à l'attaque, vibrato qui vient après l'attaque, bourdon dessous ;
+//  - fanfare : cuivres dont le timbre s'ouvre à l'attaque, à trois voix, avec timbales.
+// Une même salle (réverbération fabriquée) et un limiteur pour toutes. Mélodies composées pour Aether.
+// Léger pour le téléphone : cloches, lames, cristaux et peaux sont calculés une seule fois (un « coup » par instrument), puis
+// relus plus ou moins vite pour chaque note — une note = une seule source, au lieu d'une douzaine d'oscillateurs.
+// Une sonnerie = une « séance » : sa sortie s'éteint en douceur quand on décroche (plus de coupure sèche), et la boucle est posée
+// sur l'horloge audio un peu à l'avance (elle reste en mesure même quand le téléphone ralentit les minuteries).
+const moteurs = new WeakMap();   // contexte audio → { entree, salle, retour, bruit, onde, coups }
+const NIVEAU = 1, SALLE = 1.6;
+const hz = n => 440 * Math.pow(2, (n - 69) / 12);   // numéro de note (la3 = 69) → fréquence
+const gainDe = (a, v) => { const g = a.createGain(); g.gain.value = v; return g; };
+function moteur(a) {
+  let m = moteurs.get(a); if (m) return m;
+  const comp = a.createDynamicsCompressor(); comp.threshold.value = -18; comp.knee.value = 14; comp.ratio.value = 5; comp.attack.value = .003; comp.release.value = .22;
+  const entree = gainDe(a, NIVEAU); entree.connect(comp); comp.connect(a.destination);
+  // la salle : 1,3 s de bruit qui s'éteint, différent à gauche et à droite, de plus en plus sourd
+  const sr = a.sampleRate, n = Math.floor(sr * 1.3), ir = a.createBuffer(2, n, sr), q = Math.exp(-6.9 / (sr * 1.1));
+  for (let c = 0; c < 2; c++) {
+    const d = ir.getChannelData(c); let lp = 0, e = 1;
+    for (let i = 0; i < n; i++) { lp += ((Math.random() * 2 - 1) - lp) * (.62 - .47 * i / n); d[i] = lp * e * (i < 240 ? i / 240 : 1); e *= q; }
   }
+  const salle = a.createConvolver(); salle.buffer = ir;
+  const retour = gainDe(a, SALLE); salle.connect(retour); retour.connect(comp);
+  m = { entree, salle, retour, bruit: null, onde: null, coups: new Map() }; moteurs.set(a, m); return m;
 }
-function bruit(a, t, d, v, fq) {
-  const n = Math.floor(a.sampleRate * d), buf = a.createBuffer(1, n, a.sampleRate), ch = buf.getChannelData(0);
-  for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
-  const s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(); s.buffer = buf; bp.type = "bandpass"; bp.frequency.value = fq; bp.Q.value = 1.2;
-  g.gain.value = v; s.connect(bp); bp.connect(g); g.connect(a.destination); s.start(t); toneNodes.add(s); s.onended = () => toneNodes.delete(s);
+function ouvrirSeance(a, salleNiv, niveau) {
+  const m = moteur(a), sortie = gainDe(a, niveau || 1), envoi = gainDe(a, salleNiv == null ? .25 : salleNiv);
+  sortie.connect(m.entree); sortie.connect(envoi); envoi.connect(m.salle);
+  try { m.retour.gain.cancelScheduledValues(a.currentTime); m.retour.gain.setValueAtTime(SALLE, a.currentTime); } catch (e) {}
+  return { a, m, sortie, envoi, noeuds: new Set(), cordes: new Map(), pans: new Map(), minuteur: 0, prochain: 0, jeton: null, ferme: false };
 }
-const CLOCHE = { part: [[1, 1], [2.01, .45], [2.76, .3], [5.4, .14]] }, HARPE = { type: "triangle", part: [[1, 1], [2, .25]] }, BOITE = { part: [[1, 1], [4.02, .18]] };
-const SONS = {
-  harpe: { periode: 2.6, jouer(a, t) { [523.3, 659.3, 784, 987.8, 1174.7, 987.8, 784].forEach((f, i) => son(a, t + i * .11, f, 1.1, .12, HARPE)); } },
-  beffroi: { periode: 3.4, jouer(a, t) { [392, 523.3, 440, 349.2].forEach((f, i) => son(a, t + i * .5, f, 1.9, .14, CLOCHE)); } },
-  boite: { periode: 3.0, jouer(a, t) { [[1568, 0], [1318.5, .2], [1174.7, .4], [1318.5, .6], [1568, .8], [1760, 1.1], [1568, 1.4], [1318.5, 1.8]].forEach(([f, d]) => son(a, t + d, f, .9, .09, BOITE)); } },
-  flute: { periode: 2.8, jouer(a, t) { [[784, 0, .3], [880, .3, .3], [1046.5, .6, .45], [880, 1.05, .25], [784, 1.3, .25], [659.3, 1.55, .6]].forEach(([f, d, l]) => son(a, t + d, f, l, .1, { att: .05, tenu: true, vib: true })); } },
-  tambour: { periode: 2.0, jouer(a, t) {
-    const coup = (tt, v) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(130, tt); o.frequency.exponentialRampToValueAtTime(48, tt + .25);
-      g.gain.setValueAtTime(v, tt); g.gain.exponentialRampToValueAtTime(.001, tt + .35); o.connect(g); g.connect(a.destination); o.start(tt); o.stop(tt + .4); toneNodes.add(o); o.onended = () => toneNodes.delete(o); };
-    coup(t, .5); coup(t + .36, .4); bruit(a, t + .72, .09, .25, 2200); bruit(a, t + .9, .09, .25, 2200); coup(t + 1.08, .5); } },
-  plus: { periode: 3.0, jouer(a, t) { const B = { type: "sawtooth", filtre: 2200, att: .03, tenu: true };
-    [[523.3, 659.3, 784, 0, .22], [523.3, 659.3, 784, .26, .22], [659.3, 784, 1046.5, .55, .55], [784, 987.8, 1174.7, 1.2, .7]].forEach(([x, y, z, d, l]) => { son(a, t + d, x, l, .05, B); son(a, t + d, y, l, .04, B); son(a, t + d, z, l, .04, B); }); } }
+// vite : on décroche ou on raccroche (la salle se tait aussi) ; sinon l'écoute s'arrête et la salle finit de résonner
+function fermerSeance(S, vite) {
+  if (!S || S.ferme) return; S.ferme = true; clearInterval(S.minuteur);
+  const a = S.a, t = a.currentTime, d = vite ? .07 : .22;
+  try { S.sortie.gain.cancelScheduledValues(t); S.sortie.gain.setValueAtTime(S.sortie.gain.value, t); S.sortie.gain.linearRampToValueAtTime(0, t + d); } catch (e) {}
+  if (vite) try { S.m.retour.gain.cancelScheduledValues(t); S.m.retour.gain.setValueAtTime(S.m.retour.gain.value, t); S.m.retour.gain.linearRampToValueAtTime(0, t + .2); } catch (e) {}
+  setTimeout(() => { for (const n of S.noeuds) try { n.stop(); } catch (e) {} S.noeuds.clear(); S.cordes.clear(); S.pans.clear(); try { S.sortie.disconnect(); S.envoi.disconnect(); } catch (e) {} }, d * 1000 + 60);
+}
+function brancher(S, n, pan) {   // vers la sortie de la séance, à sa place entre la gauche et la droite (dix places de chaque côté, partagées)
+  const k = pan && S.a.createStereoPanner ? Math.round(Math.max(-1, Math.min(1, pan)) * 10) : 0;
+  if (!k) { n.connect(S.sortie); return; }
+  let p = S.pans.get(k); if (!p) { p = S.a.createStereoPanner(); p.pan.value = k / 10; p.connect(S.sortie); S.pans.set(k, p); }
+  n.connect(p);
+}
+function garder(S, s) { S.noeuds.add(s); s.onended = () => S.noeuds.delete(s); return s; }   // pour pouvoir l'arrêter en raccrochant
+function osc(S, type, f, t0, t1) { const o = S.a.createOscillator(); o.type = type; o.frequency.value = f; o.start(t0); o.stop(t1); return garder(S, o); }
+function bruitS(S, t0, d) {   // du bruit blanc (1 s fabriquée une fois, lue en boucle)
+  const m = S.m;
+  if (!m.bruit) { const n = S.a.sampleRate, b = S.a.createBuffer(1, n, n), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; m.bruit = b; }
+  const s = S.a.createBufferSource(); s.buffer = m.bruit; s.loop = true; s.start(t0, Math.random() * .9); s.stop(t0 + d); return garder(S, s);
+}
+// lire un tampon (une corde, un coup de cloche…) à l'instant t : plus ou moins vite, à sa force, à sa place ; etouffe : il se tait en tant de secondes
+function lire(S, buf, t, vitesse, v, pan, etouffe) {
+  const s = S.a.createBufferSource(), g = gainDe(S.a, v); s.buffer = buf; s.playbackRate.value = vitesse;
+  s.connect(g); brancher(S, g, pan); s.start(t); garder(S, s);
+  if (etouffe) { g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(v * .001, t + etouffe); s.stop(t + etouffe + .02); }
+}
+// --- les instruments
+// corde pincée : une ligne à retard de la longueur d'une période, remplie de bruit, qui tourne en s'adoucissant → [tampon, gain qui la met à niveau]
+function tamponCorde(S, L, dur, eclat) {
+  const cle = L + ":" + eclat; let c = S.cordes.get(cle); if (c) return c;
+  const sr = S.a.sampleRate, N = Math.floor(sr * dur), b = S.a.createBuffer(1, N, sr), d = b.getChannelData(0), l = new Float32Array(L);
+  let p = 0, moy = 0; for (let i = 0; i < L; i++) { p += ((Math.random() * 2 - 1) - p) * eclat; l[i] = p; moy += p; }
+  moy /= L; for (let i = 0; i < L; i++) l[i] -= moy;
+  const perte = Math.pow(.001, 1 / ((sr / L) * dur * .85));   // à peu près éteinte à la fin de sa durée
+  let k = 0, av = 0, mx = 0;
+  for (let i = 0; i < N; i++) { const x = l[k]; l[k] = (x + av) * .5 * perte; av = x; d[i] = x; if (++k === L) k = 0; const ax = x < 0 ? -x : x; if (ax > mx) mx = ax; }
+  const q0 = Math.floor(sr * .002), q = Math.floor(sr * .06);   // pas de clic au début ni à la fin
+  for (let i = 0; i < q0; i++) d[i] *= i / q0;
+  for (let i = N - q; i < N; i++) d[i] *= (N - i) / q;
+  c = [b, mx > 0 ? .9 / mx : 1]; S.cordes.set(cle, c); return c;
+}
+function corde(S, t, n, v, pan, eclat) {   // eclat : 0,2 sourd … 0,9 brillant
+  const f = hz(n), sr = S.a.sampleRate, L = Math.max(8, Math.round(sr / f - .5)), c = tamponCorde(S, L, f < 262 ? 2.8 : f < 700 ? 2 : 1.3, eclat || .5);   // la boucle dure L + ½ échantillons
+  lire(S, c[0], t, f * (L + .5) / sr, v * c[1], pan);
+}
+// un « coup » (cloche, lame, cristal, peau, baguette), calculé une fois puis relu plus ou moins vite :
+// [hauteur de départ, partiels [rapport, force, durée en s], { clic: [fréquence, finesse, force, durée] (battant, mailloche), chute (la hauteur tombe après le coup),
+//   sat et biais (écrêtage doux, un peu de travers : il ajoute les harmoniques qu'un petit haut-parleur sait rendre, là où il ne rend pas le grave),
+//   demi (les sons sans aigus sont calculés à la moitié de la cadence : deux fois moins de calcul et de mémoire) }]
+const P_CLOCHE = [];   // bourdon, fondamentale, tierce mineure, quinte, octave, puis les aigus brefs ; les plus graves ont un voisin tout proche : la cloche « bat »
+for (const p of [[.5, .22, 4.2], [1, 1, 4], [1.183, .6, 3.4], [1.506, .35, 2.8], [2, .7, 2.4], [2.514, .25, 1.5], [3.011, .2, 1.1], [4.166, .12, .7], [5.433, .07, .45]]) { P_CLOCHE.push(p); if (p[0] < 1.6) P_CLOCHE.push([p[0] * 1.0025, p[1] * .5, p[2]]); }
+const COUPS = {
+  cloche: [hz(67), P_CLOCHE, { clic: [2400, .8, 1.5, .045], demi: 1 }],
+  lame: [hz(77), [[1, 1, 1.5], [2.02, .09, .75], [4.03, .15, .45], [6.27, .08, .12]], {}],
+  cristal: [hz(76), [[1, 1, 1.5], [2.76, .34, .75], [5.4, .16, .33], [8.93, .06, .15]], {}],
+  peau: [150, [[1, .35, .66], [1.59, .7, .5], [2.14, 1, .41], [2.65, 1, .34], [3.16, .9, .26], [3.5, .8, .23], [4.06, .7, .19], [4.6, .6, .16], [5.1, .5, .13]], { chute: .6, sat: 2, biais: .3, clic: [1300, .5, 2.2, .12], demi: 1 }],
+  baguette: [430, [[1, .5, .055], [2.4, .2, .03]], { clic: [2100, 2.2, 3, .07] }]
 };
+function coup(S, nom) {   // → [tampon, gain qui le met à niveau]
+  const m = S.m; let c = m.coups.get(nom); if (c) return c;
+  const [f0, P, o] = COUPS[nom], sr = S.a.sampleRate / (o.demi ? 2 : 1); let dur = 0; for (const p of P) if (p[2] > dur) dur = p[2];
+  const N = Math.floor(sr * dur), b = S.a.createBuffer(1, N, sr), d = b.getChannelData(0);
+  for (const [r, g, T] of P) {
+    const w = 2 * Math.PI * f0 * r / sr, n = Math.min(N, Math.floor(sr * T)), dec = Math.pow(.0004, 1 / n); let e = g;
+    if (o.chute) { let ph = 0, gl = o.chute; const qg = Math.exp(-1 / (sr * .028)); for (let i = 0; i < n; i++) { ph += w * (1 + gl); gl *= qg; d[i] += Math.sin(ph) * e; e *= dec; } }
+    else { const k = 2 * Math.cos(w); let y1 = -Math.sin(w), y2 = -Math.sin(2 * w); for (let i = 0; i < n; i++) { const y = k * y1 - y2; y2 = y1; y1 = y; d[i] += y * e; e *= dec; } }   // un sinus sans appeler sin() à chaque échantillon
+  }
+  if (o.sat) { const z = Math.tanh(o.biais || 0); for (let i = 0; i < N; i++) d[i] = Math.tanh(d[i] * o.sat + (o.biais || 0)) - z; }
+  if (o.clic) {   // un souffle de bruit filtré, très bref
+    const [fc, qc, gc, dc] = o.clic, w = 2 * Math.PI * fc / sr, al = Math.sin(w) / (2 * qc), b0 = al / (1 + al), a1 = -2 * Math.cos(w) / (1 + al), a2 = (1 - al) / (1 + al);
+    const n = Math.min(N, Math.floor(sr * dc)), dec = Math.pow(.002, 1 / n); let x1 = 0, x2 = 0, y1 = 0, y2 = 0, e = gc;
+    for (let i = 0; i < n; i++) { const x = Math.random() * 2 - 1, y = b0 * (x - x2) - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; d[i] += y * e; e *= dec; }
+  }
+  let mx = 0; for (let i = 0; i < N; i++) { const ax = d[i] < 0 ? -d[i] : d[i]; if (ax > mx) mx = ax; }
+  c = [b, mx > 0 ? .9 / mx : 1]; m.coups.set(nom, c); return c;
+}
+function frappe(S, nom, t, f, v, pan, etouffe) { const c = coup(S, nom); lire(S, c[0], t, f / COUPS[nom][0], v * c[1], pan, etouffe); }
+function flute(S, t, f, d, v, o) {   // o : { att, pan, souffle, vib (0 : sans vibrato) } — une seule source par note : une onde faite de ses quatre harmoniques
+  o = o || {}; const a = S.a, m = S.m, bus = gainDe(a, 0), att = o.att || .06, rel = Math.min(.14, d * .4); brancher(S, bus, o.pan);
+  if (!m.onde) m.onde = a.createPeriodicWave(new Float32Array(5), new Float32Array([0, 1, .22, .08, .03]));
+  bus.gain.setValueAtTime(0, t); bus.gain.linearRampToValueAtTime(v, t + att); bus.gain.linearRampToValueAtTime(v * .82, t + Math.max(att + .01, d - rel)); bus.gain.linearRampToValueAtTime(0, t + d);
+  const o1 = S.a.createOscillator(); o1.setPeriodicWave(m.onde); o1.frequency.value = f; o1.start(t); o1.stop(t + d + .05); garder(S, o1).connect(bus);
+  if (o.vib !== 0) { const lg = gainDe(a, 0); lg.gain.setValueAtTime(0, t + Math.min(.16, d * .4)); lg.gain.linearRampToValueAtTime(f * .0055, t + Math.min(.5, d * .85)); osc(S, "sine", 5.1, t, t + d + .05).connect(lg); lg.connect(o1.frequency); }   // le vibrato vient après l'attaque
+  const bp = a.createBiquadFilter(), gn = gainDe(a, 0), s0 = Math.max(.0001, o.souffle == null ? .16 : o.souffle); bp.type = "bandpass"; bp.frequency.value = f * 2; bp.Q.value = 1.1;   // le souffle, plus fort à l'attaque
+  gn.gain.setValueAtTime(s0 * 3, t); gn.gain.exponentialRampToValueAtTime(s0, t + .09);
+  bruitS(S, t, d + .02).connect(bp); bp.connect(gn); gn.connect(bus);
+}
+function cuivre(S, t, n, d, v, pan) {   // le timbre s'ouvre à l'attaque puis se pose ; deux scies un peu désaccordées pour la voix du dessus, une seule pour les voix du milieu
+  const a = S.a, f = hz(n), bus = gainDe(a, 0), lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 1;
+  const haut = Math.min(5200, f * 6), bas = Math.max(450, f * 1.5);
+  lp.frequency.setValueAtTime(bas, t); lp.frequency.linearRampToValueAtTime(haut, t + .055); lp.frequency.exponentialRampToValueAtTime(Math.max(bas, haut * .5), t + Math.min(d, .45));
+  bus.gain.setValueAtTime(0, t); bus.gain.linearRampToValueAtTime(v, t + .03); bus.gain.linearRampToValueAtTime(v * .85, t + Math.max(.04, d - .08)); bus.gain.linearRampToValueAtTime(0, t + d);
+  for (const dt of pan ? [0] : [-6, 5]) { const o1 = osc(S, "sawtooth", f, t, t + d + .05); o1.detune.value = dt; const g = gainDe(a, pan ? .8 : .5); o1.connect(g); g.connect(lp); }
+  lp.connect(bus); brancher(S, bus, pan);
+}
+// --- les sonneries : periode (s) de la boucle, salle (part de réverbération), queue (s : ce qui résonne après la dernière note), jouer(séance, instant)
+const SONS = {
+  // la sonnerie de départ : des cristaux qui montent, puis une réponse plus douce
+  carillon: { periode: 2.8, niveau: 2, salle: .4, queue: 1.5, jouer(S, t) {
+    [[76, 0], [80, .13], [83, .26], [88, .39]].forEach(([n, d], i) => frappe(S, "cristal", t + d, hz(n), i === 3 ? .2 : .16, -.4 + i * .27));
+    [[85, .86], [83, .99], [80, 1.12], [88, 1.38]].forEach(([n, d], i) => frappe(S, "cristal", t + d, hz(n), i === 3 ? .15 : .1, .4 - i * .27));
+    frappe(S, "cristal", t, hz(64), .12, 0);
+  } },
+  // un arpège de ré qui monte et s'attarde, puis un arpège de sol qui redescend vers le ré
+  harpe: { periode: 3.6, niveau: 1.3, salle: .32, queue: 1.4, jouer(S, t) {
+    const pas = .14, pl = (n, k, v, e) => corde(S, t + k * pas, n, v, (n - 74) / 28, e);
+    pl(50, 0, .4, .4); [62, 69, 74, 78, 81, 86].forEach((n, i) => pl(n, i, .3)); pl(90, 6, .36, .6); pl(88, 8, .26); pl(86, 9, .26); pl(81, 10, .24);
+    pl(55, 12, .38, .4); [67, 71, 74, 79, 83].forEach((n, i) => pl(n, 12 + i, .28)); pl(86, 17, .34, .6); pl(81, 19, .26); pl(78, 20, .24); pl(74, 21, .26);
+  } },
+  // quatre cloches claires qui descendent, puis le bourdon de la tour
+  beffroi: { periode: 4.4, niveau: 1.8, salle: .5, queue: 2.4, jouer(S, t) {
+    [[79, 0, -.3], [76, .44, .3], [74, .88, -.2], [71, 1.32, .3]].forEach(([n, d, p]) => frappe(S, "cloche", t + d, hz(n), .2, p));
+    frappe(S, "cloche", t + 1.84, hz(67), .34, 0);
+  } },
+  // une berceuse à trois voix qui tourne sans s'arrêter (6/8 : fa, do, si bémol, do)
+  boite: { periode: 3.36, niveau: 1.8, salle: .22, queue: 1.2, jouer(S, t) {
+    const b = .28;
+    [81, 84, 89, 88, 84, 86, 86, 82, 77, 79, 82, 88].forEach((n, i) => frappe(S, "lame", t + i * b, hz(n), i % 3 === 0 ? .2 : .15, .2));
+    [[65, 0], [72, 3], [70, 6], [72, 9]].forEach(([n, i]) => frappe(S, "lame", t + i * b, hz(n), .13, -.3, 1.4));
+    [[77, 1.5], [76, 4.5], [74, 7.5], [76, 10.5]].forEach(([n, i]) => frappe(S, "lame", t + i * b, hz(n), .07, -.1));
+  } },
+  // l'air des bergers : cinq notes de sol, une phrase qui monte et redescend, sur un bourdon
+  flute: { periode: 4.2, niveau: 0.6, salle: .45, queue: 1.2, jouer(S, t) {
+    [[74, 0, .4], [76, .38, .22], [79, .57, .6], [76, 1.14, .22], [74, 1.33, .22], [71, 1.52, .4], [69, 1.9, .22], [71, 2.09, .22], [74, 2.28, 1.05]]
+      .forEach(([n, d, l]) => flute(S, t + d, hz(n), l, .2));
+    flute(S, t, hz(55), 3.4, .05, { att: .5, souffle: .04, vib: 0 }); flute(S, t, hz(62), 3.4, .04, { att: .5, souffle: .04, vib: 0 });
+  } },
+  // le tambour des gardes : deux tambours et la baguette sur le cercle
+  tambour: { periode: 2.8, niveau: 2.4, salle: .3, queue: .9, jouer(S, t) {
+    const G = (d, v) => frappe(S, "peau", t + d, 150, v, 0), M = (d, v) => frappe(S, "peau", t + d, 225, v, .3), B = (d, v) => frappe(S, "baguette", t + d, 430, v, -.3);
+    G(0, .4); M(.4, .24); G(.6, .34); B(1, .12); B(1.2, .14); G(1.4, .4); M(1.8, .24); B(2, .13); G(2.2, .44);
+  } },
+  // la fanfare d'Aether : trois notes d'appel, puis l'accord qui s'ouvre, timbales dessous
+  plus: { periode: 3.6, niveau: 0.9, salle: .34, queue: 1.3, jouer(S, t) {
+    const V = (n, d, l, v, p) => cuivre(S, t + d, n, l, v, p);
+    V(65, 0, .13, .17); V(65, .16, .13, .17); V(65, .32, .13, .19);
+    V(70, .48, .5, .2); V(62, .48, .5, .11, -.3); V(58, .48, .5, .1, .3);
+    V(74, 1.02, .16, .19); V(77, 1.2, .16, .2);
+    V(82, 1.38, 1.15, .2); V(77, 1.38, 1.15, .12, -.3); V(74, 1.38, 1.15, .11, .3); V(58, 1.38, 1.15, .09);
+    frappe(S, "peau", t + .48, 116.5, .26, 0); frappe(S, "peau", t + 1.02, 174.6, .16, 0); frappe(S, "peau", t + 1.38, 116.5, .3, 0);
+  } }
+};
+// une sonnerie qui part (en boucle pour un appel) ; stopTones() du script principal l'arrête en douceur
+function demarrer(R, boucle, fin) {
+  const a = ac(); if (!a || !R) return null;
+  const S = ouvrirSeance(a, R.salle, R.niveau);
+  S.prochain = a.currentTime + .06;
+  const poser = () => { while (!S.ferme && S.prochain < a.currentTime + 1.3) { try { R.jouer(S, S.prochain); } catch (e) { console.warn("[sonnerie]", e); } S.prochain += R.periode; if (!boucle) { clearInterval(S.minuteur); break; } } };
+  poser(); if (boucle) S.minuteur = setInterval(poser, 350);
+  S.jeton = { stop() { fermerSeance(S, true); if (fin) fin(); } }; toneNodes.add(S.jeton);
+  return S;
+}
 const _tone = tone;
 tone = function (kind) {
-  const s = kind === "ring" ? monStyle("sonnerie") : null, R = s ? SONS[s.slice(9)] : null;
+  if (kind !== "ring") return _tone(kind);
+  const s = monStyle("sonnerie"), R = SONS[s ? s.slice(9) : "carillon"];
   if (!R) return _tone(kind);
-  stopTones();
-  const play = () => { const a = ac(); if (!a) return; R.jouer(a, a.currentTime + .05); };
-  play(); toneT = setInterval(play, R.periode * 1000);
+  stopEcoute(); stopTones();
+  if (!demarrer(R, true)) return _tone(kind);
   if (navigator.vibrate) { const v = () => navigator.vibrate([450, 250, 450]); v(); vibT = setInterval(v, 2600); }
 };
-let ecouteB = null, ecouteT = 0;
+// écouter une sonnerie dans la boutique : une fois en entier, la salle finit de résonner
+let ecouteB = null, ecouteT = 0, ecouteS = null, ecouteId = null, ecouteT0 = 0;
+function marquer(b, on) {   // le bouton (rond de la vitrine ou pastille de la fiche) et sa vitrine passent en « écoute »
+  b.classList.toggle("joue", on);
+  b.setAttribute("aria-label", (on ? "Arrêter « " : "Écouter « ") + (b.dataset.nom || "") + " »");
+  const l = b.querySelector(".l"); if (l) l.textContent = on ? "Arrêter" : "Écouter";
+  const c = b.closest(".bq-ts, .bq-scene"); if (c) c.classList.toggle("joue", on);
+}
 function ecouter(a, b) {
   if (ecouteB === b) { stopEcoute(); return; }
-  stopEcoute(); const R = SONS[a.id]; const ctx = ac(); if (!R || !ctx) return;
-  R.jouer(ctx, ctx.currentTime + .05); ecouteB = b; b.innerHTML = SVG_STOP; b.setAttribute("aria-label", "Arrêter");
-  ecouteT = setTimeout(stopEcoute, R.periode * 1000);
+  stopEcoute(); const R = SONS[a.id]; if (!R) return;
+  const S = demarrer(R, false, stopEcoute); if (!S) return;
+  const d = R.periode + (R.queue || 1);
+  ecouteS = S; ecouteB = b; ecouteId = a.id; ecouteT0 = performance.now();
+  b.style.setProperty("--d", d.toFixed(1) + "s"); b.style.setProperty("--dd", "0s"); marquer(b, true);
+  ecouteT = setTimeout(stopEcoute, d * 1000);
 }
-function stopEcoute() { clearTimeout(ecouteT); if (ecouteB) { ecouteB.innerHTML = SVG_PLAY; ecouteB.setAttribute("aria-label", "Écouter"); ecouteB = null; if (!toneT) for (const o of toneNodes) try { o.stop(); } catch (e) {} } }
+function stopEcoute() {
+  clearTimeout(ecouteT);
+  const S = ecouteS, b = ecouteB; ecouteS = ecouteB = ecouteId = null;
+  if (S) { toneNodes.delete(S.jeton); fermerSeance(S, false); }
+  if (b) marquer(b, false);
+}
+// la boutique ou la fiche vient d'être redessinée pendant l'écoute : le nouveau bouton de la même sonnerie reprend là où on en est
+function reprendreEcoute(a, b) {
+  if (!ecouteS || ecouteId !== a.id || !ecouteB || ecouteB.isConnected) return;
+  const R = SONS[a.id]; ecouteB = b;
+  b.style.setProperty("--d", (R.periode + (R.queue || 1)).toFixed(1) + "s"); b.style.setProperty("--dd", ((ecouteT0 - performance.now()) / 1000).toFixed(2) + "s"); marquer(b, true);
+}
 
 // ------------------------------------------------------------------------------------------------ atelier photo (cadres et filtres)
 (function () {
