@@ -1083,7 +1083,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       </div>
       <p class="note" id="pDemande" hidden></p>
       <div class="p-admin" id="pAdmin" hidden><b>Demandes du passe royal</b><small>Vérifie la participation sur la cagnotte avant de valider.</small><div id="pAdminL"></div></div>
-      <div class="passe-tete"><span>Palier</span><span>Gratuit</span><span>Royal</span></div>
+      <div class="passe-tete"><span>Palier</span><span>Offert</span><span>Royal</span></div>
       <div class="passe-grille" id="pGrille"></div>
     </div>
     <p class="note" id="mInfo"></p>
@@ -4011,7 +4011,7 @@ function verifPalier(){if(!sess||!passe)return;const p=palierDe(passe.xp|0),k="a
 function scenePalier(p,n){const o=$("palOv"),reduit=matchMedia("(prefers-reduced-motion: reduce)").matches,prem=!!(passe&&passe.premium);
   $("palN").textContent=p;$("palT").textContent=n>1?n+" paliers débloqués !":"Palier débloqué !";$("palS").textContent="Passe de l'Aube · palier "+p+" sur 20";
   const R=$("palRecs");R.innerHTML="";
-  [["g","Gratuit"],["r","Royal"]].forEach(([piste,lib],j)=>{const inf=infoRec(PALIERS[p][j]),d=document.createElement("div");d.className=piste==="r"?"royal":"";
+  [["g","Offert"],["r","Royal"]].forEach(([piste,lib],j)=>{const inf=infoRec(PALIERS[p][j]),d=document.createElement("div");d.className=piste==="r"?"royal":"";
     d.innerHTML='<span class="pv">'+inf.ic+'</span><span style="min-width:0"><b></b><small></small></span>';d.querySelector("b").textContent=inf.nom;d.querySelector("small").textContent=lib+(piste==="r"&&!prem?" · passe royal":"");R.append(d)});
   const E=$("palEclats");E.innerHTML="";for(let i=0;i<18;i++){const a=(i/18)*Math.PI*2+(Math.random()-.5)*.3,r=80+Math.random()*70,e=document.createElement("i");
     e.style.setProperty("--x",Math.round(Math.cos(a)*r)+"px");e.style.setProperty("--y",Math.round(Math.sin(a)*r)+"px");e.style.setProperty("--r",Math.round((Math.random()-.5)*360)+"deg");e.style.animationDelay=(Math.random()*.12).toFixed(2)+"s";E.append(e)}
@@ -4188,7 +4188,7 @@ function fermerRec(){recOuverte=null;cacherSheet("pSheet","pVoile");setTimeout((
 function remplirRec(){if(!recOuverte)return;document.querySelectorAll("#pSheet .p-form").forEach(f=>f.remove());if(recOuverte.achat)return remplirAchat();const{i,piste}=recOuverte,x=PALIERS[i][piste==="g"?0:1],inf=infoRec(x);
   const xp=passe?passe.xp|0:0,pal=palierDe(xp),prem=!!(passe&&passe.premium),liste=(passe&&(piste==="g"?passe.gratuit:passe.royal))||[],pris=liste.includes(i);
   $("pSVis").innerHTML='<div class="pv-big">'+inf.ic+'</div>';$("pSNom").textContent=inf.nom;
-  $("pSPl").textContent="Palier "+i+" · piste "+(piste==="g"?"gratuite":"royale")+(inf.sous?" · "+inf.sous:"");$("pSDesc").textContent=inf.desc||"";
+  $("pSPl").textContent="Palier "+i+" · piste "+(piste==="g"?"offerte":"royale")+(inf.sous?" · "+inf.sous:"");$("pSDesc").textContent=inf.desc||"";
   const ef=$("pSEff");ef.hidden=!inf.eff;if(inf.eff)ef.innerHTML="<b>"+(x.o&&x.o.startsWith("quete:")?"La récompense":"Ce qu'elle donne en jeu")+"</b>"+vEsc(inf.eff);
   const box=$("pSBtns");box.innerHTML="";const fer=btn("Fermer",false,fermerRec);
   if(pris)box.append(fer,Object.assign(btn("Déjà reçu",false,()=>{}),{disabled:true}));
@@ -4748,5 +4748,5 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.fx241={etat:()=>({theme,actif:!!raf,W,H,DPR})};   // essais
 })();
 </script>
-<script src="boutique.js?v=242a"></script>
+<script src="boutique.js?v=242b"></script>
 </body></html>
