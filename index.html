@@ -1775,11 +1775,16 @@ async function loadParts(){   // écran d'accueil : manifeste + planches du pers
   if(VR.ok){txt.textContent="Préparation du royaume…";bar.style.width="97%";
     await Promise.race([Promise.all([vrImgs(vrFiles(vrSex(),"face",vrHair(look.hair))).catch(()=>{}),
       vrImg(VR.man.portrait.file).then(()=>{try{renderFriends()}catch(e){}}).catch(()=>{})]),new Promise(r=>setTimeout(r,4000))]);
-    await calme(600,5000)}
+    await calme(600,5000);await fluide(24,3000)}
   bar.style.width="100%";if(VR.ok)txt.textContent="Le royaume est prêt";
   {const t0=window.__sp0||0,reste=Math.max(0,1700-(performance.now()-t0));   // v229 : laisser l'aube se lever (1,7 s au moins)
     setTimeout(()=>{$("splash").classList.add("done");window.__pret=true;dispatchEvent(new Event("aether:pret"))},(VR.ok?300:1200)+reste)}
 }
+// v242k : attend que l'écran tourne vraiment de façon fluide sur CE téléphone : « n » images de suite à moins de 22 ms
+// d'écart (le décodage des images et la carte graphique qui se met en route font sauter des images au lancement), au plus « max »
+function fluide(n,max){return new Promise(fin=>{const t0=performance.now();let p=0,ok=0;
+  const f=t=>{if(p){ok=t-p<22?ok+1:0}p=t;if(ok>=n||t-t0>=max){window.__fluideMs=Math.round(t-t0);fin()}else requestAnimationFrame(f)};requestAnimationFrame(f)})}
+window.fluide=fluide;
 function calme(ms,max){   // attend que le fil principal soit libre depuis « ms » (aucune longue tâche), au plus « max »
   return new Promise(fin=>{const t0=performance.now();let der=t0,ob=null;
     try{ob=new PerformanceObserver(l=>{for(const e of l.getEntries())der=Math.max(der,e.startTime+e.duration)});ob.observe({type:"longtask"})}catch(e){ob=null}
@@ -5059,7 +5064,11 @@ function image(now){raf=requestAnimationFrame(image);
   try{const t1=performance.now();S.avant(T,dt);const t2=performance.now();S.fond(T,dt);const t3=performance.now();coutA=coutA*0.95+(t2-t1)*0.05;coutF=coutF*0.95+(t3-t2)*0.05}catch(e){console.warn("[fx241]",e);arreter()}}
 let coutA=0,coutF=0;
 function lancer(){if(!S||raf||document.hidden)return;
-  if(!window.__pret){if(!lancer.att){lancer.att=1;addEventListener("aether:pret",()=>{if(!theme)return;fond.style.display=av.style.display="none";void fond.offsetWidth;fond.style.display=av.style.display="block";lancer()},{once:true})}return}   // après l'écran de chargement
+  if(!lancer.ok){if(!lancer.att){lancer.att=1;const go=async()=>{
+      // l'animation ne démarre que quand le téléphone affiche déjà des images régulières (au plus 6 s) : pas de saccades au lancement
+      try{if(window.fluide)await window.fluide(30,6000)}catch(e){}
+      lancer.ok=1;if(!theme)return;fond.style.display=av.style.display="none";void fond.offsetWidth;fond.style.display=av.style.display="block";window.__fxDepart=Math.round(performance.now());lancer()};
+    if(window.__pret)go();else addEventListener("aether:pret",go,{once:true})}return}   // après l'écran de chargement
   if(mqReduit.matches){S.fond(T,0);S.avant(T,0);return}   // mouvement réduit : une image fixe
   last=prochaine=performance.now();raf=requestAnimationFrame(image)}
 function arreter(){if(raf){cancelAnimationFrame(raf);raf=0}}
@@ -5075,5 +5084,5 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.fx241={etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2),msAmbiance:+coutF.toFixed(2)})};   // essais
 })();
 </script>
-<script src="boutique.js?v=242k"></script>
+<script src="boutique.js?v=242l"></script>
 </body></html>
