@@ -2365,7 +2365,8 @@ function vzCarte(B,G,e){
 function vzBouche(cx,G,e){
   const m=G.bouche;if(!m||!e.b)return;
   const s=G.s,mx=(m.x0+m.x1+1)/2,my=(m.y0+m.y1+1)/2,mw=(m.x1-m.x0+1)/2,o=e.bo||0;
-  cx.save();cx.lineJoin=cx.lineCap="round";cx.lineWidth=1.1*s;cx.strokeStyle="#3a1414";cx.fillStyle="#5c1d24";cx.beginPath();
+  cx.save();cx.globalCompositeOperation="source-atop";   // jamais hors du visage (de profil, la bouche touche le bord)
+  cx.lineJoin=cx.lineCap="round";cx.lineWidth=1.1*s;cx.strokeStyle="#3a1414";cx.fillStyle="#5c1d24";cx.beginPath();
   if(e.b==="s"){const w=mw*(.72+.16*o),c=mw*(.16+.2*o);   // sourire bouche fermée : un trait en arc
     cx.lineWidth=1.35*s;cx.strokeStyle="rgba(74,28,28,.9)";cx.moveTo(mx-w,my-c*.4);cx.quadraticCurveTo(mx,my+c*1.4,mx+w,my-c*.4);cx.stroke()}
   else if(e.b==="o"){const rx=mw*(.34+.08*o),ry=mw*(.32+.24*o);cx.ellipse(mx,my+ry*.35,rx,ry,0,0,7);cx.fill();cx.stroke()}
