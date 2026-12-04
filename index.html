@@ -162,31 +162,43 @@
    par l'écran animé ») : pas de verre flou au-dessus des effets — et un flou de moins à recalculer à chaque image */
 [data-theme="orage"] nav.tabs,[data-theme="brasier"] nav.tabs,[data-theme="boreale"] nav.tabs,[data-theme="astral"] nav.tabs{
   background:var(--surface-2);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 var(--edge),0 -10px 30px rgba(0,0,0,.18)}
-/* aperçus du Marché : les thèmes animés bougent déjà dans leur vignette */
+/* aperçus de la Boutique : les thèmes animés bougent déjà dans leur vignette.
+   v242c (Louis, 04/12 : « l'animation du brasier ne s'affiche pas et celle de la pluie fait des traits sans l'orage ») : les
+   braises ne bougeaient pas du tout (une position en % ne déplace pas un fond qui remplit tout son cadre) et la pluie était une
+   hachure continue. Maintenant, comme dans le thème lui-même : des gouttes qui tombent en biais sous des nuages qu'un éclair
+   illumine ; des braises qui montent au-dessus d'un feu qui danse. Seulement des déplacements et des fondus : le téléphone
+   ne redessine rien, il fait glisser une image déjà prête. */
 .mock[data-theme="orage"]::after,.mock[data-theme="brasier"]::after,.mock[data-theme="boreale"]::after,.mock[data-theme="astral"]::after,
-.mock[data-theme="orage"]::before,.mock[data-theme="boreale"]::before,.mock[data-theme="astral"]::before{
+.mock[data-theme="orage"]::before,.mock[data-theme="brasier"]::before,.mock[data-theme="boreale"]::before,.mock[data-theme="astral"]::before{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:0}
 /* dans la vignette aussi, l'effet reste derrière la mini-carte */
 .mock[data-theme="orage"]>*,.mock[data-theme="brasier"]>*,.mock[data-theme="boreale"]>*,.mock[data-theme="astral"]>*{position:relative;z-index:1}
-.mock[data-theme="orage"]::after{background:repeating-linear-gradient(105deg,transparent 0 6px,rgba(190,215,255,.32) 6px 7px);background-size:auto 60px}
-.mock[data-theme="orage"]::before{background:rgba(205,225,255,.55);opacity:0}
-.mock[data-theme="brasier"]::after{background:radial-gradient(2px 2px at 18% 80%,#ffc26a 50%,transparent 60%),radial-gradient(1.6px 1.6px at 42% 92%,#ff8a3d 50%,transparent 60%),radial-gradient(2.2px 2.2px at 66% 86%,#ffd38a 50%,transparent 60%),radial-gradient(1.6px 1.6px at 84% 95%,#ff7a2a 50%,transparent 60%),radial-gradient(1.8px 1.8px at 30% 70%,#ffb35a 50%,transparent 60%),radial-gradient(1.4px 1.4px at 74% 64%,#ffe0a0 50%,transparent 60%);background-size:100% 100%;background-repeat:repeat-y}
+/* Orage : nuages en haut, gouttes (un motif qui glisse d'une case le long de sa pente), éclair et sa lueur */
+.mock[data-theme="orage"]{background-image:radial-gradient(ellipse 46% 20% at 18% 3%,rgba(104,124,172,.78),transparent 74%),radial-gradient(ellipse 52% 24% at 76% 0%,rgba(92,112,160,.82),transparent 74%),radial-gradient(ellipse 40% 17% at 48% 10%,rgba(72,90,136,.7),transparent 74%),radial-gradient(ellipse 120% 34% at 50% -6%,rgba(44,58,96,.95),transparent 76%),var(--sky)}
+.mock[data-theme="orage"]::after{inset:-165px -17% -45px -17%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='120'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath stroke='rgb(214,230,255)' stroke-opacity='.8' stroke-width='1.4' d='M9 4v17M53 58v19M80 22v16'/%3E%3Cpath stroke='rgb(185,210,255)' stroke-opacity='.45' stroke-width='1' d='M27 40v12M41 96v13M68 84v11M91 70v12M18 80v10M60 8v10'/%3E%3C/g%3E%3C/svg%3E") 0 0/96px 120px;transform:rotate(-15deg)}
+.mock[data-theme="orage"]::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='128' viewBox='-2 -4 64 128'%3E%3Cfilter id='f' x='-50%' y='-10%' width='200%' height='120%'%3E%3CfeGaussianBlur stdDeviation='2.6'/%3E%3C/filter%3E%3Cg fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath filter='url(%23f)' stroke='rgb(150,190,255)' stroke-width='5' d='M36 0 23 27l14 4-21 29 14 4-19 32 10 3-12 19'/%3E%3Cpath stroke='rgb(255,255,255)' stroke-width='1.5' d='M36 0 23 27l14 4-21 29 14 4-19 32 10 3-12 19'/%3E%3Cpath stroke='rgb(225,238,255)' stroke-width='.9' d='M16 60 3 73M30 64l15 19M21 99l13 12'/%3E%3C/g%3E%3C/svg%3E") 60% 0/auto 70% no-repeat,radial-gradient(ellipse 85% 58% at 58% 0%,rgba(205,225,255,.62),transparent 72%),linear-gradient(rgba(190,212,255,.16),rgba(190,212,255,.16));opacity:0}
+/* Brasier : le feu au pied (il danse), les braises (un motif qui monte d'une case) */
+.mock[data-theme="brasier"]::before{inset:36% -12% -8% -12%;transform-origin:50% 100%;opacity:.85;background:radial-gradient(ellipse 34% 62% at 30% 100%,rgba(255,150,60,.55),transparent 70%),radial-gradient(ellipse 30% 78% at 62% 100%,rgba(255,110,36,.5),transparent 72%),radial-gradient(ellipse 26% 50% at 84% 100%,rgba(255,170,80,.4),transparent 70%),radial-gradient(ellipse 82% 70% at 50% 100%,rgba(230,80,22,.5),transparent 74%)}
+.mock[data-theme="brasier"]::after{inset:-30px -12% -160px -12%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='130'%3E%3Cg fill='rgb(255,120,40)' fill-opacity='.3'%3E%3Ccircle cx='12' cy='22' r='4.6'/%3E%3Ccircle cx='36' cy='84' r='5.8'/%3E%3Ccircle cx='56' cy='42' r='3.8'/%3E%3Ccircle cx='74' cy='112' r='5.2'/%3E%3Ccircle cx='82' cy='60' r='3.4'/%3E%3Ccircle cx='24' cy='122' r='4'/%3E%3Ccircle cx='64' cy='8' r='3.2'/%3E%3C/g%3E%3Cg fill='rgb(255,216,152)'%3E%3Ccircle cx='12' cy='22' r='1.7'/%3E%3Ccircle cx='36' cy='84' r='2.2'/%3E%3Ccircle cx='56' cy='42' r='1.4'/%3E%3Ccircle cx='74' cy='112' r='2'/%3E%3Ccircle cx='82' cy='60' r='1.2'/%3E%3Ccircle cx='24' cy='122' r='1.5'/%3E%3Ccircle cx='64' cy='8' r='1.1'/%3E%3C/g%3E%3C/svg%3E") 0 0/90px 130px;transform:rotate(5deg)}
 .mock[data-theme="boreale"]::before{background:linear-gradient(100deg,transparent 15%,rgba(80,240,170,.35) 38%,rgba(120,170,255,.2) 52%,transparent 70%);background-size:220% 100%;filter:blur(3px)}
 .mock[data-theme="boreale"]::after{background:radial-gradient(1.6px 1.6px at 14% 30%,#b4ffd8 50%,transparent 60%),radial-gradient(1.2px 1.2px at 32% 62%,#5ff0b0 50%,transparent 60%),radial-gradient(1.8px 1.8px at 52% 22%,#d8ffe9 50%,transparent 60%),radial-gradient(1.3px 1.3px at 70% 54%,#3ee6a0 50%,transparent 60%),radial-gradient(1.6px 1.6px at 86% 34%,#8ff0c4 50%,transparent 60%),radial-gradient(1.2px 1.2px at 24% 84%,#8ff0c4 50%,transparent 60%),radial-gradient(1.5px 1.5px at 62% 80%,#b4ffd8 50%,transparent 60%)}
 .mock[data-theme="astral"]::before{background:radial-gradient(ellipse 45% 40% at 30% 35%,rgba(160,120,255,.35),transparent 70%),radial-gradient(ellipse 40% 35% at 72% 62%,rgba(245,195,110,.22),transparent 70%)}
 .mock[data-theme="astral"]::after{background:linear-gradient(115deg,transparent 46%,rgba(255,255,255,.9) 50%,transparent 53%);background-size:300% 300%;background-position:100% 0;opacity:0}
 @media (prefers-reduced-motion:no-preference){
-  .mock[data-theme="orage"]::after{animation:mkPluie .5s linear infinite}
-  .mock[data-theme="orage"]::before{animation:mkEclair 4.2s ease-out infinite}
-  .mock[data-theme="brasier"]::after{animation:mkBraises 2.6s linear infinite}
+  .mock[data-theme="orage"]::after{animation:mkPluie .4s linear infinite}
+  .mock[data-theme="orage"]::before{animation:mkEclair 4.6s linear infinite}
+  .mock[data-theme="brasier"]::before{animation:mkFeu 1.9s ease-in-out infinite}
+  .mock[data-theme="brasier"]::after{animation:mkBraises 3.4s linear infinite,mkScint 1.15s ease-in-out infinite alternate}
   .mock[data-theme="boreale"]::before{animation:mkAurore 5s ease-in-out infinite}
   .mock[data-theme="boreale"]::after{animation:mkPaillettes 1.6s steps(1,end) infinite}
   .mock[data-theme="astral"]::before{animation:mkNebuleuse 6s ease-in-out infinite}
   .mock[data-theme="astral"]::after{animation:mkFilante 3.4s ease-in infinite}
 }
-@keyframes mkPluie{to{background-position:0 60px}}
-@keyframes mkEclair{0%,86%,100%{opacity:0}87%{opacity:.7}89%{opacity:.08}91%{opacity:.85}95%{opacity:0}}
-@keyframes mkBraises{0%{background-position:0 0;opacity:.9}100%{background-position:0 -100%;opacity:.9}}
+@keyframes mkPluie{from{transform:rotate(-15deg) translate3d(0,0,0)}to{transform:rotate(-15deg) translate3d(0,120px,0)}}
+@keyframes mkEclair{0%,82%,94%,100%{opacity:0}83%{opacity:1}85%{opacity:.18}87.5%{opacity:.95}}
+@keyframes mkFeu{0%,100%{transform:scale(1,1);opacity:.72}21%{transform:scale(1.04,1.14);opacity:.96}43%{transform:scale(.98,.93);opacity:.7}64%{transform:scale(1.03,1.18);opacity:1}83%{transform:scale(.99,1.03);opacity:.8}}
+@keyframes mkBraises{from{transform:rotate(5deg) translate3d(0,0,0)}to{transform:rotate(5deg) translate3d(0,-130px,0)}}
+@keyframes mkScint{from{opacity:.62}to{opacity:1}}
 @keyframes mkAurore{0%,100%{background-position:0% 0;opacity:.7}50%{background-position:100% 0;opacity:1}}
 @keyframes mkPaillettes{0%{opacity:1;transform:translateY(0)}25%{opacity:.35;transform:translateY(-2px)}50%{opacity:.9;transform:translateY(-4px)}75%{opacity:.25;transform:translateY(-2px)}}
 @keyframes mkNebuleuse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(8deg)}}
