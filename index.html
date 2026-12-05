@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080d1c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.json"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png"><script>try{var t=localStorage.getItem("am_theme");if(t&&t!=="nuit"&&/^(prairie|lac|forge|crypte|ciel|cristal|orage|brasier|boreale|astral)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}</script><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style></head><body><title>Aether Mobile</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#080d1c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.json"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png"><script>try{var t=localStorage.getItem("am_theme");if(t&&t!=="nuit"&&/^(prairie|lac|forge|crypte|ciel|cristal|orage|brasier|boreale|astral)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}</script><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style></head><body><title>Aether Mobile</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=JetBrains+Mono:wght@500&display=swap">
@@ -520,6 +520,10 @@ html.vue-chat .send{flex:none}
 .ad-signe .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ad-signe small{color:var(--muted);font-size:12.5px;display:block;margin-top:3px}
 #actMsg{margin:10px 2px 6px;min-height:1.3em;color:var(--muted)}
+#mdpForm{display:flex;flex-direction:column;gap:16px}
+#mdpMsg{margin:-4px 2px 0;min-height:1.3em;color:var(--muted)}
+#mdpMsg:empty{display:none}
+#mdpMsg.err{color:var(--warn)}
 a.btn{text-decoration:none}
 #actCode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
 .ad-cherche{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0 10px}
@@ -1312,6 +1316,19 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
   <p class="note" id="actMsg" aria-live="polite"></p>
   <div class="s-row"><button type="button" class="btn" id="actAnnuler">Fermer</button><button type="submit" class="btn primary" id="actGo">Activer</button><a class="btn primary" id="actDiscord" href="https://discord.gg/3uHCRajGyN" target="_blank" rel="noopener" hidden>Ouvrir le Discord</a></div></form>
 </div>
+<div class="sheet-v dim" id="mdpVoile" hidden></div>
+<div class="sheet act-sheet" id="mdpSheet" role="dialog" aria-modal="true" aria-labelledby="mdpT" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="s-h"><h2 id="mdpT">Changer mon mot de passe</h2></div>
+  <p class="sub">C'est le même compte que dans le jeu : le nouveau mot de passe servira aussi en VR.</p>
+  <form id="mdpForm" autocomplete="on">
+  <input id="mdpUser" type="text" name="username" autocomplete="username" hidden>
+  <label class="field"><span>Mot de passe actuel</span><input id="mdpOld" type="password" autocomplete="current-password" spellcheck="false"></label>
+  <label class="field"><span>Nouveau mot de passe <em>6 caractères min.</em></span><input id="mdpNew" type="password" autocomplete="new-password" minlength="6" spellcheck="false"></label>
+  <label class="field"><span>Nouveau mot de passe, encore une fois</span><input id="mdpNew2" type="password" autocomplete="new-password" minlength="6" spellcheck="false"></label>
+  <p class="note" id="mdpMsg" aria-live="polite"></p>
+  <div class="s-row"><button type="button" class="btn" id="mdpAnnuler">Fermer</button><button type="submit" class="btn primary" id="mdpGo">Changer</button></div></form>
+</div>
 <div class="sheet-v dim" id="amiVoile" hidden></div>
 <div class="sheet ami-sheet" id="amiSheet" role="dialog" aria-modal="true" aria-labelledby="amiT" hidden>
   <div class="grab" aria-hidden="true"></div>
@@ -1493,7 +1510,17 @@ h2 .opt{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margi
 .push-card[data-st=active] .push-st{color:var(--ok)}
 .push-card[data-st=bloque] .push-st,.push-card[data-st=erreur] .push-st{color:var(--warn)}
 .push-card .sub{margin-top:2px}
-.me-act{display:flex;justify-content:flex-end}
+.me-act{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+/* v246 (Louis : « sur iPhone et Android, quand le texte monte, toute l'appli monte au lieu que je voie seulement le tchat ») :
+   clavier ouvert → la barre d'onglets se range, et sur une discussion il ne reste que les messages et la zone d'écriture,
+   collées au clavier (taille et position suivies en direct : --vvh, --vvt = la partie visible de l'écran) */
+html.clavier nav.tabs{display:none}
+html.clavier.vue-chat .app{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);padding-top:max(8px,env(safe-area-inset-top,0px));padding-bottom:8px;gap:8px}
+html.clavier.vue-chat header,html.clavier.vue-chat section[data-tab="taverne"] .page-h,html.clavier.vue-chat .seg2,html.clavier.vue-chat #onlineBar,html.clavier.vue-chat #chatNote,html.clavier.vue-chat .g-ann,html.clavier.vue-chat .g-h,html.clavier.vue-chat .g-pub{display:none!important}
+html.clavier.vue-chat #tousPane:not([hidden]),html.clavier.vue-chat #gPane:not([hidden]){padding:12px}
+html.clavier .dm{bottom:auto;top:var(--vvt,0px);height:var(--vvh,100dvh);box-sizing:border-box;padding-bottom:8px}
+/* les fiches qui montent du bas (mot de passe, code, dons…) se posent juste au-dessus du clavier, et défilent si elles sont trop hautes */
+html.clavier .sheet{bottom:calc(100% - var(--vvt,0px) - var(--vvh,100%));max-height:calc(var(--vvh,100dvh) - 8px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:14px}
 .mon-code{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:14px}
 .mon-code span{opacity:.7}
 .mon-code b{font-variant-numeric:tabular-nums;letter-spacing:.03em;margin-right:auto}
@@ -3660,7 +3687,7 @@ async function pushResync(){if(!pushOK()||!sess||Notification.permission!=="gran
   const b=btn("Se déconnecter",false,async()=>{if(!sess)return;if(call)hangup();recCancel();vStop();b.disabled=true;try{await pushForget(false)}catch(e){}
     sess=null;store("am_sb","");links=[];msgs=[];lastId=0;reacts={};profils={};everyone=[];online.clear();achats=[];achatsOk=false;recompOk=false;vie=null;acces=null;bloque=false;monCode=null;majActBtn();renderMarche();renderJour();
     b.disabled=false;$("dm").hidden=true;dmWith=null;renderFriends();renderChat();$("chat").innerHTML='<div class="empty">Connecte-toi pour lire la discussion générale.</div>';pushUI("horsligne");showLogin()});
-  b.id="logout";const ad=btn("Administration",false,ouvrirAdmin);ad.id="adBtn";ad.hidden=true;const ac=btn("Activer mon jeu",true,ouvrirActivation);ac.id="actBtn";ac.hidden=true;d.append(ac,ad,b);
+  b.id="logout";const ad=btn("Administration",false,ouvrirAdmin);ad.id="adBtn";ad.hidden=true;const ac=btn("Activer mon jeu",true,ouvrirActivation);ac.id="actBtn";ac.hidden=true;const mp=btn("Changer mon mot de passe",false,ouvrirMdp);mp.id="mdpBtn";mp.hidden=true;d.append(ac,ad,mp,b);
   // v240 : le code du jeu lié à ce compte (demandé par le jeu au premier lancement)
   const mc=document.createElement("div");mc.className="mon-code";mc.id="monCode";mc.hidden=true;mc.innerHTML='<span>Mon code du jeu</span><b id="monCodeT"></b>';
   mc.append(btn("Copier",false,async()=>{const t=$("monCodeT").textContent;try{await navigator.clipboard.writeText(t);toast("Code copié")}catch(e){toast(t)}}));
@@ -3671,7 +3698,7 @@ async function chargerAcces(){if(!sess){acces=null;bloque=false;majActBtn();retu
   acces=r.ok&&r.data?!!r.data.acces:null;bloque=!!(r.ok&&r.data&&r.data.bloque);monCode=(r.ok&&r.data&&r.data.code)||null;if(r.ok&&r.data&&r.data.discord)discordLien=r.data.discord;majActBtn()}
 // v229 (Louis : « si je retire les droits de jouer à une personne, il faut envoyer le lien du Discord pour contacter un modérateur ») :
 // compte suspendu → la même fiche explique et donne le lien du Discord, au lieu de l'activation par code
-function majActBtn(){const b=$("actBtn");if(!b)return;b.hidden=!(sess&&acces===false);b.textContent=bloque?"Accès suspendu":"Activer mon jeu";
+function majActBtn(){const mp=$("mdpBtn");if(mp)mp.hidden=!sess;const b=$("actBtn");if(!b)return;b.hidden=!(sess&&acces===false);b.textContent=bloque?"Accès suspendu":"Activer mon jeu";
   const mc=$("monCode");if(mc){mc.hidden=!(sess&&monCode);if(monCode)$("monCodeT").textContent=codeJoli(monCode)}}
 function ouvrirActivation(){const susp=bloque;$("actT").textContent=susp?"Accès suspendu":"Activer mon jeu";
   $("actSheet").querySelector(".sub").textContent=susp?"Ton accès à Aether est suspendu. Pour t'expliquer, contacte un modérateur sur le Discord d'Aether : le staff regarde chaque dossier.":"Entre le code reçu avec ton jeu. Il s'attache à ton compte Aether : une fois activé, tu peux jouer en VR avec ce compte.";
@@ -3686,6 +3713,60 @@ $("actForm").onsubmit=async e=>{e.preventDefault();const c=$("actCode").value.re
   const g=$("actGo");g.disabled=true;m.textContent="Vérification…";const r=await sb("POST","/rest/v1/rpc/activer_code",{p_code:c});g.disabled=false;
   if(r.ok){m.textContent="";acces=true;if(!(r.data&&r.data.deja))monCode=c.toUpperCase();majActBtn();fermerActivation();try{if(navigator.vibrate)navigator.vibrate([18,40,18])}catch(e){}toast("Jeu activé : bon retour en Aether !")}
   else m.textContent=(r.data&&r.data.message)||"Activation impossible pour le moment."};
+
+// ===== v246 : changer son mot de passe (Louis : « mettre une option pour changer notre mot de passe dans l'appli ») =====
+// Le mot de passe actuel est d'abord vérifié (connexion fraîche), puis le compte reçoit le nouveau. Les comptes n'ont pas de vraie
+// adresse e-mail : un mot de passe oublié ne se récupère pas par e-mail, d'où la double saisie du nouveau.
+function ouvrirMdp(){if(!sess){showLogin();return}$("mdpUser").value=pseudo||sess.pseudo||"";["mdpOld","mdpNew","mdpNew2"].forEach(i=>$(i).value="");$("mdpMsg").textContent="";$("mdpMsg").classList.remove("err");$("mdpGo").disabled=false;
+  montrerSheet("mdpSheet","mdpVoile");setTimeout(()=>{try{$("mdpOld").focus()}catch(e){}},320)}
+function fermerMdp(){cacherSheet("mdpSheet","mdpVoile")}
+$("mdpAnnuler").onclick=fermerMdp;$("mdpVoile").onclick=fermerMdp;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mdpSheet").hidden)fermerMdp()});
+$("mdpForm").onsubmit=async e=>{e.preventDefault();
+  const o=$("mdpOld").value,n=$("mdpNew").value,n2=$("mdpNew2").value,m=$("mdpMsg"),g=$("mdpGo"),p=pseudo||(sess&&sess.pseudo);
+  const dire=(t,err)=>{m.textContent=t;m.classList.toggle("err",!!err)};
+  if(!sess||!p){fermerMdp();showLogin();return}
+  if(!o){dire("Entre ton mot de passe actuel.",1);$("mdpOld").focus();return}
+  if(n.length<6){dire("Le nouveau mot de passe compte au moins 6 caractères.",1);$("mdpNew").focus();return}
+  if(n!==n2){dire("Les deux nouveaux mots de passe ne sont pas identiques.",1);$("mdpNew2").focus();return}
+  if(n===o){dire("Le nouveau mot de passe doit être différent de l'actuel.",1);$("mdpNew").focus();return}
+  g.disabled=true;dire("Vérification…");
+  const r=await sb("POST","/auth/v1/token?grant_type=password",{email:mailOf(p),password:o},false);
+  if(!r.ok||!r.data||!r.data.access_token){g.disabled=false;dire(r.status===429?"Trop d'essais : réessaie dans quelques minutes.":"Mot de passe actuel incorrect.",1);$("mdpOld").select();return}
+  keep(r.data);sess.pseudo=p;store("am_sb",JSON.stringify(sess));
+  dire("Changement…");
+  const u=await sb("PUT","/auth/v1/user",{password:n});g.disabled=false;
+  if(!u.ok){const t=JSON.stringify(u.data||"");dire(/same_password|different/i.test(t)?"Le nouveau mot de passe doit être différent de l'actuel.":/weak|short|least/i.test(t)?"Ce mot de passe est trop faible : allonge-le.":"Changement impossible pour le moment. Réessaie plus tard.",1);return}
+  fermerMdp();try{if(navigator.vibrate)navigator.vibrate([18,40,18])}catch(e){}toast("Mot de passe changé. Utilise-le aussi dans le jeu.")};
+
+// ===== v246 : le clavier du téléphone (iPhone et Android) =====
+// Clavier ouvert = un champ de texte a le focus ET la partie visible de l'écran a perdu plus de 150 px (un ordinateur ou un clavier
+// physique ne change rien). La partie visible (visualViewport) est suivie en direct : --vvh (hauteur), --vvt (décalage du haut).
+{const de=document.documentElement,vv=window.visualViewport;let pleine=0,orient="",raf=0,ouvert=false;
+  const texte=el=>!!el&&(el.tagName==="TEXTAREA"||el.isContentEditable||(el.tagName==="INPUT"&&/^(text|search|email|password|tel|url|number)$/i.test(el.type||"text")));
+  const chatDe=el=>{const c=el&&el.closest(".card,.dm-in");return c&&c.querySelector(".chat")};
+  function mesure(){raf=0;
+    const o=(screen.orientation&&screen.orientation.type)||(innerWidth>innerHeight?"l":"p");if(o!==orient){orient=o;pleine=0}
+    const h=vv?vv.height:innerHeight,t=vv?vv.offsetTop:0,focus=texte(document.activeElement);
+    if(!focus)pleine=Math.max(pleine,innerHeight,h);
+    const clav=focus&&pleine-h>150;
+    const ch=clav?chatDe(document.activeElement):null,enBas=ch&&ch.scrollHeight-ch.scrollTop-ch.clientHeight<48;
+    de.style.setProperty("--vvh",Math.round(h)+"px");de.style.setProperty("--vvt",Math.round(t)+"px");
+    if(clav!==ouvert){ouvert=clav;de.classList.toggle("clavier",clav)}
+    if(clav&&de.classList.contains("vue-chat")&&scrollY)scrollTo(0,0);
+    if(ch&&(enBas||clav))requestAnimationFrame(()=>{ch.scrollTop=ch.scrollHeight})}
+  const plan=()=>{if(!raf)raf=requestAnimationFrame(mesure)};
+  if(vv){vv.addEventListener("resize",plan);vv.addEventListener("scroll",plan)}
+  addEventListener("resize",plan);
+  document.addEventListener("focusin",e=>{if(texte(e.target)){plan();setTimeout(plan,250);setTimeout(plan,600)}});
+  document.addEventListener("focusout",()=>setTimeout(plan,80));
+  // « Envoyer » ne referme plus le clavier : le champ garde le focus (Android), ou le reprend aussitôt dans le même geste (iPhone,
+  // où toucher un bouton retire le focus du champ) : on peut enchaîner les messages
+  ["sendBtn","gSend","dmSend"].forEach(i=>{const b=$(i);if(!b)return;let champ=null;
+    b.addEventListener("pointerdown",e=>{const a=document.activeElement;champ=texte(a)?a:null;if(champ)e.preventDefault()});
+    b.addEventListener("mousedown",e=>{if(champ)e.preventDefault()});
+    b.addEventListener("click",()=>{const c=champ;champ=null;if(c&&c.isConnected&&document.activeElement!==c)try{c.focus({preventScroll:true})}catch(e){}},true)});
+  mesure()}
 
 // ===== liens d'une notification : #dm=<id>, #amis, #appel=<id> =====
 let pendingRoute=null,polledOnce=false;
