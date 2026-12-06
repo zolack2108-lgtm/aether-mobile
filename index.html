@@ -387,6 +387,20 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .msg.me{align-self:flex-end;background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}
 .msg .a{font-size:12px;color:var(--text);font-weight:600;margin-bottom:2px}
 .msg time{font-size:11px;color:var(--muted);margin-left:6px;font-weight:400}
+/* v249 (Louis : « quand on appelle quelqu'un, je veux que ça s'affiche dans la conversation : appel manqué ou appel avec le
+   temps de l'appel ») : chaque appel est une petite bulle du côté de celui qui a appelé ; l'icône rappelle */
+.msg.appel{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px}
+.ap-ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;padding:0;border:0;cursor:pointer;
+  background:var(--hi);color:var(--crystal);-webkit-tap-highlight-color:transparent;transition:transform .1s}
+.ap-ic:active{transform:scale(.93)}
+.msg.me .ap-ic{background:color-mix(in srgb,var(--accent) 22%,var(--surface-2));color:var(--accent)}
+.msg.appel.rate .ap-ic{background:var(--warn-soft);color:var(--warn)}
+.ap-ic svg{width:17px;height:17px;fill:currentColor}
+.ap-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ap-t b{font-size:14px;font-weight:600;color:var(--text)}
+.msg.appel.rate .ap-t b{color:var(--warn)}
+.ap-t b span{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.msg.appel time{margin-left:0}
 .send{display:flex;gap:8px}.send input{flex:1}
 /* v229 (Louis : « c'est chiant que je puisse bouger de haut en bas le chat ET l'écran ») : sur le Général, la page ne défile plus,
    seule la discussion défile ; elle prend toute la hauteur libre */
@@ -3527,13 +3541,43 @@ document.querySelectorAll('[data-go="taverne"]').forEach(b=>b.addEventListener("
 
 // ----- messages privés -----
 function openDM(id){vOnOpen(id);dmWith=id;const i=info(id);$("dmName").textContent=i.pseudo;$("dmLv").textContent=lvTxt(i.niveau)+(i.enJeu?" · en jeu":i.online?" · en ligne":"");
-  const dp=$("dmPic");dp.innerHTML="";dp.append(pic(i));$("dm").hidden=false;$("dmNote").hidden=true;document.querySelector("#dm .lock").textContent="🔒 privé";renderDM(true);fetchReacts().then(()=>{if(dmWith===id)renderDM()});
+  const dp=$("dmPic");dp.innerHTML="";dp.append(pic(i));$("dm").hidden=false;$("dmNote").hidden=true;document.querySelector("#dm .lock").textContent="🔒 privé";renderDM(true);fetchReacts().then(()=>{if(dmWith===id)renderDM()});chargerAppels(id,true);
   sb("PATCH","/rest/v1/messages?auteur=eq."+id+"&destinataire=eq."+sess.id+"&lu_le=is.null",{lu_le:new Date().toISOString()}).then(()=>{msgs.forEach(m=>{if(m.auteur===id&&m.destinataire===sess.id)m.lu_le=m.lu_le||"x"});renderFriends()})}
 $("dmBack").onclick=()=>{$("dm").hidden=true;dmWith=null;renderFriends()};
 function renderDM(stick){const id=dmWith,box=$("dmChat");const conv=msgs.filter(m=>(m.auteur===sess.id&&m.destinataire===id)||(m.auteur===id&&m.destinataire===sess.id));
   vWant=new Set(conv.filter(m=>m.vocal).slice(-6).map(m=>m.vocal));
-  keepScroll(box,stick===true,()=>{box.innerHTML="";if(!conv.length)box.innerHTML='<div class="empty">Écris le premier message ou envoie un vocal. Seuls vous deux pouvez les lire.</div>';
-    for(const m of conv)box.append(bubble(m,m.auteur===sess.id,m.auteur===sess.id?"Toi":info(id).pseudo,null,true))})}
+  // v249 : les appels entre vous deux, à leur place dans le fil (tri stable : à la même seconde, l'ordre d'arrivée est gardé)
+  const ap=appelsDe.get(id)||[],tout=ap.length?conv.concat(ap.map(a=>({appel:a,cree_le:a.cree_le}))).sort((x,y)=>Date.parse(x.cree_le)-Date.parse(y.cree_le)):conv;
+  keepScroll(box,stick===true,()=>{box.innerHTML="";if(!tout.length)box.innerHTML='<div class="empty">Écris le premier message ou envoie un vocal. Seuls vous deux pouvez les lire.</div>';
+    for(const m of tout)box.append(m.appel?bulleAppel(m.appel,id):bubble(m,m.auteur===sess.id,m.auteur===sess.id?"Toi":info(id).pseudo,null,true))})}
+// ----- v249 : les appels dans la conversation -----
+const appelsDe=new Map();let appelsVu=0;
+async function chargerAppels(id,rendre){if(!sess||!id)return;appelsVu=Date.now();
+  const f="&or=(and(appelant.eq."+sess.id+",appele.eq."+id+"),and(appelant.eq."+id+",appele.eq."+sess.id+"))&order=id.desc&limit=60";
+  let r=await sb("GET","/rest/v1/appels?select=id,appelant,appele,etat,repondu_depuis,"+(appelsSansDuree?"":"duree,")+"cree_le"+f);
+  if(!r.ok&&r.status===400&&!appelsSansDuree){appelsSansDuree=true;r=await sb("GET","/rest/v1/appels?select=id,appelant,appele,etat,repondu_depuis,cree_le"+f)}
+  if(!r.ok||!Array.isArray(r.data))return;
+  const avant=JSON.stringify(appelsDe.get(id)||[]);appelsDe.set(id,r.data);
+  if(rendre&&dmWith===id&&avant!==JSON.stringify(r.data))renderDM()}
+setInterval(()=>{if(dmWith&&!document.hidden&&!$("dm").hidden&&Date.now()-appelsVu>15000)chargerAppels(dmWith,true)},5000);
+// pris (ou fini avec une durée) → « Appel · 3 min 12 s » ; pas pris, refusé, coupé avant de se joindre → « Appel manqué »
+function appelSorte(a){const age=Date.now()-Date.parse(a.cree_le);
+  if(a.etat==="sonne")return age<60000?"cours":"manque";
+  if(a.etat==="accepte")return age<4*3600e3?"cours":"fait";
+  if(a.etat==="fini"&&a.repondu_depuis)return a.duree===0?"manque":"fait";
+  return"manque"}
+function dureeAppel(s){s=Math.max(1,Math.round(s));if(s<60)return s+" s";const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;
+  return h?h+" h "+String(m).padStart(2,"0")+" min":m+" min"+(r?" "+r+" s":"")}
+const SVG_APPEL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 3.4h3.1l1.7 4.3-2.2 1.6c1.1 2.5 3.1 4.6 5.7 5.7l1.6-2.2 4.3 1.7v3.1c0 1.2-1 2.1-2.2 2C10.2 19.1 4.9 13.8 3.2 5.6c-.1-1.2.8-2.2 2-2.2z"/></svg>';
+function bulleAppel(a,id){const moi=a.appelant===sess.id,sorte=appelSorte(a),el=document.createElement("div");
+  el.className="msg appel"+(moi?" me":"")+(sorte==="manque"?" rate":"");
+  const b=document.createElement("button");b.type="button";b.className="ap-ic";b.innerHTML=SVG_APPEL;b.setAttribute("aria-label","Rappeler "+info(id).pseudo);b.onclick=()=>startCall(id);
+  const t=document.createElement("div");t.className="ap-t";const l=document.createElement("b");
+  l.textContent=sorte==="manque"?"Appel manqué":sorte==="cours"?"Appel en cours":"Appel";
+  if(sorte==="fait"&&a.duree>0){const d=document.createElement("span");d.textContent=" · "+dureeAppel(a.duree);l.append(d)}
+  l.title=moi?"Appel sortant":"Appel entrant";
+  const tm=document.createElement("time");tm.textContent=new Date(a.cree_le).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  t.append(l,tm);el.append(b,t);return el}
 $("dmForm").onsubmit=async e=>{e.preventDefault();const t=$("dmMsg").value.trim();if(!t||!dmWith)return;
   const r=await sb("POST","/rest/v1/messages",{texte:clip280(t),destinataire:dmWith},true,"return=representation");if(r.ok){const row=Array.isArray(r.data)?r.data[0]:r.data;if(row&&row.id!=null)notify({table:"messages",id:row.id});$("dmMsg").value="";await poll();renderDM(true)}else toast("Message non envoyé (êtes-vous bien amis ?)")};
 
@@ -3797,7 +3841,12 @@ const inCall=()=>!!call&&call.phase!=="end";
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const nowIso=()=>new Date().toISOString();
 const peerName=c=>info(c.peer).pseudo;
-function patchCall(id,body,cond,rep){return sb("PATCH","/rest/v1/appels?id=eq."+id+(cond||""),{...body,maj_le:nowIso()},true,rep?"return=representation":"return=minimal")}
+// v249 : la durée de l'appel (colonne « duree », en secondes) ; tant que le SQL n'est pas lancé, la colonne manque → on écrit sans
+let appelsSansDuree=false;
+async function patchCall(id,body,cond,rep){if(appelsSansDuree&&"duree" in body){body={...body};delete body.duree}
+  const r=await sb("PATCH","/rest/v1/appels?id=eq."+id+(cond||""),{...body,maj_le:nowIso()},true,rep?"return=representation":"return=minimal");
+  if(!r.ok&&r.status===400&&"duree" in body){appelsSansDuree=true;const b={...body};delete b.duree;return patchCall(id,b,cond,rep)}
+  return r}
 function gathered(pc){return new Promise(res=>{if(pc.iceGatheringState==="complete")return res();let t=0;
   const done=()=>{clearTimeout(t);pc.removeEventListener("icegatheringstatechange",chk);pc.removeEventListener("icecandidate",cand);res()};
   const chk=()=>{if(pc.iceGatheringState==="complete")done()},cand=e=>{if(!e.candidate)done()};
@@ -3849,7 +3898,8 @@ function callTick(){const c=call;if(!c||c.phase!=="live")return;const s=Math.flo
 setInterval(callTick,1000);
 function endCall(txt,etat){const c=call;if(!c||c.phase==="end")return;const was=c.phase;c.phase="end";
   clearTimeout(c.guard);clearTimeout(c.lost);stopTones();
-  if(etat&&c.id)patchCall(c.id,{etat},etat==="fini"?"":"&etat=eq.sonne");
+  if(etat&&c.id){const b={etat};if(etat==="fini")b.duree=c.t0?Math.max(0,Math.round((Date.now()-c.t0)/1000)):0;patchCall(c.id,b,etat==="fini"?"":"&etat=eq.sonne")}
+  {const peer=c.peer;setTimeout(()=>chargerAppels(peer,true),1600)}   // v249 : l'appel apparaît dans la conversation
   try{c.pc&&c.pc.close()}catch(e){}if(c.stream)c.stream.getTracks().forEach(t=>t.stop());const a=$("callAudio");a.pause();a.srcObject=null;
   $("callMute").setAttribute("aria-pressed","false");$("callMuteL").textContent="Micro";
   callUI(txt);if(was!=="incoming"||etat)beepEnd();
@@ -3863,7 +3913,9 @@ $("callVol").oninput=()=>{$("callAudio").volume=+$("callVol").value};
 // fermeture de l'appli pendant un appel : on raccroche proprement
 window.addEventListener("pagehide",()=>{const c=call;if(!c||!c.id||c.phase==="end"||!sess)return;
   const etat=c.phase==="incoming"||c.phase==="answering"?"refuse":c.phase==="ring"?"manque":"fini";
-  try{fetch(SB_URL+"/rest/v1/appels?id=eq."+c.id+(etat==="fini"?"":"&etat=eq.sonne"),{method:"PATCH",keepalive:true,headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({etat,maj_le:nowIso()})})}catch(e){}});
+  const hd={"apikey":SB_KEY,"Authorization":"Bearer "+sess.access,"Content-Type":"application/json","Prefer":"return=minimal"},u=SB_URL+"/rest/v1/appels?id=eq."+c.id+(etat==="fini"?"":"&etat=eq.sonne");
+  try{fetch(u,{method:"PATCH",keepalive:true,headers:hd,body:JSON.stringify({etat,maj_le:nowIso()})})}catch(e){}
+  if(etat==="fini"&&!appelsSansDuree)try{fetch(u,{method:"PATCH",keepalive:true,headers:hd,body:JSON.stringify({etat,duree:c.t0&&c.phase==="live"?Math.round((Date.now()-c.t0)/1000):0,maj_le:nowIso()})})}catch(e){}});
 
 // --- suivi de la ligne « appels » (1 s pendant que ça sonne chez l'autre, 2 s sinon) ---
 async function watch(c){while(call===c&&c.phase!=="end"){await wait(c.dir==="out"&&c.phase==="ring"?1000:2000);if(call!==c||c.phase==="end")return;
