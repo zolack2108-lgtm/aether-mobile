@@ -2229,6 +2229,43 @@ function vrUpdate(v,i,S,P,key){
   st.fr[i]={key,tex,w:c.w,h:c.h,r};return true;
 }
 let vrK="",vrP=null;
+// v250 (Louis : « à notre avatar ici il faut que l'on voie les armures qu'on a, gants, animal si on en a, avec les habits à
+// jour ») : la VITRINE du jeu (AetherVitrine250) — le jeu rend lui-même son joueur tel que les autres le voient (tenue portée,
+// parure, armure, cosmétiques de guilde, bête apprivoisée), 24 vues tout autour, avec la caméra de cet aperçu ; planche dans
+// photos/<id>/vitrine/ (couleurs JPEG, transparence PNG, plan JSON), annoncée dans profils.vie.vit. Montrée à la place du
+// dessin de base (cadrage « Corps ») tant qu'elle correspond à l'apparence actuelle ; le cadrage « Visage » garde le dessin.
+const VG={cle:null,plan:null,c:null,a:null,fr:[],ok:false,err:"",charge:false};let vgVu=false;
+const sansDetail=c=>String(c||"").replace(/-D[0-9A-Z]+$/i,"");
+function vgVoulue(){const v=vie&&vie.vit;if(!v||!v.p||!v.k)return null;const c=A.encode(look);return v.k===c||sansDetail(v.k)===sansDetail(c)?v:null}
+function vgPrete(){const v=vgVoulue();return !!(v&&VG.ok&&VG.plan&&VG.cle===v.p+"|"+v.t)}
+async function vgCharger(){
+  const v=vgVoulue();if(!v||!sess||!window.THREE)return;const cle=v.p+"|"+v.t;if(VG.cle===cle&&VG.ok||VG.charge)return;VG.charge=true;
+  try{
+    const [uj,uc,ua]=await signer([v.p+".json",v.p+"_c.jpg",v.p+"_a.png"]);if(!uj||!uc||!ua)throw new Error("adresses");
+    const pr=await fetch(uj);if(!pr.ok)throw new Error("plan "+pr.status);const plan=await pr.json();
+    if(!plan||!Array.isArray(plan.fr)||!plan.n)throw new Error("plan illisible");
+    const img=u=>new Promise((ok,ko)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ko(new Error("image"));i.src=u});
+    const [ic,ia]=await Promise.all([img(uc),img(ua)]);
+    const cv=im=>{const c=document.createElement("canvas");c.width=plan.sw||im.naturalWidth;c.height=plan.sh||im.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);return x};
+    for(const f of VG.fr)if(f&&f.tex)f.tex.dispose();
+    plan.cam={W:plan.W,H:plan.H,fov:plan.fov,pos:plan.pos,at:plan.at};
+    Object.assign(VG,{cle,plan,c:cv(ic),a:cv(ia),fr:[],ok:true,err:""});
+  }catch(e){VG.err=String(e&&e.message||e);VG.ok=false;VG.cle=cle}
+  VG.charge=false;
+}
+// vue i de la planche → texture (couleurs prémultipliées + transparence), faite à la demande
+function vgI(i){const P=VG.plan,n=P.n;i=((i%n)+n)%n;return P.sens===-1?(n-i)%n:i}
+function vgFrame(i){
+  const P=VG.plan;i=vgI(i);
+  let f=VG.fr[i];if(f)return f;const q=P.fr[i];if(!q||!VG.c||!VG.a)return null;const [sx,sy,w,h,ox,oy]=q;
+  const c=VG.c.getImageData(sx,sy,w,h).data,a=VG.a.getImageData(sx,sy,w,h).data,out=new Uint8Array(w*h*4);
+  for(let o=0;o<out.length;o+=4){const al=a[o];out[o]=c[o]<al?c[o]:al;out[o+1]=c[o+1]<al?c[o+1]:al;out[o+2]=c[o+2]<al?c[o+2]:al;out[o+3]=al}
+  const tex=new THREE.DataTexture(out,w,h,THREE.RGBAFormat,THREE.UnsignedByteType);
+  tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.generateMipmaps=false;tex.flipY=false;tex.premultiplyAlpha=false;tex.needsUpdate=true;
+  f={tex,r:[ox/P.W,1-(oy+h)/P.H,w/P.W,h/P.H]};VG.fr[i]=f;
+  if(VG.fr.filter(Boolean).length>=P.n){VG.c=null;VG.a=null}   // toutes les vues prêtes : les planches (≈ 40 Mo de toile) sont rendues au téléphone
+  return f;
+}
 function vrTick(t,still){
   if(!VR.ok||!VR.man)return;
   const S=vrSex(),key=vrKey(look);if(key!==vrK){vrK=key;vrP=vrParams(look)}
@@ -2236,10 +2273,17 @@ function vrTick(t,still){
   // fondu corps ↔ visage selon la position de la caméra (qui glisse de l'un à l'autre)
   const bc=bodyCam(),d=Math.hypot(bc[0]-fc.pos[0]*k,bc[1]-fc.pos[1]*k,bc[2]-fc.pos[2]*k),e=Math.hypot(camera.position.x-fc.pos[0]*k,camera.position.y-fc.pos[1]*k,camera.position.z-fc.pos[2]*k);
   let tr=1-Math.min(1,e/Math.max(1e-3,d));tr=tr*tr*(3-2*tr);
-  let shown=false,miss=false,busy=0;
+  let shown=false,miss=false,busy=0;vgVu=false;
   for(const v of ["body","face"]){
     const pl=VS[v].pl,op=v==="face"?tr:1-tr;
     if(op<.01){pl.visible=false;continue}
+    if(v==="body"&&vgPrete()){
+      const P=VG.plan,n=P.n,a=((yaw/(2*Math.PI)*n)%n+n)%n,i0=Math.floor(a)%n,fa=a-Math.floor(a);
+      const A0=vgFrame(i0),B0=fa>.001?vgFrame(i0+1):null;
+      if(A0){const u=pl.material.uniforms,b=B0||A0;u.tA.value=A0.tex;u.rA.value.set(A0.r[0],A0.r[1],A0.r[2],A0.r[3]);
+        u.tB.value=b.tex;u.rB.value.set(b.r[0],b.r[1],b.r[2],b.r[3]);u.f.value=B0?fa:0;u.op.value=op;
+        vrPlace(pl,P.cam,1,bob);pl.visible=true;shown=true;vgVu=true;continue}
+    }
     const pos=vrPos(v);let lo=vrNear(v,pos,-1,S,key),hi=vrNear(v,pos,1,S,key);
     // rien de prêt à ce réglage (couleur changée, planche arrivée) : on teint tout de suite l'image la plus proche
     if(!lo&&!hi&&busy<2){const [i0,i1,f]=vrIdx(v);if(vrUpdate(v,f<.5?i0:i1,S,vrP,key)){busy++;lo=vrNear(v,pos,-1,S,key);hi=vrNear(v,pos,1,S,key)}else miss=true}
@@ -2253,6 +2297,7 @@ function vrTick(t,still){
     vrPlace(pl,vrCam(v,S),k,bob);pl.visible=true;shown=true;
   }
   // une image de plus par trame, en tâche de fond : d'abord le cadrage affiché (dans l'ordre de rotation), puis l'autre
+  if(!busy&&vgVu){const n=VG.plan.n;for(let i=0;i<n;i++){const j=P250(i,n);if(!VG.fr[vgI(j)]){vgFrame(j);busy++;break}}}
   if(!busy)for(const v of view==="body"?["body","face"]:["face","body"]){
     const st=VS[v],n=st.n,c=Math.round(vrPos(v));let done=false;
     for(const step of [3,1])for(let s=0;s<n*2&&!done;s++){
@@ -2263,8 +2308,11 @@ function vrTick(t,still){
     if(done)break;
   }
   const ld=$("stageLoading");ld.hidden=shown;if(!shown)ld.textContent=VR.err?"Aperçu indisponible ("+VR.err+")":"Préparation de ton personnage…";
-  const hint=$("stageHint");if(hint)hint.textContent=shown&&miss?(vrP&&vrP.hair>0&&!VR.img[vrHairFile(VR.man.hair[S][vrP.hair],view)]?"Chargement de la coiffure…":"Chargement…"):"Glisse pour tourner";
+  const hint=$("stageHint");if(hint)hint.textContent=shown&&miss&&!vgVu?(vrP&&vrP.hair>0&&!VR.img[vrHairFile(VR.man.hair[S][vrP.hair],view)]?"Chargement de la coiffure…":"Chargement…")
+    :vgVu?"Ton équipement du jeu · glisse pour tourner":(sess&&vie&&!vgVoulue()?"Ton équipement apparaîtra après ta prochaine partie":"Glisse pour tourner");
 }
+// ordre de préparation des vues : autour de l'angle affiché
+function P250(i,n){const c=Math.round(((yaw/(2*Math.PI)*n)%n+n)%n);const s=i&1?(i+1)>>1:-(i>>1);return(((c+s)%n)+n)%n}
 function initThree(){
   if(!window.THREE){$("stageLoading").textContent="Aperçu indisponible";return}
   const cv=$("three");
@@ -3445,7 +3493,7 @@ function icsFete(){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="boss-de-la-fete-aether.ics";document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("Ouvre le fichier pour ajouter le rappel à ton agenda")}
 $("feteIcs").addEventListener("click",icsFete);
-async function chargerVie(){if(!sess)return;const r=await sb("GET","/rest/v1/profils?select=vie,bio,theme,banniere&id=eq."+sess.id);if(r.ok&&Array.isArray(r.data)&&r.data[0]){vie=r.data[0].vie||null;monProfilLu(r.data[0]);if(vie&&Array.isArray(vie.sites)&&vie.sites.length)store("am_sites",JSON.stringify(vie.sites));vieUI();renderJour()}chargerAchats()}
+async function chargerVie(){if(!sess)return;const r=await sb("GET","/rest/v1/profils?select=vie,bio,theme,banniere&id=eq."+sess.id);if(r.ok&&Array.isArray(r.data)&&r.data[0]){vie=r.data[0].vie||null;monProfilLu(r.data[0]);vgCharger();if(vie&&Array.isArray(vie.sites)&&vie.sites.length)store("am_sites",JSON.stringify(vie.sites));vieUI();renderJour()}chargerAchats()}
 function vieUI(){
   const c=$("vieCard");if(!c)return;c.hidden=!sess;if(!sess)return;
   const ok=!!(vie&&Array.isArray(vie.rep));$("vieVide").hidden=ok;$("viePlein").hidden=!ok;if(!ok){$("vieMaj").textContent="";return}
@@ -3808,7 +3856,7 @@ async function pushResync(){if(!pushOK()||!sess||Notification.permission!=="gran
 // ===== compte : déconnexion (supprime l'abonnement de ce téléphone) =====
 {const card=$("meName").closest(".card"),d=document.createElement("div");d.className="me-act";d.id="meAct";
   const b=btn("Se déconnecter",false,async()=>{if(!sess)return;if(call)hangup();recCancel();vStop();b.disabled=true;try{await pushForget(false)}catch(e){}
-    sess=null;store("am_sb","");links=[];msgs=[];lastId=0;reacts={};profils={};everyone=[];online.clear();achats=[];achatsOk=false;recompOk=false;vie=null;acces=null;bloque=false;monCode=null;majActBtn();renderMarche();renderJour();
+    sess=null;store("am_sb","");links=[];msgs=[];lastId=0;reacts={};profils={};everyone=[];online.clear();achats=[];achatsOk=false;recompOk=false;vie=null;VG.ok=false;VG.cle=null;acces=null;bloque=false;monCode=null;majActBtn();renderMarche();renderJour();
     b.disabled=false;$("dm").hidden=true;dmWith=null;renderFriends();renderChat();$("chat").innerHTML='<div class="empty">Connecte-toi pour lire la discussion générale.</div>';pushUI("horsligne");showLogin()});
   b.id="logout";const ad=btn("Administration",false,ouvrirAdmin);ad.id="adBtn";ad.hidden=true;const ac=btn("Activer mon jeu",true,ouvrirActivation);ac.id="actBtn";ac.hidden=true;const mp=btn("Changer mon mot de passe",false,ouvrirMdp);mp.id="mdpBtn";mp.hidden=true;d.append(ac,ad,mp,b);
   // v240 : le code du jeu lié à ce compte (demandé par le jeu au premier lancement)
