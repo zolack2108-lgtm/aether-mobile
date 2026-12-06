@@ -1599,6 +1599,7 @@ h2 .opt{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margi
       <div class="call-time" id="callTime" hidden>00:00</div>
       <div class="call-tools" id="callTools" hidden>
         <button type="button" class="call-tool" id="callMute" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/><path class="x" d="M4 4l16 16"/></svg><span id="callMuteL">Micro</span></button>
+        <button type="button" class="call-tool" id="callHp" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3.5 9.5H7l4.5-4v13L7 14.5H3.5z"/><path d="M14.5 9.2a3.8 3.8 0 0 1 0 5.6M17 6.8a7.2 7.2 0 0 1 0 10.4M19.5 4.4a10.6 10.6 0 0 1 0 15.2"/></svg><span>Haut-parleur</span></button>
         <label class="call-vol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><input type="range" id="callVol" min="0" max="1" step="0.05" value="1" aria-label="Volume"></label>
       </div>
       <div class="call-btns">
@@ -4145,6 +4146,7 @@ function callUI(endTxt){const c=call;if(!c)return;const o=$("call"),i=info(c.pee
   $("callSt").textContent=st;
   const live=c.phase==="live";$("callTime").hidden=!live;if(live)callTick();
   $("callTools").hidden=!["connecting","live","answering"].includes(c.phase);
+  if(!$("callTools").hidden&&c.stream&&!c.hpCherche){c.hpCherche=true;hpModes().then(m=>{if(call!==c||c.phase==="end")return;c.hpm=m;c.hp=false;$("callHp").hidden=!m;hpUI()})}
   $("callOk").hidden=c.phase!=="incoming";$("callNo").hidden=c.phase==="end";$("callNoL").textContent=c.phase==="incoming"?"Refuser":"Raccrocher";
   if(c.phase==="incoming")$("callOk").focus({preventScroll:true})}
 function callTick(){const c=call;if(!c||c.phase!=="live")return;const s=Math.floor((Date.now()-c.t0)/1000);$("callTime").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
@@ -4155,6 +4157,7 @@ function endCall(txt,etat){const c=call;if(!c||c.phase==="end")return;const was=
   {const peer=c.peer;setTimeout(()=>chargerAppels(peer,true),1600)}   // v249 : l'appel apparaît dans la conversation
   try{c.pc&&c.pc.close()}catch(e){}if(c.stream)c.stream.getTracks().forEach(t=>t.stop());const a=$("callAudio");a.pause();a.srcObject=null;
   $("callMute").setAttribute("aria-pressed","false");$("callMuteL").textContent="Micro";
+  $("callHp").hidden=true;$("callHp").setAttribute("aria-pressed","false");if(c.hpm&&c.hpm.type==="sortie"&&a.setSinkId)a.setSinkId("").catch(()=>{});
   callUI(txt);if(was!=="incoming"||etat)beepEnd();
   setTimeout(()=>{if(call===c){call=null;$("call").hidden=true}},2400)}
 function hangup(){const c=call;if(!c||c.phase==="end")return;
@@ -4163,6 +4166,33 @@ $("callNo").onclick=hangup;$("callOk").onclick=()=>acceptCall();
 $("callMute").onclick=()=>{const c=call;if(!c||!c.stream)return;const t=c.stream.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;
   $("callMute").setAttribute("aria-pressed",String(!t.enabled));$("callMuteL").textContent=t.enabled?"Micro":"Muet"};
 $("callVol").oninput=()=>{$("callAudio").volume=+$("callVol").value};
+// v253 (Louis : « la possibilité d'utiliser la sortie haut-parleur du téléphone lors des appels ») — HAUT-PARLEUR / ÉCOUTEUR.
+//  - iPhone (Safari 18.4 et plus) : la sortie du son de l'appel se choisit (setSinkId) : « Haut-parleur » ou l'écouteur ;
+//  - Android (Chrome, Samsung Internet) : le navigateur choisit la sortie avec l'entrée du micro (« Speakerphone » / « Headset
+//    earpiece ») : on reprend le micro sur l'autre entrée et on remplace la piste envoyée (replaceTrack), sans couper l'appel ;
+//  - ordinateur, ou téléphone qui ne propose pas les deux : pas de bouton. Chaque appel commence comme d'habitude (écouteur).
+async function hpModes(){
+  if(!matchMedia("(pointer:coarse)").matches||!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return null;
+  let L=[];try{L=await navigator.mediaDevices.enumerateDevices()}catch(e){return null}
+  if(typeof $("callAudio").setSinkId==="function"){
+    const o=L.filter(d=>d.kind==="audiooutput"&&d.deviceId&&d.deviceId!=="default"),
+      hp=o.find(d=>/haut[- ]?parleur|speaker/i.test(d.label)),ec=o.find(d=>d!==hp&&/iphone|r[ée]cepteur|receiver|[ée]couteur|earpiece|combin[ée]/i.test(d.label));
+    if(hp)return{type:"sortie",hp:hp.deviceId,ec:ec?ec.deviceId:""}}
+  const i=L.filter(d=>d.kind==="audioinput"&&d.deviceId),hp=i.find(d=>/speakerphone|haut[- ]?parleur/i.test(d.label)),ec=i.find(d=>/earpiece|[ée]couteur/i.test(d.label));
+  return hp&&ec?{type:"entree",hp:hp.deviceId,ec:ec.deviceId}:null}
+function hpUI(){const c=call;$("callHp").setAttribute("aria-pressed",String(!!(c&&c.hp)))}
+async function hpAppliquer(on){const c=call;if(!c||!c.hpm)return;const m=c.hpm,b=$("callHp");b.disabled=true;
+  try{
+    if(m.type==="sortie")await $("callAudio").setSinkId(on?m.hp:m.ec);
+    else{const s=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:on?m.hp:m.ec},echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+      if(call!==c||c.phase==="end"){s.getTracks().forEach(t=>t.stop());return}
+      const nt=s.getAudioTracks()[0],old=c.stream&&c.stream.getAudioTracks()[0];if(old)nt.enabled=old.enabled;   // « muet » reste muet
+      const snd=c.pc&&c.pc.getSenders().find(x=>x.track&&x.track.kind==="audio");if(snd)await snd.replaceTrack(nt);
+      if(c.stream)c.stream.getTracks().forEach(t=>t.stop());c.stream=s}
+    c.hp=on;hpUI()}
+  catch(e){console.warn("haut-parleur",e);toast("Impossible de changer la sortie du son sur ce téléphone.")}
+  finally{b.disabled=false}}
+$("callHp").onclick=()=>{const c=call;if(c&&c.hpm)hpAppliquer(!c.hp)};
 // fermeture de l'appli pendant un appel : on raccroche proprement
 window.addEventListener("pagehide",()=>{const c=call;if(!c||!c.id||c.phase==="end"||!sess)return;
   const etat=c.phase==="incoming"||c.phase==="answering"?"refuse":c.phase==="ring"?"manque":"fini";
