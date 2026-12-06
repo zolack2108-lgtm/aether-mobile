@@ -516,6 +516,59 @@ html.vue-chat .send{flex:none}
 .p-form{display:flex;flex-direction:column;gap:12px;margin:6px 0 4px}
 .ad-sheet{max-height:92vh;overflow:auto}
 .ad-vues{margin:4px 0 12px}
+.seg.ad-vues{grid-template-columns:repeat(4,1fr)}.seg.ad-vues button{font-size:13.5px;padding:0 4px}
+/* v249 (Louis : « sur l'application je vois ce que font mes amis dans le jeu… avec plusieurs vues comme si j'utilisais la caméra pour
+   filmer ») — REGARDER : la vidéo du caméraman invisible (le PC de l'admin en mode spectateur), en direct */
+.rg-pc{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge);margin-bottom:12px}
+.rg-pc i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.rg-pc.ok i{background:var(--ok)}
+.rg-pc b{display:block;font-size:15px}.rg-pc span{display:block;color:var(--muted);font-size:13px}
+.rg-go{width:100%}
+.regarde{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:#04060b;color:#eef2fb;color-scheme:dark;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.regarde[hidden]{display:none}
+.rg-haut{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.rg-x{flex:none;width:44px;min-height:44px;padding:0;background:#ffffff14;color:#eef2fb;font-size:18px}
+.rg-titre{flex:1;min-width:0;display:flex;flex-direction:column}
+.rg-titre b{font-size:16px;display:flex;align-items:center;gap:7px}
+.rg-titre b::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff5a4e}
+.regarde[data-live=non] .rg-titre b::before{background:#99a5c7}
+.rg-titre span{font-size:12.5px;color:#99a5c7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg.rg-n{flex:none;grid-template-columns:repeat(2,1fr);background:#ffffff10;box-shadow:none;width:150px}
+.seg.rg-n button{min-height:36px;font-size:13.5px;color:#99a5c7;white-space:nowrap}.seg.rg-n button[aria-selected=true]{background:#ffffff26;color:#fff}
+.rg-ecran{position:relative;width:100%;aspect-ratio:16/9;background:#000;flex:none}
+.rg-ecran video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.rg-cases{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.rg-cases button{border:0;background:transparent;box-shadow:inset 0 0 0 1px #ffffff1f;color:#fff;font-size:12px;text-align:left;
+  display:flex;align-items:flex-start;padding:6px 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rg-cases button span{background:#000000a6;border-radius:6px;padding:2px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rg-cases button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent,#f1cf7a)}
+.rg-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font-size:15px;color:#dfe6f7;background:#04060bcc;pointer-events:none;white-space:pre-line;text-wrap:balance}
+.rg-msg:empty{display:none}
+.rg-bas{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:14px 14px 18px}
+.rg-lbl{display:block;font-size:12.5px;color:#99a5c7;margin-bottom:6px}
+.rg-joueurs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.rg-joueurs button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#ffffff12;color:#eef2fb;font-size:14.5px;font-weight:600;cursor:pointer}
+.rg-joueurs button[aria-pressed=true]{background:var(--accent,#f1cf7a);color:#1b1406}
+.rg-joueurs button small{font-weight:500;opacity:.7;margin-left:6px}
+.rg-joueurs .vide{color:#99a5c7;font-size:14px;padding:8px 0}
+.rg-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rg-plans button{min-height:52px;border-radius:14px;border:0;background:#ffffff10;color:#dfe6f7;font-size:14px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.rg-plans button small{font-size:11.5px;font-weight:500;color:#99a5c7}
+.rg-plans button[aria-pressed=true]{background:#ffffff26;color:#fff;box-shadow:inset 0 0 0 1.5px var(--accent,#f1cf7a)}
+.rg-plans button:active,.rg-joueurs button:active,.rg-pad:active{transform:scale(.97)}
+.rg-drone{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.rg-drone[hidden]{display:none}
+.rg-pad{position:relative;aspect-ratio:1;max-width:150px;width:100%;justify-self:center;border-radius:50%;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff1f;touch-action:none}
+.rg-pad i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#ffffff2e;box-shadow:inset 0 0 0 1px #ffffff40;pointer-events:none}
+.rg-pad b{position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-size:11.5px;font-weight:500;color:#99a5c7}
+.rg-ud{display:flex;flex-direction:column;gap:10px}
+.rg-ud button{min-width:84px;height:46px;padding:0 12px;border-radius:999px;border:0;background:#ffffff12;color:#eef2fb;font-size:13px;font-weight:600;touch-action:none;cursor:pointer}
+@media (orientation:landscape) and (max-height:600px){
+  .regarde{flex-direction:row;flex-wrap:wrap}.rg-haut{width:100%;padding:6px 12px}
+  .rg-ecran{width:auto;height:calc(100% - 56px);aspect-ratio:16/9;max-width:62%}
+  .rg-bas{height:calc(100% - 56px);padding-top:4px}}
+
 .ad-acces{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;box-shadow:inset 0 1px 0 var(--edge);font-size:14px;color:var(--muted)}
 #adCodeForm{grid-template-columns:70px 1fr auto}
 .ad-code{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}
@@ -1299,7 +1352,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
   <div class="grab" aria-hidden="true"></div>
   <div class="s-h"><h2 id="adTitre">Administration</h2></div>
   <p class="sub">Visible de ton compte seulement.</p>
-  <div class="seg ad-vues" role="tablist" aria-label="Administration" id="adVues"><button type="button" role="tab" data-av="don" aria-selected="true">Joueurs</button><button type="button" role="tab" data-av="codes" aria-selected="false">Codes</button><button type="button" role="tab" data-av="signes" aria-selected="false">Signalements</button></div>
+  <div class="seg ad-vues" role="tablist" aria-label="Administration" id="adVues"><button type="button" role="tab" data-av="don" aria-selected="true">Joueurs</button><button type="button" role="tab" data-av="codes" aria-selected="false">Codes</button><button type="button" role="tab" data-av="signes" aria-selected="false">Signalements</button><button type="button" role="tab" data-av="regarder" aria-selected="false">Regarder</button></div>
   <div id="adVDon">
   <form class="ad-cherche" id="adForm" autocomplete="off"><input id="adPseudo" type="text" maxlength="40" placeholder="Pseudo exact du joueur" aria-label="Pseudo du joueur" autocapitalize="off" spellcheck="false"><button type="submit" class="btn primary">Chercher</button></form>
   <div id="adRes" aria-live="polite"></div>
@@ -1315,11 +1368,37 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     <form class="ad-cherche" id="adCodeForm" autocomplete="off"><input id="adCodeN" type="number" inputmode="numeric" min="1" max="50" value="1" aria-label="Nombre de codes"><input id="adCodeNote" type="text" maxlength="80" placeholder="Pour qui ? (note)" aria-label="Note"><button type="submit" class="btn primary">Créer</button></form>
     <div id="adCodes" aria-live="polite"></div>
   </div>
+  <div id="adVRegarder" hidden>
+    <p class="note">Le PC de l'admin, ouvert en mode spectateur, rejoint la partie sans corps, sans voix et sans rien montrer aux joueurs, et filme pour toi. Ça ne leur coûte rien.</p>
+    <div class="rg-pc" id="rgPc"><i></i><div><b id="rgPcT">Ton PC…</b><span id="rgPcS"></span></div></div>
+    <button type="button" class="btn primary rg-go" id="rgGo">Regarder en direct</button>
+  </div>
   <div id="adVSignes" hidden>
     <p class="note">Ce que le jeu ou le serveur a repéré ces 30 derniers jours (outil de triche, accélérateur, valeur impossible). Un compte signalé ne gagne plus rien en ligne pendant 7 jours.</p>
     <div id="adSignes" aria-live="polite"></div>
   </div>
   <div class="s-row"><button type="button" class="btn" id="adFermer">Fermer</button></div>
+</div>
+<div class="regarde" id="regarde" role="dialog" aria-modal="true" aria-labelledby="rgTitre" data-live="non" hidden>
+  <div class="rg-haut">
+    <button type="button" class="btn rg-x" id="rgFermer" aria-label="Arrêter de regarder">✕</button>
+    <div class="rg-titre"><b id="rgTitre">En direct</b><span id="rgEtat" aria-live="polite">Connexion…</span></div>
+    <div class="seg rg-n" id="rgN" role="tablist" aria-label="Nombre de vues"><button type="button" role="tab" data-n="1" aria-selected="true">1 vue</button><button type="button" role="tab" data-n="4" aria-selected="false">4 vues</button></div>
+  </div>
+  <div class="rg-ecran"><video id="rgVideo" playsinline muted autoplay></video>
+    <div class="rg-cases" id="rgCases" hidden><button type="button" data-v="0"><span></span></button><button type="button" data-v="1"><span></span></button><button type="button" data-v="2"><span></span></button><button type="button" data-v="3"><span></span></button></div>
+    <div class="rg-msg" id="rgMsg">Connexion à ton PC…</div></div>
+  <div class="rg-bas">
+    <div><span class="rg-lbl" id="rgJl">Joueur filmé</span><div class="rg-joueurs" id="rgJoueurs"></div></div>
+    <div><span class="rg-lbl">Plan</span><div class="rg-plans" id="rgPlans">
+      <button type="button" data-p="epaule">Épaule<small>derrière lui</small></button><button type="button" data-p="selfie">Selfie<small>face à lui</small></button><button type="button" data-p="yeux">Ses yeux<small>ce qu'il voit</small></button>
+      <button type="button" data-p="posee">Posée<small>caméraman</small></button><button type="button" data-p="drone">Drone<small>tu pilotes</small></button><button type="button" data-p="ciel">Vue du ciel<small>d'en haut</small></button></div></div>
+    <div class="rg-drone" id="rgDrone" hidden>
+      <div class="rg-pad" id="rgPadM"><i></i><b>Avancer, glisser</b></div>
+      <div class="rg-ud"><button type="button" id="rgHaut">Monter</button><button type="button" id="rgBas">Descendre</button></div>
+      <div class="rg-pad" id="rgPadR"><i></i><b>Regarder</b></div>
+    </div>
+  </div>
 </div>
 <div class="sheet-v dim" id="actVoile" hidden></div>
 <div class="sheet act-sheet" id="actSheet" role="dialog" aria-modal="true" aria-labelledby="actT" hidden>
@@ -4536,8 +4615,92 @@ function majAdminBtn(){const b=$("adBtn");if(b)b.hidden=!(passe&&passe.admin)}
 function ouvrirAdmin(){if(!(passe&&passe.admin))return;adJoueur=null;$("adRes").innerHTML="";$("adDon").hidden=true;$("adPseudo").value="";adVue("don");montrerSheet("adSheet","adVoile");setTimeout(()=>$("adPseudo").focus(),250)}
 // v229 (Louis : « protège le jeu contre la triche, la revente et la copie ») : codes d'activation, signalements, accès au jeu
 function adVue(v){document.querySelectorAll("#adVues button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.av===v)));
-  $("adVDon").hidden=v!=="don";$("adVCodes").hidden=v!=="codes";$("adVSignes").hidden=v!=="signes";
-  if(v==="codes")adCodesListe();if(v==="signes")adSignes()}
+  $("adVDon").hidden=v!=="don";$("adVCodes").hidden=v!=="codes";$("adVSignes").hidden=v!=="signes";$("adVRegarder").hidden=v!=="regarder";
+  if(v==="codes")adCodesListe();if(v==="signes")adSignes();if(v==="regarder")rgMachine()}
+// ===== v249 : REGARDER — la vidéo du caméraman invisible (PC de l'admin en mode spectateur), réservée aux admins (serveur : est_admin)
+// Même protocole que les appels : l'appli écrit une demande avec son offre (vidéo en réception seule + canal de commandes), le PC
+// répond ; par le canal : joueur suivi, plan, 1 ou 4 vues, drone ; le PC renvoie son état chaque seconde.
+let rg=null;
+const RG_PLANS={epaule:"Épaule",selfie:"Selfie",yeux:"Ses yeux",posee:"Posée",drone:"Drone",ciel:"Vue du ciel"};
+async function rgMachine(){const r=await sb("GET","/rest/v1/spectateur_machine?select=etat,vu_le,info&id=eq.1");
+  const m=r.ok&&Array.isArray(r.data)&&r.data[0],age=m?(Date.now()-Date.parse(m.vu_le))/1000:1e9,ok=!!m&&m.etat!=="eteinte"&&age<50;
+  $("rgPc").classList.toggle("ok",ok);
+  $("rgPcT").textContent=!r.ok?"Pas encore prêt sur le serveur":ok?(m.etat==="regarde"?"Ton PC filme en ce moment":"Ton PC est prêt"):"Ton PC n'est pas en mode spectateur";
+  $("rgPcS").textContent=!r.ok?"Il manque la mise à jour du serveur (v249).":ok?"Vu il y a "+Math.max(1,Math.round(age))+" s"+(m.info&&m.info.joueurs?" · "+m.info.joueurs+" joueur"+(m.info.joueurs>1?"s":"")+" filmé"+(m.info.joueurs>1?"s":""):"")
+    :"Allume-le et ouvre Aether, puis Jouer › Mode spectateur (ou le raccourci « Aether.exe -spectateur »)."
+  return ok}
+$("rgGo").onclick=()=>rgOuvrir();
+setInterval(()=>{if(!$("adSheet").hidden&&!$("adVRegarder").hidden&&!document.hidden)rgMachine()},10000);
+async function rgOuvrir(){if(!(passe&&passe.admin)||rg)return;if(!window.RTCPeerConnection){toast("La vidéo en direct n'est pas prise en charge par ce navigateur");return}
+  const o=$("regarde");o.hidden=false;o.dataset.live="non";$("rgEtat").textContent="Connexion à ton PC…";$("rgMsg").textContent="Connexion à ton PC…";
+  const c=rg={vue:0,n:1,etat:null,id:null,fin:false};rgJoueurs([]);rgPlanUI("epaule");rgNUI(1);
+  const pc=c.pc=new RTCPeerConnection({iceServers:iceList()});
+  pc.addTransceiver("video",{direction:"recvonly"});
+  const dc=c.dc=pc.createDataChannel("commandes");
+  dc.onmessage=e=>{try{rgEtatRecu(JSON.parse(e.data))}catch(x){}};
+  dc.onopen=()=>{c.ping=setInterval(()=>rgEnvoyer({t:"ping"}),10000)};
+  pc.ontrack=e=>{const v=$("rgVideo");v.srcObject=(e.streams&&e.streams[0])||new MediaStream([e.track]);v.play().catch(()=>{})};
+  pc.onconnectionstatechange=()=>{if(rg!==c)return;const s=pc.connectionState;
+    if(s==="connected"){o.dataset.live="oui"}
+    else if(s==="failed"){rgMsg("Connexion perdue avec ton PC (réseau).");o.dataset.live="non"}
+    else if(s==="disconnected"){$("rgEtat").textContent="Connexion instable…"}};
+  try{await pc.setLocalDescription(await pc.createOffer());await gathered(pc)}catch(e){rgMsg("Vidéo impossible sur ce navigateur.");return}
+  if(rg!==c)return;
+  const r=await sb("POST","/rest/v1/spectateur_seances",{offre:JSON.stringify({type:"offer",sdp:pc.localDescription.sdp})},true,"return=representation");
+  const row=r.ok?(Array.isArray(r.data)?r.data[0]:r.data):null;
+  if(!row||!row.id){rgMsg(r.status===404?"Le serveur n'a pas encore la mise à jour v249.":"Demande refusée par le serveur ("+r.status+").");return}
+  c.id=row.id;
+  const t0=Date.now();
+  while(rg===c&&Date.now()-t0<45000){await wait(1200);if(rg!==c)return;
+    const q=await sb("GET","/rest/v1/spectateur_seances?select=etat,reponse&id=eq."+c.id);const l=q.ok&&Array.isArray(q.data)&&q.data[0];
+    if(l&&l.etat==="reponse"&&l.reponse){try{await pc.setRemoteDescription(JSON.parse(l.reponse))}catch(e){rgMsg("Réponse illisible de ton PC.");return}
+      $("rgEtat").textContent="Ton PC entre dans la partie…";$("rgMsg").textContent="Ton PC entre dans la partie…\n(30 s à 1 min la première fois)";return}
+    if(l&&l.etat==="fini"){rgMsg("Ton PC a refusé la vidéo.");return}
+    if(Date.now()-t0>8000&&!(await rgMachineOk()))$("rgMsg").textContent="Ton PC ne répond pas : est-il allumé, avec Aether ouvert en mode spectateur ?"}
+  if(rg===c)rgMsg("Ton PC n'a pas répondu. Ouvre Aether en mode spectateur, puis réessaie.")}
+async function rgMachineOk(){try{return await rgMachine()}catch(e){return false}}
+function rgMsg(t){$("rgMsg").textContent=t;$("rgEtat").textContent=t}
+function rgEnvoyer(o){const c=rg;if(c&&c.dc&&c.dc.readyState==="open")c.dc.send(JSON.stringify(o))}
+function rgFermer(){const c=rg;if(!c)return;rg=null;try{if(c.dc&&c.dc.readyState==="open")c.dc.send(JSON.stringify({t:"fin"}))}catch(e){}
+  clearInterval(c.ping);clearInterval(c.droneT);try{c.pc.close()}catch(e){}
+  if(c.id)sb("PATCH","/rest/v1/spectateur_seances?id=eq."+c.id,{etat:"fini",maj_le:nowIso()});
+  const v=$("rgVideo");v.pause();v.srcObject=null;$("regarde").hidden=true;rgMachine()}
+$("rgFermer").onclick=rgFermer;
+window.addEventListener("pagehide",()=>{if(rg)rgFermer()});
+// l'état envoyé par le PC chaque seconde : joueurs en jeu, vues, plans
+function rgEtatRecu(e){const c=rg;if(!c||!e||e.t!=="etat")return;c.etat=e;
+  const live=e.monde&&e.joueurs&&e.joueurs.length;
+  $("rgEtat").textContent=e.monde?(e.joueurs.length?e.joueurs.length+" joueur"+(e.joueurs.length>1?"s":"")+" en jeu":"Personne en jeu pour l'instant"):(e.etat||"…");
+  $("rgMsg").textContent=live?"":(e.monde?"Personne en jeu pour l'instant.\nTon PC attend dans la partie.":(e.etat||"Ton PC entre dans la partie…"));
+  if(e.n!==c.n){c.n=e.n;rgNUI(e.n);if(c.vue>=e.n)c.vue=0}
+  const v=(e.vues||[])[c.vue]||{};rgPlanUI(v.plan||"epaule");rgJoueurs(e.joueurs||[],v.ami||"");
+  const cs=$("rgCases");cs.hidden=e.n<4;if(e.n>=4)cs.querySelectorAll("button").forEach((b,i)=>{const w=(e.vues||[])[i]||{};b.setAttribute("aria-pressed",String(i===c.vue));
+    b.firstChild.textContent=(w.ami||"—")+" · "+(RG_PLANS[w.plan]||"")+(w.autre?" (autre étage)":"");b.setAttribute("aria-label","Vue "+(i+1)+" : "+(w.ami||"personne"))});
+  $("rgJl").textContent=e.n>=4?"Joueur filmé (vue "+(c.vue+1)+")":"Joueur filmé"}
+function rgJoueurs(l,ami){const b=$("rgJoueurs");const cle=JSON.stringify(l)+"|"+ami;if(b.dataset.k===cle)return;b.dataset.k=cle;b.innerHTML="";
+  if(!l.length){const s=document.createElement("span");s.className="vide";s.textContent="Personne en jeu";b.append(s);return}
+  for(const j of l){const x=document.createElement("button");x.type="button";x.textContent=j.nom;if(j.etage>1){const sm=document.createElement("small");sm.textContent="étage "+j.etage;x.append(sm)}
+    x.setAttribute("aria-pressed",String(j.nom===ami));x.onclick=()=>{rgEnvoyer({t:"suivre",vue:rg?rg.vue:0,ami:j.nom});b.dataset.k=""};b.append(x)}}
+function rgPlanUI(p){$("rgPlans").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===p)));$("rgDrone").hidden=p!=="drone"}
+function rgNUI(n){$("rgN").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(+b.dataset.n===n)));$("rgCases").hidden=n<4}
+$("rgPlans").querySelectorAll("button").forEach(b=>b.onclick=()=>{rgEnvoyer({t:"plan",vue:rg?rg.vue:0,plan:b.dataset.p});rgPlanUI(b.dataset.p)});
+$("rgN").querySelectorAll("button").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;rgEnvoyer({t:"vues",n});rgNUI(n);if(rg){rg.n=n;if(rg.vue>=n)rg.vue=0}});
+$("rgCases").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!rg)return;rg.vue=+b.dataset.v;if(rg.etat)rgEtatRecu(rg.etat)});
+// drone : deux manettes au doigt (avancer/glisser, regarder) + monter/descendre ; 10 envois par seconde tant qu'on touche
+{const d={x:0,y:0,z:0,l:0,t:0};let actifs=0;
+  const envoi=()=>rgEnvoyer({t:"drone",vue:rg?rg.vue:0,x:d.x,y:d.y,z:d.z,lacet:d.l,tangage:d.t});
+  const demarrer=()=>{if(!rg)return;actifs++;if(!rg.droneT){envoi();rg.droneT=setInterval(envoi,100)}};
+  const arreter=()=>{actifs=Math.max(0,actifs-1);if(actifs===0&&rg){clearInterval(rg.droneT);rg.droneT=0;d.x=d.y=d.z=d.l=d.t=0;envoi()}};
+  const pad=(el,f)=>{const i=el.querySelector("i");let id=null;
+    const pos=e=>{const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=r.width/2-23;let x=(e.clientX-cx)/R,y=(e.clientY-cy)/R;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
+      i.style.transform="translate("+x*R+"px,"+y*R+"px)";f(x,y)};
+    el.addEventListener("pointerdown",e=>{if(id!==null)return;id=e.pointerId;el.setPointerCapture(id);demarrer();pos(e)});
+    el.addEventListener("pointermove",e=>{if(e.pointerId===id)pos(e)});
+    const fin=e=>{if(e.pointerId!==id)return;id=null;i.style.transform="";f(0,0);arreter()};
+    el.addEventListener("pointerup",fin);el.addEventListener("pointercancel",fin)};
+  pad($("rgPadM"),(x,y)=>{d.x=x;d.z=-y});pad($("rgPadR"),(x,y)=>{d.l=x;d.t=y});
+  const bouton=(el,v)=>{el.addEventListener("pointerdown",e=>{el.setPointerCapture(e.pointerId);d.y=v;demarrer()});const f=()=>{d.y=0;arreter()};el.addEventListener("pointerup",f);el.addEventListener("pointercancel",f)};
+  bouton($("rgHaut"),1);bouton($("rgBas"),-1)}
 document.querySelectorAll("#adVues button").forEach(b=>b.onclick=()=>adVue(b.dataset.av));
 function codeJoli(c){return(c||"").replace(/(.{4})(?=.)/g,"$1-")}
 function ligneCode(c){const d=document.createElement("div");d.className="ad-code"+(c.par||c.le?" pris":"");
