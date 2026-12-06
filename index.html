@@ -552,6 +552,12 @@ html.vue-chat .send{flex:none}
 .rg-joueurs button[aria-pressed=true]{background:var(--accent,#f1cf7a);color:#1b1406}
 .rg-joueurs button small{font-weight:500;opacity:.7;margin-left:6px}
 .rg-joueurs .vide{color:#99a5c7;font-size:14px;padding:8px 0}
+.rg-joueurs .vx{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px;flex:none}
+.rg-joueurs .vx.v1{box-shadow:inset 0 0 0 1.5px currentColor;opacity:.55}
+.rg-joueurs .vx.v2{background:#3ccf7a}
+.rg-joueurs .vx.v3{background:#3ccf7a;box-shadow:0 0 0 3px #3ccf7a59}
+.rg-voix{font-size:12.5px;color:#99a5c7;margin:6px 0 0;line-height:1.45}
+.rg-voix:empty{display:none}
 .rg-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .rg-plans button{min-height:52px;border-radius:14px;border:0;background:#ffffff10;color:#dfe6f7;font-size:14px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .rg-plans button small{font-size:11.5px;font-weight:500;color:#99a5c7}
@@ -1369,7 +1375,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     <div id="adCodes" aria-live="polite"></div>
   </div>
   <div id="adVRegarder" hidden>
-    <p class="note">Le PC de l'admin, ouvert en mode spectateur, rejoint la partie sans corps, sans voix et sans rien montrer aux joueurs, et filme pour toi. Ça ne leur coûte rien.</p>
+    <p class="note">Le PC de l'admin, ouvert en mode spectateur, rejoint la partie sans corps, sans micro et sans rien montrer aux joueurs, et filme pour toi. Tu entends le jeu et la voix des joueurs qui ont accepté la charte. Ça ne leur coûte rien.</p>
     <div class="rg-pc" id="rgPc"><i></i><div><b id="rgPcT">Ton PC…</b><span id="rgPcS"></span></div></div>
     <button type="button" class="btn primary rg-go" id="rgGo">Regarder en direct</button>
   </div>
@@ -1382,7 +1388,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 <div class="regarde" id="regarde" role="dialog" aria-modal="true" aria-labelledby="rgTitre" data-live="non" hidden>
   <div class="rg-haut">
     <button type="button" class="btn rg-x" id="rgFermer" aria-label="Arrêter de regarder">✕</button>
-    <button type="button" class="btn rg-x" id="rgSon" aria-label="Activer le son du jeu" aria-pressed="false">🔇</button>
+    <button type="button" class="btn rg-x" id="rgSon" aria-label="Activer le son (jeu et voix)" aria-pressed="false">🔇</button>
     <div class="rg-titre"><b id="rgTitre">En direct</b><span id="rgEtat" aria-live="polite">Connexion…</span></div>
     <div class="seg rg-n" id="rgN" role="tablist" aria-label="Nombre de vues"><button type="button" role="tab" data-n="1" aria-selected="true">1 vue</button><button type="button" role="tab" data-n="4" aria-selected="false">4 vues</button></div>
   </div>
@@ -1390,7 +1396,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     <div class="rg-cases" id="rgCases" hidden><button type="button" data-v="0"><span></span></button><button type="button" data-v="1"><span></span></button><button type="button" data-v="2"><span></span></button><button type="button" data-v="3"><span></span></button></div>
     <div class="rg-msg" id="rgMsg">Connexion à ton PC…</div></div>
   <div class="rg-bas">
-    <div><span class="rg-lbl" id="rgJl">Joueur filmé</span><div class="rg-joueurs" id="rgJoueurs"></div></div>
+    <div><span class="rg-lbl" id="rgJl">Joueur filmé</span><div class="rg-joueurs" id="rgJoueurs"></div><p class="rg-voix" id="rgVoix" aria-live="polite"></p></div>
     <div><span class="rg-lbl">Plan</span><div class="rg-plans" id="rgPlans">
       <button type="button" data-p="epaule">Épaule<small>derrière lui</small></button><button type="button" data-p="selfie">Selfie<small>face à lui</small></button><button type="button" data-p="yeux">Ses yeux<small>ce qu'il voit</small></button>
       <button type="button" data-p="posee">Posée<small>caméraman</small></button><button type="button" data-p="drone">Drone<small>tu pilotes</small></button><button type="button" data-p="ciel">Vue du ciel<small>d'en haut</small></button></div></div>
@@ -4688,7 +4694,7 @@ async function rgOuvrir(){if(!(passe&&passe.admin)||rg)return;if(!window.RTCPeer
   const c=rg={vue:0,n:1,etat:null,id:null,fin:false};rgJoueurs([]);rgPlanUI("epaule");rgNUI(1);
   const pc=c.pc=new RTCPeerConnection({iceServers:iceList()});
   pc.addTransceiver("video",{direction:"recvonly"});
-  pc.addTransceiver("audio",{direction:"recvonly"});   // v251 : le son du jeu (jamais les voix des joueurs)
+  pc.addTransceiver("audio",{direction:"recvonly"});   // v251 : le son du jeu ; v252 : + la voix des joueurs qui ont accepté la charte (jamais les appels)
   const dc=c.dc=pc.createDataChannel("commandes");
   dc.onmessage=e=>{try{rgEtatRecu(JSON.parse(e.data))}catch(x){}};
   dc.onopen=()=>{c.ping=setInterval(()=>rgEnvoyer({t:"ping"}),10000)};
@@ -4721,7 +4727,7 @@ function rgFermer(){const c=rg;if(!c)return;rg=null;try{if(c.dc&&c.dc.readyState
 $("rgFermer").onclick=rgFermer;
 // v251 : le son du jeu (musique, bruitages, ambiance là où est le joueur filmé) — coupé au départ (lecture automatique), un toucher l'allume
 function rgSonVoulu(){try{return localStorage.getItem("rg_son")==="1"}catch(e){return false}}
-function rgSonUI(){const v=$("rgVideo"),b=$("rgSon"),on=!v.muted;b.textContent=on?"🔊":"🔇";b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-label",on?"Couper le son du jeu":"Activer le son du jeu")}
+function rgSonUI(){const v=$("rgVideo"),b=$("rgSon"),on=!v.muted;b.textContent=on?"🔊":"🔇";b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-label",on?"Couper le son (jeu et voix)":"Activer le son (jeu et voix)")}
 $("rgSon").onclick=()=>{const v=$("rgVideo");v.muted=!v.muted;try{localStorage.setItem("rg_son",v.muted?"0":"1")}catch(e){}v.play().catch(()=>{});rgSonUI()};
 window.addEventListener("pagehide",()=>{if(rg)rgFermer()});
 // l'état envoyé par le PC chaque seconde : joueurs en jeu, vues, plans
@@ -4734,10 +4740,18 @@ function rgEtatRecu(e){const c=rg;if(!c||!e||e.t!=="etat")return;c.etat=e;
   const cs=$("rgCases");cs.hidden=e.n<4;if(e.n>=4)cs.querySelectorAll("button").forEach((b,i)=>{const w=(e.vues||[])[i]||{};b.setAttribute("aria-pressed",String(i===c.vue));
     b.firstChild.textContent=(w.ami||"—")+" · "+(RG_PLANS[w.plan]||"")+(w.autre?" (autre étage)":"");b.setAttribute("aria-label","Vue "+(i+1)+" : "+(w.ami||"personne"))});
   $("rgJl").textContent=e.n>=4?"Joueur filmé (vue "+(c.vue+1)+")":"Joueur filmé"}
+// v252 : la voix de chaque joueur (envoyée par le PC) : 0 pas de voix reliée, 1 coupée (charte pas encore acceptée), 2 entendue, 3 il parle
+const RG_VOIX=["","voix coupée : charte pas encore acceptée","voix entendue","parle en ce moment"];
 function rgJoueurs(l,ami){const b=$("rgJoueurs");const cle=JSON.stringify(l)+"|"+ami;if(b.dataset.k===cle)return;b.dataset.k=cle;b.innerHTML="";
-  if(!l.length){const s=document.createElement("span");s.className="vide";s.textContent="Personne en jeu";b.append(s);return}
-  for(const j of l){const x=document.createElement("button");x.type="button";x.textContent=j.nom;if(j.etage>1){const sm=document.createElement("small");sm.textContent="étage "+j.etage;x.append(sm)}
-    x.setAttribute("aria-pressed",String(j.nom===ami));x.onclick=()=>{rgEnvoyer({t:"suivre",vue:rg?rg.vue:0,ami:j.nom});b.dataset.k=""};b.append(x)}}
+  const vx=$("rgVoix");
+  if(!l.length){const s=document.createElement("span");s.className="vide";s.textContent="Personne en jeu";b.append(s);vx.textContent="";return}
+  let ent=0,coup=0;
+  for(const j of l){const v=j.voix|0;const x=document.createElement("button");x.type="button";x.textContent=j.nom;
+    if(v){const i=document.createElement("i");i.className="vx v"+v;i.setAttribute("aria-hidden","true");x.prepend(i);if(v===1)coup++;else ent++}
+    if(j.etage>1){const sm=document.createElement("small");sm.textContent="étage "+j.etage;x.append(sm)}
+    x.setAttribute("aria-label",j.nom+(j.etage>1?", étage "+j.etage:"")+(v?", "+RG_VOIX[v]:""));
+    x.setAttribute("aria-pressed",String(j.nom===ami));x.onclick=()=>{rgEnvoyer({t:"suivre",vue:rg?rg.vue:0,ami:j.nom});b.dataset.k=""};b.append(x)}
+  vx.textContent=!ent&&!coup?"":"Voix : "+(ent?ent+" entendue"+(ent>1?"s":""):"")+(ent&&coup?" · ":"")+(coup?coup+" coupée"+(coup>1?"s":"")+" (charte pas encore acceptée)":"")}
 function rgPlanUI(p){$("rgPlans").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===p)));$("rgDrone").hidden=p!=="drone"}
 function rgNUI(n){$("rgN").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(+b.dataset.n===n)));$("rgCases").hidden=n<4}
 $("rgPlans").querySelectorAll("button").forEach(b=>b.onclick=()=>{rgEnvoyer({t:"plan",vue:rg?rg.vue:0,plan:b.dataset.p});rgPlanUI(b.dataset.p)});
