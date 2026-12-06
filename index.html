@@ -3806,13 +3806,14 @@ const CHARTE=[
   "Un bug ? Signale-le (<strong>Menu › Monde › Signaler un bug</strong> dans le jeu) au lieu d'en profiter.",
   "<strong>Sanctions</strong>, selon la gravité : un avertissement, puis la suspension temporaire ou définitive de ton accès au jeu.",
   "Un joueur te met mal à l'aise ? Éloigne-toi, coupe ton micro et préviens un modérateur sur le Discord d'Aether : <strong>discord.gg/3uHCRajGyN</strong>. C'est aussi là que tu peux contester une sanction."]],
- ["Modération, enregistrements et données",[
-  "<strong>Surveillance en direct.</strong> Pour la modération et les tests, l'administrateur d'Aether peut à tout moment, <strong>sans prévenir</strong>, regarder les parties en direct (ta vue ou le monde) et <strong>écouter le son du jeu et les conversations vocales du jeu</strong>. Rien n'est enregistré : c'est uniquement en direct.",
+ ["Modération, écoute et données",[
+  "<strong>Surveillance en direct.</strong> Pour la modération, les tests et l'amélioration du jeu, l'administrateur d'Aether peut à tout moment, <strong>sans prévenir</strong>, regarder les parties en direct (ta vue ou le monde) et <strong>écouter le son du jeu et les conversations vocales du jeu</strong>. Rien n'est enregistré : c'est uniquement en direct.",
   "Les appels privés entre amis (les appels de l'appli Aether) ne sont jamais écoutés.",
   "<strong>Anti-triche.</strong> Si une triche est détectée, une vidéo de 30 secondes (ta vue et une caméra au-dessus de toi, sans le son) est enregistrée et envoyée aux modérateurs, et ton accès est suspendu en attendant leur décision.",
   "<strong>Signaler un bug</strong> envoie une capture de ta vue et des informations techniques (position, étage, images par seconde, casque, version). Les erreurs du jeu sont aussi signalées automatiquement (informations techniques).",
   "<strong>Parler aux habitants.</strong> Quand tu parles à un habitant, ta voix est envoyée aux serveurs d'Aether et à des services en ligne qui l'écrivent en texte et rédigent sa réponse avec une intelligence artificielle. Les habitants peuvent se souvenir de ce que tu leur as dit : ne leur confie rien de personnel.",
   "<strong>Ton compte.</strong> Ton pseudo, ton apparence, ta sauvegarde, ta progression, tes amis, tes photos et ta présence en ligne sont gardés sur les serveurs d'Aether. Ton pseudo, ton niveau, ta guilde et l'histoire de tes vies peuvent être vus par les autres joueurs, dans le jeu et dans l'appli.",
+  "<strong>Améliorer le jeu.</strong> Tes informations (compte, progression, statistiques, déplacements, performances de ton PC, rapports de bug, erreurs, conversations avec les habitants) et ce que l'administrateur voit et entend en direct peuvent être utilisés par l'équipe d'Aether pour améliorer le jeu : corriger les bugs, équilibrer, rendre le jeu plus fluide, créer de nouveaux contenus.",
   "Tu peux demander à consulter ou à supprimer tes données : écris à Zolack sur le Discord d'Aether."]],
  ["Une bêta privée",[
   "Aether est en cours de développement : bugs, plantages, ralentissements et pertes de progression peuvent arriver.",
@@ -3821,7 +3822,7 @@ const CHARTE=[
   "Une question, un problème, une idée : le Discord d'Aether, <strong>discord.gg/3uHCRajGyN</strong>.",
   "Si tu as moins de 18 ans, montre cette charte à un parent : son accord est nécessaire pour jouer.",
   "Cette charte peut changer. Dans ce cas, l'appli te la montrera à nouveau et il faudra l'accepter pour continuer à jouer.",
-  "En cochant la case en bas, tu confirmes avoir lu toute la charte, accepter ses règles et la modération en direct (image et voix), et jouer en respectant ces consignes de sécurité."]]];
+  "En cochant la case en bas, tu confirmes avoir lu toute la charte et accepter : ses règles, la surveillance et l'écoute en direct par l'administrateur (image et voix du jeu), l'utilisation de tes informations pour améliorer le jeu, et les consignes de sécurité."]]];
 let charteLe=null,charteEnCours=false;
 async function charteVerifier(){if(!sess||charteEnCours)return;charteEnCours=true;
   try{const r=await sb("GET","/rest/v1/profils?select=charte,charte_le&id=eq."+sess.id);
