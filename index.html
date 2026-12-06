@@ -1233,6 +1233,29 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 .dm-top .btn{min-width:44px;padding:0 12px;font-size:22px;line-height:1}
 .lock{margin-left:auto;font-size:12px;color:var(--ok);white-space:nowrap}
 .dm-chat{flex:1;max-height:none;min-height:0}
+/* v252 : la charte d'Aether (à accepter juste après la connexion ; relisible dans Compte) */
+#charte .card{flex:1;min-height:0;gap:12px;padding:18px 18px 14px}
+#charte h2{margin:0;font-family:var(--display);font-size:22px;letter-spacing:.01em;line-height:1.15}
+#chT:focus{outline:none}
+.ch-txt{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:2px 6px 8px;font-size:15px;line-height:1.55;-webkit-overflow-scrolling:touch}
+.ch-txt h3{font-size:15.5px;font-weight:700;margin:18px 0 6px;color:var(--text)}
+.ch-txt h3:first-child{margin-top:2px}
+.ch-txt ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;color:color-mix(in srgb,var(--text) 88%,var(--muted))}
+.ch-txt strong{color:var(--text)}
+.ch-bas{display:flex;flex-direction:column;gap:10px;padding-top:12px;box-shadow:0 -1px 0 var(--edge)}
+.ch-case{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600;font-size:15px;cursor:pointer}
+.ch-case input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:0;border-radius:8px;box-shadow:inset 0 0 0 2px var(--muted);
+  display:grid;place-items:center;cursor:pointer;transition:background-color .12s,box-shadow .12s}
+.ch-case input::after{content:"";width:9px;height:15px;border:solid var(--on-accent);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg);opacity:0}
+.ch-case input:checked{background:var(--accent);box-shadow:none}
+.ch-case input:checked::after{opacity:1}
+.ch-case input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ch-case input:active{transform:scale(.94)}
+.ch-case.verrou{opacity:.5;cursor:default}.ch-case.verrou input{cursor:default}
+.ch-aide{font-size:13px;color:var(--muted);margin:0;min-height:1.3em}
+.ch-bas .btn{width:100%}
+.ch-bas .lien{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:14px;min-height:44px;cursor:pointer;align-self:center}
+.ch-bas .lien:active{transform:scale(.97)}
 /* v164 : la fête (bourse, objectifs, compagnons) */
 #feteCard .vie-h{flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:10px}
 #feteCard .btn{margin-top:12px}
@@ -3388,7 +3411,7 @@ async function auth(create){
   let active=false;
   if(create&&lgCode){const a=await sb("POST","/rest/v1/rpc/activer_code",{p_code:lgCode});active=a.ok;
     if(!a.ok)setTimeout(()=>toast("Compte créé, mais le code n'a pas pu être activé. Compte › Activer mon jeu."),1800);lgCode="";$("lgCode").value=""}
-  pseudo=p;store("am_pseudo",p);$("login").hidden=true;$("lgPass").value="";toast(create?(active?"Bienvenue, "+p+" ! Ton jeu est activé.":"Bienvenue, "+p+" !"):"Connecté");poll(true);pushResync();
+  pseudo=p;store("am_pseudo",p);$("login").hidden=true;$("lgPass").value="";toast(create?(active?"Bienvenue, "+p+" ! Ton jeu est activé.":"Bienvenue, "+p+" !"):"Connecté");poll(true);pushResync();charteVerifier();
 }
 
 // ----- données -----
@@ -3740,7 +3763,101 @@ async function ouvrirLienAmi(j){amiJeton=j;const r=await sb("POST","/rest/v1/rpc
     B.append(btn("Plus tard",false,fermerAmi),ok)}
   montrerSheet("amiSheet","amiVoile")}
 
-function connect(){renderMe();if(!sess)showLogin();else{poll(true);pushResync()}}
+function connect(){renderMe();if(!sess)showLogin();else{poll(true);pushResync();charteVerifier()}}
+// ===== v252 : LA CHARTE D'AETHER (Louis, 06/12 : « la charte sera à accepter dans l'application, pas dans le jeu, juste après être
+// connecté au compte »). Lue sur le serveur (profils.charte) à l'ouverture et juste après la connexion : pas encore acceptée dans sa
+// version → elle s'ouvre par-dessus tout. Le carré ne se coche qu'une fois tout le texte parcouru ; ACCEPTER enregistre la version et la
+// date du serveur (accepter_charte). Refuser = se déconnecter. Le jeu refuse JOUER tant qu'elle n'est pas acceptée, et la garde du
+// spectateur ne fait entendre que la voix des joueurs qui l'ont acceptée. Relisible : Compte › Charte d'Aether.
+const CHARTE_V=1,CHARTE_DATE="6 décembre 2026";
+const CHARTE=[
+ ["Ta santé d'abord",[
+  "<strong>Épilepsie photosensible.</strong> Aether contient des flashs, des éclairs, des lumières vives qui clignotent, des motifs qui défilent vite et des passages brusques au blanc ou au noir (sorts, orages, explosions, Link Start). Chez certaines personnes, cela peut provoquer une crise d'épilepsie ou une perte de conscience, même sans aucun antécédent.",
+  "Si toi ou quelqu'un de ta famille avez déjà eu une crise d'épilepsie ou une perte de connaissance, demande l'avis d'un médecin avant de jouer.",
+  "<strong>Arrête tout de suite</strong> et retire le casque en cas de vertige, de vision troublée, de contractions des yeux ou des muscles, de mouvements involontaires, de confusion, de désorientation ou de perte de conscience. Consulte ensuite un médecin.",
+  "Demande l'avis d'un médecin avant de jouer si tu es enceinte ou âgé(e), si tu as des problèmes de vue, de cœur, de dos ou d'articulations, des troubles de l'équilibre, de l'anxiété, des phobies, un stress post-traumatique ou une autre maladie sérieuse.",
+  "<strong>Appareils médicaux.</strong> Le casque et les manettes contiennent des aimants et émettent des ondes radio qui peuvent gêner un pacemaker, un défibrillateur ou un appareil auditif. Respecte les distances indiquées par le fabricant de ton casque et demande l'avis de ton médecin.",
+  "Ne joue pas si tu es fatigué(e), malade ou en manque de sommeil, ni après avoir bu de l'alcool ou pris des drogues."]],
+ ["La réalité virtuelle et ton corps",[
+  "Lis et respecte aussi les consignes de santé et de sécurité du fabricant de ton casque.",
+  "<strong>Mal des transports (cinétose).</strong> Te déplacer au joystick, courir en balançant les bras, nager, tomber, voler ou être déplacé(e) peut donner des nausées, des vertiges, des sueurs, des maux de tête ou fatiguer les yeux. Arrête-toi dès les premiers signes et attends qu'ils aient complètement disparu avant de reprendre.",
+  "Pour les limiter : la rotation par crans (<strong>PARAMÈTRES › Rotation</strong> dans le jeu), le mode <strong>MANETTE</strong>, et des parties courtes au début.",
+  "<strong>Pauses.</strong> Fais une pause de 10 à 15 minutes toutes les 30 minutes environ, même si tu te sens bien, et bois de l'eau.",
+  "<strong>Après avoir joué</strong>, ton équilibre, ta coordination et tes réflexes peuvent rester perturbés : ne conduis pas, ne fais pas de vélo et n'utilise pas de machine avant que tout soit revenu à la normale.",
+  "<strong>Ton espace de jeu.</strong> Joue dans un espace dégagé : aucun meuble, mur, escalier, fenêtre, animal ni personne à portée de bras. Active les limites de sécurité de ton casque et reste à l'intérieur. Les combats font faire de grands gestes : attache les dragonnes des manettes et fais attention aux plafonds, aux lampes et aux ventilateurs. Garde le câble derrière toi pour ne pas trébucher ni t'y enrouler.",
+  "<strong>Yeux, oreilles, peau.</strong> Règle bien le casque (netteté, écartement des lentilles). Garde un volume modéré. Ne laisse jamais les lentilles du casque au soleil : elles peuvent brûler les écrans ou provoquer un incendie. Nettoie la mousse et arrête en cas d'irritation.",
+  "<strong>Enfants.</strong> Chaque casque a un âge minimum fixé par son fabricant. Un adulte doit surveiller les plus jeunes et limiter leur temps de jeu."]],
+ ["Ce que tu vas voir et entendre",[
+  "Aether s'adresse à un public averti. Il est <strong>déconseillé aux moins de 16 ans</strong>.",
+  "<strong>Violence et combats.</strong> On se bat à l'épée et avec d'autres armes contre des monstres, des bandits et des boss. Les combats sont fréquents, parfois longs et intenses.",
+  "<strong>Sang et scènes gore.</strong> Blessures, sang, créatures blessées ou tuées, scènes sombres et effrayantes.",
+  "<strong>Peur.</strong> Monstres qui surgissent, donjons sombres, sons forts et soudains (rugissements, explosions, tonnerre). En réalité virtuelle, tout paraît réel : la peur et le stress peuvent l'être aussi.",
+  "<strong>Une seule vie.</strong> La mort de ton personnage est définitive : tu perds ce personnage et sa progression, puis tu attends 72 heures avant de commencer une nouvelle vie.",
+  "<strong>Vertige.</strong> Îles flottantes, falaises, tours, grandes hauteurs, chutes, et des moments où la vue bouge sans que tu le décides (voyages, chutes, coups reçus).",
+  "<strong>Lumières.</strong> Flashs, éclairs, effets de sorts et fondus au blanc : relis la partie « Ta santé d'abord ».",
+  "<strong>Alcool.</strong> Les tavernes du jeu servent de la bière.",
+  "<strong>Habitants et joueurs.</strong> Les habitants répondent grâce à une intelligence artificielle : leurs paroles peuvent être inexactes ou surprenantes. Les autres joueurs sont de vraies personnes : Aether ne contrôle pas ce qu'ils disent ou font en direct.",
+  "Tu peux retirer le casque à tout moment. Si quelque chose te met mal à l'aise, fais une pause."]],
+ ["Les règles entre joueurs",[
+  "<strong>Chat vocal de proximité.</strong> Les joueurs proches de toi t'entendent, et tu les entends. Ne donne jamais d'informations personnelles : vrai nom, adresse, école, numéro de téléphone, mots de passe.",
+  "Tu peux couper ton micro à tout moment (menu <strong>PAUSE › Micro</strong> dans le jeu) et baisser la voix des autres joueurs (<strong>PARAMÈTRES › Voix des joueurs</strong>).",
+  "<strong>Respecte tout le monde.</strong> Interdits : harcèlement, insultes, menaces, propos ou symboles haineux, racistes, sexistes ou homophobes, propos ou gestes sexuels, et tout comportement déplacé envers un joueur plus jeune.",
+  "<strong>Interdits aussi :</strong> tricher, utiliser un logiciel ou une modification du jeu, profiter d'un bug, te faire passer pour quelqu'un d'autre, partager ou vendre ton compte ou ton code, faire de la publicité ou du spam.",
+  "Un bug ? Signale-le (<strong>Menu › Monde › Signaler un bug</strong> dans le jeu) au lieu d'en profiter.",
+  "<strong>Sanctions</strong>, selon la gravité : un avertissement, puis la suspension temporaire ou définitive de ton accès au jeu.",
+  "Un joueur te met mal à l'aise ? Éloigne-toi, coupe ton micro et préviens un modérateur sur le Discord d'Aether : <strong>discord.gg/3uHCRajGyN</strong>. C'est aussi là que tu peux contester une sanction."]],
+ ["Modération, enregistrements et données",[
+  "<strong>Surveillance en direct.</strong> Pour la modération et les tests, l'administrateur d'Aether peut à tout moment, <strong>sans prévenir</strong>, regarder les parties en direct (ta vue ou le monde) et <strong>écouter le son du jeu et les conversations vocales du jeu</strong>. Rien n'est enregistré : c'est uniquement en direct.",
+  "Les appels privés entre amis (les appels de l'appli Aether) ne sont jamais écoutés.",
+  "<strong>Anti-triche.</strong> Si une triche est détectée, une vidéo de 30 secondes (ta vue et une caméra au-dessus de toi, sans le son) est enregistrée et envoyée aux modérateurs, et ton accès est suspendu en attendant leur décision.",
+  "<strong>Signaler un bug</strong> envoie une capture de ta vue et des informations techniques (position, étage, images par seconde, casque, version). Les erreurs du jeu sont aussi signalées automatiquement (informations techniques).",
+  "<strong>Parler aux habitants.</strong> Quand tu parles à un habitant, ta voix est envoyée aux serveurs d'Aether et à des services en ligne qui l'écrivent en texte et rédigent sa réponse avec une intelligence artificielle. Les habitants peuvent se souvenir de ce que tu leur as dit : ne leur confie rien de personnel.",
+  "<strong>Ton compte.</strong> Ton pseudo, ton apparence, ta sauvegarde, ta progression, tes amis, tes photos et ta présence en ligne sont gardés sur les serveurs d'Aether. Ton pseudo, ton niveau, ta guilde et l'histoire de tes vies peuvent être vus par les autres joueurs, dans le jeu et dans l'appli.",
+  "Tu peux demander à consulter ou à supprimer tes données : écris à Zolack sur le Discord d'Aether."]],
+ ["Une bêta privée",[
+  "Aether est en cours de développement : bugs, plantages, ralentissements et pertes de progression peuvent arriver.",
+  "Le jeu change souvent : il faut installer la dernière version pour jouer.",
+  "Ton accès est personnel. Ne partage pas les fichiers du jeu, ton code ni ton compte, et ne diffuse rien de la bêta (fichiers, images, vidéos) sans l'accord de Zolack.",
+  "Une question, un problème, une idée : le Discord d'Aether, <strong>discord.gg/3uHCRajGyN</strong>.",
+  "Si tu as moins de 18 ans, montre cette charte à un parent : son accord est nécessaire pour jouer.",
+  "Cette charte peut changer. Dans ce cas, l'appli te la montrera à nouveau et il faudra l'accepter pour continuer à jouer.",
+  "En cochant la case en bas, tu confirmes avoir lu toute la charte, accepter ses règles et la modération en direct (image et voix), et jouer en respectant ces consignes de sécurité."]]];
+let charteLe=null,charteEnCours=false;
+async function charteVerifier(){if(!sess||charteEnCours)return;charteEnCours=true;
+  try{const r=await sb("GET","/rest/v1/profils?select=charte,charte_le&id=eq."+sess.id);
+    if(r.ok&&Array.isArray(r.data)&&r.data[0]){const v=r.data[0].charte|0;charteLe=r.data[0].charte_le||null;if(v<CHARTE_V)ouvrirCharte(true)}}
+  catch(e){}finally{charteEnCours=false}}
+function ouvrirCharte(accepter){
+  let o=$("charte");
+  if(!o){o=document.createElement("div");o.id="charte";o.className="dm";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-labelledby","chT");
+    let h="";CHARTE.forEach((p,i)=>{h+="<h3>"+(i+1)+". "+p[0]+"</h3><ul>"+p[1].map(t=>"<li>"+t+"</li>").join("")+"</ul>"});
+    o.innerHTML='<div class="dm-in"><div class="card"><div><h2 id="chT" tabindex="-1">Charte d\'Aether</h2><p class="sub" id="chSub"></p></div>'+
+      '<div class="ch-txt" id="chTxt">'+h+'</div><div class="ch-bas" id="chBas">'+
+      '<label class="ch-case" id="chCase"><input type="checkbox" id="chCoche"><span>J\'ai lu toute la charte et je l\'accepte</span></label>'+
+      '<p class="ch-aide" id="chAide" aria-live="polite"></p><button type="button" class="btn primary" id="chOk">Accepter</button>'+
+      '<button type="button" class="lien" id="chNon">Refuser et me déconnecter</button></div></div></div>';
+    document.body.append(o);
+    const t=$("chTxt");t.addEventListener("scroll",charteLu,{passive:true});
+    $("chCoche").addEventListener("change",charteMaj);
+    $("chOk").onclick=charteAccepter;
+    $("chNon").onclick=()=>{o.hidden=true;const lo=$("logout");if(lo)lo.click()}}
+  o.dataset.mode=accepter?"accepter":"lire";o.dataset.lu="";
+  $("chSub").textContent=accepter?"À lire et à accepter pour jouer · version "+CHARTE_V+" du "+CHARTE_DATE:
+    "Version "+CHARTE_V+" du "+CHARTE_DATE+(charteLe?" · acceptée le "+new Date(charteLe).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"");
+  $("chCase").hidden=!accepter;$("chNon").hidden=!accepter;$("chCoche").checked=false;
+  $("chOk").textContent=accepter?"Accepter":"Fermer";$("chAide").textContent="";
+  o.hidden=false;$("chTxt").scrollTop=0;charteLu();charteMaj();setTimeout(()=>{try{$("chT").focus()}catch(e){}},60)}
+function charteLu(){const o=$("charte"),t=$("chTxt");if(!o||o.dataset.lu)return;
+  if(t.scrollTop+t.clientHeight>=t.scrollHeight-24){o.dataset.lu="1";charteMaj()}}
+function charteMaj(){const o=$("charte");if(!o)return;const lu=!!o.dataset.lu,acc=o.dataset.mode==="accepter",c=$("chCoche");
+  c.disabled=!lu;$("chCase").classList.toggle("verrou",!lu);
+  $("chOk").disabled=acc&&!c.checked;
+  if(acc)$("chAide").textContent=!lu?"Fais défiler la charte jusqu'en bas pour pouvoir cocher la case.":c.checked?"":"Coche la case pour accepter la charte."}
+async function charteAccepter(){const o=$("charte");if(o.dataset.mode!=="accepter"){o.hidden=true;return}
+  if(!$("chCoche").checked)return;const b=$("chOk");b.disabled=true;$("chAide").textContent="Enregistrement…";
+  const r=await sb("POST","/rest/v1/rpc/accepter_charte",{p_version:CHARTE_V});
+  if(r.ok){charteLe=new Date().toISOString();o.hidden=true;toast("Charte acceptée. Bon jeu !")}
+  else{b.disabled=false;$("chAide").textContent="Impossible d'enregistrer pour le moment. Vérifie ta connexion et réessaie."}}
 document.querySelectorAll('[data-go="taverne"]').forEach(b=>b.addEventListener("click",()=>setTimeout(()=>{const c=$("chat");c.scrollTop=c.scrollHeight},30)));
 
 // ----- code d'avatar collé dans le lien (#code=AE-…) : importé directement dans l'appli -----
@@ -3865,7 +3982,8 @@ async function pushResync(){if(!pushOK()||!sess||Notification.permission!=="gran
   const b=btn("Se déconnecter",false,async()=>{if(!sess)return;if(call)hangup();recCancel();vStop();b.disabled=true;try{await pushForget(false)}catch(e){}
     sess=null;store("am_sb","");links=[];msgs=[];lastId=0;reacts={};profils={};everyone=[];online.clear();achats=[];achatsOk=false;recompOk=false;vie=null;VG.ok=false;VG.cle=null;acces=null;bloque=false;monCode=null;majActBtn();renderMarche();renderJour();
     b.disabled=false;$("dm").hidden=true;dmWith=null;renderFriends();renderChat();$("chat").innerHTML='<div class="empty">Connecte-toi pour lire la discussion générale.</div>';pushUI("horsligne");showLogin()});
-  b.id="logout";const ad=btn("Administration",false,ouvrirAdmin);ad.id="adBtn";ad.hidden=true;const ac=btn("Activer mon jeu",true,ouvrirActivation);ac.id="actBtn";ac.hidden=true;const mp=btn("Changer mon mot de passe",false,ouvrirMdp);mp.id="mdpBtn";mp.hidden=true;d.append(ac,ad,mp,b);
+  b.id="logout";const ad=btn("Administration",false,ouvrirAdmin);ad.id="adBtn";ad.hidden=true;const ac=btn("Activer mon jeu",true,ouvrirActivation);ac.id="actBtn";ac.hidden=true;const mp=btn("Changer mon mot de passe",false,ouvrirMdp);mp.id="mdpBtn";mp.hidden=true;
+  const ch=btn("Charte d'Aether",false,()=>ouvrirCharte(false));ch.id="charteBtn";ch.hidden=true;d.append(ac,ad,mp,ch,b);
   // v240 : le code du jeu lié à ce compte (demandé par le jeu au premier lancement)
   const mc=document.createElement("div");mc.className="mon-code";mc.id="monCode";mc.hidden=true;mc.innerHTML='<span>Mon code du jeu</span><b id="monCodeT"></b>';
   mc.append(btn("Copier",false,async()=>{const t=$("monCodeT").textContent;try{await navigator.clipboard.writeText(t);toast("Code copié")}catch(e){toast(t)}}));
@@ -3876,7 +3994,7 @@ async function chargerAcces(){if(!sess){acces=null;bloque=false;majActBtn();retu
   acces=r.ok&&r.data?!!r.data.acces:null;bloque=!!(r.ok&&r.data&&r.data.bloque);monCode=(r.ok&&r.data&&r.data.code)||null;if(r.ok&&r.data&&r.data.discord)discordLien=r.data.discord;majActBtn()}
 // v229 (Louis : « si je retire les droits de jouer à une personne, il faut envoyer le lien du Discord pour contacter un modérateur ») :
 // compte suspendu → la même fiche explique et donne le lien du Discord, au lieu de l'activation par code
-function majActBtn(){const mp=$("mdpBtn");if(mp)mp.hidden=!sess;const b=$("actBtn");if(!b)return;b.hidden=!(sess&&acces===false);b.textContent=bloque?"Accès suspendu":"Activer mon jeu";
+function majActBtn(){const mp=$("mdpBtn");if(mp)mp.hidden=!sess;const chb=$("charteBtn");if(chb)chb.hidden=!sess;const b=$("actBtn");if(!b)return;b.hidden=!(sess&&acces===false);b.textContent=bloque?"Accès suspendu":"Activer mon jeu";
   const mc=$("monCode");if(mc){mc.hidden=!(sess&&monCode);if(monCode)$("monCodeT").textContent=codeJoli(monCode)}}
 function ouvrirActivation(){const susp=bloque;$("actT").textContent=susp?"Accès suspendu":"Activer mon jeu";
   $("actSheet").querySelector(".sub").textContent=susp?"Ton accès à Aether est suspendu. Pour t'expliquer, contacte un modérateur sur le Discord d'Aether : le staff regarde chaque dossier.":"Entre le code reçu avec ton jeu. Il s'attache à ton compte Aether : une fois activé, tu peux jouer en VR avec ce compte.";
