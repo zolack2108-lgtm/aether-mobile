@@ -1382,6 +1382,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 <div class="regarde" id="regarde" role="dialog" aria-modal="true" aria-labelledby="rgTitre" data-live="non" hidden>
   <div class="rg-haut">
     <button type="button" class="btn rg-x" id="rgFermer" aria-label="Arrêter de regarder">✕</button>
+    <button type="button" class="btn rg-x" id="rgSon" aria-label="Activer le son du jeu" aria-pressed="false">🔇</button>
     <div class="rg-titre"><b id="rgTitre">En direct</b><span id="rgEtat" aria-live="polite">Connexion…</span></div>
     <div class="seg rg-n" id="rgN" role="tablist" aria-label="Nombre de vues"><button type="button" role="tab" data-n="1" aria-selected="true">1 vue</button><button type="button" role="tab" data-n="4" aria-selected="false">4 vues</button></div>
   </div>
@@ -4687,10 +4688,11 @@ async function rgOuvrir(){if(!(passe&&passe.admin)||rg)return;if(!window.RTCPeer
   const c=rg={vue:0,n:1,etat:null,id:null,fin:false};rgJoueurs([]);rgPlanUI("epaule");rgNUI(1);
   const pc=c.pc=new RTCPeerConnection({iceServers:iceList()});
   pc.addTransceiver("video",{direction:"recvonly"});
+  pc.addTransceiver("audio",{direction:"recvonly"});   // v251 : le son du jeu (jamais les voix des joueurs)
   const dc=c.dc=pc.createDataChannel("commandes");
   dc.onmessage=e=>{try{rgEtatRecu(JSON.parse(e.data))}catch(x){}};
   dc.onopen=()=>{c.ping=setInterval(()=>rgEnvoyer({t:"ping"}),10000)};
-  pc.ontrack=e=>{const v=$("rgVideo");v.srcObject=(e.streams&&e.streams[0])||new MediaStream([e.track]);v.play().catch(()=>{})};
+  pc.ontrack=e=>{const v=$("rgVideo");if(!c.ms){c.ms=new MediaStream();v.srcObject=c.ms}c.ms.addTrack(e.track);v.muted=!rgSonVoulu();rgSonUI();v.play().catch(()=>{v.muted=true;rgSonUI();v.play().catch(()=>{})})};
   pc.onconnectionstatechange=()=>{if(rg!==c)return;const s=pc.connectionState;
     if(s==="connected"){o.dataset.live="oui"}
     else if(s==="failed"){rgMsg("Connexion perdue avec ton PC (réseau).");o.dataset.live="non"}
@@ -4717,6 +4719,10 @@ function rgFermer(){const c=rg;if(!c)return;rg=null;try{if(c.dc&&c.dc.readyState
   if(c.id)sb("PATCH","/rest/v1/spectateur_seances?id=eq."+c.id,{etat:"fini",maj_le:nowIso()});
   const v=$("rgVideo");v.pause();v.srcObject=null;$("regarde").hidden=true;rgMachine()}
 $("rgFermer").onclick=rgFermer;
+// v251 : le son du jeu (musique, bruitages, ambiance là où est le joueur filmé) — coupé au départ (lecture automatique), un toucher l'allume
+function rgSonVoulu(){try{return localStorage.getItem("rg_son")==="1"}catch(e){return false}}
+function rgSonUI(){const v=$("rgVideo"),b=$("rgSon"),on=!v.muted;b.textContent=on?"🔊":"🔇";b.setAttribute("aria-pressed",String(on));b.setAttribute("aria-label",on?"Couper le son du jeu":"Activer le son du jeu")}
+$("rgSon").onclick=()=>{const v=$("rgVideo");v.muted=!v.muted;try{localStorage.setItem("rg_son",v.muted?"0":"1")}catch(e){}v.play().catch(()=>{});rgSonUI()};
 window.addEventListener("pagehide",()=>{if(rg)rgFermer()});
 // l'état envoyé par le PC chaque seconde : joueurs en jeu, vues, plans
 function rgEtatRecu(e){const c=rg;if(!c||!e||e.t!=="etat")return;c.etat=e;
