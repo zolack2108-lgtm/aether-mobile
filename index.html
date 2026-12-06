@@ -4673,9 +4673,12 @@ const RG_PLANS={epaule:"Épaule",selfie:"Selfie",yeux:"Ses yeux",posee:"Posée",
 async function rgMachine(){const r=await sb("GET","/rest/v1/spectateur_machine?select=etat,vu_le,info&id=eq.1");
   const m=r.ok&&Array.isArray(r.data)&&r.data[0],age=m?(Date.now()-Date.parse(m.vu_le))/1000:1e9,ok=!!m&&m.etat!=="eteinte"&&age<50;
   $("rgPc").classList.toggle("ok",ok);
-  $("rgPcT").textContent=!r.ok?"Pas encore prêt sur le serveur":ok?(m.etat==="regarde"?"Ton PC filme en ce moment":"Ton PC est prêt"):"Ton PC n'est pas en mode spectateur";
-  $("rgPcS").textContent=!r.ok?"Il manque la mise à jour du serveur (v249).":ok?"Vu il y a "+Math.max(1,Math.round(age))+" s"+(m.info&&m.info.joueurs?" · "+m.info.joueurs+" joueur"+(m.info.joueurs>1?"s":"")+" filmé"+(m.info.joueurs>1?"s":""):"")
-    :"Allume-le et ouvre Aether, puis Jouer › Mode spectateur (ou le raccourci « Aether.exe -spectateur »)."
+  // v251 : « joue » — le jeu est ouvert pour jouer sur ce PC (la garde du spectateur revient quand on le quitte)
+  const joue=!!m&&!ok&&m.info&&m.info.joue&&age<90,garde=!!m&&m.info&&m.info.garde;
+  $("rgPcT").textContent=!r.ok?"Pas encore prêt sur le serveur":ok?(m.etat==="regarde"?"Ton PC filme en ce moment":"Ton PC est prêt"):joue?"Tu joues sur ton PC":"Ton PC n'est pas en mode spectateur";
+  $("rgPcS").textContent=!r.ok?"Il manque la mise à jour du serveur (v249).":ok?"Vu il y a "+Math.max(1,Math.round(age))+" s"+(m.info&&m.info.joueurs?" · "+m.info.joueurs+" joueur"+(m.info.joueurs>1?"s":"")+" filmé"+(m.info.joueurs>1?"s":""):"")+(garde?" · garde au démarrage":"")
+    :joue?"Le mode spectateur reviendra tout seul quand tu quitteras le jeu."
+    :"Allume-le et ouvre Aether en mode spectateur (Jouer › Mode spectateur). Avec « Garde au démarrage : oui » dans le menu du jeu, il t'attend tout seul."
   return ok}
 $("rgGo").onclick=()=>rgOuvrir();
 setInterval(()=>{if(!$("adSheet").hidden&&!$("adVRegarder").hidden&&!document.hidden)rgMachine()},10000);
