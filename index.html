@@ -4174,6 +4174,12 @@ $("callVol").oninput=()=>{$("callAudio").volume=+$("callVol").value};
 async function hpModes(){
   if(!matchMedia("(pointer:coarse)").matches||!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return null;
   let L=[];try{L=await navigator.mediaDevices.enumerateDevices()}catch(e){return null}
+  // v257 (Louis, 08/12, Android : « on ne peut pas m'écouter en haut-parleur, c'est la même sortie son ») : sur Android, Chrome
+  // accepte setSinkId mais l'appel reste sur l'écouteur (le téléphone est en mode « communication ») : seul le choix de l'entrée
+  // « Speakerphone » bascule vraiment le haut-parleur. Sur Android, cette méthode passe donc en premier.
+  if(/Android/i.test(navigator.userAgent)){
+    const i=L.filter(d=>d.kind==="audioinput"&&d.deviceId),hp=i.find(d=>/speakerphone|haut[- ]?parleur/i.test(d.label)),ec=i.find(d=>/earpiece|[ée]couteur/i.test(d.label));
+    if(hp&&ec)return{type:"entree",hp:hp.deviceId,ec:ec.deviceId}}
   if(typeof $("callAudio").setSinkId==="function"){
     const o=L.filter(d=>d.kind==="audiooutput"&&d.deviceId&&d.deviceId!=="default"),
       hp=o.find(d=>/haut[- ]?parleur|speaker/i.test(d.label)),ec=o.find(d=>d!==hp&&/iphone|r[ée]cepteur|receiver|[ée]couteur|earpiece|combin[ée]/i.test(d.label));
