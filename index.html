@@ -4694,7 +4694,12 @@ const PARURE={   // même liste que le jeu (AetherParure229)
   bottes_marche:["Bottes de marche","Pieds",0,{s:8}],bottes_eclaireur:["Bottes d'éclaireur","Pieds",1,{d:2,s:12}],bottes_vent:["Bottes du vent","Pieds",2,{d:3,s:18}],
   // v255 : les six pièces offertes par les habitants du Royaume (Ferme des Épis, Oratoire des Saules, Tour du Guet)
   ceinture_moisson:["Ceinture du moissonneur","Ceinture",0,{d:1,s:10}],gants_moisson:["Gants de la moisson","Gants",0,{a:2,s:4}],collier_simples:["Scapulaire aux simples","Cou",0,{d:2,s:3}],
-  bague_sonneur:["Anneau du sonneur","Bague",0,{d:1,c:2}],casque_guet:["Bandeau du guetteur","Tête",0,{d:3,c:1}],jambes_guet:["Grèves du guetteur","Jambes",1,{d:4,s:3}]};
+  bague_sonneur:["Anneau du sonneur","Bague",0,{d:1,c:2}],casque_guet:["Bandeau du guetteur","Tête",0,{d:3,c:1}],jambes_guet:["Grèves du guetteur","Jambes",1,{d:4,s:3}],
+  // v255 : les pièces des quêtes plus anciennes (désert, forêt, guerre des elfes : un camp ou l'autre)
+  collier_sables:["Amulette des Sables anciens","Cou",1,{d:3,c:2}],bague_dard:["Anneau au dard de la Reine","Bague",1,{c:4}],ceinture_garance:["Ceinture garance du caravanier","Ceinture",1,{a:2,s:12}],
+  jambes_devoreur:["Jambières d'écailles du Dévoreur","Jambes",2,{d:6,s:4}],bague_soie:["Anneau de soie de la Reine","Bague",1,{c:3,s:6}],collier_sylve:["Médaillon de la Sylve","Cou",2,{d:4,a:3}],
+  gants_mousse:["Gants de mousse tissée","Gants",1,{a:3,s:5}],bottes_soie:["Bottes de soie de la Tisseuse","Pieds",2,{d:3,s:20}],casque_nuit:["Diadème de la garde de nuit","Tête",1,{d:5,c:1}],
+  casque_sylve:["Couronne de feuilles d'argent","Tête",1,{d:5,s:4}],ceinture_nuit:["Ceinturon des maîtres d'armes","Ceinture",2,{a:3,s:18}],ceinture_sylve:["Ceinture tressée de la Sylve","Ceinture",2,{d:2,s:20}]};
 const RANG=["commune","rare","légendaire"],RANGC=["#b9c2cf","#6fb6ff","#e8b54a"];
 function effetParure(e){const l=[];if(e.d)l.push("dégâts reçus −"+e.d+" %");if(e.a)l.push("dégâts infligés +"+e.a+" %");if(e.c)l.push("coups critiques +"+e.c+" %");if(e.s)l.push("endurance +"+e.s+" %");return l.join(" · ")}
 const PIC={Tête:'<path d="M5 14c0-5 3-8 7-8s7 3 7 8"/><path d="M4 14h16"/><circle cx="12" cy="10.5" r="1.4"/>',Cou:'<path d="M5 6c1 6 4 9 7 9s6-3 7-9"/><path d="M12 15v2"/><path d="M10 17h4l-2 3z"/>',
