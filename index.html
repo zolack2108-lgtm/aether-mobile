@@ -4691,7 +4691,10 @@ const PARURE={   // même liste que le jeu (AetherParure229)
   ceinture_cuir:["Ceinture de voyageur","Ceinture",0,{s:10}],ceinture_argent:["Ceinturon à boucle d'argent","Ceinture",1,{s:15}],ceinture_ecailles:["Ceinture d'écailles","Ceinture",2,{s:25}],
   bague_cuivre:["Anneau de cuivre","Bague",0,{c:2}],bague_saphir:["Bague au saphir","Bague",1,{c:3}],bague_braise:["Chevalière de braise","Bague",2,{c:3,a:3}],
   jambes_cuir:["Jambières de cuir","Jambes",0,{d:3}],jambes_acier:["Grèves d'acier","Jambes",1,{d:5}],jambes_obsi:["Grèves d'obsidienne","Jambes",2,{d:7}],
-  bottes_marche:["Bottes de marche","Pieds",0,{s:8}],bottes_eclaireur:["Bottes d'éclaireur","Pieds",1,{d:2,s:12}],bottes_vent:["Bottes du vent","Pieds",2,{d:3,s:18}]};
+  bottes_marche:["Bottes de marche","Pieds",0,{s:8}],bottes_eclaireur:["Bottes d'éclaireur","Pieds",1,{d:2,s:12}],bottes_vent:["Bottes du vent","Pieds",2,{d:3,s:18}],
+  // v255 : les six pièces offertes par les habitants du Royaume (Ferme des Épis, Oratoire des Saules, Tour du Guet)
+  ceinture_moisson:["Ceinture du moissonneur","Ceinture",0,{d:1,s:10}],gants_moisson:["Gants de la moisson","Gants",0,{a:2,s:4}],collier_simples:["Scapulaire aux simples","Cou",0,{d:2,s:3}],
+  bague_sonneur:["Anneau du sonneur","Bague",0,{d:1,c:2}],casque_guet:["Bandeau du guetteur","Tête",0,{d:3,c:1}],jambes_guet:["Grèves du guetteur","Jambes",1,{d:4,s:3}]};
 const RANG=["commune","rare","légendaire"],RANGC=["#b9c2cf","#6fb6ff","#e8b54a"];
 function effetParure(e){const l=[];if(e.d)l.push("dégâts reçus −"+e.d+" %");if(e.a)l.push("dégâts infligés +"+e.a+" %");if(e.c)l.push("coups critiques +"+e.c+" %");if(e.s)l.push("endurance +"+e.s+" %");return l.join(" · ")}
 const PIC={Tête:'<path d="M5 14c0-5 3-8 7-8s7 3 7 8"/><path d="M4 14h16"/><circle cx="12" cy="10.5" r="1.4"/>',Cou:'<path d="M5 6c1 6 4 9 7 9s6-3 7-9"/><path d="M12 15v2"/><path d="M10 17h4l-2 3z"/>',
