@@ -4984,7 +4984,11 @@ async function renderAdAcces(){const A=$("adAcces");A.innerHTML="";if(!adJoueur)
   const t=document.createElement("span");t.textContent=ok===null?"Accès au jeu : inconnu":ok?"Accès au jeu : ouvert":"Accès au jeu : fermé";A.append(t);
   if(ok===null)return;const j=adJoueur;
   A.append(btn(ok?"Retirer l'accès":"Ouvrir l'accès",false,async()=>{if(!confirm((ok?"Retirer":"Ouvrir")+" l'accès au jeu de "+j.pseudo+" (compte "+j.id.slice(0,8)+") ?"))return;
-    const r2=await sb("POST","/rest/v1/rpc/admin_acces",{p_joueur:j.id,p_ok:!ok});if(r2.ok){toast(ok?"Accès retiré":"Accès ouvert");renderAdAcces()}else toast((r2.data&&r2.data.message)||"Impossible pour le moment")}))}
+    const r2=await sb("POST","/rest/v1/rpc/admin_acces",{p_joueur:j.id,p_ok:!ok});if(r2.ok){toast(ok?"Accès retiré":"Accès ouvert");renderAdAcces()}else toast((r2.data&&r2.data.message)||"Impossible pour le moment")}));
+  // v259 (Louis : « dans l'admin de l'appli, que je puisse leur redonner leur compte d'avant la mort ») : au prochain lancement du jeu,
+  // son personnage d'avant sa dernière mort revient tel qu'il était (le jeu le reprend sur son PC, AetherVieRendue259)
+  A.append(btn("Rendre sa vie d'avant la mort",false,async()=>{if(!confirm("Rendre à "+j.pseudo+" son personnage d'avant sa dernière mort ?\nIl le retrouvera au prochain lancement du jeu."))return;
+    const r3=await sb("POST","/rest/v1/rpc/admin_vie_rendue",{p_joueur:j.id});if(r3.ok)toast("Vie rendue : "+j.pseudo+" la retrouvera au prochain lancement");else toast((r3.data&&r3.data.message)||"Impossible pour le moment")}))}
 function fermerAdmin(){cacherSheet("adSheet","adVoile")}
 $("adFermer").onclick=fermerAdmin;$("adVoile").onclick=fermerAdmin;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("adSheet").hidden)fermerAdmin()});
