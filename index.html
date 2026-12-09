@@ -328,6 +328,13 @@ input::placeholder{color:var(--muted);opacity:.8}
   background:var(--surface-3);box-shadow:inset 0 0 0 1px var(--edge);color:var(--text);padding:0 18px;cursor:pointer;text-transform:none;letter-spacing:0;
   transition:transform .1s ease,background-color .15s ease;-webkit-user-select:none;user-select:none}
 .btn:active{transform:scale(.97)}
+.av-valider{position:sticky;top:8px;z-index:6;display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 12px 12px 16px;border-radius:var(--r-m);
+  background:color-mix(in srgb,var(--surface-2) 82%,transparent);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);
+  box-shadow:inset 0 0 0 1px var(--edge),0 8px 24px rgba(0,0,0,.18)}
+.av-valider[hidden]{display:none}
+.av-valider div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.av-valider b{font-size:15px;font-weight:650}.av-valider span{font-size:13px;color:var(--muted);line-height:1.4}
+.av-valider .btn{flex:none;min-height:44px}
+@media (prefers-reduced-transparency:reduce){.av-valider{background:var(--surface-2);backdrop-filter:none;-webkit-backdrop-filter:none}}
 .btn.primary{background:var(--accent-grad);color:var(--on-accent);box-shadow:0 4px 16px color-mix(in srgb,var(--accent) 22%,transparent)}
 .btn:disabled{opacity:.5;cursor:default;transform:none}
 .btn svg{width:18px;height:18px}
@@ -906,6 +913,10 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     <div class="page-h">
       <h1>Avatar</h1>
       <p class="sub">Une photo, et ton aventurier prend ton visage.</p>
+    </div>
+    <div class="av-valider" id="avValider" hidden role="region" aria-label="Valider ton personnage">
+      <div><b>Avant de jouer</b><span>Règle ton personnage, puis valide-le.</span></div>
+      <button type="button" class="btn primary" id="avOk">C'est mon personnage</button>
     </div>
     <div class="stage" id="stage">
       <canvas id="three" aria-label="Aperçu de ton personnage du jeu"></canvas>
@@ -3418,7 +3429,7 @@ async function auth(create){
   let active=false;
   if(create&&lgCode){const a=await sb("POST","/rest/v1/rpc/activer_code",{p_code:lgCode});active=a.ok;
     if(!a.ok)setTimeout(()=>toast("Compte créé, mais le code n'a pas pu être activé. Compte › Activer mon jeu."),1800);lgCode="";$("lgCode").value=""}
-  pseudo=p;store("am_pseudo",p);$("login").hidden=true;$("lgPass").value="";toast(create?(active?"Bienvenue, "+p+" ! Ton jeu est activé.":"Bienvenue, "+p+" !"):"Connecté");poll(true);pushResync();charteVerifier();
+  pseudo=p;store("am_pseudo",p);$("login").hidden=true;$("lgPass").value="";toast(create?(active?"Bienvenue, "+p+" ! Ton jeu est activé.":"Bienvenue, "+p+" !"):"Connecté");poll(true);pushResync();charteVerifier();avatarVerifier();
 }
 
 // ----- données -----
@@ -3770,7 +3781,7 @@ async function ouvrirLienAmi(j){amiJeton=j;const r=await sb("POST","/rest/v1/rpc
     B.append(btn("Plus tard",false,fermerAmi),ok)}
   montrerSheet("amiSheet","amiVoile")}
 
-function connect(){renderMe();if(!sess)showLogin();else{poll(true);pushResync();charteVerifier()}}
+function connect(){renderMe();if(!sess)showLogin();else{poll(true);pushResync();charteVerifier();avatarVerifier()}}
 // ===== v252 : LA CHARTE D'AETHER (Louis, 06/12 : « la charte sera à accepter dans l'application, pas dans le jeu, juste après être
 // connecté au compte »). Lue sur le serveur (profils.charte) à l'ouverture et juste après la connexion : pas encore acceptée dans sa
 // version → elle s'ouvre par-dessus tout. Le carré ne se coche qu'une fois tout le texte parcouru ; ACCEPTER enregistre la version et la
@@ -3840,6 +3851,17 @@ const CHARTE=[
   "Si tu as moins de 18 ans, montre cette charte à un parent : son accord est nécessaire pour jouer.",
   "Cette charte peut changer. Dans ce cas, le lanceur ou l'appli te la montrera à nouveau et il faudra l'accepter pour continuer à jouer.",
   "En cochant la case en bas, tu confirmes avoir lu toute la charte et accepter : ses règles, la surveillance et l'écoute en direct par l'administrateur (image et voix du jeu), l'utilisation de tes informations pour améliorer le jeu, les conditions du soutien et les consignes de sécurité."]]];
+// v260 (Louis : « qu'il fasse son avatar avant de pouvoir jouer ; une fois bon, la page du QR code part et l'attente se valide ») :
+// un compte dont le personnage n'est pas encore validé arrive sur l'Avatar, avec « C'est mon personnage » collé en haut. Le lanceur
+// attend cette validation (avatar_etat) pour ouvrir « Jouer ».
+async function avatarVerifier(){if(!sess)return;const r=await sb("POST","/rest/v1/rpc/avatar_etat",{});
+  if(!r.ok||!r.data||typeof r.data.fait!=="boolean")return;$("avValider").hidden=r.data.fait;if(!r.data.fait)show("avatar")}
+$("avOk").onclick=async()=>{const b=$("avOk");b.disabled=true;b.textContent="Validation…";
+  forcePush=true;syncLook();for(let i=0;i<30&&pushing;i++)await new Promise(r=>setTimeout(r,100));   // l'apparence part d'abord
+  const r=await sb("POST","/rest/v1/rpc/avatar_valider",{});b.disabled=false;b.textContent="C'est mon personnage";
+  if(!r.ok){toast("Impossible pour le moment. Vérifie ta connexion et réessaie.");return}
+  try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}
+  $("avValider").hidden=true;toast("Personnage validé ! Sur ton PC, la partie s'ouvre dans le lanceur.")};
 let charteLe=null,charteEnCours=false;
 async function charteVerifier(){if(!sess||charteEnCours)return;charteEnCours=true;
   try{const r=await sb("GET","/rest/v1/profils?select=charte,charte_le&id=eq."+sess.id);
