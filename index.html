@@ -581,6 +581,8 @@ html.vue-chat .send{flex:none}
 .ad-code b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;letter-spacing:.04em;font-weight:650}
 .ad-code small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .ad-code.pris b{color:var(--muted);text-decoration:line-through}
+.ad-code.annule{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warn) 45%,transparent)}.ad-code.annule b{color:var(--warn);text-decoration:line-through}
+.ad-code .btn.ad-annuler{color:var(--warn)}
 /* v241 : corbeille d'un code libre (confirmation avant de supprimer) */
 .ad-code-act{display:flex;align-items:center;gap:8px;flex:none}
 .ad-code .btn.ic{padding:0;min-width:44px;width:44px;height:44px;display:grid;place-items:center}
@@ -4938,9 +4940,21 @@ $("rgCases").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!rg)return;
   bouton($("rgHaut"),1);bouton($("rgBas"),-1)}
 document.querySelectorAll("#adVues button").forEach(b=>b.onclick=()=>adVue(b.dataset.av));
 function codeJoli(c){return(c||"").replace(/(.{4})(?=.)/g,"$1-")}
-function ligneCode(c){const d=document.createElement("div");d.className="ad-code"+(c.par||c.le?" pris":"");
+// v260 (Louis : « sur l'app je peux annuler leurs code ») : l'origine (Ko-fi : soutien payé), et Annuler / Rétablir. Annuler un code
+// déjà servi retire l'accès du compte (le lanceur ne télécharge plus, le jeu refuse d'entrer) ; Rétablir le rend.
+function ligneCode(c){const d=document.createElement("div");d.className="ad-code"+(c.par||c.le?" pris":"")+(c.annule?" annule":"");
   const t=document.createElement("div");t.innerHTML="<b></b><small></small>";t.querySelector("b").textContent=codeJoli(c.code);
-  t.querySelector("small").textContent=(c.par?"activé par "+c.par:c.le?"activé":"libre")+(c.note?" · "+c.note:"");d.append(t);
+  const jour=x=>new Date(x).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+  t.querySelector("small").textContent=(c.annule?"annulé le "+jour(c.annule)+" · ":"")+(c.par?"activé par "+c.par:c.le?"activé":"libre")
+    +(c.origine==="kofi"?" · soutien Ko-fi"+(c.montant!=null?" "+Number(c.montant).toLocaleString("fr-FR",{style:"currency",currency:c.devise||"EUR"}):""):c.note?" · "+c.note:"");d.append(t);
+  const basculer=async(b,annuler)=>{
+    if(!confirm(annuler?"Annuler le code "+codeJoli(c.code)+" ?"+(c.par?"\n"+c.par+" perdra l'accès au jeu.":"\nIl ne pourra plus servir."):"Rétablir le code "+codeJoli(c.code)+" ?"+(c.par?"\n"+c.par+" retrouvera l'accès au jeu.":"")))return;
+    b.disabled=true;const r=await sb("POST","/rest/v1/rpc/admin_code_annuler",{p_code:c.code,p_annuler:annuler});b.disabled=false;
+    if(!r.ok){toast((r.data&&r.data.message)||"Impossible pour le moment");return}
+    toast(annuler?"Code annulé":"Code rétabli");adCodesListe()};
+  if(c.annule||c.par||c.le||c.origine==="kofi"){const acts=document.createElement("div");acts.className="ad-code-act";
+    if(!c.par&&!c.le&&!c.annule)acts.append(btn("Copier",false,async()=>{try{await navigator.clipboard.writeText(codeJoli(c.code));toast("Code copié")}catch(e){toast(codeJoli(c.code))}}));
+    const b=btn(c.annule?"Rétablir":"Annuler",false,()=>basculer(b,!c.annule));if(!c.annule)b.classList.add("ad-annuler");acts.append(b);d.append(acts);return d}
   if(!c.par&&!c.le){
     const acts=document.createElement("div");acts.className="ad-code-act";
     acts.append(btn("Copier",false,async()=>{try{await navigator.clipboard.writeText(codeJoli(c.code));toast("Code copié")}catch(e){toast(codeJoli(c.code))}}));

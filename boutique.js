@@ -1900,7 +1900,7 @@ async function chargerAdmin() {
   majAdminCarte();
 }
 const NOMS_ART = () => {
-  const m = { aether_plus: "Aether+ (1 mois)", pack_beta: "Pack Bêta testeur", passe_royal: "Passe royal", pack_photo: "Pack photo" };
+  const m = { aether_plus: "Aether+ (1 mois)", pack_beta: "Pack Bêta testeur", passe_royal: "Passe royal", pack_photo: "Pack photo", soutien_avant_premiere: "Soutien (avant-première)" };
   for (const L of [CADRES, BULLES, SONNERIES, JEU]) for (const a of L) if (a.eur) m[a.obj] = a.nom;
   for (const t of THEMES) if (t.don) m[t.obj] = "Thème " + t.nom;
   return m;
@@ -1918,6 +1918,14 @@ function majAdminCarte() {
     d.innerHTML = "<b>" + vEsc(p.pseudo || "(non relié)") + " · " + vEsc(noms[p.objet] || p.objet || "?") + "</b><span>" + vEsc(eur(p.montant || 0)) + "</span>" +
       '<small>' + new Date(p.recu_le).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + (p.abonnement ? " · abonnement" : "") + (p.code ? " · code " + vEsc(p.code) : "") + '</small><small class="e-' + vEsc(p.etat) + '">' + vEsc(ETATS[p.etat] || p.etat) + "</small>";
     if (p.etat !== "credite") d.append(btn("Relier à un joueur", false, () => formAdmin(p)));
+    // v260 : un soutien payé sans le code de paiement → un code de jeu à envoyer à la personne (elle a son reçu Ko-fi)
+    if (p.etat !== "credite") { const g = btn("Donner un code de jeu", false, async () => {
+      if (!confirm("Créer un code de jeu pour ce paiement de " + eur(p.montant || 0) + " ?\nTu l'enverras toi-même à la personne.")) return;
+      g.disabled = true; const r = await sb("POST", "/rest/v1/rpc/admin_paiement_code", { p_paiement: p.id }, true, "return=representation"); g.disabled = false;
+      if (!r.ok) { toast(String((r.data && r.data.message) || "Impossible")); return; }
+      const code = String((r.data && r.data.code) || "").replace(/(.{4})(?=.)/g, "$1-");
+      try { await navigator.clipboard.writeText(code); toast("Code " + code + " créé et copié"); } catch (x) { toast("Code créé : " + code); }
+      adminT = 0; chargerAdmin(); }); d.append(g); }
     l.append(d);
   }
   c.append(l, btn("Offrir un article", false, () => formAdmin(null)));
