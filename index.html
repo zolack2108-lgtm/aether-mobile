@@ -3366,6 +3366,10 @@ async function refreshSess(){if(!sess||!sess.refresh)return false;const r=await 
 // v240 (Louis : « il installe l'appli, il doit mettre le code, ensuite il peut créer son compte ») : d'abord le code du jeu — il ouvre
 // la création du compte et s'y attache ; « J'ai déjà un compte » pour se connecter. Trois états de la même carte.
 let lgMode="code",lgCode="";
+// v260 (Louis : « mettre l'app à télécharger dans le lanceur, avec une option qui l'envoie sur son téléphone ») : le QR code du lanceur
+// ouvre l'appli avec #compte=<pseudo> : la connexion s'ouvre avec le pseudo déjà écrit (jamais de mot de passe dans le lien).
+let compteQR="";(function(){const m=/[#&]compte=([^&]+)/.exec(location.hash);if(!m)return;
+  try{compteQR=decodeURIComponent(m[1]).slice(0,18)}catch(e){}history.replaceState(null,"",location.pathname+location.search)})();
 function showLogin(){
   let o=$("login");if(!o){o=document.createElement("div");o.id="login";o.className="dm";o.innerHTML=
    '<style>#login input{box-sizing:border-box;width:100%}#login .lien{background:none;border:0;color:inherit;opacity:.78;text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:14px;padding:10px 4px;min-height:44px;cursor:pointer;align-self:flex-start}#login .lien:active{opacity:1;transform:scale(.97)}</style>'+
@@ -3379,8 +3383,8 @@ function showLogin(){
    $("lgCode").addEventListener("input",e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);e.target.value=codeJoli(v)});
    $("loginForm").onsubmit=e=>{e.preventDefault();lgValider()};
    $("lgAutre").onclick=()=>lgEtat(lgMode==="connexion"?"code":"connexion")}
-  $("lgPseudo").value=pseudo||"";
-  lgEtat(pseudo?"connexion":"code");o.hidden=false;
+  $("lgPseudo").value=compteQR||pseudo||"";
+  lgEtat(compteQR||pseudo?"connexion":"code");o.hidden=false;compteQR="";
 }
 function lgEtat(m,msg){lgMode=m;const c=m==="code",cr=m==="creer";
   $("lgT").textContent=c?"Active ton jeu":cr?"Crée ton compte":"Ton compte Aether";
