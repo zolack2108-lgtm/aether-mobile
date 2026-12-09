@@ -3772,7 +3772,10 @@ function connect(){renderMe();if(!sess)showLogin();else{poll(true);pushResync();
 // version → elle s'ouvre par-dessus tout. Le carré ne se coche qu'une fois tout le texte parcouru ; ACCEPTER enregistre la version et la
 // date du serveur (accepter_charte). Refuser = se déconnecter. Le jeu refuse JOUER tant qu'elle n'est pas acceptée, et la garde du
 // spectateur ne fait entendre que la voix des joueurs qui l'ont acceptée. Relisible : Compte › Charte d'Aether.
-const CHARTE_V=1,CHARTE_DATE="6 décembre 2026";
+// v260 (Louis, 09/12 : « mettre la charte de l'application sur le lanceur, comme ça on a une seule grande charte ») : version 2 = la même
+// charte + le soutien et l'avant-première + ce que garde le lanceur. Le lanceur montre EXACTEMENT ce texte (copié dans Fenetre.cs) à sa
+// première ouverture et l'enregistre (accepter_charte 2) dès que le compte s'y connecte : l'appli ne la redemande alors pas.
+const CHARTE_V=2,CHARTE_DATE="9 décembre 2026";
 const CHARTE=[
  ["Ta santé d'abord",[
   "<strong>Épilepsie photosensible.</strong> Aether contient des flashs, des éclairs, des lumières vives qui clignotent, des motifs qui défilent vite et des passages brusques au blanc ou au noir (sorts, orages, explosions, Link Start). Chez certaines personnes, cela peut provoquer une crise d'épilepsie ou une perte de conscience, même sans aucun antécédent.",
@@ -3817,15 +3820,22 @@ const CHARTE=[
   "<strong>Parler aux habitants.</strong> Quand tu parles à un habitant, ta voix est envoyée aux serveurs d'Aether et à des services en ligne qui l'écrivent en texte et rédigent sa réponse avec une intelligence artificielle. Les habitants peuvent se souvenir de ce que tu leur as dit : ne leur confie rien de personnel.",
   "<strong>Ton compte.</strong> Ton pseudo, ton apparence, ta sauvegarde, ta progression, tes amis, tes photos et ta présence en ligne sont gardés sur les serveurs d'Aether. Ton pseudo, ton niveau, ta guilde et l'histoire de tes vies peuvent être vus par les autres joueurs, dans le jeu et dans l'appli.",
   "<strong>Améliorer le jeu.</strong> Tes informations (compte, progression, statistiques, déplacements, performances de ton PC, rapports de bug, erreurs, conversations avec les habitants) et ce que l'administrateur voit et entend en direct peuvent être utilisés par l'équipe d'Aether pour améliorer le jeu : corriger les bugs, équilibrer, rendre le jeu plus fluide, créer de nouveaux contenus.",
+  "<strong>Le lanceur</strong> garde sur ton PC ta connexion au compte (chiffrée par Windows), l'emplacement du jeu et ton accord à cette charte. Il ne contacte que le serveur d'Aether et l'hébergement des fichiers du jeu.",
   "Tu peux demander à consulter ou à supprimer tes données : écris à Zolack sur le Discord d'Aether."]],
+ ["Soutien et avant-première",[
+  "<strong>Un soutien, pas l'achat d'un jeu fini.</strong> Soutenir Aether coûte 25 €, payés sur Ko-fi. Cet argent finance la création du jeu ; en contrepartie, tu reçois un accès en avant-première à la bêta, lié à ton compte, tant qu'elle est ouverte. Le contenu, les fonctions et la date de sortie peuvent encore changer.",
+  "<strong>Accès immédiat.</strong> Ton code de jeu arrive dès que Ko-fi confirme le paiement. Avant de payer, tu confirmes vouloir cet accès tout de suite, et tu renonces ainsi à ton droit de rétractation de 14 jours une fois l'accès ouvert.",
+  "<strong>Un code, un compte.</strong> Ton code de jeu ouvre un seul compte. Un code peut être annulé : il ne s'active plus, et le compte qui l'utilisait perd l'accès en cas de triche, de revente, de partage ou de non-respect de cette charte.",
+  "Si tu as moins de 18 ans, demande l'accord d'un parent avant de payer.",
+  "Un souci de paiement : écris sur le Discord d'Aether, <strong>discord.gg/3uHCRajGyN</strong>."]],
  ["Une bêta privée",[
   "Aether est en cours de développement : bugs, plantages, ralentissements et pertes de progression peuvent arriver.",
   "Le jeu change souvent : il faut installer la dernière version pour jouer.",
   "Ton accès est personnel. Ne partage pas les fichiers du jeu, ton code ni ton compte, et ne diffuse rien de la bêta (fichiers, images, vidéos) sans l'accord de Zolack.",
   "Une question, un problème, une idée : le Discord d'Aether, <strong>discord.gg/3uHCRajGyN</strong>.",
   "Si tu as moins de 18 ans, montre cette charte à un parent : son accord est nécessaire pour jouer.",
-  "Cette charte peut changer. Dans ce cas, l'appli te la montrera à nouveau et il faudra l'accepter pour continuer à jouer.",
-  "En cochant la case en bas, tu confirmes avoir lu toute la charte et accepter : ses règles, la surveillance et l'écoute en direct par l'administrateur (image et voix du jeu), l'utilisation de tes informations pour améliorer le jeu, et les consignes de sécurité."]]];
+  "Cette charte peut changer. Dans ce cas, le lanceur ou l'appli te la montrera à nouveau et il faudra l'accepter pour continuer à jouer.",
+  "En cochant la case en bas, tu confirmes avoir lu toute la charte et accepter : ses règles, la surveillance et l'écoute en direct par l'administrateur (image et voix du jeu), l'utilisation de tes informations pour améliorer le jeu, les conditions du soutien et les consignes de sécurité."]]];
 let charteLe=null,charteEnCours=false;
 async function charteVerifier(){if(!sess||charteEnCours)return;charteEnCours=true;
   try{const r=await sb("GET","/rest/v1/profils?select=charte,charte_le&id=eq."+sess.id);
