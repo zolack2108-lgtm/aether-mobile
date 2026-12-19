@@ -2787,7 +2787,7 @@ function coiffeMats() {
   const T = THREE, vs = "attribute vec3 nor;varying vec3 vN;varying vec2 vU;void main(){vN=nor;vU=uv;gl_Position=vec4(position,1.0);}";
   const fs = "uniform vec3 L;varying vec3 vN;varying vec2 vU;void main(){float nl=dot(normalize(vN),L);float lit=mix(.66,1.,smoothstep(0.,.12,nl));" +
     "float st=max(0.,1.-abs(fract(vU.x*4.)-.5)*6.);float m=(.42+.58*vU.y)*(1.-.20*st);float hb=.10*max(0.,vU.y-.75)/.25*(1.-abs(vU.x-.5)*2.);" +
-    "gl_FragColor=vec4(m*lit/1.6,hb*lit/1.6,1.,1.);}";
+    "gl_FragColor=vec4((.62+.42*m)*lit/1.6,hb*lit/1.6,1.,1.);}";
   COIFFE.mats = {
     hair: new T.ShaderMaterial({ uniforms: { L: { value: new T.Vector3() } }, vertexShader: vs, fragmentShader: fs, side: T.DoubleSide }),
     line: new T.ShaderMaterial({ vertexShader: "void main(){gl_Position=vec4(position,1.0);}", fragmentShader: "void main(){gl_FragColor=vec4(0.,0.,1.,1.);}", side: T.BackSide }),
@@ -2800,7 +2800,7 @@ function coiffeLayer(S, v, i, co, b) {
   const key = S + v + i + "|" + coiffeCle(co); let Lr = COIFFE.lay.get(key); if (Lr !== undefined) return Lr;
   if (!window.THREE || !renderer) return 0;
   const occ = coiffeOcc(); if (!occ) return null;
-  const bx = b[3], by = b[4], bw = b[5], bh = b[6], K = 2, W2 = bw * K, H2 = bh * K, pj = coiffeProj(S, v, i), o = [0, 0, 0];
+  let bx = b[3], by = b[4], bw = b[5], bh = b[6]; const K = 2, pj = coiffeProj(S, v, i), o = [0, 0, 0];
   const m = coiffeMesh(S, co), O = occ[S], np = m.pos.length / 3, no = O.P.length / 3;
   // profondeurs extrêmes (pour la plage de l'image)
   const hp = new Float32Array(np * 3), lp = new Float32Array(np * 3), op = new Float32Array(no * 3), hn = new Float32Array(np * 3), D = new Float32Array(np), DO = new Float32Array(no);
@@ -2810,6 +2810,12 @@ function coiffeLayer(S, v, i, co, b) {
     hn[k * 3] = -m.nor[k * 3]; hn[k * 3 + 1] = m.nor[k * 3 + 1]; hn[k * 3 + 2] = m.nor[k * 3 + 2] }
   for (let k = 0; k < no; k++) { pj.p(-O.P[k * 3], O.P[k * 3 + 1], O.P[k * 3 + 2], o); op[k * 3] = o[0]; op[k * 3 + 1] = o[1]; DO[k] = o[2]; if (o[2] < d0) d0 = o[2]; if (o[2] > d1) d1 = o[2] }
   d0 -= .05; d1 += .05;
+  // la coiffure peut dépasser le cadre du corps (cheveux longs, boucles) : la zone s'agrandit jusqu'à ses mèches, dans une limite
+  { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let k = 0; k < np; k++) { const X = hp[k * 3], Y = hp[k * 3 + 1]; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y }
+    const nx0 = Math.max(0, Math.floor(Math.max(bx - bw * .5, Math.min(bx, x0 - 2)))), ny0 = Math.max(0, Math.floor(Math.max(by - bh * .25, Math.min(by, y0 - 2))));
+    const nx1 = Math.ceil(Math.min(bx + bw * 1.5, Math.max(bx + bw, x1 + 2))), ny1 = Math.ceil(Math.min(by + bh * 1.5, Math.max(by + bh, y1 + 2)));
+    bx = nx0; by = ny0; bw = nx1 - nx0; bh = ny1 - ny0 }
+  const W2 = bw * K, H2 = bh * K;
   const nx = x => (x - bx) / bw * 2 - 1, ny = y => 1 - (y - by) / bh * 2, nz = d => (d - d0) / (d1 - d0) * 2 - 1;
   for (let k = 0; k < np; k++) { hp[k * 3 + 2] = nz(D[k]); hp[k * 3] = nx(hp[k * 3]); hp[k * 3 + 1] = ny(hp[k * 3 + 1]); lp[k * 3] = nx(lp[k * 3]); lp[k * 3 + 1] = ny(lp[k * 3 + 1]); lp[k * 3 + 2] = nz(lp[k * 3 + 2]) }
   for (let k = 0; k < no; k++) { op[k * 3] = nx(op[k * 3]); op[k * 3 + 1] = ny(op[k * 3 + 1]); op[k * 3 + 2] = nz(DO[k]) }
@@ -3588,6 +3594,10 @@ async function analyse(img){
     const wb=whiteBalance(px,S,M,img,W)||skinBalance(px,S,M);window.__wb=wb;
     const P=M68.map(i=>[M[i][0],M[i][1]]);
     res=readWithLandmarks(px,W,H,S,P,M,mk);
+    // v281b (Louis : « plusieurs phases de vérification : le visage, ensuite la moustache, ensuite la barbe ») : chaque étape
+    // de la lecture de la barbe s'affiche avec ce qu'elle a trouvé
+    if(!look.female&&res.raw&&res.raw.beard&&res.raw.beard.zones&&!window.__noAnim){const z=res.raw.beard.zones,lu=v=>v>=.42?"trouvée":v>=.2?"à peine visible":"rien";
+      for(const [t,v] of [["Moustache",z.M],["Bouc et menton",Math.max(z.C,.85*z.Cs)],["Mâchoire et joues",Math.max(z.J,z.Ck)]]){st.textContent="Visage lu. "+t+" : "+lu(v);await new Promise(r=>setTimeout(r,450))}}
     traits=faceTraits(M);res.look.face=A.packFace(traits);
     styles=faceStyles(M,S,res.skin);window.__styles=styles.raw;
     for(const k of ["eyeShape","brows","nose","mouth","faceShape"])res.look[k]=styles[k];
@@ -3608,6 +3618,11 @@ async function analyse(img){
     c.forEach(([k,v])=>{const s=document.createElement("span");s.className="chip";s.append(k+" : ");const b=document.createElement("b");b.textContent=v;s.append(b);$("found").append(s)});try{corrMaj()}catch(e){}};
   chips();corrPuces=()=>{chips();$("found").querySelectorAll(".ask").forEach(x=>x.remove())};
   // v281 : boucles à peine lues (photo sombre, cheveux très foncés) : l'appli demande
+  // v281b : barbe à peine lue (poils clairs, lumière colorée) : l'appli demande au lieu de deviner
+  if(!look.female&&res.raw&&res.raw.beard&&res.raw.beard.unsure&&!look.beard){const s=document.createElement("span");s.className="chip ask";s.append("Tu as une barbe ? ");
+    for(const [t,stl] of [["non",-1],["moustache",3],["bouc",1],["bouc + moustache",2],["complète",0]]){const b=document.createElement("button");b.type="button";b.className="mini";b.textContent=t;
+      b.onclick=()=>{if(stl<0)look.beard=false;else{look.beard=true;detailEdit(d=>{d.bstyle=stl;if(!(d.beard>0))d.beard=2})}refresh();s.remove();chips();toast(stl<0?"Sans barbe":"Barbe : "+t)};s.append(b)}
+    $("found").append(s)}
   if(res.raw&&res.raw.curlAsk){const s=document.createElement("span");s.className="chip ask";s.append("Tes cheveux sont ");
     for(const [t,tx] of [["lisses",0],["ondulés",1],["bouclés",2],["frisés",3]]){const b=document.createElement("button");b.type="button";b.className="mini";b.textContent=t;
       b.onclick=()=>{const co=coiffeDepuis(res.raw.hr,!!look.female,look.hair,tx);if(co)detailEdit(d=>{d.co=co});refresh();s.remove();chips();toast("Cheveux "+t)};s.append(b)}
@@ -3904,7 +3919,8 @@ function beardRead(px,W,H,S,M,fr,skin){
   // couleur de la barbe (elle peut différer des cheveux teints) : pixels de barbe des zones du style
   let color=null;if(style>=0){const zz=style===3||style===14?[mus]:style===1||style===5||style===13?[chin,chinL,chinR]:style===2||style===7||style===8?[mus,chin,chinL,chinR]:style===15?[mus,chin,jwL,jwR]:style===4||style===9?[jwL,jwR,juL,juR,chin]:[mus,chin,chinL,chinR,ckL,ckR,jwL,jwR];
     const px2=zz.filter(z=>z!==-1).flatMap(z=>z.bp);if(px2.length>=12)color=tmed(px2,.15,.75)}
-  return{style,dens,zones:{M:M_,C,Cs,Ck,J,Ju,JI,mF:mFine?1:0},dLm,tex,color};
+  const unsure=style<0&&Math.max(M_,chinB,Cs,J,Ck)>=.18;   // v281b : traces de poils mais pas assez nettes : l'appli demande
+  return{style,dens,unsure,zones:{M:M_,C,Cs,Ck,J,Ju,JI,mF:mFine?1:0},dLm,tex,color};
 }
 
 function readWithLandmarks(px,W,H,S,P,M,mk){
