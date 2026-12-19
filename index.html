@@ -1832,9 +1832,9 @@ html.clavier .sheet{bottom:calc(100% - var(--vvt,0px) - var(--vvh,100%));max-hei
     let c = String(code || "").toUpperCase().replace(/\s/g, "");
     if (c.startsWith("AE-")) c = c.slice(3); else if (c.startsWith("AE")) c = c.slice(2);   // un code valide ne commence jamais par « A »
     // détails du scan : segment « D » + 29 ou 30 caractères (ou, sans tirets, la fin d'un code de 49 ou 50)
-    let detail = ""; const seg = c.split("-"), ds = seg.findIndex(t => (t.length === 30 || t.length === 31 || t.length === 39) && t[0] === "D");
+    let detail = ""; const seg = c.split("-"), ds = seg.findIndex(t => (t.length === 30 || t.length === 31 || t.length === 39 || t.length === 40) && t[0] === "D");
     if (ds >= 0) { const t = seg[ds].slice(1); seg.splice(ds, 1); c = seg.join(""); if (A.detailDecode(t)) detail = t; }
-    else { c = c.replace(/-/g, ""); if ((c.length === 49 || c.length === 50 || c.length === 58) && c[19] === "D" && A.detailDecode(c.slice(20))) { detail = c.slice(20); c = c.slice(0, 19); } }
+    else { c = c.replace(/-/g, ""); if ((c.length === 49 || c.length === 50 || c.length === 58 || c.length === 59) && c[19] === "D" && A.detailDecode(c.slice(20))) { detail = c.slice(20); c = c.slice(0, 19); } }
     c = c.replace(/-/g, "");
     if (c.length !== 7 && c.length !== 12 && c.length !== 19) return null;
     const num = t => { let v = 0; for (const ch of t) { const k = A.ALPH.indexOf(ch); if (k < 0) return NaN; v = v * 32 + k; } return v; };
@@ -1859,6 +1859,7 @@ html.clavier .sheet{bottom:calc(100% - var(--vvt,0px) - var(--vvh,100%));max-hei
   A.BEARD_NAMES = ["Complète", "Bouc", "Bouc + moustache", "Moustache", "Collier", "Mouche", "Ancre", "Van Dyke", "Balbo", "Favoris", "Côtelettes", "Collier + moustache", "Taillée", "De menton", "Fer à cheval", "Liseré + moustache fine"];   // v281 : 16 formes
   // teinte de la barbe (2 bits) : 0 celle des cheveux, sinon brune, rousse ou claire (cheveux teints, barbe naturelle)
   A.BEARD_TONES = [null, [.22, .15, .10], [.48, .28, .16], [.68, .6, .48], [.06, .05, .05], [.14, .09, .06], [.36, .24, .14], [.62, .28, .12], [.55, .42, .26], [.78, .66, .42], [.42, .40, .38], [.62, .61, .60], [.88, .88, .86]];   // v281 : 13 couleurs
+  A.BUST_NAMES = ["Celle du modèle", "Très menue", "Menue", "Moyenne", "Un peu forte", "Forte", "Très forte", "Très généreuse"];   // v281d
   A.BEARD_TONE_NAMES = ["Comme les cheveux", "Brune", "Rousse", "Claire", "Noire", "Brun foncé", "Châtain", "Cuivrée", "Blond foncé", "Blonde", "Poivre et sel", "Grise", "Blanche"];
   A.detailEncode = d => {
     const bits = [], put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
@@ -1869,23 +1870,25 @@ html.clavier .sheet{bottom:calc(100% - var(--vvt,0px) - var(--vvh,100%));max-hei
     // v281 — version 3 (38 caractères), comme AetherDetail / AetherCoiffe281 dans le jeu : coiffure générée — marche (1) · coupe de
     // repli (5) · forme de barbe, bit haut (1) · coupe (6) · texture (2) · longueur (3) · volume (3) · frange (3) · côtés (2) ·
     // miroir (1) · graine (5) · épaisseur du cheveu (2) — type de sourcils (4) · couleur de barbe, 2 bits hauts (2) → 190 bits
-    const co = d.co, bs = d.bstyle | 0, bro = d.bro | 0, bt = d.btone | 0; if (co || bs > 7 || bro > 0 || bt > 3) { bits[0] = 0; bits[1] = 0; bits[2] = 0; bits[3] = 1; bits[4] = 1; const c = co || { on: false, repli: 1 };
+    const co = d.co, bs = d.bstyle | 0, bro = d.bro | 0, bt = d.btone | 0, bu = (d.bust | 0) & 7; if (co || bs > 7 || bro > 0 || bt > 3 || bu > 0) { bits[0] = 0; bits[1] = 0; bits[2] = 0; bits[3] = 1; bits[4] = 1; const c = co || { on: false, repli: 1 };
       put(c.on ? 1 : 0, 1); put((c.repli | 0) & 31, 5); put((bs >> 3) & 1, 1); put((c.id | 0) & 63, 6); put((c.tex | 0) & 3, 2); put(c.qLen == null ? 3 : c.qLen & 7, 3); put(c.qVol == null ? 2 : c.qVol & 7, 3);
-      put(c.qFr == null ? 7 : c.qFr & 7, 3); put((c.qCotes | 0) & 3, 2); put(c.miroir ? 1 : 0, 1); put((c.g | 0) & 31, 5); put((c.fin | 0) & 3, 2); put(bro & 15, 4); put((bt >> 2) & 3, 2); }
+      put(c.qFr == null ? 7 : c.qFr & 7, 3); put((c.qCotes | 0) & 3, 2); put(c.miroir ? 1 : 0, 1); put((c.g | 0) & 31, 5); put((c.fin | 0) & 3, 2); put(bro & 15, 4); put((bt >> 2) & 3, 2);
+      // v281d — version 4 (39 caractères) : poitrine (3 bits, 0 = celle du modèle, 1 à 7 = de très menue à très forte) + 2 bits libres
+      if (bu > 0) { bits[0] = 0; bits[1] = 0; bits[2] = 1; bits[3] = 0; bits[4] = 0; put(bu, 3); put(0, 2); } }
     let out = ""; for (let i = 0; i < bits.length; i += 5) { let v = 0; for (let k = 0; k < 5; k++) v = v * 2 + (bits[i + k] || 0); out += A.ALPH[v]; }
     return out;
   };
   A.detailDecode = t => {
-    t = String(t || "").toUpperCase(); if (t.length !== 29 && t.length !== 30 && t.length !== 38) return null;
+    t = String(t || "").toUpperCase(); if (t.length !== 29 && t.length !== 30 && t.length !== 38 && t.length !== 39) return null;
     const bits = []; for (const ch of t) { const k = A.ALPH.indexOf(ch); if (k < 0) return null; for (let b = 4; b >= 0; b--) bits.push((k >> b) & 1); }
     let p = 0; const rd = n => { let v = 0; for (let i = 0; i < n; i++) v = v * 2 + bits[p++]; return v; };
-    const ver = rd(5); if (ver !== (t.length === 29 ? 1 : t.length === 30 ? 2 : 3)) return null;
+    const ver = rd(5); if (ver !== (t.length === 29 ? 1 : t.length === 30 ? 2 : t.length === 38 ? 3 : 4)) return null;
     const rgb = v => [((v >> 12) & 63) / 63, ((v >> 6) & 63) / 63, (v & 63) / 63];
     const d = { skin: rgb(rd(18)), hair: rgb(rd(18)), eye: rgb(rd(18)), m: [] };
     for (let i = 0; i < 20; i++) d.m.push((Math.min(14, rd(4)) - 7) / 7);
     d.frame = rd(3); d.beard = rd(2); d.colors = rd(1) === 1; d.bstyle = ver >= 2 ? rd(3) : 0; d.btone = ver >= 2 ? rd(2) : 0; d.ver = ver;
-    if (ver === 3) { const co = { on: rd(1) === 1, repli: rd(5) }; d.bstyle |= rd(1) << 3; co.id = rd(6); co.tex = rd(2); co.qLen = rd(3); co.qVol = rd(3); co.qFr = rd(3); co.qCotes = rd(2); co.miroir = rd(1) === 1; co.g = rd(5);
-      co.fin = rd(2); if (co.fin > 2) co.fin = 0; d.bro = rd(4); if (d.bro >= 12) d.bro = 0; d.btone |= rd(2) << 2; if (d.btone >= A.BEARD_TONES.length) d.btone = 0; if (d.bstyle > 15) d.bstyle = 0; d.co = co; }
+    if (ver >= 3) { const co = { on: rd(1) === 1, repli: rd(5) }; d.bstyle |= rd(1) << 3; co.id = rd(6); co.tex = rd(2); co.qLen = rd(3); co.qVol = rd(3); co.qFr = rd(3); co.qCotes = rd(2); co.miroir = rd(1) === 1; co.g = rd(5);
+      co.fin = rd(2); if (co.fin > 2) co.fin = 0; d.bro = rd(4); if (d.bro >= 12) d.bro = 0; d.btone |= rd(2) << 2; if (d.btone >= A.BEARD_TONES.length) d.btone = 0; if (d.bstyle > 15) d.bstyle = 0; d.co = co; if (ver === 4) d.bust = rd(3); }
     return d;
   };
   // part d'un style choisi à la main (forme du visage, nez, yeux, sourcils, bouche) dans les 20 réglages — comme FromLegacy dans le jeu
@@ -3596,7 +3599,7 @@ async function analyse(img){
     res=readWithLandmarks(px,W,H,S,P,M,mk);
     // v281b (Louis : « plusieurs phases de vérification : le visage, ensuite la moustache, ensuite la barbe ») : chaque étape
     // de la lecture de la barbe s'affiche avec ce qu'elle a trouvé
-    if(!look.female&&res.raw&&res.raw.beard&&res.raw.beard.zones&&!window.__noAnim){const z=res.raw.beard.zones,lu=v=>v>=.42?"trouvée":v>=.2?"à peine visible":"rien";
+    if(res.raw&&res.raw.beard&&res.raw.beard.zones&&!window.__noAnim){const z=res.raw.beard.zones,lu=v=>v>=.42?"trouvée":v>=.2?"à peine visible":"rien";
       st.textContent="Visage lu. Scan de la barbe en gros plan…";await new Promise(r=>setTimeout(r,500));
       for(const [t,v] of [["Moustache",z.M],["Bouc et menton",Math.max(z.C,.85*z.Cs)],["Mâchoire et joues",Math.max(z.J,z.Ck)]]){st.textContent="Scan de la barbe. "+t+" : "+lu(v);await new Promise(r=>setTimeout(r,450))}}
     traits=faceTraits(M);res.look.face=A.packFace(traits);
@@ -4091,7 +4094,8 @@ function sideMeasure(R){
   const cx=Math.round(centreX(mk,W,H)),[top,bot]=extentY(mk,W,H,cx,W*.08);if(top==null||bot==null||bot-top<H*.35)return null;
   const Hp=bot-top,row=f=>{const y=Math.round(top+f*Hp);let l=null,r=null;for(let x=0;x<W;x++)if(mk(x,y)){if(l==null)l=x;r=x}return l==null?0:r-l+1};
   let belly=0;for(let f=.36;f<=.5;f+=.02)belly=Math.max(belly,row(f));
-  const o={Hp,chestD:row(.27)/Hp,waistD:row(.4)/Hp,bellyD:belly/Hp,draw:{W,H,mk,kp,lines:[],cx,top,bot}};
+  let bust=0,under=1e9;for(let f=.22;f<=.31;f+=.01)bust=Math.max(bust,row(f));for(let f=.3;f<=.37;f+=.01){const w=row(f);if(w>0)under=Math.min(under,w)}   // v281d : poitrine de profil
+  const o={Hp,chestD:row(.27)/Hp,waistD:row(.4)/Hp,bellyD:belly/Hp,bustR:under<1e9&&under>0?bust/under:null,draw:{W,H,mk,kp,lines:[],cx,top,bot}};
   if(!(o.chestD>.05&&o.chestD<.35&&o.waistD>.05&&o.waistD<.35&&o.bellyD<.4))return null;   // pas une silhouette de profil en pied
   return o;
 }
@@ -4106,6 +4110,9 @@ function bodyEstimate(F,Sd,cm,kg){
     const raw=Math.max(16,Math.min(40,52*whtr-1.5));e.bmi=Math.max(17,Math.min(33,22.5+(raw-22.5)*.55));e.b.bd=third((e.bmi-23)/5.5)}
   if(cm&&kg){const m=cm/100;e.bmi=kg/(m*m);e.kgGiven=kg;e.b.bd=third((e.bmi-23)/5.5)}   // poids indiqué : il fait foi
   const bd=e.b.bd||0;
+  // v281d (Louis : « chez une femme, il faut que ça prenne en compte la poitrine et mette plus ou moins gros sur le skin ») : de profil,
+  // profondeur au plus fort de la poitrine ÷ profondeur juste dessous ; un vêtement ample l'atténue → 1 (très menue) à 7
+  if(look.female&&Sd&&Sd.bustR)e.bust=Math.max(1,Math.min(7,Math.round((Sd.bustR-1.1)/.06)+3));
   // repères moyens (adulte) : épaules (points des articulations) ≈ 0,197 × taille, hanches (silhouette habillée) ≈ 0,205, hanche → cheville ≈ 0,475
   if(F&&F.sh)e.b.sh=third((F.sh-.197)/.016-.4*bd);
   if(F&&F.hipW)e.b.hp=third((F.hipW-.205)/.018-.8*bd);
@@ -4133,10 +4140,11 @@ function bodyChips(e,cm){
   if(e.kgGiven)add("Poids",e.kgGiven+" kg (indiqué)");else if(e.kg)add("Poids estimé",e.kg[0]+" à "+e.kg[1]+" kg","est");
   const b=A.unpackBody(look.body),nm=(k)=>A.BODY_NAMES[k][Math.round(b[k]*3)+3].toLowerCase();
   add("Corpulence",nm("bd"));add("Épaules",nm("sh"));add("Hanches",nm("hp"));add("Jambes",nm("lg"));
+  if(look.female){const dd=A.detailDecode(look.detail);add("Poitrine",dd&&dd.bust>0?A.BUST_NAMES[dd.bust].toLowerCase():"photo de profil nécessaire",dd&&dd.bust>0?"":"est")}
 }
 function bodyApply(){
   const cm=+$("cm").value||0,kg=+$("kg").value||0,e=bodyEstimate(BODY.f,BODY.s,cm>=120&&cm<=230?cm:0,kg>=35&&kg<=250?kg:0);
-  look.body=A.packBody(e.b);if(cm>=120&&cm<=230)look.height=hOf(hIndex(cm/REF_CM));
+  look.body=A.packBody(e.b);if(cm>=120&&cm<=230)look.height=hOf(hIndex(cm/REF_CM));if(e.bust)detailEdit(d=>{d.bust=e.bust});
   refresh();setView("body");bodyChips(e,cm>=120&&cm<=230?cm:0);
   return e;
 }
