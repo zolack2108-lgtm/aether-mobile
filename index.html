@@ -831,6 +831,13 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}.sheet.anim{transition:opacity .15s ease!important}}
 @media (prefers-reduced-transparency:reduce){nav.tabs,.sheet,.toast,.badge,.views{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--surface)!important}}
 @media (prefers-contrast:more){.card,.friend,.stat,.theme{box-shadow:inset 0 0 0 1px var(--line-2)!important}nav.tabs{background:var(--surface)}}
+/* v281 : corrections après le scan (coupe, cheveux, sourcils, barbe) */
+.corr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.corr label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted);min-width:0}
+.corr label[hidden]{display:none}
+.corr select{-webkit-appearance:none;appearance:none;min-height:44px;border-radius:12px;padding:0 12px;background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line);font:inherit;font-size:.95rem;max-width:100%}
+.corr select:active{transform:scale(.98)}
+.corr select:disabled{opacity:.5}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -939,6 +946,14 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
           <input id="fileLib" type="file" accept="image/*" hidden>
           <div class="status" id="status"></div>
           <div class="found" id="found"></div>
+          <div class="corr" id="corr" hidden>
+            <label><span>Coupe</span><select id="selCoupe"></select></label>
+            <label><span>Cheveux</span><select id="selTex"><option value="0">Lisses</option><option value="1">Ondulés</option><option value="2">Bouclés</option><option value="3">Frisés</option></select></label>
+            <label><span>Épaisseur</span><select id="selFin"><option value="1">Cheveux fins</option><option value="0">Normaux</option><option value="2">Épais</option></select></label>
+            <label><span>Sourcils</span><select id="selBro"></select></label>
+            <label id="lblBarbe"><span>Barbe</span><select id="selBarbe"></select></label>
+            <label id="lblBT"><span>Couleur de barbe</span><select id="selBT"></select></label>
+          </div>
         </div>
       </div>
     </div>
@@ -1817,9 +1832,9 @@ html.clavier .sheet{bottom:calc(100% - var(--vvt,0px) - var(--vvh,100%));max-hei
     let c = String(code || "").toUpperCase().replace(/\s/g, "");
     if (c.startsWith("AE-")) c = c.slice(3); else if (c.startsWith("AE")) c = c.slice(2);   // un code valide ne commence jamais par « A »
     // détails du scan : segment « D » + 29 ou 30 caractères (ou, sans tirets, la fin d'un code de 49 ou 50)
-    let detail = ""; const seg = c.split("-"), ds = seg.findIndex(t => (t.length === 30 || t.length === 31) && t[0] === "D");
+    let detail = ""; const seg = c.split("-"), ds = seg.findIndex(t => (t.length === 30 || t.length === 31 || t.length === 39) && t[0] === "D");
     if (ds >= 0) { const t = seg[ds].slice(1); seg.splice(ds, 1); c = seg.join(""); if (A.detailDecode(t)) detail = t; }
-    else { c = c.replace(/-/g, ""); if ((c.length === 49 || c.length === 50) && c[19] === "D" && A.detailDecode(c.slice(20))) { detail = c.slice(20); c = c.slice(0, 19); } }
+    else { c = c.replace(/-/g, ""); if ((c.length === 49 || c.length === 50 || c.length === 58) && c[19] === "D" && A.detailDecode(c.slice(20))) { detail = c.slice(20); c = c.slice(0, 19); } }
     c = c.replace(/-/g, "");
     if (c.length !== 7 && c.length !== 12 && c.length !== 19) return null;
     const num = t => { let v = 0; for (const ch of t) { const k = A.ALPH.indexOf(ch); if (k < 0) return NaN; v = v * 32 + k; } return v; };
@@ -1841,28 +1856,36 @@ html.clavier .sheet{bottom:calc(100% - var(--vvt,0px) - var(--vvh,100%));max-hei
   A.FRAME_NAMES = ["Noire","Écaille","Dorée","Argentée","Rouge","Bleue","Transparente","Blanche"];
   A.FRAMES = [[.06,.06,.07],[.32,.18,.09],[.83,.66,.3],[.75,.77,.8],[.62,.1,.12],[.16,.26,.55],[.85,.85,.88],[.97,.97,.97]];
   // version 2 (30 caractères) : + style de la barbe (3 bits : 0 complète, 1 bouc, 2 bouc + moustache, 3 moustache, 4 collier) + teinte (2 bits)
-  A.BEARD_NAMES = ["Complète", "Bouc", "Bouc + moustache", "Moustache", "Collier"];
+  A.BEARD_NAMES = ["Complète", "Bouc", "Bouc + moustache", "Moustache", "Collier", "Mouche", "Ancre", "Van Dyke", "Balbo", "Favoris", "Côtelettes", "Collier + moustache", "Taillée", "De menton", "Fer à cheval", "Liseré + moustache fine"];   // v281 : 16 formes
   // teinte de la barbe (2 bits) : 0 celle des cheveux, sinon brune, rousse ou claire (cheveux teints, barbe naturelle)
-  A.BEARD_TONES = [null, [.22, .15, .10], [.48, .28, .16], [.68, .6, .48]];
-  A.BEARD_TONE_NAMES = ["Comme les cheveux", "Brune", "Rousse", "Claire"];
+  A.BEARD_TONES = [null, [.22, .15, .10], [.48, .28, .16], [.68, .6, .48], [.06, .05, .05], [.14, .09, .06], [.36, .24, .14], [.62, .28, .12], [.55, .42, .26], [.78, .66, .42], [.42, .40, .38], [.62, .61, .60], [.88, .88, .86]];   // v281 : 13 couleurs
+  A.BEARD_TONE_NAMES = ["Comme les cheveux", "Brune", "Rousse", "Claire", "Noire", "Brun foncé", "Châtain", "Cuivrée", "Blond foncé", "Blonde", "Poivre et sel", "Grise", "Blanche"];
   A.detailEncode = d => {
     const bits = [], put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
     const rgb = c => (c || [0, 0, 0]).map(v => Math.max(0, Math.min(63, Math.round(v * 63)))).reduce((a, v) => a * 64 + v, 0);
     put(2, 5); put(rgb(d.skin), 18); put(rgb(d.hair), 18); put(rgb(d.eye), 18);
     for (let i = 0; i < 20; i++) put(Math.max(0, Math.min(14, Math.round(((d.m && d.m[i]) || 0) * 7) + 7)), 4);
     put((d.frame | 0) & 7, 3); put((d.beard | 0) & 3, 2); put(d.colors ? 1 : 0, 1); put((d.bstyle | 0) & 7, 3); put((d.btone | 0) & 3, 2);
+    // v281 — version 3 (38 caractères), comme AetherDetail / AetherCoiffe281 dans le jeu : coiffure générée — marche (1) · coupe de
+    // repli (5) · forme de barbe, bit haut (1) · coupe (6) · texture (2) · longueur (3) · volume (3) · frange (3) · côtés (2) ·
+    // miroir (1) · graine (5) · épaisseur du cheveu (2) — type de sourcils (4) · couleur de barbe, 2 bits hauts (2) → 190 bits
+    const co = d.co, bs = d.bstyle | 0, bro = d.bro | 0, bt = d.btone | 0; if (co || bs > 7 || bro > 0 || bt > 3) { bits[0] = 0; bits[1] = 0; bits[2] = 0; bits[3] = 1; bits[4] = 1; const c = co || { on: false, repli: 1 };
+      put(c.on ? 1 : 0, 1); put((c.repli | 0) & 31, 5); put((bs >> 3) & 1, 1); put((c.id | 0) & 63, 6); put((c.tex | 0) & 3, 2); put(c.qLen == null ? 3 : c.qLen & 7, 3); put(c.qVol == null ? 2 : c.qVol & 7, 3);
+      put(c.qFr == null ? 7 : c.qFr & 7, 3); put((c.qCotes | 0) & 3, 2); put(c.miroir ? 1 : 0, 1); put((c.g | 0) & 31, 5); put((c.fin | 0) & 3, 2); put(bro & 15, 4); put((bt >> 2) & 3, 2); }
     let out = ""; for (let i = 0; i < bits.length; i += 5) { let v = 0; for (let k = 0; k < 5; k++) v = v * 2 + (bits[i + k] || 0); out += A.ALPH[v]; }
     return out;
   };
   A.detailDecode = t => {
-    t = String(t || "").toUpperCase(); if (t.length !== 29 && t.length !== 30) return null;
+    t = String(t || "").toUpperCase(); if (t.length !== 29 && t.length !== 30 && t.length !== 38) return null;
     const bits = []; for (const ch of t) { const k = A.ALPH.indexOf(ch); if (k < 0) return null; for (let b = 4; b >= 0; b--) bits.push((k >> b) & 1); }
     let p = 0; const rd = n => { let v = 0; for (let i = 0; i < n; i++) v = v * 2 + bits[p++]; return v; };
-    const ver = rd(5); if (ver !== (t.length === 29 ? 1 : 2)) return null;
+    const ver = rd(5); if (ver !== (t.length === 29 ? 1 : t.length === 30 ? 2 : 3)) return null;
     const rgb = v => [((v >> 12) & 63) / 63, ((v >> 6) & 63) / 63, (v & 63) / 63];
     const d = { skin: rgb(rd(18)), hair: rgb(rd(18)), eye: rgb(rd(18)), m: [] };
     for (let i = 0; i < 20; i++) d.m.push((Math.min(14, rd(4)) - 7) / 7);
     d.frame = rd(3); d.beard = rd(2); d.colors = rd(1) === 1; d.bstyle = ver >= 2 ? rd(3) : 0; d.btone = ver >= 2 ? rd(2) : 0; d.ver = ver;
+    if (ver === 3) { const co = { on: rd(1) === 1, repli: rd(5) }; d.bstyle |= rd(1) << 3; co.id = rd(6); co.tex = rd(2); co.qLen = rd(3); co.qVol = rd(3); co.qFr = rd(3); co.qCotes = rd(2); co.miroir = rd(1) === 1; co.g = rd(5);
+      co.fin = rd(2); if (co.fin > 2) co.fin = 0; d.bro = rd(4); if (d.bro >= 12) d.bro = 0; d.btone |= rd(2) << 2; if (d.btone >= A.BEARD_TONES.length) d.btone = 0; if (d.bstyle > 15) d.bstyle = 0; d.co = co; }
     return d;
   };
   // part d'un style choisi à la main (forme du visage, nez, yeux, sourcils, bouche) dans les 20 réglages — comme FromLegacy dans le jeu
@@ -1971,7 +1994,7 @@ pills($("cNose"),A.NOSE_NAMES,"nose");pills($("cMouth"),A.MOUTH_NAMES,"mouth");p
 A.FRAME_NAMES.forEach((n,i)=>{const b=document.createElement("button");b.type="button";b.className="pill";b.textContent=n;b.dataset.i=i;b.onclick=()=>{if(!A.detailDecode(look.detail))look.detail=A.detailEncode({m:[],colors:false});detailEdit(d=>{d.frame=i});refresh()};$("cFrame").appendChild(b)});
 ["Homme","Femme"].forEach((n,i)=>{const b=document.createElement("button");b.type="button";b.className="pill";b.textContent=n;b.dataset.i=i;b.onclick=()=>{look.female=i===1;refresh()};$("cSex").appendChild(b)});
 // barbe : style (segment D) et densité ; « Aucune » retire la barbe du code
-const BEARD_PILLS=[["Aucune",-1],["Bouc",1],["Bouc + moustache",2],["Moustache",3],["Collier",4],["Complète",0]],DENS_NAMES=["Légère","Courte","Fournie"];
+const BEARD_PILLS=[["Aucune",-1],["Bouc",1],["Bouc + moustache",2],["Moustache",3],["Collier",4],["Complète",0],["Mouche",5],["Ancre",6],["Van Dyke",7],["Balbo",8],["Favoris",9],["Côtelettes",10],["Collier + moustache",11],["Taillée",12],["De menton",13],["Fer à cheval",14],["Liseré + moustache fine",15]],DENS_NAMES=["Légère","Courte","Fournie"];
 function beardState(){const d=A.detailDecode(look.detail);return{st:look.beard?(d?d.bstyle|0:0):-1,dens:d&&d.beard?d.beard:2,tone:d?d.btone|0:0}}
 function beardSet(st,dens){if(st<0){look.beard=false;refresh();return}
   if(!A.detailDecode(look.detail))look.detail=A.detailEncode({m:[],colors:false,beard:dens||2,bstyle:st});
@@ -1985,7 +2008,33 @@ $("height").oninput=e=>{look.height=hOf(+e.target.value);refresh()};
 const BODY_IN={bd:"bBd",sh:"bSh",hp:"bHp",lg:"bLg"};
 for(const k in BODY_IN)$(BODY_IN[k]).oninput=e=>{const b=A.unpackBody(look.body);b[k]=+e.target.value/3;look.body=A.packBody(b);refresh()};
 function mark(el,v){[...el.children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===v))}
+// v281 : corrections après le scan — coupe, texture, épaisseur, sourcils, forme et couleur de barbe ; chaque choix réécrit le code
+let corrPuces=()=>{};
+function corrDetail(){return look&&look.detail?A.detailDecode(look.detail):null}
+function corrMaj(){
+  const box=$("corr");if(!box)return;if(!box.dataset.b){box.dataset.b=1;corrBrancher()}const d=corrDetail();box.hidden=!d;if(!d)return;
+  const S=look.female?"F":"M",co=d.co&&d.co.on?d.co:null,sc=$("selCoupe");
+  if(sc.dataset.s!==S){sc.dataset.s=S;sc.textContent="";const o0=document.createElement("option");o0.value="-1";o0.textContent="Coupe simple";sc.append(o0);
+    K2_COUPES[S].map(([n],i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0],"fr")).forEach(([n,i])=>{const o=document.createElement("option");o.value=i;o.textContent=n;sc.append(o)})}
+  sc.value=co?co.id:-1;$("selTex").value=co?co.tex:0;$("selFin").value=co?co.fin|0:0;
+  const fixe=co&&K2_COUPES[S][co.id]&&K2_COUPES[S][co.id][1][17]>0;$("selTex").disabled=!co||fixe;$("selFin").disabled=!co||(co.tex|0)>=2;
+  const sb=$("selBro");if(!sb.options.length)BROW_NOMS.forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;sb.append(o)});sb.value=d.bro|0;
+  const sB=$("selBarbe");if(!sB.options.length)BEARD_PILLS.forEach(([n,st])=>{const o=document.createElement("option");o.value=st;o.textContent=n;sB.append(o)});
+  const homme=!look.female;$("lblBarbe").hidden=!homme;$("lblBT").hidden=!homme||!look.beard;sB.value=look.beard?d.bstyle|0:-1;
+  const sT=$("selBT");if(!sT.options.length)A.BEARD_TONE_NAMES.forEach((n,i)=>{const o=document.createElement("option");o.value=i;o.textContent=n;sT.append(o)});sT.value=d.btone|0;
+}
+function corrBrancher(){
+  const ch=(id,fn)=>{const e=$(id);if(e)e.addEventListener("change",()=>{const v=+e.value;detailEdit(d=>fn(d,v));refresh();corrPuces()})};
+  ch("selCoupe",(d,v)=>{if(v<0){if(d.co)d.co.on=false;return}const S=look.female?"F":"M",p=K2_COUPES[S][v][1];const co=d.co||{repli:look.hair|0,qLen:3,qVol:2,qFr:7,qCotes:0,miroir:false,g:0,fin:0,tex:0};
+    co.on=true;co.id=v;co.qLen=3;co.qVol=2;co.qFr=7;if(p[17]>0)co.tex=p[13];d.co=co});
+  ch("selTex",(d,v)=>{if(d.co)d.co.tex=v;if(v>=2&&d.co)d.co.fin=0});
+  ch("selFin",(d,v)=>{if(d.co)d.co.fin=v});
+  ch("selBro",(d,v)=>{d.bro=v});
+  ch("selBT",(d,v)=>{d.btone=v});
+  const sB=$("selBarbe");if(sB)sB.addEventListener("change",()=>{const v=+sB.value;if(v<0){look.beard=0}else{if(!look.beard)look.beard=2;detailEdit(d=>{d.bstyle=v})}refresh();corrPuces()});
+}
 function refresh(){
+  try{corrMaj()}catch(e){}
   mark($("swSkin"),look.skin);mark($("swEyes"),look.eyes);mark($("swHairC"),look.hairColor);mark($("swTop"),look.top);mark($("swBot"),look.bottom);mark($("cHair"),look.hair);mark($("cCape"),look.cape);
   $("nSkin").textContent=A.SKIN_NAMES[look.skin];$("nEyes").textContent=A.EYE_NAMES[look.eyes];$("nHairC").textContent=A.HAIR_COLOR_NAMES[look.hairColor];
   $("nTop").textContent=A.OUTFIT_NAMES[look.top];$("nBot").textContent=A.OUTFIT_NAMES[look.bottom];
@@ -2039,7 +2088,7 @@ function vrParams(l){
   const hair=vrHair(l.hair),gs=l.glasses?((l.glassesStyle|0)>=0&&(l.glassesStyle|0)<=5?l.glassesStyle|0:0):-1;
   // barbe : densité du scan (comme AetherVrmLook.BeardAlpha), style (segment D version 2)
   const bA=!dt||!dt.beard?.88:dt.beard===1?.42:dt.beard===2?.66:.9;
-  return {T,sk,bc,kB:kB*bA/.88,bz:hc.map((v,i)=>(v+(skin[i]-v)*.35)*.85),br:tb?hc.map((v,i)=>v*.75+(tb[i]-v*.75)*.6):hc.map(v=>v*.75),hc,hair,gs,beard:!!l.beard&&!l.female,shaved:hair===0,m:lookM(l),bst:dt?dt.bstyle|0:0};
+  return {bro:dt&&dt.bro|0,S:l.female?"F":"M",coiffe:dt&&dt.co&&dt.co.on?dt.co:null,T,sk,bc,kB:kB*bA/.88,bz:hc.map((v,i)=>(v+(skin[i]-v)*.35)*.85),br:tb?hc.map((v,i)=>v*.75+(tb[i]-v*.75)*.6):hc.map(v=>v*.75),hc,hair,gs,beard:!!l.beard&&!l.female,shaved:hair===0,m:lookM(l),bst:dt?dt.bstyle|0:0};
 }
 // coiffure : comme AetherVrmLook.HairResource (hors liste → « Court »)
 const vrHair=h=>(h|0)>=0&&(h|0)<=22?h|0:1;
@@ -2076,14 +2125,35 @@ function sculpt(x,y,z,part,L,m,o){
 // barbe par style (repère de la tête, m) : 0 complète, 1 bouc, 2 bouc + moustache, 3 moustache, 4 collier — comme styles.py (jeu)
 const BEARD_JAW=[[0,-.0582],[.005,-.0581],[.01,-.0574],[.015,-.0525],[.02,-.0516],[.025,-.0486],[.03,-.0449],[.035,-.0415],[.04,-.0381],[.045,-.0335],
   [.05,-.0294],[.055,-.025],[.06,-.0182],[.065,-.0104],[.07,-.0018],[.075,.0145],[.08,.0314],[.085,.0483],[.09,.0717]],BEARD_YL=-.019;
-function beardW(st,x,y){
-  if(!(st>0))return 1;const ax=Math.abs(x);
-  // bouc effilé : étroit sous la lèvre (mouche), plus large sur le menton
-  const hw=.009+.012*(1-SS(-.04,-.026,y)),goatee=(1-SS(hw-.0035,hw+.0035,ax))*(1-SS(BEARD_YL-.003,BEARD_YL-.0005,y));
-  const ylow=-.006-.012*SS(.012,.026,ax),must=(1-SS(.024,.03,ax))*(1-SS(.0055,.0085,y))*SS(ylow-.002,ylow+.001,y);
-  if(st===1)return goatee;if(st===3)return must;
-  if(st===2){const g2=(1-SS(.021,.027,ax))*(1-SS(BEARD_YL-.002,BEARD_YL+.0005,y)),conn=SS(.016,.02,ax)*(1-SS(.027,.031,ax))*(1-SS(-.002,.001,y))*SS(BEARD_YL-.008,BEARD_YL-.004,y);return Math.max(g2,must,conn)}
-  if(st===4){let d=1e9;for(let i=0;i+1<BEARD_JAW.length;i++){const [x0,y0]=BEARD_JAW[i],[x1,y1]=BEARD_JAW[i+1],ddx=x1-x0,ddy=y1-y0,t=Math.max(0,Math.min(1,((ax-x0)*ddx+(y-y0)*ddy)/(ddx*ddx+ddy*ddy)));d=Math.min(d,Math.hypot(ax-(x0+t*ddx),y-(y0+t*ddy)))}return 1-SS(.01,.016,d)}
+function beardJaw(ax,y){let d=1e9;for(let i=0;i+1<BEARD_JAW.length;i++){const [x0,y0]=BEARD_JAW[i],[x1,y1]=BEARD_JAW[i+1],dx=x1-x0,dy=y1-y0,t=Math.max(0,Math.min(1,((ax-x0)*dx+(y-y0)*dy)/(dx*dx+dy*dy)));d=Math.min(d,Math.hypot(ax-(x0+t*dx),y-(y0+t*dy)))}return d}
+// arête de la mâchoire en 3D (repère de la tête) : le contour de face BEARD_JAW, à la profondeur de la peau de devant — le liseré
+// la suit à 4 mm près (sur la carte à plat, une bande étroite couvrait tout le dessous du menton et le côté des joues)
+const BEARD_JAW3=[[0,-.0582,.0541],[.005,-.0581,.0536],[.01,-.0574,.0507],[.015,-.0525,.0478],[.02,-.0516,.0419],[.025,-.0486,.0376],[.03,-.0449,.0347],[.035,-.0415,.0306],[.04,-.0381,.0271],[.045,-.0335,.0259],[.05,-.0294,.0235],[.055,-.025,.0203],[.06,-.0182,.0216],[.065,-.0104,.0217],[.07,-.0018,.0185],[.075,.0145,.0152],[.08,.0314,.0152]];
+function beardJaw3(ax,y,z){let d=1e9;const J=BEARD_JAW3;for(let i=0;i+1<J.length;i++){const a=J[i],b=J[i+1],dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],
+  t=Math.max(0,Math.min(1,((ax-a[0])*dx+(y-a[1])*dy+(z-a[2])*dz)/(dx*dx+dy*dy+dz*dz)));d=Math.min(d,Math.hypot(ax-a[0]-t*dx,y-a[1]-t*dy,z-a[2]-t*dz))}return d}
+// v281 : 16 formes (mêmes formules que les masques du jeu MasqueVisage_M_*) : 0 complète · 1 bouc · 2 bouc + moustache ·
+// 3 moustache · 4 collier · 5 mouche · 6 ancre · 7 Van Dyke · 8 balbo · 9 favoris · 10 côtelettes · 11 collier + moustache ·
+// 12 taillée · 13 barbe de menton · 14 fer à cheval · 15 liseré + moustache fine
+function beardW(st,x,y,z){
+  if(!(st>0))return 1;const ax=Math.abs(x),YL=BEARD_YL;
+  const must=()=>{const t=Math.min(1,ax/.03),top=.0065-.011*t*t,bot=-.0055-.0125*SS(.010,.028,ax),yc=(top+bot)/2,th=(top-bot)/2*(1-.45*SS(.012,.032,ax));
+    return (1-SS(th-.0011,th+.0011,Math.abs(y-yc)))*(1-SS(.029,.034,ax))};
+  const bouc=(w0,w1)=>{const hw=w0+(w1-w0)*SS(YL-.007,-.045,y);return (1-SS(hw-.0016,hw+.0016,ax))*(1-SS(YL-.0075,YL-.0045,y))};
+  const lien=()=>{const x0=.0265,y0=YL+.0015,x1=.0195,y1=-.037,dx=x1-x0,dy=y1-y0,t=Math.max(0,Math.min(1,((ax-x0)*dx+(y-y0)*dy)/(dx*dx+dy*dy)));return 1-SS(.0018,.003,Math.hypot(ax-(x0+t*dx),y-(y0+t*dy)))};
+  const mouche=()=>1-SS(.55,1,Math.hypot(ax/.0075,(y-(YL-.0115))/.0085));
+  if(st===1)return bouc(.004,.014);if(st===3)return must();if(st===5)return mouche();if(st===7)return Math.max(bouc(.0035,.011),must());
+  if(st===2)return Math.max(bouc(.007,.018),must(),lien());
+  if(st===8)return Math.max(must(),(1-SS(.03,.04,ax))*(1-SS(YL-.012,YL-.008,y)),mouche());
+  if(st===12){const yt=.008+(-.002+Math.max(0,ax-.03)*.58-.008)*SS(.02,.044,ax);return 1-SS(yt-.002,yt+.003,y)}
+  if(st===14)return Math.max(must(),(1-SS(.0035,.0055,Math.abs(ax-.0285)))*(1-SS(-.008,-.004,y)));
+  const dj=beardJaw(ax,y),collier=1-SS(.01,.016,dj),favoris=(1-SS(.012,.018,dj))*SS(-.028,-.016,y),joue=()=>{const yc=-.002+Math.max(0,ax-.03)*.58;return 1-SS(yc-.002,yc+.003,y)};
+  if(st===15){const bot=-.0055-.0125*SS(.010,.028,ax),th=.0017*(1-.45*SS(.012,.03,ax)),yc=bot+th+.0004;   // liseré et moustache fine
+    const x0=.0255,y0=YL+.0015,dx=.0105-x0,dy=-.036-y0,tl=Math.max(0,Math.min(1,((ax-x0)*dx+(y-y0)*dy)/(dx*dx+dy*dy))),ln=1-SS(.0009,.0017,Math.hypot(ax-(x0+tl*dx),y-(y0+tl*dy)));
+    return Math.max((1-SS(th-.0007,th+.0007,Math.abs(y-yc)))*(1-SS(.025,.029,ax)),bouc(.004,.010),(z==null?1-SS(.004,.006,dj):1-SS(.0035,.0055,beardJaw3(ax,y,z)))*(1-SS(.074,.082,ax)),ln)}
+  if(st===4)return collier;if(st===9)return favoris;if(st===11)return Math.max(collier,must());
+  if(st===6)return Math.max(mouche(),(1-SS(.008,.012,dj))*(1-SS(.022,.03,ax)),(1-SS(.002,.0035,ax))*(1-SS(YL-.004,YL-.001,y)),must());
+  if(st===10)return Math.max(must(),favoris,joue()*SS(.026,.032,ax));
+  if(st===13)return Math.max((1-SS(.012,.017,dj))*(1-SS(.04,.05,ax)),bouc(.006,.019));
   return 1;
 }
 // 20 réglages du visage d'un look : segment D du code, sinon les anciens traits et styles (comme AetherVrmSculpt.FromLegacy)
@@ -2123,12 +2193,14 @@ function vrWarp(S,v,i,P){
   const pm=vrPosMap(S,v,i);if(!pm)return pm===0?0:null;
   const L=VR.man.sculpt&&VR.man.sculpt[S];if(!L)return 0;
   const m=P.m,flat=m.every(x=>Math.abs(x)<.01),st=P.bst|0;
-  if(flat&&!(st>0&&P.beard))return 0;
-  const {fx,fy,w,h,k,P:Pos,part,hd}=pm,n=w*h,Dx=new Float32Array(n),Dy=new Float32Array(n),ok=new Uint8Array(n),Wb=new Float32Array(n),pr=vrProj(S,v,i),a=[0,0,0],q0=[0,0],q1=[0,0];
+  if(flat&&!(st>0&&P.beard)&&!(P.bro>0))return 0;
+  const {fx,fy,w,h,k,P:Pos,part,hd}=pm,n=w*h,Dx=new Float32Array(n),Dy=new Float32Array(n),ok=new Uint8Array(n),Wb=new Float32Array(n),pr=vrProj(S,v,i),a=[0,0,0],a2=[0,0,0],q0=[0,0],q1=[0,0],bz=P.bro>0;
   let mx=0;
-  for(let j=0;j<n;j++){if(part[j]<0){Wb[j]=st>0?0:1;continue}ok[j]=1;Wb[j]=beardW(st,Pos[j*3],Pos[j*3+1]);if(flat)continue;
+  for(let j=0;j<n;j++){if(part[j]<0){Wb[j]=st>0?0:1;continue}ok[j]=1;Wb[j]=beardW(st,Pos[j*3],Pos[j*3+1],st===15?Pos[j*3+2]:undefined);if(flat)continue;
     const X=Pos[j*3]+hd[0],Y=Pos[j*3+1]+hd[1],Z=Pos[j*3+2]+hd[2];
     if(!sculpt(X,Y,Z,part[j],L,m,a))continue;
+    // v281 : type de sourcils — dans le jeu, tout le maillage du sourcil suit les réglages ; ici la peau de sa zone suit le sourcil
+    if(bz&&part[j]===0){const w=browZone(S,Pos[j*3],Pos[j*3+1]);if(w>0&&sculpt(X,Y,Z,4,L,m,a2)){a[0]+=(a2[0]-a[0])*w;a[1]+=(a2[1]-a[1])*w;a[2]+=(a2[2]-a[2])*w}}
     pr(X,Y,Z,q0);pr(a[0],a[1],a[2],q1);Dx[j]=q1[0]-q0[0];Dy[j]=q1[1]-q0[1];mx=Math.max(mx,Math.abs(Dx[j]),Math.abs(Dy[j]))}
   // prolonge la déformation hors du visage (un visage élargi déborde sur le fond)
   const M2=Math.ceil(mx/k)+1,mar=M2*k;
@@ -2145,7 +2217,7 @@ function vrWarp(S,v,i,P){
     src[o*2]=sx-.5;src[o*2+1]=sy-.5;
     // barbe du style au pixel source (poids lissé entre les échantillons de la carte)
     const uu=(sx-fx)/k-.5,vq=(sy-fy)/k-.5;ws[o]=uu>-1&&vq>-1&&uu<w&&vq<h?bil(Wb,uu,vq):(st>0?0:1)}
-  return{x0:X0,y0:Y0,w:WW,h:HH,src,ws,flat};
+  return{x0:X0,y0:Y0,w:WW,h:HH,src,ws,flat,pm};
 }
 // une image : b = [planche, x, y, fx, fy, w, h] (4 calques côte à côte), g = idem (6 montures côte à côte),
 // h = [x, y, fx, fy, w, h, (dx, dy)] (mèches + profondeur sur le cadre des lunettes) → RGBA prémultiplié sur le cadre réuni
@@ -2164,6 +2236,7 @@ function vrCompose(b,bim,g,gim,h,him,P,WP,K){
   const W=x1-x0,H=y1-y0,out=new Uint8ClampedArray(W*H*4),k=1.6/255,T=P.T;
   const [bc0,bc1,bc2]=P.bc,[bz0,bz1,bz2]=P.bz,[br0,br1,br2]=P.br,[hc0,hc1,hc2]=P.hc,kB=P.kB,sk=P.sk,beard=P.beard,shaved=P.shaved;
   const wx0=WP?WP.x0:0,wy0=WP?WP.y0:0,ww=WP?WP.w:0,wh=WP?WP.h:0,wsrc=WP?WP.src:null,wws=WP?WP.ws:null,wg=WP&&WP.gsrc||null,stOff=WP?0:(P.bst>0?1:0);
+  const pmB=P.bro>0&&WP&&WP.pm?WP.pm:null,bS=P.S||"M",bb=pmB?browBox(pmB,bS):null;   // v281 : type de sourcils
   for(let y=y0;y<y1;y++){
     const hiy=y-hy,inH=Hh&&hiy>=0&&hiy<hh,wyy=y-wy0,inWy=WP&&wyy>=0&&wyy<wh;
     let o=((y-y0)*W)*4;
@@ -2181,7 +2254,9 @@ function vrCompose(b,bim,g,gim,h,him,P,WP,K){
           const ba=B[p4],bd=B[p4+1],bz=B[p4+2];
           if(bz&&shaved){const az=Math.min(1,bz/255*.8),f=az*sk,u=1-az;r=r*u+bz0*f*a0;gg=gg*u+bz1*f*a1;bl=bl*u+bz2*f*a2}
           if(bd&&beard&&wb>0){const ab=Math.min(1,bd/255*kB*wb),f=ab*(ba?1:B[p3+2]/255*.8+.6)*sk,u=1-ab;r=r*u+bc0*f*a0;gg=gg*u+bc1*f*a1;bl=bl*u+bc2*f*a2}
-          if(ba){const w=ba/255,bA=B[p3+2]*k,u=1-w;r=r*u+br0*bA;gg=gg*u+br1*bA;bl=bl*u+br2*bA}
+          if(bb){const wr=sx>=bb[0]&&sx<=bb[2]&&sy>=bb[1]&&sy<=bb[3]?browPx(pmB,bS,P.bro,sx,sy):0;
+            if(wr>0){const bA=(ba>90?B[p3+2]:B[p1]*.62)*k,u=1-wr;r=r*u+br0*bA;gg=gg*u+br1*bA;bl=bl*u+br2*bA}}
+          else if(ba){const w=ba/255,bA=B[p3+2]*k,u=1-w;r=r*u+br0*bA;gg=gg*u+br1*bA;bl=bl*u+br2*bA}
         }
       }
       let gc=0,gl=0,gd=255,hal=0,ha=0,hb=0,hd=255;
@@ -2204,12 +2279,650 @@ function vrCompose(b,bim,g,gim,h,him,P,WP,K){
 // image i d'un cadrage (null tant qu'une planche manque : elle est alors demandée)
 function vrFrame(S,v,i,P){
   const M=VR.man,vw=M.views[S][v],fr=vw.fr[i],bim=VR.img[vw.files[fr.b[0]]];
-  const he=P.hair>0?M.hair[S][P.hair]:null,him=he?VR.img[vrHairFile(he,v)]:null,g=P.gs>=0&&fr.g?fr.g:null,gim=g?VR.img[vw.files[g[0]]]:null;
-  if(!bim||(g&&!gim)||(he&&!him)){vrImgs(vrFiles(S,v,P.hair)).catch(e=>{VR.err=String(e&&e.message||e)});return null}
+  const co=P.coiffe,he=!co&&P.hair>0?M.hair[S][P.hair]:null,him=he?VR.img[vrHairFile(he,v)]:null,g=P.gs>=0&&fr.g?fr.g:null,gim=g?VR.img[vw.files[g[0]]]:null;
+  if(!bim||(g&&!gim)||(he&&!him)){vrImgs(vrFiles(S,v,co?0:P.hair)).catch(e=>{VR.err=String(e&&e.message||e)});return null}
   const WP=vrWarp(S,v,i,P);if(WP===null)return null;   // carte des positions pas encore là
+  if(co){const CL=coiffeLayer(S,v,i,co,fr.b);if(CL===null)return null;if(CL)return vrCompose(fr.b,bim,g,gim,CL.h,1,P,WP||null,{Hh:CL.d})}   // v281 : coiffure générée
   return vrCompose(fr.b,bim,g,gim,he?he[v][i]||null:null,him,P,WP||null);
 }
 
+// ===== Coiffures générées (v281) : port du générateur du jeu (AetherCoiffeGen281.cs), même calcul chiffre à chiffre =====
+// K2_gen(S, coupe, ov) → { pos, uv, idx, nor } ; ov : { tex (−1 : celle de la coupe), len, vol, fr (−1 : celle de la coupe),
+// cotes, miroir, g, id, fin } — mêmes réglages que AetherCoiffe281.Params dans le jeu.
+const K2_gen = (() => {
+    let P, U, I, N, T, cx, cy, cz, ra, rb, rc, seed = 1, mode, frT, cut, tie, spe, hl, tex, mir, fin, chute, afro, tous, pics, Lt, Ls, Lb, fr, lift, vol, taper, Lq, xp, dens, couvre, RA, AX = 0, AY = 0, AZ = 0, LIMR = 0;
+    const PI = Math.PI, NMAX = 400, q = new Float64Array(3);
+    const TX = new Float64Array(NMAX), TY = new Float64Array(NMAX), TZ = new Float64Array(NMAX), NX = new Float64Array(NMAX), NY = new Float64Array(NMAX), NZ = new Float64Array(NMAX);
+    const HX = new Float64Array(NMAX), HY = new Float64Array(NMAX), HZ = new Float64Array(NMAX), GX = new Float64Array(NMAX), GY = new Float64Array(NMAX), GZ = new Float64Array(NMAX);
+    const BX = new Float64Array(NMAX), BY = new Float64Array(NMAX), BZ = new Float64Array(NMAX), MX = new Float64Array(NMAX), MY = new Float64Array(NMAX), MZ = new Float64Array(NMAX);
+    const RW = new Float64Array(NMAX), RT = new Float64Array(NMAX), SH = new Float64Array(NMAX), CL = new Float64Array(NMAX);
+        const TeteM = [0, 1.6802, -0.0296, 0.0961, 0.0967, 0.1066, 0.20, 0.16, 0.115, 0.035];
+        const TeteF = [0, 1.5167, -0.0262, 0.0958, 0.0937, 0.1066, 0.17, 0.16, 0.12, 0.045];
+        function CentreY(femme) { return femme ? TeteF[1] : TeteM[1]; }
+        function Ss(a, b, x) { let t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+
+
+
+        function Rnd() { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed / 4294967296.0; }
+        function Lis0(th) { return -0.115 + 0.585 * Math.cos(th) - 0.05 * Math.cos(2 * th); }
+        function Lis(th) {
+            let c = Math.cos(th), a = Math.abs(th), l = Lis0(th);
+            if (hl == 1) l += 0.10 * Math.max(0, c);
+            if (hl == 2 || hl == 3) { let e = (a - 0.6) / 0.24; l += 0.17 * Math.exp(-e * e); }
+            if (hl == 3) { let e = th / 0.16; l -= 0.06 * Math.exp(-e * e); }
+            if (couvre > 0) { let f = Math.max(0, c), f2 = f * f, l2 = l * f2 - 0.62 * (1 - f2); if (l2 < l) l += (l2 - l) * couvre; }
+            return l;
+        }
+        function PhiMax(th) { return hl == 4 ? 0.42 - 0.22 * Math.max(0, Math.cos(th)) : PI / 2; }
+        function Ell(ex, ey, ez, rx, ry, rz) {
+            let dx = (q[0] - ex) / rx, dy = (q[1] - ey) / ry, dz = (q[2] - ez) / rz, f = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (f < 1 && f > 1e-6) { q[0] = ex + (q[0] - ex) / f; q[1] = ey + (q[1] - ey) / f; q[2] = ez + (q[2] - ez) / f; }
+        }
+        function Pousse(h) {
+            Ell(cx, cy - 0.33, cz + T[9], T[6] + h, T[7] + h, T[8] + h);
+            {
+                let y0 = cy - 0.24, y1 = cy - 0.11, az = cz + 0.017, r = 0.056 + h, yy = Math.min(y1, Math.max(y0, q[1])), dx = q[0] - cx, dy = q[1] - yy, dz = q[2] - az, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                if (d < r && d > 1e-6) { let k = r / d; q[0] = cx + dx * k; q[1] = yy + dy * k; q[2] = az + dz * k; }
+            }
+            Ell(cx, cy - 0.07, cz + 0.012, 0.108 + h, 0.10 + h, 0.10 + h);
+            Ell(cx, cy, cz, ra + h, rb + h, rc + h);
+        }
+        function Longueur(ex, ey, ez) { let wt = Ss(0.25, 0.7, ey), wb = Ss(0.1, -0.5, ez), lo = Ls + (Lb - Ls) * wb; return chute ? Math.max(Lt, 0.9) : lo + (Lt - lo) * wt; }
+        function Tombe(ez) { let wb = Ss(0.1, -0.5, ez); return Ls + (Lb - Ls) * wb; }
+        function Rase(ex, ey) { return (cut == 1 && ey < 0.30) || (cut == 2 && ey < 0.42) || (spe == 5 && Math.abs(ex) > 0.30); }
+        function Hcap(th, ph) {
+            let ey = Math.sin(ph), ex = Math.sin(th) * Math.cos(ph), ez = Math.cos(th) * Math.cos(ph), wt = Ss(0.25, 0.7, ey), wb = Ss(0.1, -0.5, ez);
+            let lo = chute ? 0.2 : Ls + (Lb - Ls) * wb, Lr = lo + (Lt - lo) * wt;
+            let t = Math.min(vol * 0.35 + 0.003, Lr * 0.5 + 0.001);
+            if (tex == 3 && mode == 5) t = Math.min(Lr * 0.75, vol * 1.1 + 0.004);
+            if (cut == 1) t = 0.0015 + (t - 0.0015) * Ss(-0.25, 0.34, ey);
+            if (cut == 2 && ey < 0.42) t = 0.002;
+            if (spe == 5 && Math.abs(ex) > 0.30) t = 0.002;
+            if (tous) t = Math.min(t, 0.006);
+            return t;
+        }
+        function CapT(th, ph) {
+            let l0 = Lis(th), l1 = Math.max(l0, PhiMax(th)); if (l1 - l0 < 0.03) return -0.006;
+            let u = Math.max(0, Math.min(1, (ph - l0) / (l1 - l0)));
+            return Hcap(th, ph) * Math.min(1, afro ? 0.08 + u * 2.4 : 0.15 + u * 5) * (hl == 4 ? Math.min(1, 0.15 + (1 - u) * 5) : 1);
+        }
+        function Dirx(th, ph) { return Math.sin(th) * Math.cos(ph); }
+        function Diry(ph) { return Math.sin(ph); }
+        function Dirz(th, ph) { return Math.cos(th) * Math.cos(ph); }
+        function Sommet(x, y, z, u, v) { P.push(x); P.push(y); P.push(z); U.push(u); U.push(v); return P.length / 3 - 1; }
+
+        // genre 0 : mèche du crâne ; 1 : frange ; 2 : tirée vers l'attache ; 3 : libre (queue) ; 4 : tresse collée
+        function Trace(th, ph, L, h, genre, jx, jy, jz, stopY, frLim, x0, y0, z0, d0x, d0y, d0z) {
+            let hc = afro ? h : Math.min(h, 0.004); let n = 0; let air = false, hang = genre == 3; let px = d0x, py = d0y, pz = d0z;
+            if (genre == 3) { q[0] = x0; q[1] = y0; q[2] = z0; } else { q[0] = cx + Dirx(th, ph) * (ra + hc); q[1] = cy + Diry(ph) * (rb + hc); q[2] = cz + Dirz(th, ph) * (rc + hc); }
+            let ds = Math.min(0.028, Math.max(0.009, L / 12)); let nmax = Math.min(95, Math.ceil(L / ds));
+            let ex0 = Dirx(th, ph), ez0 = Dirz(th, ph);
+            for (let i = 0; i <= nmax; i++)
+            {
+                let ux = (q[0] - cx) / ra, uy = (q[1] - cy) / rb, uz = (q[2] - cz) / rc, f = Math.sqrt(ux * ux + uy * uy + uz * uz); if (f == 0) f = 1;
+                let ex = ux / f, ey = uy / f, ez = uz / f;
+                let nx = ux / ra, ny = uy / rb, nz = uz / rc; { let l = Math.sqrt(nx * nx + ny * ny + nz * nz); if (l == 0) l = 1; nx /= l; ny /= l; nz /= l; }
+                let thq = Math.atan2(ex, ez), l0 = Lis0(thq);
+                if (!hang && i > 0 && (ey < Math.sin(l0 - 0.10) || (mode != 5 && f > 1 + (h + 0.07) / 0.09))) hang = true;
+                if (hang) { let hx = q[0] - cx, hz = q[2] - (cz + 0.017), l = Math.sqrt(hx * hx + hz * hz); if (l == 0) l = 1; TX[n] = q[0]; TY[n] = q[1]; TZ[n] = q[2]; NX[n] = hx / l; NY[n] = 0.15; NZ[n] = hz / l; }
+                else { TX[n] = q[0]; TY[n] = q[1]; TZ[n] = q[2]; NX[n] = nx; NY[n] = ny; NZ[n] = nz; }
+                n++;
+                if (i == nmax) break;
+                if (genre != 3 && genre != 4 && i > 0 && Math.abs(thq) < 0.95 && ey < Math.sin(l0 - frLim)) break;
+                if (hang && q[1] < stopY) break;
+                if (genre == 0 && LIMR > 0 && i > 0 && Math.abs(thq) >= 0.95 && ey < Math.sin(l0 - LIMR)) break;
+                if (afro && i > 0 && ey < Math.sin(l0 - 0.06)) break;
+                if (genre == 4 && i > 0 && Math.abs(thq) < 2.3 && ey < Math.sin(l0 - 0.02)) break;
+                if (genre == 2 && i > 0) { let ax = AX - ex, ay = AY - ey, az = AZ - ez; if (ax * ax + ay * ay + az * az < 0.05) break; }
+                let vx, vy, vz, lf = 0;
+                if (hang) { let k = genre == 3 ? 0.8 : 0.6; vx = px * k; vy = py * k - (1 - k); vz = pz * k; }
+                else
+                {
+                    if (genre == 1)
+                    {
+                        let sg = frT == 2 ? (xp >= 0 ? 1 : -1) : (ex0 >= 0 ? 1 : -1);
+                        if (frT == 2) { vx = sg * 0.9; vy = -0.6; vz = 0.2; } else if (frT == 3) { vx = sg * 0.85; vy = -0.7; vz = 0.15; } else { vx = 0; vy = -1; vz = 0.25; }
+                    }
+                    else if (genre == 2) { vx = AX - ex; vy = AY - ey; vz = AZ - ez; }
+                    else if (genre == 4) { vx = 0; vy = nz; vz = -ny; }
+                    else
+                    {
+                        let rx = ex, ry = ey - 0.913, rz = ez + 0.409; { let l = Math.sqrt(rx * rx + ry * ry + rz * rz); if (l < 0.05) { rx = 0; ry = 0; rz = 1; } else { rx /= l; ry /= l; rz /= l; } }
+                        let tx = rx, ty = ry, tz = rz;
+                        if (mode == 1) { tx = 0; ty = -0.25; tz = 1; }
+                        else if (mode == 2) { tx = 0; ty = -0.1; tz = -1; }
+                        else if (mode == 3) { let sg = ex0 - xp >= 0 ? 1 : -1; tx = sg; ty = -0.35; tz = 0.15; }
+                        else if (mode == 4) { let sg = ex0 >= 0 ? 1 : -1; tx = sg; ty = -0.4; tz = -0.1; }
+                        else if (mode == 7) { tx = xp >= 0 ? 1 : -1; ty = -0.3; tz = 0.55; }
+                        { let l = Math.sqrt(tx * tx + ty * ty + tz * tz); if (l == 0) l = 1; tx /= l; ty /= l; tz /= l; }
+                        let wt = Ss(0.25, 0.7, ey);
+                        vx = (rx * 0.5) * (1 - wt) + tx * wt; vy = (ry * 0.5 - 1) * (1 - wt) + ty * wt; vz = (rz * 0.5) * (1 - wt) + tz * wt;
+                        if (afro) lf = 0; else if (mode == 5) lf = lift * 0.62; else if (mode == 2 || mode == 7) lf = ez0 > 0.25 ? lift * Math.max(0, 1 - i * ds / (L * 0.5)) : lift * 0.3 * Math.max(0, 1 - i / 3.0); else lf = lift * Math.max(0, 1 - i / 3.0);
+                    }
+                    vx += jx; vy += jy; vz += jz;
+                    { let d = vx * nx + vy * ny + vz * nz; vx -= nx * d; vy -= ny * d; vz -= nz * d; let l = Math.sqrt(vx * vx + vy * vy + vz * vz); if (l == 0) l = 1; vx /= l; vy /= l; vz /= l; }
+                    if (lf > 0) { if (spe == 6 && ey > 0.45) { vx = 0; vy = 1; vz = 0; } else { vx = vx * (1 - lf) + nx * lf; vy = vy * (1 - lf) + ny * lf; vz = vz * (1 - lf) + nz * lf; } }
+                    if (i > 0) { vx = vx * 0.7 + px * 0.3; vy = vy * 0.7 + py * 0.3; vz = vz * 0.7 + pz * 0.3; }
+                }
+                if (lf >= 0.05) air = true;
+                { let l = Math.sqrt(vx * vx + vy * vy + vz * vz); if (l == 0) l = 1; vx /= l; vy /= l; vz /= l; }
+                q[0] += vx * ds; q[1] += vy * ds; q[2] += vz * ds;
+                let hi = hc + (h - hc) * Math.min(1, (i + 1) / 2.0);
+                if (!hang && lf < 0.05)
+                {
+                    let a = (q[0] - cx) / (ra + hi), b = (q[1] - cy) / (rb + hi), c = (q[2] - cz) / (rc + hi), g = Math.sqrt(a * a + b * b + c * c); if (g == 0) g = 1;
+                    let g2 = air && g > 1.01 ? 1 + (g - 1) * 0.6 : 1; if (g2 == 1) air = false;
+                    q[0] = cx + (q[0] - cx) * g2 / g; q[1] = cy + (q[1] - cy) * g2 / g; q[2] = cz + (q[2] - cz) * g2 / g;
+                }
+                Pousse(hi);
+                px = vx; py = vy; pz = vz;
+            }
+            return n;
+        }
+
+        function Tube(n, k, plat, u0, u1) {
+            if (n < 2) return; let b0 = P.length / 3;
+            for (let i = 0; i < n; i++)
+            {
+                let a = i > 0 ? i - 1 : 0, b = i < n - 1 ? i + 1 : n - 1; let tx = TX[b] - TX[a], ty = TY[b] - TY[a], tz = TZ[b] - TZ[a]; { let l0 = Math.sqrt(tx * tx + ty * ty + tz * tz); if (l0 == 0) l0 = 1; tx /= l0; ty /= l0; tz /= l0; }
+                let bx = ty * NZ[i] - tz * NY[i], by = tz * NX[i] - tx * NZ[i], bz = tx * NY[i] - ty * NX[i]; let l = Math.sqrt(bx * bx + by * by + bz * bz);
+                if (l < 1e-4) { bx = 1; by = 0; bz = 0; l = 1; }
+                bx /= l; by /= l; bz /= l;
+                let mx = by * tz - bz * ty, my = bz * tx - bx * tz, mz = bx * ty - by * tx;
+                for (let j = 0; j < k; j++)
+                {
+                    let an = plat ? j * PI / 2 : j * 2 * PI / k, ca = Math.cos(an) * RW[i], sa = (plat && j != 1 ? -0.25 : Math.sin(an)) * RT[i];
+                    Sommet(TX[i] + bx * ca + mx * sa, TY[i] + by * ca + my * sa, TZ[i] + bz * ca + mz * sa, u0 + (u1 - u0) * (plat ? j / 2.0 : j / k), SH[i]);
+                }
+            }
+            for (let i = 0; i < n - 1; i++) for (let j = 0; j < k; j++) { let a = b0 + i * k + j, b = b0 + i * k + (j + 1) % k, c = a + k, d = b + k; I.push(a); I.push(c); I.push(b); I.push(b); I.push(c); I.push(d); }
+            let e = n - 1, tip = Sommet(TX[e], TY[e], TZ[e], (u0 + u1) / 2, SH[e]);
+            for (let j = 0; j < k; j++) { I.push(b0 + e * k + j); I.push(tip); I.push(b0 + e * k + (j + 1) % k); }
+        }
+        function D3(X, Y, Z, i, j) { let a = X[i] - X[j], b = Y[i] - Y[j], c = Z[i] - Z[j]; return Math.sqrt(a * a + b * b + c * c); }
+        function Onde(n, A, lam, ph0) {
+            let s = 0;
+            for (let i = 1; i < n; i++)
+            {
+                let a = i - 1, b = i < n - 1 ? i + 1 : n - 1; let tx = TX[b] - TX[a], ty = TY[b] - TY[a], tz = TZ[b] - TZ[a]; let l = Math.sqrt(tx * tx + ty * ty + tz * tz); if (l == 0) l = 1; tx /= l; ty /= l; tz /= l;
+                s += D3(TX, TY, TZ, i, a);
+                let bx = ty * NZ[i] - tz * NY[i], by = tz * NX[i] - tx * NZ[i], bz = tx * NY[i] - ty * NX[i]; let lb = Math.sqrt(bx * bx + by * by + bz * bz); if (lb == 0) lb = 1;
+                let o = A * Math.min(1, s / 0.03) * Math.sin(2 * PI * s / lam + ph0) / lb; HX[i] = bx * o; HY[i] = by * o; HZ[i] = bz * o;
+            }
+            for (let i = 1; i < n; i++) { TX[i] += HX[i]; TY[i] += HY[i]; TZ[i] += HZ[i]; }
+        }
+        function Helice(n, R, pas, ph0, spt, plaque) {
+            CL[0] = 0; for (let i = 1; i < n; i++) CL[i] = CL[i - 1] + D3(TX, TY, TZ, i, i - 1);
+            let Lt2 = CL[n - 1]; if (Lt2 < 1e-4) return n;
+            let m = Math.min(NMAX - 2, Math.max(4, Math.ceil(Lt2 / pas * spt) + 1)); let seg = 0;
+            for (let j = 0; j < m; j++)
+            {
+                let s = Lt2 * j / (m - 1); while (seg < n - 2 && CL[seg + 1] < s) seg++;
+                let den = CL[seg + 1] - CL[seg]; if (den == 0) den = 1;
+                let t = Math.min(1, Math.max(0, (s - CL[seg]) / den));
+                let x = TX[seg] + (TX[seg + 1] - TX[seg]) * t, y = TY[seg] + (TY[seg + 1] - TY[seg]) * t, z = TZ[seg] + (TZ[seg + 1] - TZ[seg]) * t;
+                let tx = TX[seg + 1] - TX[seg], ty = TY[seg + 1] - TY[seg], tz = TZ[seg + 1] - TZ[seg]; { let l = Math.sqrt(tx * tx + ty * ty + tz * tz); if (l == 0) l = 1; tx /= l; ty /= l; tz /= l; }
+                let nx = NX[seg] + (NX[seg + 1] - NX[seg]) * t, ny = NY[seg] + (NY[seg + 1] - NY[seg]) * t, nz = NZ[seg] + (NZ[seg + 1] - NZ[seg]) * t;
+                let bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx; { let l = Math.sqrt(bx * bx + by * by + bz * bz); if (l < 1e-4) { bx = 1; by = 0; bz = 0; l = 1; } bx /= l; by /= l; bz /= l; }
+                nx = by * tz - bz * ty; ny = bz * tx - bx * tz; nz = bx * ty - by * tx;
+                let Rs = R * Math.min(1, s / 0.012), a = 2 * PI * s / pas + ph0, ca = Math.cos(a) * Rs, sa = (Math.sin(a) + plaque) * Rs;
+                HX[j] = x + bx * ca + nx * sa; HY[j] = y + by * ca + ny * sa; HZ[j] = z + bz * ca + nz * sa; GX[j] = nx; GY[j] = ny; GZ[j] = nz;
+            }
+            for (let j = 0; j < m; j++) { TX[j] = HX[j]; TY[j] = HY[j]; TZ[j] = HZ[j]; NX[j] = GX[j]; NY[j] = GY[j]; NZ[j] = GZ[j]; }
+            return m;
+        }
+        function Meche(n, w, sh, eff, tx2) {
+            if (n < 2) return;
+            if (tx2 >= 2)
+            {
+                let R = (tx2 == 2 ? 0.0105 : afro ? RA : 0.0052) * (0.85 + 0.3 * Rnd()); let len = 0; for (let i = 1; i < n; i++) len += D3(TX, TY, TZ, i, i - 1);
+                let pas = Math.max(tx2 == 2 ? R * 2.7 : R * 1.7, len / (tx2 == 2 ? 9 : 11)), rt = tx2 == 2 ? 0.0042 * (fin == 1 ? 0.8 : fin == 2 ? 1.2 : 1) : afro ? RA * 0.5 : 0.0026;
+                let m = Helice(n, R, pas, Rnd() * 6.283, tx2 == 2 ? 6 : afro ? 5 : 4, 1);
+                for (let i = 0; i < m; i++) { let t = i / (m - 1), r = rt * (1 - 0.6 * Ss(0.8, 1, t)); RW[i] = r; RT[i] = r; SH[i] = sh * (0.7 + 0.3 * Math.min(1, i / 4.0)); }
+                Tube(m, 3, false, 0.1, 0.9);
+            }
+            else
+            {
+                if (tx2 == 1) { let a1 = 0.006 + 0.004 * Rnd(), a2 = 0.06 + 0.03 * Rnd(), a3 = Rnd() * 6.283; Onde(n, a1, a2, a3); }
+                for (let i = 0; i < n; i++) { let t = i / (n - 1), wr = (0.55 + 0.45 * Ss(0, 0.25, t)) * (1 - eff * Ss(0.5, 1, t)) + 0.04; RW[i] = w * 0.5 * wr; RT[i] = w * (pics ? 0.28 : 0.17) * wr; SH[i] = sh * (0.72 + 0.28 * Math.min(1, i / 3.0)); }
+                Tube(n, 3, true, 0, 1);
+            }
+        }
+        function Brin(n, r, sh, perle, k) {
+            if (n < 2) return; let s = 0;
+            for (let i = 0; i < n; i++) { if (i > 0) s += D3(TX, TY, TZ, i, i - 1); let rr = r * (1 + perle * 0.22 * Math.sin(2 * PI * s / (r * 4.5))) * (i == n - 1 ? 0.6 : 1); RW[i] = rr; RT[i] = rr; SH[i] = sh * (0.75 + 0.25 * Math.min(1, i / 3.0)); }
+            Tube(n, k, false, 0.1, 0.9);
+        }
+        function Lisse(n, m) {
+            CL[0] = 0; for (let i = 1; i < n; i++) CL[i] = CL[i - 1] + D3(TX, TY, TZ, i, i - 1);
+            let seg = 0; let Lt2 = CL[n - 1];
+            for (let j = 0; j < m; j++)
+            {
+                let s = Lt2 * j / (m - 1); while (seg < n - 2 && CL[seg + 1] < s) seg++;
+                let den = CL[seg + 1] - CL[seg]; if (den == 0) den = 1;
+                let t = Math.min(1, Math.max(0, (s - CL[seg]) / den));
+                HX[j] = TX[seg] + (TX[seg + 1] - TX[seg]) * t; HY[j] = TY[seg] + (TY[seg + 1] - TY[seg]) * t; HZ[j] = TZ[seg] + (TZ[seg + 1] - TZ[seg]) * t;
+                GX[j] = NX[seg] + (NX[seg + 1] - NX[seg]) * t; GY[j] = NY[seg] + (NY[seg + 1] - NY[seg]) * t; GZ[j] = NZ[seg] + (NZ[seg + 1] - NZ[seg]) * t;
+            }
+            for (let j = 0; j < m; j++) { TX[j] = HX[j]; TY[j] = HY[j]; TZ[j] = HZ[j]; NX[j] = GX[j]; NY[j] = GY[j]; NZ[j] = GZ[j]; }
+            return m;
+        }
+        function Arrondi(x) { return Math.floor(x + 0.5); }
+
+        // ovTex, ovFr : −1 = ceux de la coupe ; ovLen, ovVol, ovCotes : 0 = 1
+        function Generer(femme, st0, ovTex, ovLen, ovVol, ovFr, ovCotes, miroir, g, id, ovFin) {
+            P = []; U = []; I = [];
+            const st = st0.map(v => Math.round(Math.fround(v) * 10000) / 10000);
+            T = femme ? TeteF : TeteM; cx = T[0]; cy = T[1]; cz = T[2]; ra = T[3] * 1.04; rb = T[4] * 1.02; rc = T[5] * 1.03;
+            seed = Math.imul((g + 1) * 7919 + id * 104729, 2654435761) >>> 0; if (seed == 0) seed = 1;
+            mir = miroir ? -1 : 1; let kL = ovLen > 0 ? ovLen : 1, kV = ovVol > 0 ? ovVol : 1, kC = ovCotes > 0 ? ovCotes : 1;
+            mode = (st[0] | 0); chute = st[18] > 0; Lt = st[1] * kL; Ls = st[2] * kL * (chute ? 1 : kC); Lb = st[3] * kL;
+            // épaisseur du cheveu (0 normal, 1 fin, 2 épais) ; pas pour le frisé, l'afro, les locks et les tresses
+            fin = (((st[17] > 0 || !(ovTex >= 0)) ? (st[13] | 0) : ovTex) <= 2 && (st[11] | 0) == 0) ? ovFin : 0; let kF = fin == 1 ? 0.7 : fin == 2 ? 1.3 : 1;
+            fr = ovFr >= 0 ? ovFr : st[4]; frT = (st[5] | 0); lift = st[6]; vol = st[7] * kV * (fin == 1 ? 0.8 : fin == 2 ? 1.15 : 1); taper = st[8]; cut = (st[9] | 0); tie = (st[10] | 0); spe = (st[11] | 0); hl = (st[12] | 0);
+            tex = (st[17] > 0 || !(ovTex >= 0)) ? (st[13] | 0) : ovTex; Lq = st[14] * kL; xp = st[15] * mir; dens = st[16];
+            afro = tex == 3 && mode == 5;
+            tous = tie > 0 && tie != 9 && tie != 10;
+            couvre = tous ? 0 : chute ? 1 : Ss(0.05, 0.08, Ls);
+            // ================= 1. calotte =================
+            {
+                const NT = 56, NP = 16; let b0 = P.length / 3;
+                for (let j = 0; j <= NP; j++) for (let i = 0; i <= NT; i++)
+                {
+                    let th = i / NT * 2 * PI - PI, l0 = Lis(th), l1 = Math.max(l0, PhiMax(th)), u = j / NP, ph = l0 + (l1 - l0) * u;
+                    let t = CapT(th, ph);
+                    Sommet(cx + Dirx(th, ph) * (ra + t), cy + Diry(ph) * (rb + t), cz + Dirz(th, ph) * (rc + t), afro ? 0.5 : i / NT * 7, afro ? 0.22 : tex >= 2 ? 0.1 : 0.3);
+                }
+                for (let j = 0; j < NP; j++) for (let i = 0; i < NT; i++) { let a = b0 + j * (NT + 1) + i, b = a + 1, c = a + NT + 1, d = c + 1; I.push(a); I.push(b); I.push(c); I.push(b); I.push(d); I.push(c); }
+            }
+            // ================= 2. attaches =================
+            const ATT = [];
+            if (tie == 1) ATT.push([ PI, 0.55, 0]); else if (tie == 2) ATT.push([ PI, -0.45, 0]); else if (tie == 3) ATT.push([ mir * 2.0, -0.15, 0]);
+            else if (tie == 4) { ATT.push([ 2.1, 0.45, 0]); ATT.push([ -2.1, 0.45, 0]); } else if (tie == 5) { ATT.push([ 2.3, -0.45, 0]); ATT.push([ -2.3, -0.45, 0]); }
+            else if (tie == 6) ATT.push([ PI, 0.95, 1]); else if (tie == 7) ATT.push([ PI, -0.35, 1]); else if (tie == 8) { ATT.push([ 1.9, 0.9, 1]); ATT.push([ -1.9, 0.9, 1]); }
+            else if (tie == 9) ATT.push([ PI, 0.35, 0]); else if (tie == 10) ATT.push([ PI, 0.6, 1]); else if (tie == 11) ATT.push([ PI, -0.5, 2]);
+            else if (tie == 12) { ATT.push([ 2.4, -0.45, 2]); ATT.push([ -2.4, -0.45, 2]); } else if (tie == 13) ATT.push([ PI, 1.15, 1]);
+            // ================= 3. mèches du crâne =================
+            let court = (Lt + Ls + Lb) / 3 < 0.05 && !chute; pics = mode == 5 && tex < 2;
+            let wBase = (tex >= 2 ? 0.02 : pics ? 0.03 : court ? 0.024 : chute || Lt > 0.12 ? 0.032 : 0.026) * kF;
+            RA = 0.0052 * (1 + vol * 14);
+            let jit = afro ? 1.3 : mode == 6 ? 0.75 : mode == 5 ? 0.35 : 0.14;
+            {
+                let N0 = Arrondi((spe == 1 ? 150 : spe == 2 ? 230 : spe == 4 ? 120 : afro ? 400 * (1 + vol * 10) : tex == 3 ? 420 : tex == 2 ? 250 : pics ? 170 : spe == 5 ? 170 : court ? 240 : chute ? 270 : 250) * dens * (tex < 2 ? (fin == 1 ? (chute ? 1.12 : 1.3) : fin == 2 ? 0.85 : 1) : 1));
+                if (spe == 3) N0 = 0;
+                if (tex >= 2 && spe == 0)
+                {
+                    let Lm = chute ? 0.14 + (Ls + Lb) * 0.5 : (Lt + Ls + Lb) / 3, tours = Math.min(tex == 2 ? 9 : 11, Lm / (tex == 2 ? 0.028 : 0.009)), tr = afro ? 80 : tours * (tex == 2 ? 36 : 30) + 6, est = N0 * (afro ? 0.75 : 0.68) * tr;
+                    let bud = afro ? 22000 : tex == 3 ? 12000 : 15000; if (est > bud) N0 = Arrondi(N0 * bud / est);
+                }
+                let ga = PI * (3 - Math.sqrt(5));
+                for (let k = 0; k < N0; k++)
+                {
+                    let y = 1 - (k + 0.5) / N0 * 1.9, ph = Math.asin(Math.max(-1, Math.min(1, y))), t0 = k * ga, th = Math.atan2(Math.sin(t0), Math.cos(t0));
+                    let r1 = Rnd(), r2 = Rnd(), r3 = Rnd(), r4 = Rnd(), r5 = Rnd();
+                    let l0 = Lis(th); if (ph < l0 + 0.015 || ph > PhiMax(th) - 0.03) continue;
+                    let ex = Dirx(th, ph), ey = Diry(ph), ez = Dirz(th, ph);
+                    if (Rase(ex, ey)) continue;
+                    let enFrange = Math.abs(th) < 1.05 && ph - l0 < 0.28;
+                    let genre = 0; let L = Longueur(ex, ey, ez) * (0.82 + 0.3 * r1), frLim = 0.03 + r2 * 0.04, stopY = -1e9, h = 0.004 + vol * (0.2 + 0.8 * r3);
+                    if (enFrange && fr > 0.02) { genre = 1; L = 0.03 + fr * 0.11; frLim = fr * 0.42 * (frT == 1 ? 1 : 0.72 + 0.28 * r2); h = 0.004 + Math.min(vol, 0.012) * r3; }
+                    else if (tous || ((tie == 9 || tie == 10) && ey > 0.5))
+                    {
+                        genre = 2; L = 0.45; h = 0.003 + 0.004 * r3; let best = 0; let bd = 1e9;
+                        for (let a = 0; a < ATT.length; a++) { let dx = Dirx(ATT[a][0], ATT[a][1]) - ex, dy = Diry(ATT[a][1]) - ey, dz = Dirz(ATT[a][0], ATT[a][1]) - ez, d = dx * dx + dy * dy + dz * dz; if (d < bd) { bd = d; best = a; } }
+                        AX = Dirx(ATT[best][0], ATT[best][1]); AY = Diry(ATT[best][1]); AZ = Dirz(ATT[best][0], ATT[best][1]); if (bd < 0.05) continue;
+                    }
+                    else if (chute) stopY = cy - Tombe(ez) * (1 - taper * 0.35 * r2);
+                    LIMR = 0;
+                    if (genre == 0 && !chute && !afro && mode != 5 && tex < 2 && spe == 0) { let lo = Ls + (Lb - Ls) * Ss(0.1, -0.5, ez); LIMR = Math.min(1.2, lo * 6); L = Math.max(L, 0.11) * (0.9 + 0.2 * r1); }
+                    if (afro) { h = CapT(th, ph) * 0.96; L = RA * (3.6 + 1.2 * r1); }
+                    if (pics && spe != 6) L *= 1.5;
+                    if (spe == 6 && ey > 0.45) L = Math.max(0.008, cy + rb + Lt - (cy + ey * rb));
+                    let n = Trace(th, ph, L, h, genre, (r4 - 0.5) * 2 * jit, (r5 - 0.5) * jit, (r2 - 0.5) * 2 * jit, stopY, frLim, 0, 0, 0, 0, 0, 0);
+                    let sh = afro ? 0.7 + 0.3 * r3 : (0.68 + 0.32 * Math.min(1, (h - 0.004) / Math.max(0.004, vol))) * (genre == 2 ? 0.9 : 1);
+                    if (spe == 1) Brin(n, 0.0048 * (0.85 + 0.3 * r1), sh, 0.25, 5);
+                    else if (spe == 2) Brin(n, 0.0030, sh, 1, 4);
+                    else if (spe == 4)
+                    {
+                        let m = Lisse(n, Math.min(60, n)); for (let i = 0; i < m; i++) { BX[i] = TX[i]; BY[i] = TY[i]; BZ[i] = TZ[i]; MX[i] = NX[i]; MY[i] = NY[i]; MZ[i] = NZ[i]; }
+                        for (let b = 0; b < 2; b++)
+                        {
+                            for (let i = 0; i < m; i++) { TX[i] = BX[i]; TY[i] = BY[i]; TZ[i] = BZ[i]; NX[i] = MX[i]; NY[i] = MY[i]; NZ[i] = MZ[i]; }
+                            let mm = Helice(m, 0.0026, 0.016, b * PI + r1 * 6.283, 5, 1); for (let i = 0; i < mm; i++) { RW[i] = 0.0027; RT[i] = 0.0027; SH[i] = sh; }
+                            Tube(mm, 3, false, 0.1, 0.9);
+                        }
+                    }
+                    else Meche(n, (pics ? Math.max(0.014, Math.min(0.03, L * 0.4)) : wBase) * (0.8 + 0.4 * r1) * (genre == 1 && frT == 1 ? 1.45 : 1), sh, genre == 1 && frT == 1 ? 0.15 : taper, genre == 2 ? Math.min(tex, 1) : tex);
+                }
+            }
+            // ================= 3 bis. boucles du dessus (bouclés et frisés) =================
+            // de petites boucles couchées sur la calotte, dans le sens du coiffage, comme pour l'afro : le dessus de la tête est bouclé lui aussi
+            if (tex >= 2 && !afro && spe == 0 && !tous)
+            {
+                let NRc = 150; let ga = PI * (3 - Math.sqrt(5));
+                for (let k = 0; k < NRc; k++)
+                {
+                    let y = 1 - (k + 0.5) / NRc * 1.9, ph = Math.asin(Math.max(-1, Math.min(1, y))), t0 = k * ga + 1.7, th = Math.atan2(Math.sin(t0), Math.cos(t0));
+                    let r1 = Rnd(), r2 = Rnd(), r3 = Rnd();
+                    let l0 = Lis(th); if (ph < l0 + 0.05 || ph > PhiMax(th) - 0.03) continue;
+                    let ex = Dirx(th, ph), ey = Diry(ph), ez = Dirz(th, ph);
+                    if (Rase(ex, ey) || (Math.abs(th) < 1.05 && ph - l0 < 0.2 && fr > 0.35)) continue;
+                    LIMR = 0;
+                    let Rc = 0.0105, Lc = Rc * (3.2 + 1.4 * r1);
+                    let n = Trace(th, ph, Lc, CapT(th, ph) * 0.85 + 0.001, 0, (r2 - 0.5) * 1.2, (r1 - 0.5) * 0.5, (r3 - 0.5) * 1.2, -1e9, 0, 0, 0, 0, 0, 0, 0);
+                    Meche(n, 0.02, 0.62 + 0.3 * r3, 0, 2);   // grandes boucles, même sur des cheveux frisés
+                }
+            }
+            // raie au milieu (bouclés, frisés) : des boucles couchées le long de la raie, sinon la calotte s'y voit en bande lisse
+            if (tex >= 2 && !afro && spe == 0 && !tous && mode == 4)
+            {
+                let l0 = Lis(0); const NP = 18;
+                for (let k = 0; k < NP; k++)
+                {
+                    let r1 = Rnd(), r2 = Rnd(), ph = l0 + 0.04 + (PI / 2 - 0.05 - l0 - 0.04) * (k + 0.5) / NP, th = (k % 2 == 1 ? 1 : -1) * (0.05 + 0.05 * r1);
+                    LIMR = 0;
+                    let Rc = 0.0105; let n = Trace(th, ph, Rc * (3.4 + r2), CapT(th, ph) * 0.85 + 0.001, 4, 0, 0, 0, -1e9, 0, 0, 0, 0, 0, 0, 0);
+                    Meche(n, 0.02, 0.6 + 0.3 * r2, 0, 2);
+                }
+            }
+            // ================= 4. tresses collées =================
+            if (spe == 3)
+            {
+                for (let k = -6; k <= 6; k++)
+                {
+                    let th = k * 0.21, ph = Lis(th) + 0.03, r1 = Rnd();
+                    LIMR = 0; let n0 = Trace(th, ph, 0.26 + Lb, 0.008, 4, 0, 0, 0, cy - 0.06 - Lb, 0, 0, 0, 0, 0, 0, 0), n = Lisse(n0, Math.min(110, Math.max(8, n0 * 5)));
+                    Brin(n, 0.0048, 0.8 + 0.2 * r1, 1.4, 4);
+                }
+            }
+            // ================= 5. voile =================
+            if (chute && !tous)
+            {
+                const NA = 30, NS = 12; let b0 = P.length / 3;
+                for (let a = 0; a < NA; a++)
+                {
+                    let th0 = 1.15 + a / (NA - 1) * (2 * PI - 2.3), th = th0 > PI ? th0 - 2 * PI : th0, ph = Lis0(th) + 0.06, ez = Dirz(th, ph);
+                    LIMR = 0; let n0 = Trace(th, ph, 0.9, 0.003, 0, 0, 0, 0, cy - Tombe(ez) * 0.93, 0.03, 0, 0, 0, 0, 0, 0); Lisse(n0, NS);
+                    for (let i = 0; i < NS; i++) Sommet(TX[i], TY[i], TZ[i], 0.5, 0.1);
+                }
+                let b1 = P.length / 3; for (let k = 0; k < NA * NS; k++) Sommet(P[(b0 + k) * 3], P[(b0 + k) * 3 + 1], P[(b0 + k) * 3 + 2], 0.5, 0.06);
+                for (let a = 0; a < NA - 1; a++) for (let i = 0; i < NS - 1; i++)
+                {
+                    let p0 = a * NS + i, p1 = p0 + 1, p2 = p0 + NS, p3 = p2 + 1;
+                    I.push(b0 + p0); I.push(b0 + p1); I.push(b0 + p2); I.push(b0 + p1); I.push(b0 + p3); I.push(b0 + p2); I.push(b1 + p0); I.push(b1 + p2); I.push(b1 + p1); I.push(b1 + p1); I.push(b1 + p2); I.push(b1 + p3);
+                }
+            }
+            // ================= 6. queues, chignons, tresses =================
+            for (let a = 0; a < ATT.length; a++)
+            {
+                let th = ATT[a][0], ph = ATT[a][1]; let gq = (ATT[a][2] | 0); let dx = Dirx(th, ph), dy = Diry(ph), dz = Dirz(th, ph);
+                let nx = dx / ra, ny = dy / rb, nz = dz / rc; { let l = Math.sqrt(nx * nx + ny * ny + nz * nz); nx /= l; ny /= l; nz /= l; }
+                let ox = cx + dx * ra + nx * 0.012, oy = cy + dy * rb + ny * 0.012, oz = cz + dz * rc + nz * 0.012;
+                let e1x = ny * 0 - nz * 1, e1y = nz * 0 - nx * 0, e1z = nx * 1 - ny * 0; { let l = Math.sqrt(e1x * e1x + e1y * e1y + e1z * e1z); if (l < 0.1) { e1x = 1; e1y = 0; e1z = 0; l = 1; } e1x /= l; e1y /= l; e1z /= l; }
+                let e2x = ny * e1z - nz * e1y, e2y = nz * e1x - nx * e1z, e2z = nx * e1y - ny * e1x;
+                for (let i = 0; i <= 10; i++) { let an = i / 10.0 * 2 * PI, c = Math.cos(an) * 0.014, s = Math.sin(an) * 0.014; TX[i] = ox + e1x * c + e2x * s; TY[i] = oy + e1y * c + e2y * s; TZ[i] = oz + e1z * c + e2z * s; NX[i] = nx; NY[i] = ny; NZ[i] = nz; RW[i] = 0.0045; RT[i] = 0.0045; SH[i] = 0.35; }
+                Tube(11, 4, false, 0.4, 0.6);
+                if (gq == 1)
+                {
+                    let rbun = tie == 13 ? 0.027 : tie == 8 ? 0.03 : 0.037, bx = ox + nx * rbun * 0.75, by = oy + ny * rbun * 0.75, bz = oz + nz * rbun * 0.75;
+                    if (tex == 3)
+                    {
+                        const NB = 46; let ga = PI * (3 - Math.sqrt(5));
+                        for (let k = 0; k <= 8; k++) for (let i = 0; i <= 12; i++) { let la = k / 8.0 * PI - PI / 2, lo = i / 12.0 * 2 * PI, r = rbun * 1.05; Sommet(bx + r * Math.cos(la) * Math.cos(lo), by + r * Math.sin(la), bz + r * Math.cos(la) * Math.sin(lo), 0.5, 0.12); }
+                        { let b0 = P.length / 3 - 9 * 13; for (let k = 0; k < 8; k++) for (let i = 0; i < 12; i++) { let p0 = b0 + k * 13 + i, p1 = p0 + 1, p2 = p0 + 13, p3 = p2 + 1; I.push(p0); I.push(p2); I.push(p1); I.push(p1); I.push(p2); I.push(p3); } }
+                        for (let k = 0; k < NB; k++)
+                        {
+                            let y = 1 - (k + 0.5) / NB * 2, rr = Math.sqrt(Math.max(0, 1 - y * y)), an = k * ga, ux = rr * Math.cos(an), uz = rr * Math.sin(an), r1 = Rnd(), r2 = Rnd();
+                            let vx = uz + (r1 - 0.5), vy = (r2 - 0.5), vz = -ux + (r1 - 0.5); let d = vx * ux + vy * y + vz * uz; vx -= ux * d; vy -= y * d; vz -= uz * d; let l = Math.sqrt(vx * vx + vy * vy + vz * vz); if (l == 0) l = 1;
+                            for (let i = 0; i < 4; i++) { let s = i * 0.009, R = rbun * 1.1 + 0.004 * i; TX[i] = bx + ux * R + vx / l * s; TY[i] = by + y * R + vy / l * s; TZ[i] = bz + uz * R + vz / l * s; NX[i] = ux; NY[i] = y; NZ[i] = uz; }
+                            Meche(4, 0.02, 0.75 + 0.25 * r2, 0.5, 3);
+                        }
+                    }
+                    else
+                    {
+                        const m = 44;
+                        for (let i = 0; i < m; i++)
+                        {
+                            let t = i / (m - 1), pol = 0.18 + t * 2.35, an = 2 * PI * 4.2 * t, sp = Math.sin(pol), cp = Math.cos(pol), ux = sp * Math.cos(an), uy = sp * Math.sin(an);
+                            let wx = e1x * ux + e2x * uy + nx * cp, wy = e1y * ux + e2y * uy + ny * cp, wz = e1z * ux + e2z * uy + nz * cp; TX[i] = bx + wx * rbun; TY[i] = by + wy * rbun; TZ[i] = bz + wz * rbun; NX[i] = wx; NY[i] = wy; NZ[i] = wz;
+                            let r = rbun * 0.36 * (i == m - 1 ? 0.5 : 1); RW[i] = r; RT[i] = r * 0.8; SH[i] = 0.7 + 0.3 * Math.sin(t * 40) * 0.3;
+                        }
+                        Tube(m, 5, false, 0, 1);
+                    }
+                }
+                else
+                {
+                    let nb = gq == 2 ? 1 : tex >= 2 ? 9 : 13; let Lqq = Lq > 0.02 ? Lq : 0.25;
+                    for (let k = 0; k < nb; k++)
+                    {
+                        let r1 = Rnd(), r2 = Rnd(), r3 = Rnd(), sp = gq == 2 ? 0 : 0.009;
+                        let d0x = nx * 0.75 + (r1 - 0.5) * 0.5, d0y = ny * 0.75 - 0.25 + (r2 - 0.5) * 0.3, d0z = nz * 0.75 + (r3 - 0.5) * 0.5; { let l = Math.sqrt(d0x * d0x + d0y * d0y + d0z * d0z); if (l == 0) l = 1; d0x /= l; d0y /= l; d0z /= l; }
+                        let n0 = Trace(0, 0, Lqq * (gq == 2 ? 1 : 0.8 + 0.25 * r1), 0.006 + 0.012 * r2, 3, 0, 0, 0, -1e9, 0, ox + e1x * (r1 - 0.5) * 2 * sp + e2x * (r3 - 0.5) * 2 * sp, oy + e1y * (r1 - 0.5) * 2 * sp + e2y * (r3 - 0.5) * 2 * sp, oz + e1z * (r1 - 0.5) * 2 * sp + e2z * (r3 - 0.5) * 2 * sp, d0x, d0y, d0z);
+                        if (gq == 2)
+                        {
+                            let m = Lisse(n0, Math.min(120, Math.max(12, Math.ceil(Lqq / 0.006)))); let am = ATT.length > 1 ? 0.0075 : 0.0095;
+                            for (let i = 0; i < m; i++) { BX[i] = TX[i]; BY[i] = TY[i]; BZ[i] = TZ[i]; MX[i] = NX[i]; MY[i] = NY[i]; MZ[i] = NZ[i]; }
+                            for (let b = 0; b < 3; b++)
+                            {
+                                let s = 0;
+                                for (let i = 0; i < m; i++)
+                                {
+                                    let i0 = i > 0 ? i - 1 : 0, i1 = i < m - 1 ? i + 1 : m - 1; let tx = BX[i1] - BX[i0], ty = BY[i1] - BY[i0], tz = BZ[i1] - BZ[i0]; { let l = Math.sqrt(tx * tx + ty * ty + tz * tz); if (l == 0) l = 1; tx /= l; ty /= l; tz /= l; }
+                                    if (i > 0) s += D3(BX, BY, BZ, i, i - 1);
+                                    let bx2 = ty * MZ[i] - tz * MY[i], by2 = tz * MX[i] - tx * MZ[i], bz2 = tx * MY[i] - ty * MX[i]; { let l = Math.sqrt(bx2 * bx2 + by2 * by2 + bz2 * bz2); if (l == 0) l = 1; bx2 /= l; by2 /= l; bz2 /= l; }
+                                    let mx = by2 * tz - bz2 * ty, my = bz2 * tx - bx2 * tz, mz = bx2 * ty - by2 * tx, w = 2 * PI * s / (am * 5.2), fin = 1 - 0.85 * Ss(0.9, 1, i / (m - 1));
+                                    let o1 = am * Math.sin(w + b * 2.0944) * fin, o2 = am * 0.55 * Math.sin(2 * w + b * 4.1888) * fin + am * 0.6;
+                                    TX[i] = BX[i] + bx2 * o1 + mx * o2; TY[i] = BY[i] + by2 * o1 + my * o2; TZ[i] = BZ[i] + bz2 * o1 + mz * o2; NX[i] = mx; NY[i] = my; NZ[i] = mz; RW[i] = am * 0.62 * fin; RT[i] = am * 0.62 * fin; SH[i] = 0.62 + 0.38 * (0.5 + 0.5 * Math.sin(2 * w + b * 4.1888));
+                                }
+                                Tube(m, 4, false, 0.1, 0.9);
+                            }
+                        }
+                        else Meche(n0, 0.03, 0.55 + 0.45 * r2, taper * 0.7 + 0.3, tex);
+                    }
+                }
+            }
+            // ================= normales (moyenne des faces) =================
+            let nv = P.length / 3; N = new Float32Array(nv * 3);
+            for (let t = 0; t < I.length; t += 3)
+            {
+                let a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
+                let ax = P[a], ay = P[a + 1], az = P[a + 2];
+                let ux = P[b] - ax, uy = P[b + 1] - ay, uz = P[b + 2] - az, vx = P[c] - ax, vy = P[c + 1] - ay, vz = P[c + 2] - az;
+                let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+                N[a] = (N[a] + nx); N[a + 1] = (N[a + 1] + ny); N[a + 2] = (N[a + 2] + nz); N[b] = (N[b] + nx); N[b + 1] = (N[b + 1] + ny); N[b + 2] = (N[b + 2] + nz); N[c] = (N[c] + nx); N[c + 1] = (N[c + 1] + ny); N[c + 2] = (N[c + 2] + nz);
+            }
+            for (let i = 0; i < nv; i++) { let l = Math.sqrt(N[i * 3] * N[i * 3] + N[i * 3 + 1] * N[i * 3 + 1] + N[i * 3 + 2] * N[i * 3 + 2]); if (l == 0) l = 1; N[i * 3] = (N[i * 3] / l); N[i * 3 + 1] = (N[i * 3 + 1] / l); N[i * 3 + 2] = (N[i * 3 + 2] / l); }
+        }
+
+    return (S, st0, ov) => {
+        ov = ov || {};
+        Generer(S === "F", st0, ov.tex >= 0 ? ov.tex : -1, ov.len > 0 ? ov.len : 0, ov.vol > 0 ? ov.vol : 0, ov.fr >= 0 ? ov.fr : -1, ov.cotes > 0 ? ov.cotes : 0, !!ov.miroir, ov.g | 0, ov.id | 0, ov.fin | 0);
+        return { pos: new Float32Array(P), uv: new Float32Array(U), idx: new Uint32Array(I), nor: N };
+    };
+})();
+const K2_TETE = { M: [0, 1.6802, -0.0296, 0.0961, 0.0967, 0.1066, 0.20, 0.16, 0.115, 0.035], F: [0, 1.5167, -0.0262, 0.0958, 0.0937, 0.1066, 0.17, 0.16, 0.12, 0.045] };
+const K2_COUPES = {"M":[["Tondu",[5.0,0.006,0.005,0.005,0.0,0.0,0.9,0.004,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],["Brosse courte",[5.0,0.016,0.008,0.008,0.0,0.0,0.85,0.008,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,1.3,0.0,0.0]],["Brosse plate",[5.0,0.028,0.008,0.008,0.0,0.0,0.95,0.01,0.3,1.0,0.0,6.0,0.0,0.0,0.0,0.0,1.5,0.0,0.0]],["Court classique",[0.0,0.04,0.022,0.022,0.12,0.0,0.1,0.012,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Court dégradé",[1.0,0.04,0.01,0.01,0.12,0.0,0.15,0.012,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["César",[1.0,0.035,0.018,0.018,0.3,1.0,0.05,0.01,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Raie de côté",[3.0,0.05,0.025,0.025,0.0,0.0,0.15,0.012,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.35,1.0,0.0,0.0]],["Raie de côté dégradé",[3.0,0.055,0.01,0.01,0.0,0.0,0.2,0.012,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.35,1.0,0.0,0.0]],["Plaqué en arrière",[2.0,0.09,0.04,0.05,0.0,0.0,0.05,0.008,0.8,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Plaqué dégradé",[2.0,0.09,0.01,0.01,0.0,0.0,0.1,0.008,0.8,2.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Banane",[2.0,0.1,0.03,0.035,0.0,0.0,0.75,0.016,0.7,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Houppe",[7.0,0.08,0.012,0.012,0.0,0.0,0.7,0.014,0.9,1.0,0.0,0.0,0.0,0.0,0.0,0.2,1.0,0.0,0.0]],["Épis",[5.0,0.045,0.02,0.02,0.0,0.0,0.75,0.012,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Épis longs",[5.0,0.085,0.04,0.045,0.4,0.0,0.7,0.016,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Décoiffé court",[6.0,0.05,0.03,0.03,0.3,0.0,0.3,0.016,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Décoiffé mi-long",[6.0,0.09,0.07,0.08,0.55,0.0,0.25,0.02,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Frange droite",[1.0,0.07,0.035,0.04,0.75,1.0,0.05,0.012,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Coupe au bol",[0.0,0.9,0.035,0.05,0.8,1.0,0.05,0.014,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Mèche sur le côté",[7.0,0.1,0.035,0.04,0.85,2.0,0.15,0.014,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,1.0,0.0,0.0]],["Rideau",[4.0,0.12,0.05,0.06,0.85,3.0,0.15,0.014,0.9,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Raie au milieu courte",[4.0,0.07,0.03,0.035,0.4,3.0,0.1,0.012,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Mi-long",[4.0,0.9,0.09,0.1,0.5,3.0,0.1,0.016,0.9,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Dégarni",[2.0,0.035,0.02,0.02,0.0,0.0,0.1,0.01,1.0,0.0,0.0,0.0,2.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Carré homme",[4.0,0.9,0.13,0.14,0.0,0.0,0.1,0.016,0.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Long",[4.0,0.9,0.24,0.27,0.0,0.0,0.05,0.016,0.8,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Couronne",[0.0,0.02,0.02,0.02,0.0,0.0,0.0,0.008,1.0,0.0,0.0,0.0,4.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Très long",[4.0,0.9,0.4,0.45,0.0,0.0,0.05,0.016,0.8,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Mulet",[0.0,0.05,0.025,0.15,0.3,0.0,0.15,0.014,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Undercut à mèche",[7.0,0.14,0.008,0.008,0.9,2.0,0.2,0.014,1.0,2.0,0.0,0.0,0.0,0.0,0.0,0.3,1.0,0.0,0.0]],["Crête",[5.0,0.07,0.004,0.004,0.0,0.0,0.95,0.012,1.0,0.0,0.0,5.0,0.0,0.0,0.0,0.0,1.4,0.0,0.0]],["Fausse crête",[5.0,0.05,0.012,0.012,0.0,0.0,0.8,0.012,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,1.2,0.0,0.0]],["Queue de cheval",[2.0,0.3,0.3,0.3,0.0,0.0,0.0,0.006,0.8,0.0,2.0,0.0,0.0,0.0,0.16,0.0,1.0,0.0,0.0]],["Chignon homme",[2.0,0.3,0.3,0.3,0.0,0.0,0.0,0.006,1.0,0.0,6.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Chignon haut rasé",[2.0,0.3,0.3,0.3,0.0,0.0,0.0,0.006,1.0,2.0,13.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Demi-queue",[4.0,0.9,0.16,0.18,0.0,0.0,0.05,0.014,0.8,0.0,9.0,0.0,0.0,0.0,0.08,0.0,1.0,0.0,1.0]],["Bouclé court",[0.0,0.05,0.03,0.03,0.3,0.0,0.2,0.02,1.0,0.0,0.0,0.0,0.0,2.0,0.0,0.0,1.0,1.0,0.0]],["Bouclé dégradé",[0.0,0.06,0.01,0.01,0.3,0.0,0.2,0.02,1.0,1.0,0.0,0.0,0.0,2.0,0.0,0.0,1.0,1.0,0.0]],["Bouclé mi-long",[0.0,0.1,0.08,0.09,0.5,0.0,0.2,0.03,1.0,0.0,0.0,0.0,0.0,2.0,0.0,0.0,1.0,1.0,0.0]],["Bouclé long",[4.0,0.9,0.2,0.24,0.3,3.0,0.1,0.03,1.0,0.0,0.0,0.0,0.0,2.0,0.0,0.0,1.0,1.0,1.0]],["Ondulé mi-long",[4.0,0.9,0.1,0.12,0.4,3.0,0.1,0.02,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0,1.0,1.0]],["Surfeur",[3.0,0.9,0.2,0.23,0.0,0.0,0.1,0.02,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.3,1.0,1.0,1.0]],["Afro court",[5.0,0.03,0.025,0.025,0.0,0.0,0.5,0.02,1.0,0.0,0.0,0.0,0.0,3.0,0.0,0.0,1.0,1.0,0.0]],["Afro moyen",[5.0,0.06,0.055,0.055,0.0,0.0,0.5,0.04,1.0,0.0,0.0,0.0,0.0,3.0,0.0,0.0,1.0,1.0,0.0]],["Afro volumineux",[5.0,0.1,0.09,0.09,0.0,0.0,0.5,0.06,1.0,0.0,0.0,0.0,0.0,3.0,0.0,0.0,1.0,1.0,0.0]],["Afro dégradé",[5.0,0.06,0.01,0.01,0.0,0.0,0.5,0.04,1.0,1.0,0.0,0.0,0.0,3.0,0.0,0.0,1.0,1.0,0.0]],["Vanilles courtes",[0.0,0.07,0.06,0.06,0.4,0.0,0.3,0.02,1.0,0.0,0.0,4.0,0.0,0.0,0.0,0.0,1.0,1.0,0.0]],["Locks courtes",[0.0,0.11,0.1,0.1,0.5,0.0,0.2,0.02,1.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,1.0,0.0]],["Locks longues",[4.0,0.9,0.26,0.3,0.0,0.0,0.1,0.02,0.2,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,1.0,1.0]],["Tresses collées",[2.0,0.3,0.3,0.03,0.0,0.0,0.0,0.004,1.0,0.0,0.0,3.0,0.0,0.0,0.0,0.0,1.0,1.0,0.0]],["Tresses longues",[4.0,0.9,0.28,0.32,0.0,0.0,0.1,0.016,0.2,0.0,0.0,2.0,0.0,0.0,0.0,0.0,1.0,1.0,1.0]],["Crop français",[1.0,0.045,0.008,0.008,0.45,1.0,0.1,0.012,0.5,1.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Deux blocs",[4.0,0.11,0.008,0.008,0.8,3.0,0.15,0.016,0.9,2.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Mulet moderne",[6.0,0.06,0.012,0.14,0.45,0.0,0.3,0.016,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Wolf cut",[6.0,0.1,0.08,0.16,0.7,3.0,0.3,0.022,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Mi-long en arrière",[2.0,0.14,0.09,0.11,0.0,0.0,0.35,0.018,0.9,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Dégradé américain",[7.0,0.06,0.006,0.006,0.0,0.0,0.45,0.014,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.25,1.0,0.0,0.0]],["Raie de côté longue",[3.0,0.09,0.04,0.045,0.0,0.0,0.25,0.014,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.35,1.0,0.0,0.0]],["Bouclé à frange",[1.0,0.07,0.01,0.01,0.6,0.0,0.2,0.022,1.0,1.0,0.0,0.0,0.0,2.0,0.0,0.0,1.0,1.0,0.0]]],"F":[["Pixie",[7.0,0.06,0.025,0.02,0.7,2.0,0.15,0.012,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,1.0,0.0,0.0]],["Pixie long",[7.0,0.09,0.04,0.03,0.85,2.0,0.2,0.014,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,1.0,0.0,0.0]],["Garçonne",[3.0,0.045,0.015,0.012,0.3,2.0,0.1,0.01,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.3,1.0,0.0,0.0]],["Tondu",[5.0,0.006,0.005,0.005,0.0,0.0,0.9,0.004,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],["Carré court",[4.0,0.9,0.105,0.105,0.0,0.0,0.08,0.016,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Carré court à frange",[4.0,0.9,0.105,0.105,0.8,1.0,0.08,0.016,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Carré plongeant",[4.0,0.9,0.15,0.09,0.0,0.0,0.08,0.016,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Carré mi-long",[4.0,0.9,0.19,0.2,0.0,0.0,0.08,0.016,0.15,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Carré raie de côté",[3.0,0.9,0.12,0.12,0.0,0.0,0.1,0.016,0.15,0.0,0.0,0.0,0.0,0.0,0.0,0.35,1.0,0.0,1.0]],["Carré bouclé",[4.0,0.9,0.11,0.11,0.3,3.0,0.1,0.03,1.0,0.0,0.0,0.0,0.0,2.0,0.0,0.0,1.0,1.0,1.0]],["Mi-long raie au milieu",[4.0,0.9,0.25,0.28,0.0,0.0,0.05,0.016,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Mi-long à frange",[4.0,0.9,0.25,0.28,0.85,1.0,0.05,0.016,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Mi-long frange rideau",[4.0,0.9,0.25,0.28,0.85,3.0,0.05,0.016,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Mi-long dégradé",[3.0,0.9,0.24,0.27,0.6,2.0,0.1,0.018,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3,1.0,0.0,1.0]],["Long raie au milieu",[4.0,0.9,0.36,0.42,0.0,0.0,0.05,0.016,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Long raie de côté",[3.0,0.9,0.36,0.42,0.0,0.0,0.08,0.016,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.35,1.0,0.0,1.0]],["Long à frange",[4.0,0.9,0.36,0.42,0.85,1.0,0.05,0.016,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Long frange rideau",[4.0,0.9,0.36,0.42,0.85,3.0,0.05,0.016,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Long mèche sur le côté",[3.0,0.9,0.36,0.42,0.9,2.0,0.08,0.016,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.3,1.0,0.0,1.0]],["Très long",[4.0,0.9,0.52,0.62,0.0,0.0,0.05,0.016,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Très long à frange",[4.0,0.9,0.52,0.62,0.85,1.0,0.05,0.016,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Long ondulé",[4.0,0.9,0.34,0.4,0.0,0.0,0.1,0.02,0.8,0.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0,1.0,1.0]],["Mi-long ondulé",[3.0,0.9,0.22,0.25,0.0,0.0,0.1,0.02,0.8,0.0,0.0,0.0,0.0,1.0,0.0,0.3,1.0,1.0,1.0]],["Long bouclé",[4.0,0.9,0.32,0.38,0.2,3.0,0.1,0.03,1.0,0.0,0.0,0.0,0.0,2.0,0.0,0.0,1.0,1.0,1.0]],["Mi-long bouclé",[4.0,0.9,0.2,0.23,0.3,3.0,0.1,0.03,1.0,0.0,0.0,0.0,0.0,2.0,0.0,0.0,1.0,1.0,1.0]],["Très long bouclé",[3.0,0.9,0.46,0.54,0.0,0.0,0.1,0.03,1.0,0.0,0.0,0.0,0.0,2.0,0.0,0.3,1.0,1.0,1.0]],["Bouclé court",[0.0,0.07,0.05,0.05,0.5,0.0,0.2,0.025,1.0,0.0,0.0,0.0,0.0,2.0,0.0,0.0,1.0,1.0,0.0]],["Afro court",[5.0,0.03,0.025,0.025,0.0,0.0,0.5,0.02,1.0,0.0,0.0,0.0,0.0,3.0,0.0,0.0,1.0,1.0,0.0]],["Afro moyen",[5.0,0.06,0.055,0.055,0.0,0.0,0.5,0.04,1.0,0.0,0.0,0.0,0.0,3.0,0.0,0.0,1.0,1.0,0.0]],["Afro volumineux",[5.0,0.1,0.09,0.09,0.0,0.0,0.5,0.06,1.0,0.0,0.0,0.0,0.0,3.0,0.0,0.0,1.0,1.0,0.0]],["Frisé long",[4.0,0.9,0.22,0.26,0.3,3.0,0.1,0.045,1.0,0.0,0.0,0.0,0.0,3.0,0.0,0.0,1.0,1.0,1.0]],["Queue de cheval haute",[2.0,0.3,0.3,0.3,0.0,0.0,0.0,0.006,0.7,0.0,1.0,0.0,0.0,0.0,0.3,0.0,1.0,0.0,0.0]],["Queue de cheval basse",[2.0,0.3,0.3,0.3,0.0,0.0,0.0,0.006,0.7,0.0,2.0,0.0,0.0,0.0,0.3,0.0,1.0,0.0,0.0]],["Queue haute à frange",[2.0,0.3,0.3,0.3,0.8,1.0,0.0,0.006,0.7,0.0,1.0,0.0,0.0,0.0,0.3,0.0,1.0,0.0,0.0]],["Queue de côté",[3.0,0.3,0.3,0.3,0.0,0.0,0.0,0.006,0.7,0.0,3.0,0.0,0.0,0.0,0.28,0.3,1.0,0.0,0.0]],["Couettes hautes",[4.0,0.3,0.3,0.3,0.6,3.0,0.0,0.006,0.8,0.0,4.0,0.0,0.0,0.0,0.28,0.0,1.0,0.0,0.0]],["Couettes basses",[4.0,0.3,0.3,0.3,0.0,0.0,0.0,0.006,0.8,0.0,5.0,0.0,0.0,0.0,0.26,0.0,1.0,0.0,0.0]],["Chignon haut",[2.0,0.3,0.3,0.3,0.0,0.0,0.0,0.006,1.0,0.0,6.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Chignon bas",[4.0,0.3,0.3,0.3,0.0,0.0,0.0,0.006,1.0,0.0,7.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Chignon à frange",[2.0,0.3,0.3,0.3,0.8,3.0,0.0,0.006,1.0,0.0,6.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Deux chignons",[4.0,0.3,0.3,0.3,0.5,3.0,0.0,0.006,1.0,0.0,8.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Demi-queue",[4.0,0.9,0.3,0.34,0.0,0.0,0.05,0.016,0.6,0.0,9.0,0.0,0.0,0.0,0.14,0.0,1.0,0.0,1.0]],["Demi-chignon",[4.0,0.9,0.3,0.34,0.0,0.0,0.05,0.016,0.6,0.0,10.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Tresse dans le dos",[2.0,0.3,0.3,0.3,0.0,0.0,0.0,0.006,1.0,0.0,11.0,0.0,0.0,0.0,0.38,0.0,1.0,0.0,0.0]],["Deux tresses",[4.0,0.3,0.3,0.3,0.5,3.0,0.0,0.006,1.0,0.0,12.0,0.0,0.0,0.0,0.32,0.0,1.0,0.0,0.0]],["Tresses longues",[4.0,0.9,0.36,0.42,0.0,0.0,0.1,0.016,0.2,0.0,0.0,2.0,0.0,0.0,0.0,0.0,1.0,1.0,1.0]],["Tresses collées",[2.0,0.3,0.3,0.12,0.0,0.0,0.0,0.004,1.0,0.0,0.0,3.0,0.0,0.0,0.0,0.0,1.0,1.0,0.0]],["Locks longues",[4.0,0.9,0.3,0.36,0.0,0.0,0.1,0.02,0.2,0.0,0.0,1.0,0.0,0.0,0.0,0.0,1.0,1.0,1.0]],["Pompons frisés",[4.0,0.3,0.3,0.3,0.0,0.0,0.0,0.006,1.0,0.0,8.0,0.0,0.0,3.0,0.0,0.0,1.0,1.0,0.0]],["Queue bouclée",[2.0,0.3,0.3,0.3,0.0,0.0,0.0,0.006,1.0,0.0,1.0,0.0,0.0,2.0,0.26,0.0,1.0,1.0,0.0]],["Carré français",[4.0,0.9,0.085,0.085,0.85,1.0,0.08,0.016,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Carré flou ondulé",[3.0,0.9,0.13,0.13,0.0,0.0,0.1,0.022,0.5,0.0,0.0,0.0,0.0,1.0,0.0,0.3,1.0,1.0,1.0]],["Wolf cut",[4.0,0.9,0.2,0.26,0.85,3.0,0.3,0.024,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Papillon",[3.0,0.9,0.34,0.4,0.9,3.0,0.25,0.022,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2,1.0,0.0,1.0]],["Shag",[4.0,0.9,0.16,0.19,0.8,0.0,0.3,0.024,1.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,1.0]],["Long plaqué en arrière",[2.0,0.9,0.36,0.42,0.0,0.0,0.05,0.012,0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,1.0]],["Chignon flou",[2.0,0.3,0.3,0.3,0.5,3.0,0.1,0.012,1.0,0.0,6.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0]],["Queue basse lâche",[4.0,0.3,0.3,0.3,0.6,3.0,0.05,0.01,0.9,0.0,2.0,0.0,0.0,0.0,0.34,0.0,1.0,0.0,0.0]]]};
+// ---------- coiffures générées (v281) : rendu d'une coiffure pour une image de l'aperçu ----------
+// La coiffure (K2_gen) est projetée avec la caméra et la pose de l'image (comme vrProj), cachée par la tête et le haut du corps du
+// modèle de base (vroid/occulteur.json), puis rendue au format des planches de coiffure : R = éclairage (÷ 1,6, prémultiplié),
+// G = reflet, B = couverture. Les mèches ont un liseré sombre (comme dans le jeu) ; rendu deux fois plus grand puis réduit.
+// Repère : la coiffure est calculée dans celui du glTF ; les planches viennent du jeu (Unity) : x opposé.
+const COIFFE = { occ: null, occP: null, mesh: new Map(), lay: new Map(), rt: null, mats: null };
+const coiffeOv = co => ({ id: co.id | 0, tex: co.tex | 0, len: .7 + (co.qLen == null ? 3 : co.qLen) * .1, vol: .7 + (co.qVol == null ? 2 : co.qVol) * .15, fr: co.qFr == null || co.qFr >= 7 ? -1 : co.qFr / 6, cotes: [1, .35, .6, .8][co.qCotes | 0], miroir: !!co.miroir, g: co.g | 0, fin: co.fin | 0 });
+const coiffeCle = co => [co.id | 0, co.tex | 0, co.qLen, co.qVol, co.qFr, co.qCotes | 0, co.miroir ? 1 : 0, co.g | 0, co.fin | 0].join(",");
+const K2_id = (S, nom) => Math.max(0, K2_COUPES[S].findIndex(c => c[0] === nom));
+function coiffeOcc() {
+  if (COIFFE.occ) return COIFFE.occ;
+  if (!COIFFE.occP) COIFFE.occP = fetch("vroid/occulteur.json").then(r => r.json()).then(j => {
+    const o = {};
+    for (const S of ["M", "F"]) {
+      const e = j[S], b = Uint8Array.from(atob(e.p), c => c.charCodeAt(0)), q = new Uint16Array(b.buffer), n = q.length / 3, P = new Float32Array(n * 3);
+      for (let k = 0; k < n * 3; k++) { const a = k % 3; P[k] = e.lo[a] + q[k] / 65535 * (e.hi[a] - e.lo[a]) }
+      const bi = Uint8Array.from(atob(e.i), c => c.charCodeAt(0)), I = n < 65536 ? new Uint16Array(bi.buffer) : new Uint32Array(bi.buffer);
+      o[S] = { P, I };
+    }
+    COIFFE.occ = o; try { vrDirty && vrDirty() } catch (e) { }
+  }).catch(() => { COIFFE.occP = null });
+  return null;
+}
+function coiffeMesh(S, co) {
+  const key = S + coiffeCle(co); let m = COIFFE.mesh.get(key); if (m) return m;
+  m = K2_gen(S, (K2_COUPES[S][co.id | 0] || K2_COUPES[S][0])[1], coiffeOv(co)); if (COIFFE.mesh.size > 6) COIFFE.mesh.clear(); COIFFE.mesh.set(key, m); return m;
+}
+// projection d'une image avec la profondeur : point du modèle → [x, y] du dessin complet, d (distance le long de l'axe)
+function coiffeProj(S, v, i) {
+  const M = VR.man, c = v === "portrait" ? M.sex[S].portrait : vrCam(v, S), yaw = v === "portrait" ? (M.pos.portrait.yaw || 0) : M.views[S][v].yaw[i], sG = M.sex[S].scale;
+  const f = [c.at[0] - c.pos[0], c.at[1] - c.pos[1], c.at[2] - c.pos[2]], n = Math.hypot(...f); f[0] /= n; f[1] /= n; f[2] /= n;
+  let r = [-f[2], 0, f[0]]; const rn = Math.hypot(...r) || 1; r = [r[0] / rn, 0, r[2] / rn]; const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  const t = Math.tan(c.fov * Math.PI / 360), asp = c.W / c.H, cy = Math.cos(yaw), sy = Math.sin(yaw);
+  return {
+    p: (X, Y, Z, o) => { X *= sG; Y *= sG; Z *= sG; const wx = cy * X + sy * Z - c.pos[0], wy = Y - c.pos[1], wz = -sy * X + cy * Z - c.pos[2];
+      const d = wx * f[0] + wy * f[1] + wz * f[2]; o[0] = ((wx * r[0] + wy * r[1] + wz * r[2]) / d / t / asp + 1) / 2 * c.W; o[1] = (1 - (wx * u[0] + wy * u[1] + wz * u[2]) / d / t) / 2 * c.H; o[2] = d },
+    // direction de la lumière dans le repère du modèle tourné : de face, un peu au-dessus, à droite de la caméra
+    L: (() => { const lx = r[0] * .35 - f[0] * .85 + u[0] * .5, ly = r[1] * .35 - f[1] * .85 + u[1] * .5, lz = r[2] * .35 - f[2] * .85 + u[2] * .5, l = Math.hypot(lx, ly, lz); return [(cy * lx - sy * lz) / l, ly / l, (sy * lx + cy * lz) / l] })()
+  };
+}
+function coiffeMats() {
+  if (COIFFE.mats) return COIFFE.mats;
+  const T = THREE, vs = "attribute vec3 nor;varying vec3 vN;varying vec2 vU;void main(){vN=nor;vU=uv;gl_Position=vec4(position,1.0);}";
+  const fs = "uniform vec3 L;varying vec3 vN;varying vec2 vU;void main(){float nl=dot(normalize(vN),L);float lit=mix(.66,1.,smoothstep(0.,.12,nl));" +
+    "float st=max(0.,1.-abs(fract(vU.x*4.)-.5)*6.);float m=(.42+.58*vU.y)*(1.-.20*st);float hb=.10*max(0.,vU.y-.75)/.25*(1.-abs(vU.x-.5)*2.);" +
+    "gl_FragColor=vec4(m*lit/1.6,hb*lit/1.6,1.,1.);}";
+  COIFFE.mats = {
+    hair: new T.ShaderMaterial({ uniforms: { L: { value: new T.Vector3() } }, vertexShader: vs, fragmentShader: fs, side: T.DoubleSide }),
+    line: new T.ShaderMaterial({ vertexShader: "void main(){gl_Position=vec4(position,1.0);}", fragmentShader: "void main(){gl_FragColor=vec4(0.,0.,1.,1.);}", side: T.BackSide }),
+    occ: new T.ShaderMaterial({ vertexShader: "void main(){gl_Position=vec4(position,1.0);}", fragmentShader: "void main(){gl_FragColor=vec4(0.);}", side: T.DoubleSide, colorWrite: false })
+  };
+  return COIFFE.mats;
+}
+// calque de coiffure d'une image : { h : [0, 0, fx, fy, w, h], d : RGBA } (null : pas encore prêt ; 0 : impossible ici)
+function coiffeLayer(S, v, i, co, b) {
+  const key = S + v + i + "|" + coiffeCle(co); let Lr = COIFFE.lay.get(key); if (Lr !== undefined) return Lr;
+  if (!window.THREE || !renderer) return 0;
+  const occ = coiffeOcc(); if (!occ) return null;
+  const bx = b[3], by = b[4], bw = b[5], bh = b[6], K = 2, W2 = bw * K, H2 = bh * K, pj = coiffeProj(S, v, i), o = [0, 0, 0];
+  const m = coiffeMesh(S, co), O = occ[S], np = m.pos.length / 3, no = O.P.length / 3;
+  // profondeurs extrêmes (pour la plage de l'image)
+  const hp = new Float32Array(np * 3), lp = new Float32Array(np * 3), op = new Float32Array(no * 3), hn = new Float32Array(np * 3), D = new Float32Array(np), DO = new Float32Array(no);
+  let d0 = 1e9, d1 = -1e9;
+  for (let k = 0; k < np; k++) { pj.p(-m.pos[k * 3], m.pos[k * 3 + 1], m.pos[k * 3 + 2], o); hp[k * 3] = o[0]; hp[k * 3 + 1] = o[1]; D[k] = o[2]; if (o[2] < d0) d0 = o[2]; if (o[2] > d1) d1 = o[2];
+    pj.p(-(m.pos[k * 3] + m.nor[k * 3] * .0007), m.pos[k * 3 + 1] + m.nor[k * 3 + 1] * .0007, m.pos[k * 3 + 2] + m.nor[k * 3 + 2] * .0007, o); lp[k * 3] = o[0]; lp[k * 3 + 1] = o[1]; lp[k * 3 + 2] = o[2];
+    hn[k * 3] = -m.nor[k * 3]; hn[k * 3 + 1] = m.nor[k * 3 + 1]; hn[k * 3 + 2] = m.nor[k * 3 + 2] }
+  for (let k = 0; k < no; k++) { pj.p(-O.P[k * 3], O.P[k * 3 + 1], O.P[k * 3 + 2], o); op[k * 3] = o[0]; op[k * 3 + 1] = o[1]; DO[k] = o[2]; if (o[2] < d0) d0 = o[2]; if (o[2] > d1) d1 = o[2] }
+  d0 -= .05; d1 += .05;
+  const nx = x => (x - bx) / bw * 2 - 1, ny = y => 1 - (y - by) / bh * 2, nz = d => (d - d0) / (d1 - d0) * 2 - 1;
+  for (let k = 0; k < np; k++) { hp[k * 3 + 2] = nz(D[k]); hp[k * 3] = nx(hp[k * 3]); hp[k * 3 + 1] = ny(hp[k * 3 + 1]); lp[k * 3] = nx(lp[k * 3]); lp[k * 3 + 1] = ny(lp[k * 3 + 1]); lp[k * 3 + 2] = nz(lp[k * 3 + 2]) }
+  for (let k = 0; k < no; k++) { op[k * 3] = nx(op[k * 3]); op[k * 3 + 1] = ny(op[k * 3 + 1]); op[k * 3 + 2] = nz(DO[k]) }
+  const T = THREE, mats = coiffeMats(), sc = new T.Scene(), cam = new T.Camera();
+  const geo = (pos, idx, extra) => { const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setIndex(new T.BufferAttribute(idx, 1)); if (extra) for (const k in extra) g.setAttribute(k, extra[k]); return g };
+  const gO = geo(op, O.I), gH = geo(hp, m.idx, { uv: new T.BufferAttribute(m.uv, 2), nor: new T.BufferAttribute(hn, 3) }), gL = geo(lp, m.idx);
+  mats.hair.uniforms.L.value.set(pj.L[0], pj.L[1], pj.L[2]);
+  const mo = new T.Mesh(gO, mats.occ), mh = new T.Mesh(gH, mats.hair), ml = new T.Mesh(gL, mats.line);
+  for (const x of [mo, ml, mh]) { x.frustumCulled = false; sc.add(x) }
+  mo.renderOrder = 0; ml.renderOrder = 1; mh.renderOrder = 2;
+  let rt = COIFFE.rt; if (!rt || rt.width !== W2 || rt.height !== H2) { if (rt) rt.dispose(); rt = COIFFE.rt = new T.WebGLRenderTarget(W2, H2, { depthBuffer: true }) }
+  const prevRT = renderer.getRenderTarget(), prevCol = renderer.getClearColor(new T.Color()).clone(), prevA = renderer.getClearAlpha(), prevAuto = renderer.autoClear;
+  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.autoClear = true; renderer.clear(true, true, true); renderer.render(sc, cam);
+  const px = new Uint8Array(W2 * H2 * 4); renderer.readRenderTargetPixels(rt, 0, 0, W2, H2, px);
+  renderer.setRenderTarget(prevRT); renderer.setClearColor(prevCol, prevA); renderer.autoClear = prevAuto;
+  gO.dispose(); gH.dispose(); gL.dispose();
+  const d = new Uint8ClampedArray(bw * bh * 4);
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+    let r = 0, g = 0, c = 0;
+    for (let yy = 0; yy < K; yy++) for (let xx = 0; xx < K; xx++) { const s = ((H2 - 1 - (y * K + yy)) * W2 + x * K + xx) * 4; r += px[s]; g += px[s + 1]; c += px[s + 2] }
+    const q = (y * bw + x) * 4; d[q] = r / (K * K); d[q + 1] = g / (K * K); d[q + 2] = c / (K * K); d[q + 3] = 255;
+  }
+  Lr = { h: [0, 0, bx, by, bw, bh], d };
+  if (COIFFE.lay.size > 40) COIFFE.lay.clear(); COIFFE.lay.set(key, Lr); return Lr;
+}
+// ===== Sourcils (v281) : 12 types — même calcul dans l'appli (aperçu) et pour les textures du jeu (Sourcils_<M|F>_<type>.png) =====
+// Repère de la tête (m). Le type 0 garde le dessin d'origine ; les autres redessinent le sourcil le long du sourcil d'origine
+// (sa hauteur, son arc et sa pente restent ceux des réglages) : le bord du dessus suit celui d'origine (dans le jeu, le sourcil
+// n'a presque pas de place au-dessus), l'épaisseur se prend vers le bas ; bouts, poils, encoches.
+const BROW_REF = {"M":{"xin":0.01344,"xout":0.06336,"yc":[0.06804,0.07026,0.07167,0.07271,0.0735,0.07424,0.07493,0.07552,0.076,0.07651,0.0769,0.07716,0.07735],"h":[0.00081,0.00184,0.00196,0.00203,0.00194,0.00182,0.00161,0.00144,0.00122,0.00089,0.00065,0.00041,0.00014],"rb":[0.00386,0.00491,0.00523,0.00522,0.00515,0.00494,0.00488,0.00472,0.00449,0.00445,0.00441,0.00437,0.00456],"rt":[0.00845,0.00623,0.00598,0.00642,0.00529,0.00213,0.00144,0.00085,0.00136,0.0011,0.00144,0.00184,0.00215]},"F":{"xin":0.02155,"xout":0.0687,"yc":[0.08434,0.08624,0.08745,0.08814,0.08843,0.0885,0.08836,0.08804,0.08749,0.08688,0.08604,0.08506,0.08396],"h":[0.00067,0.0013,0.00139,0.00133,0.00122,0.00113,0.0011,0.00103,0.00098,0.00094,0.00078,0.00063,0.00023],"rb":[0.00435,0.00594,0.0069,0.00737,0.00754,0.00754,0.00739,0.00707,0.00652,0.00592,0.00519,0.0044,0.0036],"rt":[0.00304,0.00114,-7e-05,0.00726,0.00746,0.00529,0.00029,0.00057,0.0006,0.00082,0.00111,0.00142,0.0025]}};
+const BROW_NOMS = ["D'origine", "Fins", "Épais", "Broussailleux", "Effilés", "Carrés", "Courts", "Clairsemés", "Une encoche", "Deux encoches", "Ombrés", "Fournis"];
+const BROW_SS = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
+const BROW_H = (n, s) => { s = Math.sin(n * 127.1 + s * 311.7) * 43758.5453; return s - Math.floor(s) };
+function browT(t, s) {
+  const SS = BROW_SS;
+  switch (t) {
+    case 1: return 0.0016 * (1 - 0.4 * s);
+    case 2: return 0.0062 * (1 - 0.35 * SS(0.45, 1, s));
+    case 3: return 0.0064 * (1 - 0.35 * SS(0.5, 1, s));
+    case 4: return 0.0055 * (1 - 0.85 * SS(0.1, 0.95, s));
+    case 5: return 0.0044 * (1 - 0.2 * SS(0.7, 1, s));
+    case 6: return 0.0044 * (1 - 0.45 * s);
+    case 7: return 0.0038 * (1 - 0.4 * s);
+    case 8: case 9: return 0.0045 * (1 - 0.55 * SS(0.3, 1, s));
+    case 10: return 0.0048 * (1 - 0.5 * SS(0.4, 1, s));
+    default: return 0.0052 * (1 - 0.45 * SS(0.45, 1, s));
+  }
+}
+const browAng = s => (68 - 52 * BROW_SS(0, 0.55, s)) * Math.PI / 180;
+function browW(t, S, x, y, poils) {
+  if (!(t > 0)) return 0;
+  const R = BROW_REF[S], SS = BROW_SS, ax = Math.abs(x), L = R.xout - R.xin, kS = S === "F" ? 0.78 : 1;
+  const lig = ss => { const n = R.yc.length - 1, fi = Math.max(0, Math.min(n, ss * n)), i0 = Math.min(n - 1, fi | 0), f = fi - i0;
+    return [R.yc[i0] + (R.yc[i0 + 1] - R.yc[i0]) * f + (R.h[i0] + (R.h[i0 + 1] - R.h[i0]) * f) * 0.85, f] };
+  const s = (ax - R.xin) / L;
+  if (s < -0.03 || s > 1.05) return 0;
+  const sc = Math.max(0, Math.min(1, s)), t0 = lig(0.16)[0], d0 = (lig(0.18)[0] - t0) / (0.02 * L), q0 = (0.16 - sc) / 0.16;
+  const top = (sc < 0.16 ? t0 - (0.16 - sc) * L * d0 - 0.001 * kS * q0 * q0 : lig(sc)[0]) - 0.00012;
+  const ib = Math.max(0, Math.min(R.rb.length - 1.001, sc * (R.rb.length - 1))), i1 = ib | 0, place = top - (lig(sc)[0] - (R.h[i1] + (R.h[i1 + 1] - R.h[i1]) * (ib - i1)) * 0.85 - (R.rb[i1] + (R.rb[i1 + 1] - R.rb[i1]) * (ib - i1)));
+  let T = Math.min(browT(t, sc) * kS, place - (t === 3 || t === 11 || t === 7 ? 0.0012 : 0.0005)), cut = 1;
+  const e = t === 10 ? 0.0005 : 0.00024;
+  if (t === 5) cut = BROW_SS(R.xin - 0.0001, R.xin + 0.0003, ax);
+  else { const r = browT(t, 0) * kS * 0.8, da = R.xin + r - ax; if (da > 0) T *= Math.sqrt(Math.max(0, 1 - (da / r) * (da / r))) }
+  if (t === 6) { const r = T * 0.5, dt = ax - (R.xin + 0.68 * L - r); if (dt > 0) T *= Math.sqrt(Math.max(0, 1 - (dt / r) * (dt / r))) }
+  else T *= 1 - SS(0.88, 1.03, s);
+  if (T <= 0) return 0;
+  const mid = top - T * 0.5, w = y - mid;
+  let bas = T * 0.5;
+  if (t === 3) bas += 0.0005 * kS * (0.6 * Math.sin(ax * 1300 + 1.3) + 0.4 * Math.sin(ax * 3100 + 0.4));
+  let a = (w >= 0 ? 1 - SS(T * 0.5 - e, T * 0.5 + e, w) : 1 - SS(bas - e, bas + e, -w)) * cut;
+  const dens = t === 3 ? 0.5 : t === 7 ? 0.12 : t === 11 ? 0.7 : 1;
+  if (dens < 1) {
+    const garde = t === 7 ? 0.55 : 0.85;
+    if (poils) {
+      const cu = 0.0007, cw = 0.00045, iu = Math.floor(ax / cu), iw = Math.floor(w / cw);
+      let p = 0;
+      for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) {
+        const i = iu + di, j = iw + dj, h1 = BROW_H(i, j + t * 0.37), h2 = BROW_H(i + 0.5, j), h3 = BROW_H(i, j + 0.5), h4 = BROW_H(i + 0.25, j + 0.75);
+        if (h4 > garde) continue;
+        const cx = (i + h1) * cu, cy = (j + h2) * cw, sl = Math.max(0, Math.min(1, (cx - R.xin) / L)), an = browAng(sl) + (h3 - 0.5) * 0.4;
+        const dx = Math.cos(an), dy = Math.sin(an), lh = 0.0007 * (0.7 + 0.6 * h1), px = ax - cx, py = w - cy;
+        const tt = Math.max(-lh, Math.min(lh, px * dx + py * dy)), d = Math.hypot(px - tt * dx, py - tt * dy);
+        p = Math.max(p, (1 - SS(0.00005, 0.00013, d)) * (1 - SS(0.6, 1, Math.abs(tt) / lh)));
+      }
+      const zone = w >= 0 ? 1 - SS(T * 0.5 - e, T * 0.5 + e * 0.5, w) : 1 - SS(bas + 0.0001, bas + 0.0005, -w);
+      a = Math.max(a * dens, p * zone * cut * (t === 7 ? 0.9 : 1));
+    } else a *= dens + (1 - dens) * (t === 7 ? 0.35 : 0.55);
+  }
+  if (t === 8 || t === 9) for (const s0 of t === 8 ? [0.7] : [0.62, 0.78]) { const q = ax - (R.xin + s0 * L) - w * 0.25; a *= SS(0.0005, 0.0008, Math.abs(q)) }
+  if (t === 10) a *= 0.3 + 0.7 * SS(0, 0.45, s);
+  return Math.max(0, Math.min(1, a));
+}
+// v281 : zone du maillage du sourcil (poids 0..1) dans le repère de la tête
+function browZone(S,x,y){
+  const R=BROW_REF[S],ax=Math.abs(x),s=(ax-R.xin)/(R.xout-R.xin);if(s<-.06||s>1.06)return 0;
+  const n=R.yc.length-1,fi=Math.max(0,Math.min(n,s*n)),i0=Math.min(n-1,fi|0),f=fi-i0,yc=R.yc[i0]+(R.yc[i0+1]-R.yc[i0])*f,rb=R.rb[i0]+(R.rb[i0+1]-R.rb[i0])*f;
+  return BROW_SS(-.06,0,s)*(1-BROW_SS(1,1.06,s))*BROW_SS(yc-rb,yc-rb+.0015,y)*(1-BROW_SS(yc+.002,yc+.004,y));
+}
+// zone des sourcils d'une carte des positions (pixels du dessin), gardée sur la carte
+function browBox(pm,S){
+  const k0="bb"+S;if(pm[k0])return pm[k0];
+  const R=BROW_REF[S],y0=Math.min(...R.yc)-.009,y1=Math.max(...R.yc)+.004,{w,h,k,fx,fy,P,part}=pm;let b=[1e9,1e9,-1e9,-1e9];
+  for(let v=0;v<h;v++)for(let u=0;u<w;u++){const j=v*w+u;if(part[j]<0)continue;const ax=Math.abs(P[j*3]),y=P[j*3+1];
+    if(ax<R.xin-.003||ax>R.xout+.003||y<y0||y>y1)continue;const px=fx+u*k,py=fy+v*k;if(px<b[0])b[0]=px;if(py<b[1])b[1]=py;if(px+k>b[2])b[2]=px+k;if(py+k>b[3])b[3]=py+k}
+  return pm[k0]=b;
+}
+// alpha du sourcil au pixel source (position du modèle interpolée entre les échantillons de la carte)
+function browPx(pm,S,t,sx,sy){
+  const {w,h,k,fx,fy,P,part}=pm,uu=Math.max(0,Math.min(w-1.001,(sx+.5-fx)/k-.5)),vv=Math.max(0,Math.min(h-1.001,(sy+.5-fy)/k-.5)),x0=uu|0,y0=vv|0,tx=uu-x0,ty=vv-y0,j=y0*w+x0;
+  if(part[j]<0||part[j+1]<0||part[j+w]<0||part[j+w+1]<0)return 0;
+  const bx=c=>(P[j*3+c]*(1-tx)+P[(j+1)*3+c]*tx)*(1-ty)+(P[(j+w)*3+c]*(1-tx)+P[(j+w+1)*3+c]*tx)*ty;
+  return browW(t,S,bx(0),bx(1),0);
+}
 // ---------- scène 3D : socle, poussière de cristal, et le personnage (dessins pré-éclairés posés face à la caméra) ----------
 let renderer,scene,camera,yaw=0.45,vel=0,dragging=false,lastX=0,view="body",camL=window.THREE?new THREE.Vector3(0,.95,0):null,motes;
 const VS={body:{n:24,fr:[],pl:null,S:null},face:{n:9,fr:[],pl:null,S:null}};
@@ -2412,10 +3125,11 @@ function portrait(code){
   if(!im){if(!VR.prWait){VR.prWait=true;vrImg(M.portrait.file).then(()=>{try{renderFriends()}catch(e){}}).catch(()=>{}).then(()=>{VR.prWait=false})}return null}
   try{
     let l=null;if(/^AE/i.test(code))l=A.decode(code);if(!l){const [lk]=String(code).split(":");l=A.unpack(parseInt(lk,10)>>>0)}
-    const S=vrSex(l),P=vrParams(l),pe=M.portrait[S],c=M.sex[S].portrait,g=P.gs>=0&&pe.g?pe.g:null,h=P.hair>0&&pe.h[P.hair]?pe.h[P.hair]:null;
+    const S=vrSex(l),P=vrParams(l),pe=M.portrait[S],c=M.sex[S].portrait,g=P.gs>=0&&pe.g?pe.g:null,h=!P.coiffe&&P.hair>0&&pe.h[P.hair]?pe.h[P.hair]:null;
+    const CL=P.coiffe?coiffeLayer(S,"portrait",0,P.coiffe,pe.b):null;if(CL===null&&P.coiffe)return null;   // v281
     const WP=vrWarp(S,"portrait",0,P);
     if(WP===null){if(!VR.prWait){VR.prWait=true;vrImg(M.pos.portrait.file).then(()=>{try{renderFriends()}catch(e){}}).catch(()=>{}).then(()=>{VR.prWait=false})}return null}
-    const r=vrCompose(pe.b,im,g,im,h,im,P,WP||null);
+    const r=CL?vrCompose(pe.b,im,g,im,CL.h,1,P,WP||null,{Hh:CL.d}):vrCompose(pe.b,im,g,im,h,im,P,WP||null);
     const cv=document.createElement("canvas");cv.width=c.W;cv.height=c.H;const cx=cv.getContext("2d");
     const id=cx.createImageData(c.W,c.H),d=id.data;   // v201 : fond transparent (le fond de la photo est dessiné derrière)
     for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++){const X=r.x+x,Y=r.y+y;if(X<0||Y<0||X>=c.W||Y>=c.H)continue;
@@ -2456,14 +3170,16 @@ function vzPx(c,X,Y,Z){   // un point du monde → pixel de l'image d'une camér
 function vzVue(S,P,vue){
   const M=VR.man,a=VZ_VUES[vue],cp=M.sex[S].portrait;
   if(a==null){const pe=M.portrait[S],im=VR.img[M.portrait.file];if(!im)return null;
+    if(P.coiffe){const CL=coiffeLayer(S,"portrait",0,P.coiffe,pe.b);if(!CL)return null;return{v:"portrait",i:0,b:pe.b,bim:im,g:P.gs>=0&&pe.g?pe.g:null,gim:im,h:CL.h,him:1,CL,ox:0,oy:0,W:cp.W,H:cp.H,s:1}}   // v281
     return{v:"portrait",i:0,b:pe.b,bim:im,g:P.gs>=0&&pe.g?pe.g:null,gim:im,h:P.hair>0&&pe.h[P.hair]?pe.h[P.hair]:null,him:im,ox:0,oy:0,W:cp.W,H:cp.H,s:1}}
   const vw=M.views[S].face;let i=0,e=1e9;vw.yaw.forEach((y,k)=>{const q=Math.abs(y-a*Math.PI/180);if(q<e){e=q;i=k}});
-  const fr=vw.fr[i],he=P.hair>0?M.hair[S][P.hair]:null,g=P.gs>=0&&fr.g?fr.g:null;
+  const fr=vw.fr[i],he=!P.coiffe&&P.hair>0?M.hair[S][P.hair]:null,g=P.gs>=0&&fr.g?fr.g:null;
   const fb=vw.files[fr.b[0]],fg=g?vw.files[g[0]]:null,fh=he?vrHairFile(he,"face"):null,bim=VR.img[fb],gim=fg?VR.img[fg]:null,him=fh?VR.img[fh]:null;
   if(!bim||(fg&&!gim)||(fh&&!him)){vrImgs([fb,fg,fh].filter(Boolean)).catch(()=>{});return null}
   const c=M.sex[S].face,dp=Math.hypot(cp.pos[0]-cp.at[0],cp.pos[1]-cp.at[1],cp.pos[2]-cp.at[2]),hp=2*dp*Math.tan(cp.fov*Math.PI/360);
   const q0=vzPx(c,cp.at[0],cp.at[1]+hp/2,cp.at[2]),q1=vzPx(c,cp.at[0],cp.at[1]-hp/2,cp.at[2]),cote=Math.min(c.W,c.H,Math.round(q1[1]-q0[1]));
   const ox=Math.max(0,Math.min(c.W-cote,Math.round(q0[0]-cote/2))),oy=Math.max(0,Math.min(c.H-cote,Math.round(q0[1])));
+  if(P.coiffe){const CL=coiffeLayer(S,"face",i,P.coiffe,fr.b);if(!CL)return null;return{v:"face",i,b:fr.b,bim,g,gim,h:CL.h,him:1,CL,ox,oy,W:cote,H:cote,s:cote/cp.H}}   // v281
   return{v:"face",i,b:fr.b,bim,g,gim,h:he?he.face[i]||null:null,him,ox,oy,W:cote,H:cote,s:cote/cp.H};
 }
 // cartes de départ : pour chaque pixel du recadrage, le pixel du dessin (sculpture du visage comprise), le poids de la barbe,
@@ -2476,9 +3192,9 @@ function vzBase(S,P,V){
     if(WP){const wx=X-WP.x0,wy=Y-WP.y0;if(wx>=0&&wy>=0&&wx<WP.w&&wy<WP.h){const q=wy*WP.w+wx;sx=WP.src[q*2];sy=WP.src[q*2+1];wb=WP.ws[q]}}
     src[o*2]=sx;src[o*2+1]=sy;ws[o]=wb;
     const u=Math.floor((sx+.5-pm.fx)/pm.k),v=Math.floor((sy+.5-pm.fy)/pm.k);if(u>=0&&v>=0&&u<pm.w&&v<pm.h)part[o]=pm.part[v*pm.w+u]}
-  return{W,H,ox,oy,s:V.s,V,src,ws,part};
+  return{W,H,ox,oy,s:V.s,V,src,ws,part,pm};
 }
-const vzWP=(B,src,ws)=>({x0:B.ox,y0:B.oy,w:B.W,h:B.H,src,ws});
+const vzWP=(B,src,ws)=>({x0:B.ox,y0:B.oy,w:B.W,h:B.H,src,ws,pm:B.pm});
 // où sont les yeux et les sourcils (deux amas de colonnes pour les yeux, de part et d'autre du nez ; un seul de profil)
 function vzGeo(B){
   const {W,H,part,s}=B;
@@ -2633,7 +3349,7 @@ function vzVisage(code,vue){
   const {S,P,V}=w;
   if(w.e===0){const B=vzBase(S,P,V);if(!B){if(B===0)delete VZ.encours[cle];return B}w.B=B;w.e=1;return VZ_SUITE}
   if(w.e===1){const G=vzGeo(w.B),N={};vzCils(P,w.B,G,N);w.G=G;w.N=N;w.e=2;return VZ_SUITE}   // N : les lectures du visage nu
-  const B=w.B,K={},fixe=new Uint8ClampedArray(B.W*B.H*4);vzPoser(fixe,vrCompose(V.b,V.bim,V.g,V.gim,V.h,V.him,P,vzWP(B,B.src,B.ws),K),B);   // K : celles de l'image habillée
+  const B=w.B,K=V.CL?{Hh:V.CL.d}:{},fixe=new Uint8ClampedArray(B.W*B.H*4);vzPoser(fixe,vrCompose(V.b,V.bim,V.g,V.gim,V.h,V.him,P,vzWP(B,B.src,B.ws),K),B);   // K : celles de l'image habillée
   delete VZ.encours[cle];
   const f={cle,S,P,V,B,G:w.G,K,N:w.N,fixe,bouche:false,neuf:true};VZ.faces.unshift(f);if(VZ.faces.length>2)VZ.faces.length=2;return f;
 }
@@ -2775,8 +3491,24 @@ function faceStyles(M,S,skin){
   const bR=brow([70,63,105,66,107],1,ewR),bL=brow([300,293,334,296,336],-1,ewL),arch=(bR.arch+bL.arch)/2,slope=(bR.slope+bL.slope)/2;
   const thick=[[105,52],[66,65],[334,282],[296,295]].map(([u,l])=>{const x=(M[u][0]+M[l][0])/2;let n=0;for(let y=M[u][1]-.35*ew;y<=M[l][1]+.3*ew;y+=1){const c=S.at(x,y);if(c&&L(c)<sL-14)n++}return n/ew}).sort((a,b)=>a-b);
   const bth=(thick[1]+thick[2])/2;
+  // v281 : type de sourcils (dessin) — épaisseur de la bande sombre le long du sourcil (seuil à mi-chemin entre le plus sombre et
+  // le front), de la tête à la queue : fins, épais, effilés, courts, clairsemés, encoches ; l'épaisseur passe alors par le dessin
+  const profil=(up,lo)=>{const th=[],ct=[];for(let k=0;k<16;k++){const t=k/15*(up.length-1),i=Math.min(up.length-2,t|0),f=t-i;
+      const ux=M[up[i]][0]+(M[up[i+1]][0]-M[up[i]][0])*f,uy=M[up[i]][1]+(M[up[i+1]][1]-M[up[i]][1])*f,ly=M[lo[i]][1]+(M[lo[i+1]][1]-M[lo[i]][1])*f;
+      const lum=y=>{const c=S.at(ux,y);return c?L(c):null};let mn=999,yb=(uy+ly)/2;for(let y=uy-.15*ew;y<=ly+.15*ew;y+=1){const l=lum(y);if(l!==null&&l<mn){mn=l;yb=y}}
+      const fr=[];for(let y=uy-.6*ew;y<=uy-.35*ew;y+=1){const l=lum(y);if(l!==null)fr.push(l)}fr.sort((p,q)=>p-q);const Lf=Math.max(fr.length?fr[fr.length>>1]:sL,sL-10),thr=mn+(Lf-mn)*.4;
+      let n=mn<Lf-12?1:0;if(n)for(const dir of [-1,1]){let y=yb+dir,trou=0;while(y>=uy-.25*ew&&y<=ly+.12*ew){const l=lum(y);if(l!==null&&l<thr){n++;trou=0}else if(++trou>1)break;y+=dir}}
+      th.push(n/ew);ct.push(Lf-mn)}return{th,ct}};
+  const PB=[profil([107,66,105,63,70],[55,65,52,53,46]),profil([336,296,334,293,300],[285,295,282,283,276])];
+  const moy=(a,i,j)=>{let s=0;for(let k=i;k<=j;k++)s+=a[k];return s/(j-i+1)};
+  const thM=(moy(PB[0].th,2,13)+moy(PB[1].th,2,13))/2,thH=(moy(PB[0].th,1,4)+moy(PB[1].th,1,4))/2,thT=(moy(PB[0].th,11,14)+moy(PB[1].th,11,14))/2,ctM=(moy(PB[0].ct,2,13)+moy(PB[1].ct,2,13))/2;
+  const fentes=p=>{let n=0;for(let k=8;k<=14;k++){const a=p.th[k-1],b=p.th[k+1];if(a>.12&&b>.12&&p.th[k]<.25*(a+b)/2){n++;k++}}return n},nf=Math.max(fentes(PB[0]),fentes(PB[1]));
+  const court=PB.every(p=>moy(p.th,12,15)<.04&&moy(p.th,4,9)>.12);
+  let bro=0;
+  if(nf>=2)bro=9;else if(nf===1)bro=8;else if(court)bro=6;else if(thM>.42)bro=2;else if(thM<.1)bro=1;
+  else if(thT<.3*thH&&thH>.2)bro=4;else if(ctM<18)bro=7;
   let brows=0;
-  if(bth>.34)brows=3;else if(bth<.12)brows=4;else if(slope>-.1)brows=5;else if(slope<-.48)brows=6;else if(arch>.31)brows=2;else if(arch<.12)brows=1;
+  if(bro===0&&bth>.34)brows=3;else if(bro===0&&bth<.12)brows=4;else if(slope>-.1)brows=5;else if(slope<-.48)brows=6;else if(arch>.31)brows=2;else if(arch<.12)brows=1;
   // nez : largeur des ailes, saillie (profondeur du maillage), bout relevé
   const wN=d(129,358)/Wf,proj=((M[50][2]+M[280][2])/2-M[1][2])/Wf,up=(R(2)[1]-R(1)[1])/Hf;
   let nose=0;
@@ -2789,7 +3521,7 @@ function faceStyles(M,S,skin){
   const hw=Hf/Wf,jw=d(172,397)/Wf,cw=d(150,379)/Wf,fh=d(54,284)/Wf;
   let faceShape=1;
   if(hw>1.32)faceShape=5;else if(jw>.84&&cw>.6)faceShape=3;else if(hw<1.1&&jw>.78)faceShape=2;else if(fh>.9&&jw<.74)faceShape=4;else if(jw<.72)faceShape=0;
-  return{eyeShape,brows,nose,mouth,faceShape,raw:{tilt,open,size,cr,arch,slope,bth,wN,proj,up,mw,lips,smile,hw,jw,cw,fh}};
+  return{eyeShape,brows,nose,mouth,faceShape,bro,raw:{thM,thH,thT,ctM,nf,tilt,open,size,cr,arch,slope,bth,wN,proj,up,mw,lips,smile,hw,jw,cw,fh}};
 }
 // monture : épaisseur du cadre sous l'œil et sur le bord externe (pixels sombres)
 function frameStyle(S,M,skin){
@@ -2864,21 +3596,27 @@ async function analyse(img){
     if(!look.female)res.look.beard=bA>0;
     const hairD=rw.bald?A.HAIR_COLORS[look.hairColor]:mixC(rw.hairC,A.HAIR_COLORS[res.look.hairColor],.2);
     res.look.detail=A.detailEncode({skin:mixC(rw.skin,A.SKINS[res.look.skin],.25),hair:hairD,
-      eye:mixC(rw.iris,A.EYES[res.look.eyes],.3),m:fd.m,frame:rw.frame,beard:bA,bstyle:Math.max(0,rw.beard.style),btone:bA?beardTone(rw.beard.color,hairD,rw.skin):0,colors:true});
+      eye:mixC(rw.iris,A.EYES[res.look.eyes],.3),m:fd.m,frame:rw.frame,beard:bA,bstyle:Math.max(0,rw.beard.style),btone:bA?beardTone(rw.beard.color,hairD,rw.skin):0,colors:true,co:rw.coiffe||undefined,bro:styles.bro|0});rw.curlAsk=hairCurlAsk(rw.hr,rw.coiffe);
   }else{st.textContent="Lecture approximative (visage non repéré)…";res=readRough(px,W,H,S);res.look.detail=""}
   Object.assign(look,res.look);if(look.female)look.beard=false;   // pas de barbe pour une femme
   fr.classList.remove("scanning");
   const chips=()=>{$("found").innerHTML="";
     const dd=A.detailDecode(look.detail),tint=dd&&dd.colors&&!(res.raw&&res.raw.bald)?hairTint(dd.hair,A.HAIR_COLORS[look.hairColor]):"";
-    const c=[["Peau",A.SKIN_NAMES[look.skin]],["Cheveux",A.HAIR_NAMES[look.hair].toLowerCase()+", "+A.HAIR_COLOR_NAMES[look.hairColor].toLowerCase()+(tint?" à reflets "+tint:"")],["Yeux",A.EYE_NAMES[look.eyes].toLowerCase()]];
-    if(!look.female){const b=beardState();c.push(["Barbe",b.st<0?"non":A.BEARD_NAMES[b.st].toLowerCase()+(b.tone?", "+A.BEARD_TONE_NAMES[b.tone].toLowerCase():"")])}c.push(["Lunettes",look.glasses?A.GLASSES_NAMES[look.glassesStyle|0].toLowerCase():"non"]);
-    c.forEach(([k,v])=>{const s=document.createElement("span");s.className="chip";s.append(k+" : ");const b=document.createElement("b");b.textContent=v;s.append(b);$("found").append(s)})};
-  chips();
+    const SX=look.female?"F":"M",cg=dd&&dd.co&&dd.co.on&&K2_COUPES[SX][dd.co.id]?K2_COUPES[SX][dd.co.id][0].toLowerCase()+(K2_COUPES[SX][dd.co.id][1][17]>0||!dd.co.tex?"":", "+["lisses","ondulés","bouclés","frisés"][dd.co.tex]):null;   // v281
+    const c=[["Peau",A.SKIN_NAMES[look.skin]],["Cheveux",(cg||A.HAIR_NAMES[look.hair].toLowerCase())+", "+A.HAIR_COLOR_NAMES[look.hairColor].toLowerCase()+(tint?" à reflets "+tint:"")],["Yeux",A.EYE_NAMES[look.eyes].toLowerCase()]];
+    if(!look.female){const b=beardState();c.push(["Barbe",b.st<0?"non":A.BEARD_NAMES[b.st].toLowerCase()+(b.tone?", "+A.BEARD_TONE_NAMES[b.tone].toLowerCase():"")])}if(dd&&dd.bro>0)c.push(["Sourcils",BROW_NOMS[dd.bro].toLowerCase()]);c.push(["Lunettes",look.glasses?A.GLASSES_NAMES[look.glassesStyle|0].toLowerCase():"non"]);
+    c.forEach(([k,v])=>{const s=document.createElement("span");s.className="chip";s.append(k+" : ");const b=document.createElement("b");b.textContent=v;s.append(b);$("found").append(s)});try{corrMaj()}catch(e){}};
+  chips();corrPuces=()=>{chips();$("found").querySelectorAll(".ask").forEach(x=>x.remove())};
+  // v281 : boucles à peine lues (photo sombre, cheveux très foncés) : l'appli demande
+  if(res.raw&&res.raw.curlAsk){const s=document.createElement("span");s.className="chip ask";s.append("Tes cheveux sont ");
+    for(const [t,tx] of [["lisses",0],["ondulés",1],["bouclés",2],["frisés",3]]){const b=document.createElement("button");b.type="button";b.className="mini";b.textContent=t;
+      b.onclick=()=>{const co=coiffeDepuis(res.raw.hr,!!look.female,look.hair,tx);if(co)detailEdit(d=>{d.co=co});refresh();s.remove();chips();toast("Cheveux "+t)};s.append(b)}
+    $("found").append(s)}
   const warn=t=>{const s=document.createElement("span");s.className="chip warn";s.textContent=t;$("found").append(s)};
   if(!M)warn("Visage mal repéré : reprends une photo bien de face");
   // lunettes incertaines : on demande (la photo ne suffit pas toujours, monture fine ou reflets)
   const gq=res.raw&&res.raw.glassesP;
-  if(gq!=null&&gq>.25&&gq<.75){const s=document.createElement("span");s.className="chip ask";s.append("Tu portes des lunettes ? ");
+  if(gq!=null&&gq>=.3&&!look.glasses){const s=document.createElement("span");s.className="chip ask";s.append("Tu portes des lunettes ? ");
     for(const [t,v] of [["Oui",true],["Non",false]]){const b=document.createElement("button");b.type="button";b.className="mini";b.textContent=t;
       b.onclick=()=>{look.glasses=v;if(v&&!(look.glassesStyle>=0))look.glassesStyle=0;refresh();s.remove();chips();toast(v?"Lunettes ajoutées":"Sans lunettes")};s.append(b)}
     $("found").append(s)}
@@ -2972,7 +3710,7 @@ function beardTone(c,hairC,skin){
   // barbe rousse : bien plus colorée (pour sa clarté) que la peau ; une ombre chaude sur la peau (lumière orangée) ne l'est pas
   // autant, et sur une peau foncée la couleur lue d'une barbe courte est surtout celle de la peau
   const qv=x=>{const q=lab(x);return Math.hypot(q[1],q[2])/Math.max(5,q[0])},red=L(skin)>=50&&qv(c)>=2*qv(skin);
-  for(let i=1;i<A.BEARD_TONES.length;i++){const e=i===2&&!red?1e9:fit(A.BEARD_TONES[i]);er.push(e);if(e<bd){bd=e;bi=i}}
+  for(let i=1;i<A.BEARD_TONES.length;i++){const e=(i===2||i===7)&&!red?1e9:fit(A.BEARD_TONES[i]);er.push(e);if(e<bd){bd=e;bi=i}}
   return e0>8&&bd<e0-5?bi:0;
 }
 // ---------- repère du visage redressé (tête penchée) : u vers la droite de l'image, v vers le bas, en pixels de la photo ----------
@@ -3119,6 +3857,10 @@ function beardRead(px,W,H,S,M,fr,skin){
   const join=(a,b)=>a===-1?b:b===-1?a:{f:(a.k+b.k)/(a.n+b.n),dL:(a.dL*a.n+b.dL*b.n)/(a.n+b.n),n:a.n+b.n,k:a.k+b.k,bp:[...a.bp,...b.bp]};
   // moustache : entre le nez et la lèvre, sous la ligne des narines, sans les coins (plis du sourire)
   const mus=zone("moustache",uc-.8*mw,uc+.8*mw,vSn+.3*hU,vUl,(u,v)=>{const t=lipAt(UP,u);return t!==null&&v<t-.12*hU},rM);
+  // v281 : lecture en étapes — 1. la moustache seule (et son épaisseur), 2. le menton, 3. la mâchoire (liseré fin ou collier
+  // large) et les joues, puis la forme et la couleur
+  const musH=zone("moustache haut",uc-.7*mw,uc+.7*mw,vSn+.3*hU,vSn+.62*hU,(u,v)=>{const t=lipAt(UP,u);return t!==null&&v<t-.12*hU},rM),
+        musB=zone("moustache bas",uc-.7*mw,uc+.7*mw,vSn+.62*hU,vUl,(u,v)=>{const t=lipAt(UP,u);return t!==null&&v<t-.12*hU},rM);
   // menton : centre (sous la lèvre jusqu'au bas du menton) et côtés du menton
   const lip=(u,v)=>{const t=lipAt(LO,u);return t===null||v>t+.12*hC};
   // le bouc pend sous le menton de la peau (repère 152 du maillage) : la zone descend un peu plus bas, jugée strictement
@@ -3138,26 +3880,31 @@ function beardRead(px,W,H,S,M,fr,skin){
   // contour de la mâchoire (collier) : bande à l'intérieur du bord, de l'angle de la mâchoire au menton
   const jawb=(s,v0,v1,nm)=>{const pts=[],rows=[];for(let v=v0;v<=v1;v+=st){const e=fr.edge(v,s);if(e===null)continue;rows.push([e-s*.15*Wf,v,e-s*.06*Wf]);zscan(fr,S,W,H,e-s*.15*Wf,e-s*.06*Wf,v,v,st,null,c=>pts.push(c))}zrec(nm,rows);return score(s<0?rL:rR,pts)};
   // contour de la mâchoire : partie haute (de la narine à la commissure : collier, barbe complète) et basse (vers le menton)
+  const jawIn=(s,v0,v1)=>{const pts=[];for(let v=v0;v<=v1;v+=st){const e=fr.edge(v,s);if(e===null)continue;zscan(fr,S,W,H,e-s*.27*Wf,e-s*.17*Wf,v,v,st,(u,vv)=>fr.inside(u,vv),c=>pts.push(c))}return score(s<0?rL:rR,pts)};
+  const jiL=jawIn(-1,vCo+.15*hC,vCh-.25*hC),jiR=jawIn(1,vCo+.15*hC,vCh-.25*hC);
   const juL=jawb(-1,vSn,vCo+.15*hC,"mâchoire g"),juR=jawb(1,vSn,vCo+.15*hC,"mâchoire d"),jwL=jawb(-1,vCo+.15*hC,vCh-.25*hC,"mâchoire g"),jwR=jawb(1,vCo+.15*hC,vCh-.25*hC,"mâchoire d");
   const g=z=>z===-1?0:z.f,av2=(a,b)=>a===-1?g(b):b===-1?g(a):(a.f+b.f)/2;
-  const M_=g(mus),C=g(chin),Cs=av2(chinL,chinR),Ck=av2(ckL,ckR),J=av2(jwL,jwR),Ju=av2(juL,juR);
+  const M_=g(mus),C=g(chin),Cs=av2(chinL,chinR),Ck=av2(ckL,ckR),J=av2(jwL,jwR),Ju=av2(juL,juR),JI=av2(jiL,jiR),mFine=g(musB)>=.4&&g(musH)<.28;
   const all=[mus,chin,chinL,chinR,ckL,ckR,jwL,jwR,juL,juR].filter(z=>z!==-1),dLm=all.length?all.reduce((s,z)=>s+z.dL,0)/all.length:0;
   const tex=lapEnergy(px,W,H,...(()=>{const a=fr.toI(uc-.9*mw,vLl+.1*hC),b=fr.toI(uc+.9*mw,vCh-.1*hC);return[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]})())/
     (lapEnergy(px,W,H,...(()=>{const eu=(F[33][0]+F[133][0])/2,a=fr.toI(eu-.07*Wf,.3*vSn),b=fr.toI(eu+.07*Wf,.8*vSn);return[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]})())+1);
   let style=-1,dens=0;const chinB=Math.max(C,.85*Cs);
   if(Ck>=.42&&chinB>=.45&&(J>=.4||M_>=.35))style=0;
-  else if(Ju>=.45&&J>=.45&&Ck<.35&&M_<.4)style=4;
-  else if(chinB>=.42&&M_>=.4)style=2;
-  else if(chinB>=.42)style=1;
-  else if(M_>=.55)style=3;
+  else if(M_>=.3&&chinB>=.4&&J>=.4&&JI<.3&&Ck<.35)style=mFine?15:11;     // liseré fin le long de la mâchoire + moustache (fine : 15)
+  else if(Ju>=.45&&J>=.45&&Ck<.35)style=M_<.4?4:11;                    // collier, avec ou sans moustache
+  else if(Ju>=.45&&chinB<.3&&Ck<.35)style=M_>=.4?10:9;                 // favoris, côtelettes
+  else if(chinB>=.42&&M_>=.4)style=Cs<.22?7:J>=.4?8:2;                 // Van Dyke (pas de lien), balbo, bouc + moustache
+  else if(chinB>=.42)style=Cs>=.4&&J>=.35?13:1;                        // barbe de menton, bouc
+  else if(M_>=.55)style=Cs>=.38&&C<.3?14:3;                            // fer à cheval, moustache
+  else if(C>=.3&&Cs<.15&&M_<.3)style=5;                                // mouche
   else if((M_+C+Cs+Ck)/4>=.3&&Math.min(M_,chinB,Ck)>=.2&&dLm>10)style=0;   // barbe légère sur tout le bas du visage
-  if(style>=0){const key=style===0?(Ck+chinB+J+M_)/4:style===1?chinB:style===2?(chinB+M_)/2:style===3?M_:(J+chinB)/2;
+  if(style>=0){const key=style===0?(Ck+chinB+J+M_)/4:style===1?chinB:style===2?(chinB+M_)/2:style===3?M_:style===4?(J+chinB)/2:Math.max(M_,chinB,(J+Ju)/2);
     // un style localisé (bouc, moustache, collier) se voit : au moins « courte »
     dens=key>.72&&dLm>22?3:key>.5||style>0?2:1}
   // couleur de la barbe (elle peut différer des cheveux teints) : pixels de barbe des zones du style
-  let color=null;if(style>=0){const zz=style===3?[mus]:style===1?[chin,chinL,chinR]:style===2?[mus,chin,chinL,chinR]:style===4?[jwL,jwR,juL,juR,chin]:[mus,chin,chinL,chinR,ckL,ckR,jwL,jwR];
+  let color=null;if(style>=0){const zz=style===3||style===14?[mus]:style===1||style===5||style===13?[chin,chinL,chinR]:style===2||style===7||style===8?[mus,chin,chinL,chinR]:style===15?[mus,chin,jwL,jwR]:style===4||style===9?[jwL,jwR,juL,juR,chin]:[mus,chin,chinL,chinR,ckL,ckR,jwL,jwR];
     const px2=zz.filter(z=>z!==-1).flatMap(z=>z.bp);if(px2.length>=12)color=tmed(px2,.15,.75)}
-  return{style,dens,zones:{M:M_,C,Cs,Ck,J,Ju},dLm,tex,color};
+  return{style,dens,zones:{M:M_,C,Cs,Ck,J,Ju,JI,mF:mFine?1:0},dLm,tex,color};
 }
 
 function readWithLandmarks(px,W,H,S,P,M,mk){
@@ -3193,14 +3940,45 @@ function readWithLandmarks(px,W,H,S,P,M,mk){
   const cheek=lapEnergy(px,W,H,cl[0]-r,cl[1]-r,cl[0]+r,cl[1]+r)+1;
   const ring=lapEnergy(px,W,H,P[36][0]-faceW*.05,P[37][1]-faceH*.12,P[45][0]+faceW*.05,P[37][1]-faceH*.05)+1;
   const gl=glassesRead(px,W,H,M),gp=glassesProb(gl.f);window.__gl={f:gl.f.map(v=>+v.toFixed(3)),p:+gp.toFixed(3)};
-  const glasses=gp>.5;
+  const glasses=gp>=.85&&!(hr&&hr.browCover>.5);   // v281 : sinon l'appli demande (fausses lunettes : sourcils épais, frange)
   const glassesStyle=glasses?frameStyle(S,M,skin):look.glassesStyle|0;
   // vêtement : sous le menton
   const shirt=tmed(S.rect(cx-faceW*.5,chinY+faceH*.55,cx+faceW*.5,chinY+faceH*1.1).filter(c=>dE(c,bg)>10))||[.15,.15,.18];
   // dessin des repères
   return{look:{skin:nearest(skin,A.SKINS),hair,hairColor:bald?look.hairColor:nearest(hairC,A.HAIR_COLORS,[4,6,7]),eyes,beard,glasses,glassesStyle,top:nearest(shirt,A.OUTFITS)},skin,
-    raw:{skin,hairC,iris,bald,beard:br,glassesP:gp,frame:frameColor(gl.fp),glF:gl.f}};
+    raw:{skin,hairC,iris,bald,beard:br,glassesP:gp,frame:frameColor(gl.fp),glF:gl.f,hr,coiffe:coiffeDepuis(hr,!!look.female,hair)}};
 }
+// v281 : coupe générée choisie d'après la photo — longueur (épaules, nuque, mâchoire, oreilles), boucles, frange, raie au milieu,
+// tempes et volume ; puis longueur, volume et épaisseur du cheveu ajustés. texForce : texture donnée par la personne (0..3).
+// Paramètres d'une coupe (K2_COUPES, même ordre que AetherCoupes281) : 0 mode · 1 dessus · 2 côtés · 3 nuque · 4 frange ·
+// 5 type de frange · 6 relevé · 7 volume · 8 effilé · 9 coupe · 10 attache · 11 spécial · 12 mèche · 13 texture · 14 queue ·
+// 15 raie · 16 densité · 17 texture imposée · 18 tombant
+const COIFFE_LONG=[0,.03,.06,.1,.17,.27,.4];
+function coiffeTex(hr){const c=hr&&hr.curl||0;return c>1.75?3:c>1.4?2:c>1.12?1:0}
+function coiffeDepuis(hr,female,repli,texForce){
+  if(!hr||hr.bald||hr.hat||!(hr.len>0))return null;
+  const S=female?"F":"M",L=K2_COUPES[S],k=v=>v!=null&&v>=0,tex=texForce!=null?texForce:coiffeTex(hr);
+  const Lt=COIFFE_LONG[Math.min(6,hr.len)],fr=k(hr.bangsF)?hr.bangsF:.2,raie=k(hr.centreF)&&k(hr.sideForeF)&&hr.centreF<.15&&hr.sideForeF>.3;
+  const ras=k(hr.templeF)&&hr.templeF<.12,afro=tex===3&&hr.len<=3&&k(hr.vol)&&hr.vol>.72;
+  let best=-1,bs=1e9;
+  L.forEach(([n,p],i)=>{
+    if(p[10]>0||p[11]>0&&!(afro&&p[0]===5))return;                  // attaches, tresses, locks : pas lisibles de face
+    const lb=Math.max(.004,p[18]>0?Math.max(p[3],p[2]):p[3]);let s=2*Math.abs(Math.log(lb/Math.max(.004,Lt)));
+    s+=.8*Math.abs((p[4]>.35?1:0)-(fr>.5?1:0));
+    if(raie!==(p[0]===4))s+=.5;
+    if(ras!==(p[9]>0&&hr.len<=2))s+=.35;
+    if(afro!==(p[0]===5&&p[13]===3))s+=afro?2:.6;
+    if(p[17]>0&&p[13]!==tex)s+=1.5;
+    if(s<bs){bs=s;best=i}});
+  if(best<0)return null;
+  const p=L[best][1],lb=Math.max(.004,p[18]>0?Math.max(p[3],p[2]):p[3]),q=Math.round((Math.max(.7,Math.min(1.4,Lt/lb))-.7)/.1);
+  const qv=k(hr.vol)?Math.max(0,Math.min(7,Math.round(((hr.vol-.62)/.3*0.45+1-.7)/.15))):2;
+  // épaisseur du cheveu (lisses et ondulés) : fins quand le dessus se lit peu et que la masse est plate, épais quand elle est haute
+  const fin=tex>=2?0:k(hr.vol)&&hr.vol<.56&&(hr.curl||0)<.8?1:k(hr.vol)&&hr.vol>.78?2:0;
+  return{on:true,repli:Math.max(0,Math.min(31,repli|0)),id:best,tex:p[17]>0?p[13]:tex,qLen:hr.len<=1?3:q,qVol:qv,qFr:7,qCotes:0,miroir:!!(hr.sides&&hr.sides[0]>hr.sides[1]+.15),g:0,fin};
+}
+// boucles à peine lues : on demande
+function hairCurlAsk(hr,co){if(!hr||!co||hr.bald)return false;const c=hr.curl||0;return (c>1.0&&c<1.25)||(c>1.3&&c<1.5)||(c>1.65&&c<1.85)}
 function readRough(px,W,H,S){
   const isSkin=c=>{const [R,G,B]=c.map(v=>v*255);return R>60&&G>30&&B>15&&R>G&&R>B&&(R-Math.min(G,B))>12&&R-B<170};
   let sx=0,sy=0,n=0;for(let y=H*.1|0;y<H*.8;y+=3)for(let x=W*.15|0;x<W*.85;x+=3){const c=S.at(x,y);if(c&&isSkin(c)){sx+=x;sy+=y;n++}}
