@@ -838,6 +838,13 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 .corr select{-webkit-appearance:none;appearance:none;min-height:44px;border-radius:12px;padding:0 12px;background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line);font:inherit;font-size:.95rem;max-width:100%}
 .corr select:active{transform:scale(.98)}
 .corr select:disabled{opacity:.5}
+.partage{display:flex;gap:10px;align-items:flex-start;margin:6px 0 10px;font-size:.85rem;color:var(--muted);line-height:1.4;cursor:pointer}
+.partage input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent,#7fd1b9)}
+.ph-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.ph-c{background:rgba(255,255,255,.05);border-radius:12px;padding:8px;font-size:.78rem;color:var(--muted);min-width:0}
+.ph-c img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px;background:#0b1228}
+.ph-c b{color:var(--text)}
+.ph-c button{margin-top:6px;min-height:36px;width:100%}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -937,7 +944,8 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       <div class="photo">
         <div class="frame" id="frame"><span id="frameTxt">Ta photo</span><canvas id="photoCv" hidden></canvas><span class="scan"></span></div>
         <div class="col">
-          <p>De face, bien éclairé, cheveux visibles. La photo ne quitte pas ton téléphone.</p>
+          <p>De face, bien éclairé, cheveux visibles. <span id="partageTxt">La photo ne quitte pas ton téléphone.</span></p>
+          <label class="partage"><input type="checkbox" id="partageScan"><span>Partager mes photos du scan avec l'équipe d'Aether pour améliorer les avatars (visage et corps, gardées 6 mois, vues par l'administration seulement)</span></label>
           <div class="row">
             <label class="btn primary" for="fileCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Prendre une photo</label>
             <label class="btn" for="fileLib">Choisir une image</label>
@@ -1409,7 +1417,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
   <div class="grab" aria-hidden="true"></div>
   <div class="s-h"><h2 id="adTitre">Administration</h2></div>
   <p class="sub">Visible de ton compte seulement.</p>
-  <div class="seg ad-vues" role="tablist" aria-label="Administration" id="adVues"><button type="button" role="tab" data-av="don" aria-selected="true">Joueurs</button><button type="button" role="tab" data-av="codes" aria-selected="false">Codes</button><button type="button" role="tab" data-av="signes" aria-selected="false">Signalements</button><button type="button" role="tab" data-av="regarder" aria-selected="false">Regarder</button></div>
+  <div class="seg ad-vues" role="tablist" aria-label="Administration" id="adVues"><button type="button" role="tab" data-av="don" aria-selected="true">Joueurs</button><button type="button" role="tab" data-av="codes" aria-selected="false">Codes</button><button type="button" role="tab" data-av="signes" aria-selected="false">Signalements</button><button type="button" role="tab" data-av="regarder" aria-selected="false">Regarder</button><button type="button" role="tab" data-av="photos" aria-selected="false">Photos</button></div>
   <div id="adVDon">
   <form class="ad-cherche" id="adForm" autocomplete="off"><input id="adPseudo" type="text" maxlength="40" placeholder="Pseudo exact du joueur" aria-label="Pseudo du joueur" autocapitalize="off" spellcheck="false"><button type="submit" class="btn primary">Chercher</button></form>
   <div id="adRes" aria-live="polite"></div>
@@ -1433,6 +1441,10 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
   <div id="adVSignes" hidden>
     <p class="note">Ce que le jeu ou le serveur a repéré ces 30 derniers jours (outil de triche, accélérateur, valeur impossible). Un compte signalé ne gagne plus rien en ligne pendant 7 jours.</p>
     <div id="adSignes" aria-live="polite"></div>
+  </div>
+  <div id="adVPhotos" hidden>
+    <p class="note">Photos partagées par les joueurs qui ont coché la case, avec ce que le scan a trouvé et ce qu'ils ont corrigé. Effacées automatiquement au bout de 6 mois.</p>
+    <div class="ph-l" id="adPhotos" aria-live="polite"></div>
   </div>
   <div class="s-row"><button type="button" class="btn" id="adFermer">Fermer</button></div>
 </div>
@@ -2038,6 +2050,7 @@ function corrBrancher(){
 }
 function refresh(){
   try{corrMaj()}catch(e){}
+  try{partageFinal()}catch(e){}
   mark($("swSkin"),look.skin);mark($("swEyes"),look.eyes);mark($("swHairC"),look.hairColor);mark($("swTop"),look.top);mark($("swBot"),look.bottom);mark($("cHair"),look.hair);mark($("cCape"),look.cape);
   $("nSkin").textContent=A.SKIN_NAMES[look.skin];$("nEyes").textContent=A.EYE_NAMES[look.eyes];$("nHairC").textContent=A.HAIR_COLOR_NAMES[look.hairColor];
   $("nTop").textContent=A.OUTFIT_NAMES[look.top];$("nBot").textContent=A.OUTFIT_NAMES[look.bottom];
@@ -3613,6 +3626,7 @@ async function analyse(img){
       eye:mixC(rw.iris,A.EYES[res.look.eyes],.3),m:fd.m,frame:rw.frame,beard:bA,bstyle:Math.max(0,rw.beard.style),btone:bA?beardTone(rw.beard.color,hairD,rw.skin):0,colors:true,co:rw.coiffe||undefined,bro:styles.bro|0});rw.curlAsk=hairCurlAsk(rw.hr,rw.coiffe);
   }else{st.textContent="Lecture approximative (visage non repéré)…";res=readRough(px,W,H,S);res.look.detail=""}
   Object.assign(look,res.look);if(look.female)look.beard=false;   // pas de barbe pour une femme
+  {const hr=res.raw&&res.raw.hr,bz=window.__bz,bd=res.raw&&res.raw.beard;partageEnvoyer("visage",img,{hair:hr?{len:hr.len,bangsF:hr.bangsF,browCover:hr.browCover,centreF:hr.centreF,sideForeF:hr.sideForeF,templeF:hr.templeF,vol:hr.vol,curl:hr.curl}:null,beard:bd?{style:bd.style,dens:bd.dens,zones:bd.zones,zoom:bz?bz.r:null}:null,styles:window.__styles||null})}
   fr.classList.remove("scanning");
   const chips=()=>{$("found").innerHTML="";
     const dd=A.detailDecode(look.detail),tint=dd&&dd.colors&&!(res.raw&&res.raw.bald)?hairTint(dd.hair,A.HAIR_COLORS[look.hairColor]):"";
@@ -4027,6 +4041,59 @@ function coiffeDepuis(hr,female,repli,texForce){
 }
 // boucles à peine lues : on demande
 function hairCurlAsk(hr,co){if(!hr||!co||hr.bald)return false;const c=hr.curl||0;return (c>1.0&&c<1.25)||(c>1.3&&c<1.5)||(c>1.65&&c<1.85)}
+
+// ===== v281e : partage facultatif des photos du scan (Louis : « récupérer ces photos pour améliorer la génération d'avatar ») =====
+// Case non cochée par défaut ; cochée, la photo (réduite) part dans l'espace privé « scans » du serveur (dossier du joueur), avec
+// les mesures du scan ; chaque correction ajoute un petit fichier « final » (le code d'apparence retenu). L'admin seul peut lire.
+const PARTAGE={id:null,t:0};
+function partageOn(){try{return localStorage.getItem("am_partage")==="1"}catch(e){return false}}
+function partageMaj(){const c=$("partageScan");if(c)c.checked=partageOn();const t=$("partageTxt");if(t)t.textContent=partageOn()?"Ta photo sera envoyée à l'équipe d'Aether (case cochée).":"La photo ne quitte pas ton téléphone."}
+async function partagePut(path,blob,type){if(!sess||!sess.id)return false;
+  try{const h={"apikey":SB_KEY,"Authorization":"Bearer "+sess.access,"Content-Type":type,"x-upsert":"false"};
+    let r=await fetch(SB_URL+"/storage/v1/object/scans/"+path,{method:"POST",headers:h,body:blob});
+    if(r.status===401&&await refreshSess()){h.Authorization="Bearer "+sess.access;r=await fetch(SB_URL+"/storage/v1/object/scans/"+path,{method:"POST",headers:h,body:blob})}
+    return r.ok}catch(e){return false}}
+async function partageEnvoyer(kind,img,info){
+  if(!partageOn()||!sess||!sess.id||!img||!(img.width>0))return;
+  try{const k=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.85));c.width=1;if(!blob)return;
+    const st=new Date().toISOString().replace(/[:.]/g,"-"),base=sess.id+"/"+st+"_"+kind;if(kind==="visage")PARTAGE.id=st;
+    if(await partagePut(base+".jpg",blob,"image/jpeg"))await partagePut(base+".json",new Blob([JSON.stringify(Object.assign({kind,app:"v281e",code:A.encode(look)},info||{}))],{type:"application/json"}),"application/json")}catch(e){}}
+function partageFinal(){if(!partageOn()||!PARTAGE.id||!sess||!sess.id)return;clearTimeout(PARTAGE.t);
+  PARTAGE.t=setTimeout(()=>{partagePut(sess.id+"/"+PARTAGE.id+"_final_"+Date.now()+".json",new Blob([JSON.stringify({code:A.encode(look)})],{type:"application/json"}),"application/json")},4000)}
+{const c=$("partageScan");if(c)c.onchange=()=>{try{localStorage.setItem("am_partage",c.checked?"1":"0")}catch(e){}partageMaj();toast(c.checked?"Merci : tes photos du scan aideront à améliorer les avatars":"Tes photos ne seront plus partagées")};partageMaj()}
+// onglet admin « Photos » : les scans partagés, du plus récent au plus ancien ; plus de 6 mois : effacés
+async function adPhotos(){
+  const L=$("adPhotos");L.textContent="Chargement…";
+  const hd=()=>({"apikey":SB_KEY,"Authorization":"Bearer "+sess.access,"Content-Type":"application/json"});
+  const list=async pre=>{const r=await fetch(SB_URL+"/storage/v1/object/list/scans",{method:"POST",headers:hd(),body:JSON.stringify({prefix:pre,limit:1000,sortBy:{column:"created_at",order:"desc"}})});return r.ok?await r.json():null};
+  const get=async path=>{const r=await fetch(SB_URL+"/storage/v1/object/authenticated/scans/"+path,{headers:hd()});return r.ok?r:null};
+  try{
+    const dirs=await list("");if(!dirs){L.textContent="Espace « scans » pas encore créé sur le serveur.";return}
+    const cut=Date.now()-183*864e5,old=[],items=[];
+    for(const d of dirs){if(d.id)continue;const fs=await list(d.name)||[];
+      for(const f of fs){const t=Date.parse(f.created_at||f.updated_at||0);if(t&&t<cut){old.push(d.name+"/"+f.name);continue}items.push({dir:d.name,f,t})}}
+    if(old.length)fetch(SB_URL+"/storage/v1/object/scans",{method:"DELETE",headers:hd(),body:JSON.stringify({prefixes:old})}).catch(()=>{});
+    const scans={};for(const it of items){const m=it.f.name.match(/^(.+?)_(visage|corps_face|corps_profil|final_\d+)\.(jpg|json)$/);if(!m)continue;
+      const key=it.dir+"/"+m[1];(scans[key]=scans[key]||{dir:it.dir,st:m[1],t:it.t,files:{}}).files[m[2]+"."+m[3]]=it.dir+"/"+it.f.name}
+    const keys=Object.keys(scans).sort((a,b)=>scans[b].t-scans[a].t).slice(0,60);L.innerHTML="";
+    if(!keys.length){L.textContent="Aucune photo partagée pour l'instant.";return}
+    for(const k of keys){const S=scans[k],box=document.createElement("div");box.className="ph-c";L.append(box);
+      const jpg=S.files["visage.jpg"]||S.files["corps_face.jpg"]||S.files["corps_profil.jpg"];
+      if(jpg){const r=await get(jpg);if(r){const im=document.createElement("img");im.alt="Photo partagée";im.src=URL.createObjectURL(await r.blob());box.append(im)}}
+      const info=document.createElement("div");box.append(info);
+      const dj=S.files["visage.json"]||S.files["corps_face.json"]||S.files["corps_profil.json"];let a=null,z=null;
+      if(dj){const r=await get(dj);if(r)try{a=await r.json()}catch(e){}}
+      const fin=Object.keys(S.files).filter(n=>n.startsWith("final_")).sort().pop();if(fin){const r=await get(S.files[fin]);if(r)try{z=await r.json()}catch(e){}}
+      const desc=code=>{const l=code?A.decode(code):null,d=l&&A.detailDecode(l.detail);if(!d)return"—";const SX=l.female?"F":"M";
+        return(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():"")};
+      const b1=document.createElement("b");b1.textContent=new Date(S.t).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" · "+(a&&a.kind||"");info.append(b1);
+      const p1=document.createElement("div");p1.textContent="Scan : "+desc(a&&a.code);info.append(p1);
+      if(z){const p2=document.createElement("div");p2.textContent="Corrigé : "+desc(z.code);info.append(p2)}
+      const del=document.createElement("button");del.type="button";del.className="btn";del.textContent="Supprimer";
+      del.onclick=async()=>{del.disabled=true;const r=await fetch(SB_URL+"/storage/v1/object/scans",{method:"DELETE",headers:hd(),body:JSON.stringify({prefixes:Object.values(S.files)})});if(r.ok){box.remove();toast("Scan supprimé")}else{del.disabled=false;toast("Suppression impossible")}};box.append(del)}
+  }catch(e){L.textContent="Lecture impossible pour le moment."}
+}
 function readRough(px,W,H,S){
   const isSkin=c=>{const [R,G,B]=c.map(v=>v*255);return R>60&&G>30&&B>15&&R>G&&R>B&&(R-Math.min(G,B))>12&&R-B<170};
   let sx=0,sy=0,n=0;for(let y=H*.1|0;y<H*.8;y+=3)for(let x=W*.15|0;x<W*.85;x+=3){const c=S.at(x,y);if(c&&isSkin(c)){sx+=x;sy+=y;n++}}
@@ -4154,7 +4221,7 @@ async function onBodyFile(e,side){
   try{
     const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
     st.innerHTML="";const sp=document.createElement("span");sp.className="ai-run";sp.textContent="Repérage de ta silhouette sur le téléphone…";st.append(sp);
-    const R=await bodyRead(img);URL.revokeObjectURL(url);img.src="";
+    const R=await bodyRead(img);partageEnvoyer(side?"corps_profil":"corps_face",img,{});URL.revokeObjectURL(url);img.src="";
     if(!R){st.textContent="Analyse du corps indisponible sur cet appareil : règle la silhouette à la main ci-dessous.";return}
     const m=side?sideMeasure(R):frontMeasure(R);
     if(!m){st.textContent=side?"Profil non repéré : mets-toi en entier dans l'image, de côté, sur un fond dégagé.":"Corps non repéré en entier : de la tête aux pieds, de face, bras écartés, sur un fond dégagé.";return}
@@ -4667,6 +4734,7 @@ const CHARTE=[
   "<strong>Ton compte.</strong> Ton pseudo, ton apparence, ta sauvegarde, ta progression, tes amis, tes photos et ta présence en ligne sont gardés sur les serveurs d'Aether. Ton pseudo, ton niveau, ta guilde et l'histoire de tes vies peuvent être vus par les autres joueurs, dans le jeu et dans l'appli.",
   "<strong>Améliorer le jeu.</strong> Tes informations (compte, progression, statistiques, déplacements, performances de ton PC, rapports de bug, erreurs, conversations avec les habitants) et ce que l'administrateur voit et entend en direct peuvent être utilisés par l'équipe d'Aether pour améliorer le jeu : corriger les bugs, équilibrer, rendre le jeu plus fluide, créer de nouveaux contenus.",
   "<strong>Le lanceur</strong> garde sur ton PC ta connexion au compte (chiffrée par Windows), l'emplacement du jeu et ton accord à cette charte. Il ne contacte que le serveur d'Aether et l'hébergement des fichiers du jeu.",
+  "<strong>Photos du scan (facultatif).</strong> Si tu coches « Partager mes photos du scan », tes photos (visage, et corps si tu en prends) sont envoyées à l'équipe d'Aether avec les réglages trouvés par le scan et ceux que tu corriges, pour améliorer la création des avatars. Seule l'administration peut les voir ; elles sont effacées au bout de 6 mois. Sans la case, tes photos ne quittent pas ton téléphone. Tu peux décocher à tout moment.",
   "Tu peux demander à consulter ou à supprimer tes données : écris à Zolack sur le Discord d'Aether."]],
  ["Soutien et avant-première",[
   "<strong>Un soutien, pas l'achat d'un jeu fini.</strong> Soutenir Aether coûte 25 €, payés sur Ko-fi. Cet argent finance la création du jeu ; en contrepartie, tu reçois un accès en avant-première à la bêta, lié à ton compte, tant qu'elle est ouverte. Le contenu, les fonctions et la date de sortie peuvent encore changer.",
@@ -5703,8 +5771,8 @@ function majAdminBtn(){const b=$("adBtn");if(b)b.hidden=!(passe&&passe.admin)}
 function ouvrirAdmin(){if(!(passe&&passe.admin))return;adJoueur=null;$("adRes").innerHTML="";$("adDon").hidden=true;$("adPseudo").value="";adVue("don");montrerSheet("adSheet","adVoile");setTimeout(()=>$("adPseudo").focus(),250)}
 // v229 (Louis : « protège le jeu contre la triche, la revente et la copie ») : codes d'activation, signalements, accès au jeu
 function adVue(v){document.querySelectorAll("#adVues button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.av===v)));
-  $("adVDon").hidden=v!=="don";$("adVCodes").hidden=v!=="codes";$("adVSignes").hidden=v!=="signes";$("adVRegarder").hidden=v!=="regarder";
-  if(v==="codes")adCodesListe();if(v==="signes")adSignes();if(v==="regarder")rgMachine()}
+  $("adVDon").hidden=v!=="don";$("adVCodes").hidden=v!=="codes";$("adVSignes").hidden=v!=="signes";$("adVRegarder").hidden=v!=="regarder";$("adVPhotos").hidden=v!=="photos";
+  if(v==="photos")adPhotos();if(v==="codes")adCodesListe();if(v==="signes")adSignes();if(v==="regarder")rgMachine()}
 // ===== v249 : REGARDER — la vidéo du caméraman invisible (PC de l'admin en mode spectateur), réservée aux admins (serveur : est_admin)
 // Même protocole que les appels : l'appli écrit une demande avec son offre (vidéo en réception seule + canal de commandes), le PC
 // répond ; par le canal : joueur suivi, plan, 1 ou 4 vues, drone ; le PC renvoie son état chaque seconde.
