@@ -2804,7 +2804,7 @@ function coiffeMats() {
     "gl_FragColor=vec4((.72+.5*m)*lit/1.6,1.8*hb*lit/1.6,1.,1.);}";
   COIFFE.mats = {
     hair: new T.ShaderMaterial({ uniforms: { L: { value: new T.Vector3() } }, vertexShader: vs, fragmentShader: fs, side: T.DoubleSide }),
-    line: new T.ShaderMaterial({ vertexShader: "void main(){gl_Position=vec4(position,1.0);}", fragmentShader: "void main(){gl_FragColor=vec4(0.,0.,1.,1.);}", side: T.BackSide }),
+    line: new T.ShaderMaterial({ vertexShader: "void main(){gl_Position=vec4(position,1.0);}", fragmentShader: "void main(){gl_FragColor=vec4(.5/1.6,0.,1.,1.);}", side: T.BackSide }),
     occ: new T.ShaderMaterial({ vertexShader: "void main(){gl_Position=vec4(position,1.0);}", fragmentShader: "void main(){gl_FragColor=vec4(0.);}", side: T.DoubleSide, colorWrite: false })
   };
   return COIFFE.mats;
@@ -3758,6 +3758,11 @@ function zscan(fr,S,W,H,u0,u1,v0,v1,st,ok,f){if(u0>u1)[u0,u1]=[u1,u0];if(v0>v1)[
 // ---------- cheveux : couleur, longueur (oreilles, mâchoire, cou, épaules, poitrine), frange, tempes, volume, boucles ----------
 // Un haut sombre n'est pas pris pour des cheveux : la longueur se lit d'abord à côté du cou (fond derrière un cou dégagé,
 // cheveux s'ils tombent) ; épaules et poitrine ne comptent que si le vêtement se distingue des cheveux.
+// v281h : une photo assombrit les cheveux roux, cuivrés, auburn (couleur très saturée mais sombre : l'œil la voit cuivrée, l'avatar la
+// rendait presque noire, ses ombres s'ajoutant à celles de la photo) : même teinte et même saturation, éclat remonté
+function cheveuxClairs(c){const mx=Math.max(c[0],c[1],c[2]),mn=Math.min(c[0],c[1],c[2]);if(mx<=0)return c;const sat=(mx-mn)/mx;
+  let h=0;if(mx===c[0])h=((c[1]-c[2])/(mx-mn||1))*60;else if(mx===c[1])h=(2+(c[2]-c[0])/(mx-mn||1))*60;else h=(4+(c[0]-c[1])/(mx-mn||1))*60;if(h<0)h+=360;
+  if(sat<.6||!(h<20||h>340))return c;const v=Math.max(mx,.47+.25*Math.min(1,(sat-.6)/.4));const k=v/mx;return c.map(x=>Math.min(1,x*k))}
 function hairRead(px,W,H,S,M,fr,mk,skin,bg,br,female){
   const F=fr.F,Wf=fr.Wf,st=Math.max(1,Wf/110);
   const vBrow=Math.min(F[105][1],F[334][1]),vChin=F[152][1],faceH=Math.max(1,vChin-vBrow),vTop=F[10][1],vNose=F[2][1],vMouth=(F[61][1]+F[291][1])/2,uC=(F[10][0]+F[152][0])/2;
@@ -3828,7 +3833,7 @@ function hairRead(px,W,H,S,M,fr,mk,skin,bg,br,female){
   const templeF=av(tq(-1),tq(1));
   let vol=null;if(mk){let ty=null;for(let v=vBrow;v>=vBrow-1.6*faceH;v-=st){let n=0;for(let u=uC-.3*Wf;u<=uC+.3*Wf;u+=st){const p=fr.toI(u,v);if(p[0]>=0&&p[1]>=0&&p[0]<W&&p[1]<H&&mk(p[0],p[1]))n++}if(n>=3)ty=v;else if(v<vBrow-.3*faceH)break}vol=ty===null?null:(vBrow-ty)/faceH}
   let curl=0;{const p0=fr.toI(uC-.3*Wf,vTop-.5*faceH),p1=fr.toI(uC+.3*Wf,vTop-.08*faceH);curl=lapEnergy(px,W,H,Math.min(p0[0],p1[0]),Math.min(p0[1],p1[1]),Math.max(p0[0],p1[0]),Math.max(p0[1],p1[1]))/Math.max(8,L(hairC)*1.2+8)}
-  return{bald,hat,texTop,hairC,hairLit:hat||bald?null:litC,Th,cloth,ambig,ear,jaw,neck,sh,chest,len,bangsF,browCover,centreF,sideForeF,templeF,vol,curl,sides:[Lf,Rt]};
+  return{bald,hat,texTop,hairC,hairLit:hat||bald||!litC?null:cheveuxClairs(litC),Th,cloth,ambig,ear,jaw,neck,sh,chest,len,bangsF,browCover,centreF,sideForeF,templeF,vol,curl,sides:[Lf,Rt]};
 }
 // coiffure d'après la longueur et la forme (indices de A.HAIR_NAMES) ; « Plaqué en arrière » n'est jamais choisi seul (sa frange
 // de mèches ne ressemble pas à des cheveux plaqués)
@@ -3951,7 +3956,7 @@ function beardRead(px,W,H,S,M,fr,skin){
   else if(Ju>=.45&&J>=.45&&Ck<.35)style=M_<.4?4:11;                    // collier, avec ou sans moustache
   else if(Ju>=.45&&chinB<.3&&Ck<.35)style=M_>=.4?10:9;                 // favoris, côtelettes
   else if(chinB>=.42&&M_>=.4)style=Cs<.22?7:J>=.55?8:2;                // Van Dyke (pas de lien), balbo, bouc + moustache
-  else if(chinB>=.33&&M_>=.55)style=Cs<.22?7:2;                        // v281g : moustache nette + menton marqué (poils clairs, photo floue)
+  else if(chinB>=.28&&M_>=.55)style=Cs<.22?7:2;                        // v281g : moustache nette + menton marqué (poils clairs, photo floue)
   else if(chinB>=.42)style=Cs>=.4&&J>=.35?13:1;                        // barbe de menton, bouc
   else if(M_>=.55)style=Cs>=.38&&C<.3?14:3;                            // fer à cheval, moustache
   else if(C>=.3&&Cs<.15&&M_<.3)style=5;                                // mouche
@@ -4023,7 +4028,7 @@ function coiffeDepuis(hr,female,repli,texForce){
   L.forEach(([n,p],i)=>{
     if(p[10]>0||p[11]>0&&!(afro&&p[0]===5))return;                  // attaches, tresses, locks : pas lisibles de face
     const lb=Math.max(.004,p[18]>0?Math.max(p[3],p[2]):p[3]);let s=2*Math.abs(Math.log(lb/Math.max(.004,Lt)));
-    s+=1.6*Math.abs(p[4]-Math.min(.9,fr*1.15));if(p[0]===6&&tex<2&&(hr.curl||0)>.4&&fr>.3)s-=.4;if(p[5]===1&&(hr.curl||0)>.45)s+=.3;
+    s+=1.6*Math.abs(p[4]-Math.min(.9,fr*1.15));if(p[0]===6&&tex<2&&(hr.curl||0)>.6&&fr>.3)s-=.4;if(p[5]===2&&tex<2&&fr>.45&&hr.len<=2)s-=.5;if(p[5]===1&&(hr.curl||0)>.45)s+=.3;
     if(raie!==(p[0]===4))s+=.5;
     if(ras!==(p[9]>0&&hr.len<=2))s+=.35;
     if(afro!==(p[0]===5&&p[13]===3))s+=afro?2:.6;
@@ -4034,7 +4039,7 @@ function coiffeDepuis(hr,female,repli,texForce){
   const qv=k(hr.vol)?Math.max(0,Math.min(7,Math.round(((hr.vol-.62)/.3*0.45+1-.7)/.15))):2;
   // épaisseur du cheveu (lisses et ondulés) : fins quand le dessus se lit peu et que la masse est plate, épais quand elle est haute
   const fin=tex>=2?0:k(hr.vol)&&hr.vol<.56&&(hr.curl||0)<.8?1:k(hr.vol)&&hr.vol>.78?2:0;
-  return{on:true,repli:Math.max(0,Math.min(31,repli|0)),id:best,tex:p[17]>0?p[13]:tex,qLen:hr.len<=1?3:q,qVol:qv,qFr:k(hr.bangsF)&&(p[4]>0||fr>.3)?Math.max(0,Math.min(6,Math.round(Math.min(.9,fr*1.15)*6))):7,qCotes:0,miroir:!!(hr.sides&&hr.sides[0]>hr.sides[1]+.15),g:0,fin};
+  return{on:true,repli:Math.max(0,Math.min(31,repli|0)),id:best,tex:p[17]>0?p[13]:tex,qLen:hr.len<=1?3:q,qVol:qv,qFr:k(hr.bangsF)&&(p[4]>0||fr>.3)?Math.max(0,Math.min(6,Math.round(Math.min(.9,fr*1.3)*6))):7,qCotes:0,miroir:!!(hr.sides&&hr.sides[0]>hr.sides[1]+.15),g:0,fin};
 }
 // boucles à peine lues : on demande
 function hairCurlAsk(hr,co){if(!hr||!co||hr.bald)return false;const c=hr.curl||0;return (c>1.0&&c<1.25)||(c>1.3&&c<1.5)||(c>1.65&&c<1.85)}
