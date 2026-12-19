@@ -3612,6 +3612,7 @@ async function analyse(img){
     // de la lecture de la barbe s'affiche avec ce qu'elle a trouvé
     if(res.raw&&res.raw.beard&&res.raw.beard.zones&&!window.__noAnim){const z=res.raw.beard.zones,lu=v=>v>=.42?"trouvée":v>=.2?"à peine visible":"rien";
       st.textContent="Visage lu. Scan de la barbe en gros plan…";await new Promise(r=>setTimeout(r,500));
+      if(res.raw.beard.coupe){st.textContent="Ton menton touche le bas de la photo : la barbe n'y est pas en entier.";await new Promise(r=>setTimeout(r,1400))}
       for(const [t,v] of [["Moustache",z.M],["Bouc et menton",Math.max(z.C,.85*z.Cs)],["Mâchoire et joues",Math.max(z.J,z.Ck)]]){st.textContent="Scan de la barbe. "+t+" : "+lu(v);await new Promise(r=>setTimeout(r,450))}}
     traits=faceTraits(M);res.look.face=A.packFace(traits);
     styles=faceStyles(M,S,res.skin);window.__styles=styles.raw;
@@ -3630,7 +3631,7 @@ async function analyse(img){
     const dd=A.detailDecode(look.detail),tint=dd&&dd.colors&&!(res.raw&&res.raw.bald)?hairTint(dd.hair,A.HAIR_COLORS[look.hairColor]):"";
     const SX=look.female?"F":"M",cg=dd&&dd.co&&dd.co.on&&K2_COUPES[SX][dd.co.id]?K2_COUPES[SX][dd.co.id][0].toLowerCase()+(K2_COUPES[SX][dd.co.id][1][17]>0||!dd.co.tex?"":", "+["lisses","ondulés","bouclés","frisés"][dd.co.tex]):null;   // v281
     const c=[["Peau",A.SKIN_NAMES[look.skin]],["Cheveux",(cg||A.HAIR_NAMES[look.hair].toLowerCase())+", "+A.HAIR_COLOR_NAMES[look.hairColor].toLowerCase()+(tint?" à reflets "+tint:"")],["Yeux",A.EYE_NAMES[look.eyes].toLowerCase()]];
-    if(!look.female){const b=beardState();c.push(["Barbe",b.st<0?"non":A.BEARD_NAMES[b.st].toLowerCase()+(b.tone?", "+A.BEARD_TONE_NAMES[b.tone].toLowerCase():"")])}if(dd&&dd.bro>0)c.push(["Sourcils",BROW_NOMS[dd.bro].toLowerCase()]);c.push(["Lunettes",look.glasses?A.GLASSES_NAMES[look.glassesStyle|0].toLowerCase():"non"]);
+    if(!look.female){const b=beardState();c.push(["Barbe",b.st<0?"non":A.BEARD_NAMES[b.st].toLowerCase()+(b.tone?", "+A.BEARD_TONE_NAMES[b.tone].toLowerCase():"")])}if(dd&&dd.bro>0)c.push(["Sourcils",BROW_NOMS[dd.bro].toLowerCase()]);if(res.raw&&res.raw.beard&&res.raw.beard.coupe)c.push(["Photo","coupée sous le menton : recule un peu pour que ta barbe soit lue"]);c.push(["Lunettes",look.glasses?A.GLASSES_NAMES[look.glassesStyle|0].toLowerCase():"non"]);
     c.forEach(([k,v])=>{const s=document.createElement("span");s.className="chip";s.append(k+" : ");const b=document.createElement("b");b.textContent=v;s.append(b);$("found").append(s)});try{corrMaj()}catch(e){}try{partageBloc($("found"))}catch(e){}};
   chips();corrPuces=()=>{chips();$("found").querySelectorAll(".ask").forEach(x=>x.remove())};
 
@@ -3968,7 +3969,9 @@ function beardRead(px,W,H,S,M,fr,skin){
   let color=null;if(style>=0){const zz=style===3||style===14?[mus]:style===1||style===5||style===13?[chin,chinL,chinR]:style===2||style===7||style===8?[mus,chin,chinL,chinR]:style===15?[mus,chin,jwL,jwR]:style===4||style===9?[jwL,jwR,juL,juR,chin]:[mus,chin,chinL,chinR,ckL,ckR,jwL,jwR];
     const px2=zz.filter(z=>z!==-1).flatMap(z=>z.bp);if(px2.length>=12)color=tmed(px2,.15,.75)}
   const unsure=style<0&&Math.max(M_,chinB,Cs,J,Ck)>=.18;   // v281b : traces de poils mais pas assez nettes : l'appli demande
-  return{style,dens,unsure,zones:{M:M_,C,Cs,Ck,J,Ju,JI,mF:mFine?1:0},dLm,tex,color};
+  // v281h : photo coupée sous le menton (le bouc pend sous le menton de la peau) : la barbe ne peut pas être lue
+  const coupe=fr.toI(uc,vCh+.35*hC)[1]>H-2;
+  return{style,dens,unsure,coupe,zones:{M:M_,C,Cs,Ck,J,Ju,JI,mF:mFine?1:0},dLm,tex,color};
 }
 
 function readWithLandmarks(px,W,H,S,P,M,mk){
