@@ -318,6 +318,7 @@ section[data-tab]{display:flex;flex-direction:column;gap:14px}
 .shot .pic svg{width:44%;height:auto}
 .shot canvas{position:absolute;inset:0;width:100%;height:100%}
 .shot.done{border-style:solid;border-color:var(--line-2)}
+.shot .ghost-lib{background:transparent;border-color:transparent;font-weight:500;min-height:44px}
 .shot .btn{font-size:14px}
 input[type=number],input[type=text],input[type=password]{font:500 16px var(--body);color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-s);min-height:44px;padding:0 13px;min-width:0;width:100%;box-sizing:border-box}
 input::placeholder{color:var(--muted);opacity:.8}
@@ -974,11 +975,13 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
       <label class="field" for="cm"><span>Ta taille réelle <em>en cm, conseillé</em></span><input id="cm" type="number" inputmode="numeric" min="120" max="230" step="1" placeholder="ex. 175" autocomplete="off"></label>
       <label class="field" for="kg"><span>Ton poids <em>en kg, facultatif</em></span><input id="kg" type="number" inputmode="numeric" min="35" max="250" step="1" placeholder="ex. 70 : sinon il est estimé" autocomplete="off"></label>
       <div class="shots">
-        <div class="shot" id="shotF"><div class="pic"><svg viewBox="0 0 60 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="30" cy="12" r="6"/><path d="M30 19v26M6 24h48M30 45l-8 28M30 45l8 28"/></svg><canvas id="cvF" hidden></canvas></div><span>De face, bras en T</span><label class="btn" for="fileF">Photo de face</label></div>
-        <div class="shot" id="shotS"><div class="pic"><svg viewBox="0 0 60 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="31" cy="12" r="6"/><path d="M30 19c-2 9-1 17 0 26M30 24l2 20M30 45l-2 28M30 45l3 28M28 73h6"/></svg><canvas id="cvS" hidden></canvas></div><span>De profil, bras le long du corps</span><label class="btn" for="fileS">Photo de profil</label></div>
+        <div class="shot" id="shotF"><div class="pic"><svg viewBox="0 0 60 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="30" cy="12" r="6"/><path d="M30 19v26M6 24h48M30 45l-8 28M30 45l8 28"/></svg><canvas id="cvF" hidden></canvas></div><span>De face, bras en T</span><label class="btn" for="fileF">Photo de face</label><label class="btn ghost-lib" for="fileFL">Depuis la galerie</label></div>
+        <div class="shot" id="shotS"><div class="pic"><svg viewBox="0 0 60 80" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="31" cy="12" r="6"/><path d="M30 19c-2 9-1 17 0 26M30 24l2 20M30 45l-2 28M30 45l3 28M28 73h6"/></svg><canvas id="cvS" hidden></canvas></div><span>De profil, bras le long du corps</span><label class="btn" for="fileS">Photo de profil</label><label class="btn ghost-lib" for="fileSL">Depuis la galerie</label></div>
       </div>
       <input id="fileF" type="file" accept="image/*" capture="environment" hidden>
       <input id="fileS" type="file" accept="image/*" capture="environment" hidden>
+      <input id="fileFL" type="file" accept="image/*" hidden>
+      <input id="fileSL" type="file" accept="image/*" hidden>
       <div class="status" id="bStatus"></div>
       <div class="found" id="bFound"></div>
     </div>
@@ -2647,6 +2650,42 @@ const K2_gen = (() => {
                     Meche(n, 0.02, 0.6 + 0.3 * r2, 0, 2);
                 }
             }
+            // ================= 3 ter. (v281u) bord irrégulier et front naturel (bouclés, frisés) =================
+            // Louis, 20/12 : « donne à la coupe plus naturel, ça fait trop délimité » — des anglaises libres accrochées un peu au-delà de la
+            // masse (le contour n'est plus une ligne nette comme un casque), et de petites boucles qui retombent sur le front et les tempes
+            if (tex >= 2 && !afro && spe == 0 && !tous)
+            {
+                let ga = PI * (3 - Math.sqrt(5)), NF = Arrondi(48 * dens);
+                for (let k = 0; k < NF; k++)
+                {
+                    let y = 0.95 - (k + 0.5) / NF * 1.35, ph = Math.asin(Math.max(-1, Math.min(1, y))), t0 = k * ga + 0.6, th = Math.atan2(Math.sin(t0), Math.cos(t0));
+                    let r1 = Rnd(), r2 = Rnd(), r3 = Rnd(), r4 = Rnd();
+                    let l0 = Lis(th); if (ph < l0 + 0.06 || ph > PhiMax(th) - 0.02) continue;
+                    if (Math.abs(th) < 0.9 && ph - l0 < 0.35) continue;
+                    let ex = Dirx(th, ph), ey = Diry(ph), ez = Dirz(th, ph);
+                    if (Rase(ex, ey)) continue;
+                    let hE = CapT(th, ph) + 0.004 + vol * (0.65 + 0.45 * r1);
+                    let x0 = cx + ex * (ra + hE), y0 = cy + ey * (rb + hE), z0 = cz + ez * (rc + hE);
+                    let dx = ex + (r2 - 0.5) * 0.8, dy = ey * 0.6 - 0.5, dz = ez + (r3 - 0.5) * 0.8, dl = Math.sqrt(dx * dx + dy * dy + dz * dz); if (dl == 0) dl = 1;
+                    LIMR = 0;
+                    let n = Trace(th, ph, 0.03 + 0.05 * r4, 0.004, 3, 0, 0, 0, -1e9, 0, x0, y0, z0, dx / dl, dy / dl, dz / dl);
+                    Meche(n, 0.017 * (0.8 + 0.4 * r2), 0.58 + 0.32 * r3, 0, 2);
+                }
+                let NFr = Arrondi(14 * dens);
+                for (let k = 0; k < NFr; k++)
+                {
+                    let r1 = Rnd(), r2 = Rnd(), r3 = Rnd();
+                    let th = -1.15 + 2.3 * (k + 0.2 + 0.6 * r1) / NFr, l0 = Lis(th), ph = l0 + 0.03 + 0.06 * r2;
+                    let ex = Dirx(th, ph), ey = Diry(ph), ez = Dirz(th, ph);
+                    if (Rase(ex, ey)) continue;
+                    let hE = CapT(th, ph) + 0.004 + vol * 0.3;
+                    let x0 = cx + ex * (ra + hE), y0 = cy + ey * (rb + hE), z0 = cz + ez * (rc + hE);
+                    let dx = ex * 0.5, dy = -1, dz = ez * 0.7 + 0.2, dl = Math.sqrt(dx * dx + dy * dy + dz * dz); if (dl == 0) dl = 1;
+                    LIMR = 0;
+                    let n = Trace(th, ph, 0.022 + 0.026 * r3, 0.004, 3, 0, 0, 0, -1e9, 0, x0, y0, z0, dx / dl, dy / dl, dz / dl);
+                    Meche(n, 0.014 * (0.85 + 0.3 * r1), 0.6 + 0.3 * r2, 0, 2);
+                }
+            }
             // ================= 4. tresses collées =================
             if (spe == 3)
             {
@@ -4190,7 +4229,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v281t",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v281u",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
@@ -4385,7 +4424,7 @@ async function onBodyFile(e,side){
   }catch(err){console.warn(err);st.textContent="Impossible de lire cette image."}
   finally{bBusy=false}
 }
-$("fileF").onchange=e=>onBodyFile(e,false);$("fileS").onchange=e=>onBodyFile(e,true);
+$("fileF").onchange=e=>onBodyFile(e,false);$("fileS").onchange=e=>onBodyFile(e,true);$("fileFL").onchange=e=>onBodyFile(e,false);$("fileSL").onchange=e=>onBodyFile(e,true);   // v281u : ou une photo de la galerie
 $("cm").onchange=()=>{const v=+$("cm").value;if(v>=120&&v<=230){store("am_cm",String(Math.round(v)));if(BODY.f||BODY.s)bodyApply();else{look.height=hOf(hIndex(v/REF_CM));refresh()}}else if($("cm").value)toast("Taille entre 120 et 230 cm")};
 {const c=load("am_cm");if(c)$("cm").value=c}
 $("kg").onchange=()=>{const v=+$("kg").value;if(v>=35&&v<=250){store("am_kg",String(Math.round(v)));if(BODY.f||BODY.s)bodyApply();else if(+$("cm").value){const m=+$("cm").value/100,bm=A.unpackBody(look.body);bm.bd=third((v/(m*m)-23)/5.5);look.body=A.packBody(bm);refresh()}}else if($("kg").value)toast("Poids entre 35 et 250 kg")};
