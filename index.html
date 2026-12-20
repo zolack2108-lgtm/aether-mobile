@@ -3772,22 +3772,25 @@ function cheveuxClairs(c){const mx=Math.max(c[0],c[1],c[2]),mn=Math.min(c[0],c[1
 function frontEdge(S,fr,F,W,H){
   try{
   const Wf=fr.Wf,vBrow=Math.min(F[105][1],F[334][1]),vTop=F[10][1],uC=(F[10][0]+F[152][0])/2,H0=vBrow-vTop;if(!(H0>4))return null;
-  const stp=Math.max(.6,H0/70),cols=[],vSn=F[2][1],eyeU=sd=>sd<0?(F[33][0]+F[133][0])/2:(F[263][0]+F[362][0])/2;
+  const stp=Math.max(.5,H0/110),cols=[],vSn=F[2][1],eyeU=sd=>sd<0?(F[33][0]+F[133][0])/2:(F[263][0]+F[362][0])/2;
   const skinSide=sd=>{const c=[];zscan(fr,S,W,H,eyeU(sd)-.07*Wf,eyeU(sd)+.07*Wf,.5*vSn,.9*vSn,1,null,x=>c.push(x));const m=tmed(c,.25,.85);return m?lab(m):null};
   const sk=[skinSide(-1),skinSide(1)],dE=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-  for(let k=-6;k<=6;k++){const u=uC+k/6*.26*Wf,col=[];
+  // v281k (Louis, 20/12 15:02 : « mes cheveux sont toujours trop haut, il faut prendre plus de points ») : 25 colonnes, un point
+  // tous les H0/110 ; le bord est là où les mèches commencent (la moitié des points au-dessus n'est plus de la peau), même si la
+  // peau se voit entre des mèches fines ; la longueur de la frange suit les mèches qui descendent le plus (70e centile)
+  for(let k=-12;k<=12;k++){const u=uC+k/12*.26*Wf,col=[];
     for(let v=vBrow-.05*H0;v>=vTop-.35*H0;v-=stp){const pp=fr.toI(u,v),c=S.at(pp[0],pp[1]);col.push([v,c?lab(c):null])}
-    if(col.filter(x=>x[1]).length<10)continue;
+    if(col.filter(x=>x[1]).length<14)continue;
     const med=(i,n)=>{const a=[];for(let j=i;j<Math.min(col.length,i+n);j++)if(col[j][1])a.push(col[j][1]);if(!a.length)return null;return[0,1,2].map(q=>{const t=a.map(x=>x[q]).sort((x,y)=>x-y);return t[t.length>>1]})};
     const side=k<0?sk[0]:k>0?sk[1]:(sk[0]&&sk[1]?sk[0].map((x,i)=>(x+sk[1][i])/2):sk[0]||sk[1]);
     const n0=Math.max(3,Math.round(.12*col.length)),ref=med(0,n0);
     if(!ref||(side&&dE(ref,side)>22&&ref[0]<side[0]-8)){cols.push([k,1]);continue}
     let edge=null;
-    for(let i=n0;i+6<col.length;i++){const a=med(i,3);if(!a||dE(a,ref)<=13)continue;let keep=0;for(let j=i+1;j<i+7;j++){const b=med(j,3);if(b&&dE(b,ref)>11)keep++}if(keep>=5){edge=col[i][0];break}}
+    for(let i=n0;i+8<col.length;i++){const a=med(i,2);if(!a||dE(a,ref)<=12)continue;let keep=0;for(let j=i+1;j<i+9;j++){const b=med(j,2);if(b&&dE(b,ref)>10)keep++}if(keep>=4){edge=col[i][0];break}}
     cols.push([k,edge===null?0:Math.max(0,Math.min(1,(edge-vTop)/H0))])}
-  if(cols.length<7)return null;
-  const mean=a=>a.length?a.reduce((t,x)=>t+x[1],0)/a.length:null;
-  return{all:mean(cols),centre:mean(cols.filter(x=>Math.abs(x[0])<=1)),sides:mean(cols.filter(x=>Math.abs(x[0])>=3)),cols:cols.map(x=>+x[1].toFixed(2))}
+  if(cols.length<13)return null;
+  const mean=a=>a.length?a.reduce((t,x)=>t+x[1],0)/a.length:null,pc=(a,q)=>{const t=a.map(x=>x[1]).sort((x,y)=>x-y);return t[Math.min(t.length-1,Math.floor(q*t.length))]};
+  return{all:mean(cols),bas:pc(cols,.7),centre:mean(cols.filter(x=>Math.abs(x[0])<=1)),sides:mean(cols.filter(x=>Math.abs(x[0])>=3)),cols:cols.map(x=>+x[1].toFixed(2))}
   }catch(e){return null}
 }
 function hairRead(px,W,H,S,M,fr,mk,skin,bg,br,female){
@@ -3983,9 +3986,13 @@ function beardRead(px,W,H,S,M,fr,skin){
   const bLab=seed.length>=12?lab(tmed(seed,.15,.75)):null;
   const meme=z=>{if(z===-1||!bLab)return z;const bp=z.bp.filter(c=>{const q=lab(c);return Math.hypot(q[0]-bLab[0],q[1]-bLab[1],q[2]-bLab[2])<16});return{f:bp.length/z.n,dL:z.dL,n:z.n,k:bp.length,bp}};
   const jwL=meme(jwL0),jwR=meme(jwR0),juL=meme(juL0),juR=meme(juR0),jiL=meme(jiL0),jiR=meme(jiR0),ckL=meme(ckL0),ckR=meme(ckR0),chinL=meme(chinL0),chinR=meme(chinR0);
+  // v281k (Louis : « j'ai une barbichette basse, elle ne remonte pas à ma moustache ») : le lien (de chaque coin de la moustache
+  // au côté du bouc, le long des commissures) est lu ; s'il n'y a pas de poils, bouc et moustache sont séparés (Van Dyke)
+  const lienZ=s=>{const uk=s<0?uL:uR;return meme(zone(s<0?"lien g":"lien d",Math.min(uk-s*.1*mw,uk+s*.28*mw),Math.max(uk-s*.1*mw,uk+s*.28*mw),vCo-.05*hC,vLl+.5*hC,(u,v)=>{const t=lipAt(LO,u);return(t===null||v>t+.05*hC||Math.abs(u-uk)>.12*mw)&&fr.inside(u,v)},s<0?rL:rR))};
+  const liL=lienZ(-1),liR=lienZ(1);
   const g=z=>z===-1?0:z.f,av2=(a,b)=>a===-1?g(b):b===-1?g(a):(a.f+b.f)/2;
   const BZ=beardZoom(window.__scanImg,W,fr);window.__bz=BZ;   // scan de la barbe en gros plan : le grain s'ajoute à la couleur
-  const M_=Math.max(g(mus),BZ?.9*BZ.M:0),C=Math.max(g(chin),BZ?.9*BZ.C:0),Cs=Math.max(av2(chinL,chinR),BZ?.8*BZ.Cs:0),Ck=av2(ckL,ckR),J=av2(jwL,jwR),Ju=av2(juL,juR),JI=av2(jiL,jiR),mFine=g(musB)>=.4&&g(musH)<.28;
+  const M_=Math.max(g(mus),BZ?.9*BZ.M:0),C=Math.max(g(chin),BZ?.9*BZ.C:0),Cs=Math.max(av2(chinL,chinR),BZ?.8*BZ.Cs:0),Ck=av2(ckL,ckR),J=av2(jwL,jwR),Ju=av2(juL,juR),JI=av2(jiL,jiR),Li=Math.min(g(liL),g(liR)),mFine=g(musB)>=.4&&g(musH)<.28;
   const all=[mus,chin,chinL,chinR,ckL,ckR,jwL,jwR,juL,juR].filter(z=>z!==-1),dLm=all.length?all.reduce((s,z)=>s+z.dL,0)/all.length:0;
   const tex=lapEnergy(px,W,H,...(()=>{const a=fr.toI(uc-.9*mw,vLl+.1*hC),b=fr.toI(uc+.9*mw,vCh-.1*hC);return[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]})())/
     (lapEnergy(px,W,H,...(()=>{const eu=(F[33][0]+F[133][0])/2,a=fr.toI(eu-.07*Wf,.3*vSn),b=fr.toI(eu+.07*Wf,.8*vSn);return[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]})())+1);
@@ -3994,8 +4001,8 @@ function beardRead(px,W,H,S,M,fr,skin){
   else if(M_>=.3&&chinB>=.4&&J>=.4&&JI<.3&&Ck<.35)style=mFine?15:11;     // liseré fin le long de la mâchoire + moustache (fine : 15)
   else if(Ju>=.45&&J>=.45&&Ck<.35)style=M_<.4?4:11;                    // collier, avec ou sans moustache
   else if(Ju>=.45&&chinB<.3&&Ck<.35)style=M_>=.4?10:9;                 // favoris, côtelettes
-  else if(chinB>=.42&&M_>=.4)style=Cs<.22?7:J>=.55?8:2;                // Van Dyke (pas de lien), balbo, bouc + moustache
-  else if(chinB>=.28&&M_>=.55)style=Cs<.22?7:2;                        // v281g : moustache nette + menton marqué (poils clairs, photo floue)
+  else if(chinB>=.42&&M_>=.4)style=Cs<.22||Li<.3?7:J>=.55?8:2;        // Van Dyke (pas de lien), balbo, bouc + moustache
+  else if(chinB>=.28&&M_>=.55)style=Cs<.22||Li<.3?7:2;                        // v281g : moustache nette + menton marqué (poils clairs, photo floue)
   else if(chinB>=.42)style=Cs>=.4&&J>=.35?13:1;                        // barbe de menton, bouc
   else if(M_>=.55)style=Cs>=.38&&C<.3?14:3;                            // fer à cheval, moustache
   else if(C>=.3&&Cs<.15&&M_<.3)style=5;                                // mouche
@@ -4010,7 +4017,7 @@ function beardRead(px,W,H,S,M,fr,skin){
   // v281h : photo coupée sous le menton (le bouc pend sous le menton de la peau) : la barbe ne peut pas être lue
   const coupe=fr.toI(uc,vCh+.35*hC)[1]>H-2;
   const diag={unie:!!bLab,Jbrut:+((g(jwL0)+g(jwR0))/2).toFixed(2),n:{mus:mus===-1?0:mus.n,chin:chin===-1?0:chin.n,J:jwL===-1?0:jwL.n},bande:bande===-1?null:+bande.f.toFixed(2),ref:lab(rM).map(x=>+x.toFixed(1)),Wf:+Wf.toFixed(1),W,H};
-  return{style,dens,unsure,coupe,diag,zones:{M:M_,C,Cs,Ck,J,Ju,JI,mF:mFine?1:0},dLm,tex,color};
+  return{style,dens,unsure,coupe,diag,zones:{M:M_,C,Cs,Ck,J,Ju,JI,Li,mF:mFine?1:0},dLm,tex,color};
 }
 
 function readWithLandmarks(px,W,H,S,P,M,mk){
@@ -4065,7 +4072,8 @@ function coiffeDepuis(hr,female,repli,texForce){
   if(!hr||hr.bald||hr.hat||!(hr.len>0))return null;
   const S=female?"F":"M",L=K2_COUPES[S],k=v=>v!=null&&v>=0,tex=texForce!=null?texForce:coiffeTex(hr);
   const fe=hr.front&&hr.front.all!=null?hr.front:null;   // v281i : bord du front (sinon l'ancienne lecture)
-  const Lt=COIFFE_LONG[Math.min(6,hr.len)],fr=fe?Math.min(.9,fe.all*.95):k(hr.bangsF)?hr.bangsF:.2;
+  const fb=fe?(fe.bas!=null?Math.max(fe.all,fe.bas):fe.all):null;   // v281k : les mèches qui descendent le plus
+  const Lt=COIFFE_LONG[Math.min(6,hr.len)],fr=fe?Math.min(.9,fb*.95):k(hr.bangsF)?hr.bangsF:.2;
   const raie=fe?fe.centre!=null&&fe.sides!=null&&fe.centre<.3&&fe.sides>.45&&fe.sides-fe.centre>.35:k(hr.centreF)&&k(hr.sideForeF)&&hr.centreF<.15&&hr.sideForeF>.3;
   const ras=k(hr.templeF)&&hr.templeF<.12,afro=tex===3&&hr.len<=3&&k(hr.vol)&&hr.vol>.72;
   let best=-1,bs=1e9;
@@ -4083,7 +4091,7 @@ function coiffeDepuis(hr,female,repli,texForce){
   const qv=k(hr.vol)?Math.max(0,Math.min(7,Math.round(((hr.vol-.62)/.3*0.45+1-.7)/.15))):2;
   // épaisseur du cheveu (lisses et ondulés) : fins quand le dessus se lit peu et que la masse est plate, épais quand elle est haute
   const fin=tex>=2?0:k(hr.vol)&&hr.vol<.56&&(hr.curl||0)<.8?1:k(hr.vol)&&hr.vol>.78?2:0;
-  return{on:true,repli:Math.max(0,Math.min(31,repli|0)),id:best,tex:p[17]>0?p[13]:tex,qLen:hr.len<=1?3:q,qVol:qv,qFr:(fe||k(hr.bangsF))&&(p[4]>0||fr>.3)?Math.max(0,Math.min(6,Math.round(Math.min(1,fe?fe.all*1.1:fr*1.3)*6))):7,qCotes:0,miroir:!!(hr.sides&&hr.sides[0]>hr.sides[1]+.15),g:0,fin};
+  return{on:true,repli:Math.max(0,Math.min(31,repli|0)),id:best,tex:p[17]>0?p[13]:tex,qLen:hr.len<=1?3:q,qVol:qv,qFr:(fe||k(hr.bangsF))&&(p[4]>0||fr>.3)?Math.max(0,Math.min(6,Math.round(Math.min(1,fe?fb*1.12:fr*1.3)*6))):7,qCotes:0,miroir:!!(hr.sides&&hr.sides[0]>hr.sides[1]+.15),g:0,fin};
 }
 // boucles à peine lues : on demande
 function hairCurlAsk(hr,co){if(!hr||!co||hr.bald)return false;const c=hr.curl||0;return (c>1.0&&c<1.25)||(c>1.3&&c<1.5)||(c>1.65&&c<1.85)}
@@ -4112,7 +4120,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v281j",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v281k",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
