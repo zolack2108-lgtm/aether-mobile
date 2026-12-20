@@ -3923,7 +3923,9 @@ function hairRead(px,W,H,S,M,fr,mk,skin,bg,br,female){
     // plusieurs : on garde la lecture la plus « bouclée » des deux tailles (des cheveux lisses restent lisses aux deux)
     if(m3!=null&&coh!=null)coh=Math.min(coh,m3)}
   let curl=curl0;
-  if(coh!=null){const cc=coh<.1?2:coh<.26?1.6:coh<.46?1.25:0;if(cc>curl)curl=cc}
+  // v281t (scan réel d'un ami aux cheveux bouclés foncés : 0,34 — sur une vraie photo, des boucles serrées et foncées se lisent comme
+  // des ondulations de synthèse) : avec du volume autour de la tête, sous 0,42 ce sont des boucles
+  if(coh!=null){const gros=masse||(vol!=null&&vol>.66);const cc=coh<.1?2:coh<.26?1.6:(gros&&coh<.42)?1.6:coh<.46?1.25:0;if(cc>curl)curl=cc}
   // v281q (mesures partagées du même ami : longueur 2, boucles 0,56 — des cheveux très foncés montrent peu de relief à la photo —,
   // volume 0,71) : une tête bien plus haute que le front et des mèches sur la plupart des lignes de chaque côté = masse de cheveux ;
   // la coupe passe au moins au menton, et la texture est demandée si les boucles se lisent mal
@@ -4188,7 +4190,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v281s",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v281t",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
