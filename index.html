@@ -3592,6 +3592,19 @@ function sampler(px,W,H){
 function lapEnergy(px,W,H,x0,y0,x1,y1){let s=0,n=0;const g=(x,y)=>{const i=(y*W+x)*4;return px[i]*.3+px[i+1]*.59+px[i+2]*.11};
   for(let y=Math.max(2,y0|0);y<Math.min(H-2,y1);y+=2)for(let x=Math.max(2,x0|0);x<Math.min(W-2,x1);x+=2){s+=Math.abs(4*g(x,y)-g(x-2,y)-g(x+2,y)-g(x,y-2)-g(x,y+2));n++}return n?s/n:0}
 
+// v281q (Louis : « elle doit arriver à deviner, quitte à prendre la photo sous plusieurs filtres ») — boucles lues par la DIRECTION
+// des mèches, pas par leur contraste : des cheveux lisses vont tous dans le même sens dans un petit carré (forte cohérence des
+// gradients), des boucles partent dans tous les sens (cohérence faible). Insensible à la lumière et à la couleur (cheveux très
+// foncés compris) ; mesuré à deux échelles (deux « filtres ») : la moyenne des deux (essai : lisses 0,85–0,99 ; boucles 0,28–0,32). -1 : trop plat pour lire.
+function cheveuxCoh(px,W,H,x0,y0,x1,y1,k){
+  const g=(x,y)=>{const i=(y*W+x)*4;return px[i]*.3+px[i+1]*.59+px[i+2]*.11};
+  x0=Math.max(k,x0|0);y0=Math.max(k,y0|0);x1=Math.min(W-k-1,x1|0);y1=Math.min(H-k-1,y1|0);
+  const B=Math.max(8,5*k),pas=Math.max(1,k>>1);let cs=0,cn=0;
+  for(let by=y0;by+B<=y1;by+=B)for(let bx=x0;bx+B<=x1;bx+=B){let a=0,b=0,c=0,e=0;
+    for(let y=by;y<by+B;y+=pas)for(let x=bx;x<bx+B;x+=pas){const gx=g(x+k,y)-g(x-k,y),gy=g(x,y+k)-g(x,y-k);a+=gx*gx;b+=gy*gy;c+=gx*gy;e++}
+    const t=a+b;if(e<4||t<e*3)continue;cs+=Math.sqrt((a-b)*(a-b)+4*c*c)/t;cn++}
+  return cn>=6?cs/cn:-1}
+
 let busy=false;
 async function analyse(img){
   if(busy)return;busy=true;
@@ -3635,7 +3648,7 @@ async function analyse(img){
       eye:mixC(rw.iris,A.EYES[res.look.eyes],.3),m:fd.m,frame:rw.frame,beard:bA,bstyle:Math.max(0,rw.beard.style),btone:bA?beardTone(rw.beard.color,hairD,rw.skin):0,colors:true,co:rw.coiffe||undefined,bro:styles.bro|0});rw.curlAsk=hairCurlAsk(rw.hr,rw.coiffe);
   }else{st.textContent="Lecture approximative (visage non repéré)…";res=readRough(px,W,H,S);res.look.detail=""}
   Object.assign(look,res.look);if(look.female)look.beard=false;   // pas de barbe pour une femme
-  {const hr=res.raw&&res.raw.hr,bz=window.__bz,bd=res.raw&&res.raw.beard;PARTAGE.envoye=false;PARTAGE.photos={};partageGarder("visage",img);PARTAGE.info={hair:hr?{len:hr.len,bangsF:hr.bangsF,browCover:hr.browCover,centreF:hr.centreF,sideForeF:hr.sideForeF,templeF:hr.templeF,vol:hr.vol,curl:hr.curl}:null,beard:bd?{style:bd.style,dens:bd.dens,zones:bd.zones,zoom:bz?bz.r:null,coupe:!!bd.coupe,diag:bd.diag||null}:null,front:hr&&hr.front||null,img:[img.width,img.height],styles:window.__styles||null}}
+  {const hr=res.raw&&res.raw.hr,bz=window.__bz,bd=res.raw&&res.raw.beard;PARTAGE.envoye=false;PARTAGE.photos={};partageGarder("visage",img);PARTAGE.info={hair:hr?{len:hr.len,bangsF:hr.bangsF,browCover:hr.browCover,centreF:hr.centreF,sideForeF:hr.sideForeF,templeF:hr.templeF,vol:hr.vol,curl:hr.curl,coh:hr.coh,sombre:hr.sombre,masse:hr.masse,tombent:hr.tombent,texTop:hr.texTop,ear:hr.ear,jaw:hr.jaw,neck:hr.neck,Th:hr.Th,cotes:hr.sides?hr.sides.map(x=>({earL:x.earL,jawL:x.jawL,sil:x.sil,earW:x.earW,jawW:x.jawW,jaw:x.jaw,earHair:x.earHair})):null}:null,beard:bd?{style:bd.style,dens:bd.dens,zones:bd.zones,zoom:bz?bz.r:null,coupe:!!bd.coupe,diag:bd.diag||null}:null,front:hr&&hr.front||null,img:[img.width,img.height],styles:window.__styles||null}}
   fr.classList.remove("scanning");
   const chips=()=>{$("found").innerHTML="";
     const dd=A.detailDecode(look.detail),tint=dd&&dd.colors&&!(res.raw&&res.raw.bald)?hairTint(dd.hair,A.HAIR_COLORS[look.hairColor]):"";
@@ -3863,7 +3876,7 @@ function hairRead(px,W,H,S,M,fr,mk,skin,bg,br,female){
   const ear={skin:av(Lf.earSkin,Rt.earSkin),hair:av(Lf.earHair,Rt.earHair)};let jaw=av(Lf.jaw,Rt.jaw);const neck=av(Lf.neck,Rt.neck),sh=av(Lf.sh,Rt.sh),chest=av(Lf.chest,Rt.chest);
   // v281o : boucles (texture du dessus) ou grosse masse de cheveux autour du visage → la lecture large compte aussi
   let curl0=0;{const p0=fr.toI(uC-.3*Wf,vTop-.5*faceH),p1=fr.toI(uC+.3*Wf,vTop-.08*faceH);curl0=lapEnergy(px,W,H,Math.min(p0[0],p1[0]),Math.min(p0[1],p1[1]),Math.max(p0[0],p1[0]),Math.max(p0[1],p1[1]))/Math.max(8,L(hairC)*1.2+8)}
-  const silM=av(Lf.sil,Rt.sil),earWm=av(Lf.earW,Rt.earW),jawWm=av(Lf.jawW,Rt.jawW),masse=silM>=.45&&earWm>=.3;
+  const silM=av(Lf.sil,Rt.sil),earWm=av(Lf.earW,Rt.earW),jawWm=av(Lf.jawW,Rt.jawW);let masse=silM>=.45&&earWm>=.3;
   if(curl0>1.3||masse){ear.hair=Math.max(ear.hair,Math.min(1,earWm*1.25));jaw=Math.max(jaw,Math.min(1,jawWm*1.25))}
   // v281p : des mèches sur presque toutes les lignes, des deux côtés, de l'œil au bas de la mâchoire : cheveux qui descendent
   const earLm=Math.min(Lf.earL,Rt.earL),jawLm=Math.min(Lf.jawL,Rt.jawL),tombent=earLm>=.7&&jawLm>=.6;
@@ -3893,8 +3906,20 @@ function hairRead(px,W,H,S,M,fr,mk,skin,bg,br,female){
   const tq=s=>{const e=fr.edge(vBrow-.2*faceH,s);if(e===null)return -1;const a=e+s*.02*Wf,b=e+s*.22*Wf;return frac(isHair,Math.min(a,b),Math.max(a,b),vBrow-.35*faceH,vBrow+.05*faceH,null,"tempe")};
   const templeF=av(tq(-1),tq(1));
   let vol=null;if(mk){let ty=null;for(let v=vBrow;v>=vBrow-1.6*faceH;v-=st){let n=0;for(let u=uC-.3*Wf;u<=uC+.3*Wf;u+=st){const p=fr.toI(u,v);if(p[0]>=0&&p[1]>=0&&p[0]<W&&p[1]<H&&mk(p[0],p[1]))n++}if(n>=3)ty=v;else if(v<vBrow-.3*faceH)break}vol=ty===null?null:(vBrow-ty)/faceH}
+  // v281q : boucles par la direction des mèches (dessus de la tête + côtés), à deux échelles
+  let coh=null,sombre=false;{const zs=[];const p0=fr.toI(uC-.3*Wf,vTop-.5*faceH),p1=fr.toI(uC+.3*Wf,vTop-.08*faceH);zs.push([Math.min(p0[0],p1[0]),Math.min(p0[1],p1[1]),Math.max(p0[0],p1[0]),Math.max(p0[1],p1[1])]);
+    for(const sd of [-1,1]){const e=fr.edge(F[33][1]*.5+F[263][1]*.5,sd);if(e===null)continue;const a=fr.toI(e+sd*.05*Wf,vBrow-.2*faceH),b=fr.toI(e+sd*.42*Wf,vNose);zs.push([Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])])}
+    const k1=Math.max(1,Math.round(Wf/190)),k2=k1*2,v1=[],v2=[];for(const z of zs){const c1=cheveuxCoh(px,W,H,...z,k1),c2=cheveuxCoh(px,W,H,...z,k2);if(c1>=0)v1.push(c1);if(c2>=0)v2.push(c2)}
+    const m=a=>a.length?a.reduce((t,x)=>t+x,0)/a.length:null,m1=m(v1),m2=m(v2);
+    if(m1!=null&&m2!=null)coh=(m1+m2)/2;else if(m1!=null||m2!=null)coh=m1!=null?m1:m2;else sombre=L(hairC)<22}
   let curl=curl0;
-  return{masse,tombent,bald,hat,texTop,hairC,hairLit:hat||bald||!litC?null:cheveuxClairs(litC),Th,cloth,ambig,ear,jaw,neck,sh,chest,len,bangsF,browCover,centreF,sideForeF,templeF,vol,curl,front,sides:[Lf,Rt]};
+  if(coh!=null){const cc=coh<.22?2:coh<.3?1.6:coh<.38?1.25:0;if(cc>curl)curl=cc}
+  // v281q (mesures partagées du même ami : longueur 2, boucles 0,56 — des cheveux très foncés montrent peu de relief à la photo —,
+  // volume 0,71) : une tête bien plus haute que le front et des mèches sur la plupart des lignes de chaque côté = masse de cheveux ;
+  // la coupe passe au moins au menton, et la texture est demandée si les boucles se lisent mal
+  if(!masse&&vol!=null&&vol>.66&&earLm>=.5)masse=true;
+  if(masse&&!bald&&len<=2&&earLm>=.5){len=3;if(jawLm>=.6&&neck>=.25)len=4}
+  return{coh,sombre,masse,tombent,bald,hat,texTop,hairC,hairLit:hat||bald||!litC?null:cheveuxClairs(litC),Th,cloth,ambig,ear,jaw,neck,sh,chest,len,bangsF,browCover,centreF,sideForeF,templeF,vol,curl,front,sides:[Lf,Rt]};
 }
 // coiffure d'après la longueur et la forme (indices de A.HAIR_NAMES) ; « Plaqué en arrière » n'est jamais choisi seul (sa frange
 // de mèches ne ressemble pas à des cheveux plaqués)
@@ -4073,6 +4098,7 @@ function readWithLandmarks(px,W,H,S,P,M,mk){
   const fr=faceFrame(M),br=beardRead(px,W,H,S,M,fr,skin),beard=br.style>=0;window.__beard=br;
   const hr=hairRead(px,W,H,S,M,fr,mk,skin,bg,br,!!look.female),bald=hr.bald,hairC=hr.hairC;
   const hair=pickHair2(hr,!!look.female);window.__hair=hr;
+  if(hr.sombre)setTimeout(()=>toast("Photo trop sombre pour bien lire tes cheveux : refais-la face à une fenêtre ou avec plus de lumière"),700);
   // yeux : iris sans pupille ni reflets
   const eyeC=e=>{const ids=e?[42,43,44,45,46,47]:[36,37,38,39,40,41];const c=avg(ids),w=Math.hypot(P[ids[3]][0]-P[ids[0]][0],P[ids[3]][1]-P[ids[0]][1]);return S.disc(c[0],c[1],Math.max(2,w*.2)).filter(x=>{const l=L(x);return l>18&&l<70})};
   const irisPx=M&&M.length>=478?[468,473].flatMap(k=>{const R=Math.max(1.5,Math.hypot(M[k+1][0]-M[k+3][0],M[k+1][1]-M[k+3][1])/2),o=[];for(let a=0;a<6.28;a+=.26)for(const f of [.5,.65,.8]){const x=M[k][0]+Math.cos(a)*R*f,y=M[k][1]+Math.sin(a)*R*f;if(y<M[k][1]-R*.3)continue;const c=S.at(x,y);if(c)o.push(c)}return o.filter(x=>{const l=L(x);return l>12&&l<75})}):[];
@@ -4126,7 +4152,7 @@ function coiffeDepuis(hr,female,repli,texForce){
   return{on:true,repli:Math.max(0,Math.min(31,repli|0)),id:best,tex:p[17]>0?p[13]:tex,qLen:hr.len<=1?3:q,qVol:qv,qFr:(fe||k(hr.bangsF))&&(p[4]>0||fr>.3)?Math.max(0,Math.min(6,Math.round(Math.min(1,fe?fb*1.12:fr*1.3)*6))):7,qCotes:0,miroir:!!(hr.sides&&hr.sides[0]>hr.sides[1]+.15),g:0,fin};
 }
 // boucles à peine lues : on demande
-function hairCurlAsk(hr,co){if(!hr||!co||hr.bald)return false;const c=hr.curl||0;return (c>1.0&&c<1.25)||(c>1.3&&c<1.5)||(c>1.65&&c<1.85)}
+function hairCurlAsk(hr,co){if(!hr||!co||hr.bald)return false;const c=hr.curl||0;return (c>1.0&&c<1.25)||(c>1.3&&c<1.5)||(c>1.65&&c<1.85)||(!!hr.masse&&c<1.3&&hr.coh==null)}
 
 // ===== v281f : « L'avatar ne te ressemble pas ? » → Réessayer, ou Partager mon scan =====
 // Les photos restent sur le téléphone ; une copie réduite est gardée en mémoire le temps de la page. Le joueur qui choisit de
@@ -4152,7 +4178,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v281p",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v281q",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
