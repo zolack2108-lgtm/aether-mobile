@@ -1866,7 +1866,7 @@ html.clavier .sheet{bottom:calc(100% - var(--vvt,0px) - var(--vvh,100%));max-hei
   A.FRAME_NAMES = ["Noire","Écaille","Dorée","Argentée","Rouge","Bleue","Transparente","Blanche"];
   A.FRAMES = [[.06,.06,.07],[.32,.18,.09],[.83,.66,.3],[.75,.77,.8],[.62,.1,.12],[.16,.26,.55],[.85,.85,.88],[.97,.97,.97]];
   // version 2 (30 caractères) : + style de la barbe (3 bits : 0 complète, 1 bouc, 2 bouc + moustache, 3 moustache, 4 collier) + teinte (2 bits)
-  A.BEARD_NAMES = ["Complète", "Bouc", "Bouc + moustache", "Moustache", "Collier", "Mouche", "Ancre", "Van Dyke", "Balbo", "Favoris", "Côtelettes", "Collier + moustache", "Taillée", "De menton", "Fer à cheval", "Liseré + moustache fine"];   // v281 : 16 formes
+  A.BEARD_NAMES = ["Complète", "Bouc", "Bouc + moustache", "Moustache", "Collier", "Mouche", "Ancre", "Van Dyke", "Balbo", "Favoris", "Côtelettes", "Collier + moustache", "Taillée", "De menton", "Fer à cheval", "Liseré + moustache fine", "Bouc large"];   // v281 : 16 formes ; v281l : « bouc large » (17e)
   // teinte de la barbe (2 bits) : 0 celle des cheveux, sinon brune, rousse ou claire (cheveux teints, barbe naturelle)
   A.BEARD_TONES = [null, [.22, .15, .10], [.48, .28, .16], [.68, .6, .48], [.06, .05, .05], [.14, .09, .06], [.36, .24, .14], [.62, .28, .12], [.55, .42, .26], [.78, .66, .42], [.42, .40, .38], [.62, .61, .60], [.88, .88, .86]];   // v281 : 13 couleurs
   A.BUST_NAMES = ["Celle du modèle", "Très menue", "Menue", "Moyenne", "Un peu forte", "Forte", "Très forte", "Très généreuse"];   // v281d
@@ -1884,7 +1884,8 @@ html.clavier .sheet{bottom:calc(100% - var(--vvt,0px) - var(--vvh,100%));max-hei
       put(c.on ? 1 : 0, 1); put((c.repli | 0) & 31, 5); put((bs >> 3) & 1, 1); put((c.id | 0) & 63, 6); put((c.tex | 0) & 3, 2); put(c.qLen == null ? 3 : c.qLen & 7, 3); put(c.qVol == null ? 2 : c.qVol & 7, 3);
       put(c.qFr == null ? 7 : c.qFr & 7, 3); put((c.qCotes | 0) & 3, 2); put(c.miroir ? 1 : 0, 1); put((c.g | 0) & 31, 5); put((c.fin | 0) & 3, 2); put(bro & 15, 4); put((bt >> 2) & 3, 2);
       // v281d — version 4 (39 caractères) : poitrine (3 bits, 0 = celle du modèle, 1 à 7 = de très menue à très forte) + 2 bits libres
-      if (bu > 0) { bits[0] = 0; bits[1] = 0; bits[2] = 1; bits[3] = 0; bits[4] = 0; put(bu, 3); put(0, 2); } }
+      // v281l : la forme de barbe 16 (« bouc large ») prend un des 2 bits libres de la version 4
+      if (bu > 0 || bs > 15) { bits[0] = 0; bits[1] = 0; bits[2] = 1; bits[3] = 0; bits[4] = 0; put(bu, 3); put((bs >> 4) & 1, 1); put(0, 1); } }
     let out = ""; for (let i = 0; i < bits.length; i += 5) { let v = 0; for (let k = 0; k < 5; k++) v = v * 2 + (bits[i + k] || 0); out += A.ALPH[v]; }
     return out;
   };
@@ -1898,7 +1899,7 @@ html.clavier .sheet{bottom:calc(100% - var(--vvt,0px) - var(--vvh,100%));max-hei
     for (let i = 0; i < 20; i++) d.m.push((Math.min(14, rd(4)) - 7) / 7);
     d.frame = rd(3); d.beard = rd(2); d.colors = rd(1) === 1; d.bstyle = ver >= 2 ? rd(3) : 0; d.btone = ver >= 2 ? rd(2) : 0; d.ver = ver;
     if (ver >= 3) { const co = { on: rd(1) === 1, repli: rd(5) }; d.bstyle |= rd(1) << 3; co.id = rd(6); co.tex = rd(2); co.qLen = rd(3); co.qVol = rd(3); co.qFr = rd(3); co.qCotes = rd(2); co.miroir = rd(1) === 1; co.g = rd(5);
-      co.fin = rd(2); if (co.fin > 2) co.fin = 0; d.bro = rd(4); if (d.bro >= 12) d.bro = 0; d.btone |= rd(2) << 2; if (d.btone >= A.BEARD_TONES.length) d.btone = 0; if (d.bstyle > 15) d.bstyle = 0; d.co = co; if (ver === 4) d.bust = rd(3); }
+      co.fin = rd(2); if (co.fin > 2) co.fin = 0; d.bro = rd(4); if (d.bro >= 12) d.bro = 0; d.btone |= rd(2) << 2; if (d.btone >= A.BEARD_TONES.length) d.btone = 0; d.co = co; if (ver === 4) { d.bust = rd(3); d.bstyle |= rd(1) << 4; } if (d.bstyle > 16) d.bstyle = 0; }
     return d;
   };
   // part d'un style choisi à la main (forme du visage, nez, yeux, sourcils, bouche) dans les 20 réglages — comme FromLegacy dans le jeu
@@ -2007,7 +2008,7 @@ pills($("cNose"),A.NOSE_NAMES,"nose");pills($("cMouth"),A.MOUTH_NAMES,"mouth");p
 A.FRAME_NAMES.forEach((n,i)=>{const b=document.createElement("button");b.type="button";b.className="pill";b.textContent=n;b.dataset.i=i;b.onclick=()=>{if(!A.detailDecode(look.detail))look.detail=A.detailEncode({m:[],colors:false});detailEdit(d=>{d.frame=i});refresh()};$("cFrame").appendChild(b)});
 ["Homme","Femme"].forEach((n,i)=>{const b=document.createElement("button");b.type="button";b.className="pill";b.textContent=n;b.dataset.i=i;b.onclick=()=>{look.female=i===1;refresh()};$("cSex").appendChild(b)});
 // barbe : style (segment D) et densité ; « Aucune » retire la barbe du code
-const BEARD_PILLS=[["Aucune",-1],["Bouc",1],["Bouc + moustache",2],["Moustache",3],["Collier",4],["Complète",0],["Mouche",5],["Ancre",6],["Van Dyke",7],["Balbo",8],["Favoris",9],["Côtelettes",10],["Collier + moustache",11],["Taillée",12],["De menton",13],["Fer à cheval",14],["Liseré + moustache fine",15]],DENS_NAMES=["Légère","Courte","Fournie"];
+const BEARD_PILLS=[["Aucune",-1],["Bouc",1],["Bouc + moustache",2],["Moustache",3],["Collier",4],["Complète",0],["Mouche",5],["Ancre",6],["Van Dyke",7],["Balbo",8],["Favoris",9],["Côtelettes",10],["Collier + moustache",11],["Taillée",12],["De menton",13],["Fer à cheval",14],["Liseré + moustache fine",15],["Bouc large",16]],DENS_NAMES=["Légère","Courte","Fournie"];
 function beardState(){const d=A.detailDecode(look.detail);return{st:look.beard?(d?d.bstyle|0:0):-1,dens:d&&d.beard?d.beard:2,tone:d?d.btone|0:0}}
 function beardSet(st,dens){if(st<0){look.beard=false;refresh();return}
   if(!A.detailDecode(look.detail))look.detail=A.detailEncode({m:[],colors:false,beard:dens||2,bstyle:st});
@@ -2155,6 +2156,10 @@ function beardW(st,x,y,z){
   const bouc=(w0,w1)=>{const hw=w0+(w1-w0)*SS(YL-.007,-.045,y);return (1-SS(hw-.0016,hw+.0016,ax))*(1-SS(YL-.0075,YL-.0045,y))};
   const lien=()=>{const x0=.0265,y0=YL+.0015,x1=.0195,y1=-.037,dx=x1-x0,dy=y1-y0,t=Math.max(0,Math.min(1,((ax-x0)*dx+(y-y0)*dy)/(dx*dx+dy*dy)));return 1-SS(.0018,.003,Math.hypot(ax-(x0+t*dx),y-(y0+t*dy)))};
   const mouche=()=>1-SS(.55,1,Math.hypot(ax/.0075,(y-(YL-.0115))/.0085));
+  // v281l (Louis : « il faudrait rajouter un bouc comme ça, c'est celui que j'ai ») : moustache, petite mouche sous la lèvre, et un
+  // bouc large qui couvre tout le devant du menton d'un coin à l'autre, sans rejoindre la moustache
+  if(st===16){const top=YL-.0135+.0035*SS(.004,.022,ax),hw=.022+.009*SS(YL-.012,-.048,y),large=(1-SS(hw-.002,hw+.002,ax))*(1-SS(top-.0015,top+.0015,y));
+    const mou=1-SS(.55,1,Math.hypot(ax/.0055,(y-(YL-.0058))/.0042));return Math.max(must(),mou,large)}
   if(st===1)return bouc(.004,.014);if(st===3)return must();if(st===5)return mouche();if(st===7)return Math.max(bouc(.0035,.011),must());
   if(st===2)return Math.max(bouc(.007,.018),must(),lien());
   if(st===8)return Math.max(must(),(1-SS(.03,.04,ax))*(1-SS(YL-.012,YL-.008,y)),mouche());
@@ -3513,19 +3518,21 @@ function faceStyles(M,S,skin){
   const bth=(thick[1]+thick[2])/2;
   // v281 : type de sourcils (dessin) — épaisseur de la bande sombre le long du sourcil (seuil à mi-chemin entre le plus sombre et
   // le front), de la tête à la queue : fins, épais, effilés, courts, clairsemés, encoches ; l'épaisseur passe alors par le dessin
-  const profil=(up,lo)=>{const th=[],ct=[];for(let k=0;k<16;k++){const t=k/15*(up.length-1),i=Math.min(up.length-2,t|0),f=t-i;
+  // v281l (Louis, 20/12 15:31 : « j'ai les sourcils plus larges dans la vraie vie, il faudrait rajouter des capteurs ») : 32 capteurs
+  // au lieu de 16, chacun sur 3 colonnes, un point tous les demi-pixels ; le bord clair des poils compte (seuil à 55 %)
+  const profil=(up,lo)=>{const th=[],ct=[];for(let k=0;k<32;k++){const t=k/31*(up.length-1),i=Math.min(up.length-2,t|0),f=t-i;
       const ux=M[up[i]][0]+(M[up[i+1]][0]-M[up[i]][0])*f,uy=M[up[i]][1]+(M[up[i+1]][1]-M[up[i]][1])*f,ly=M[lo[i]][1]+(M[lo[i+1]][1]-M[lo[i]][1])*f;
-      const lum=y=>{const c=S.at(ux,y);return c?L(c):null};let mn=999,yb=(uy+ly)/2;for(let y=uy-.15*ew;y<=ly+.15*ew;y+=1){const l=lum(y);if(l!==null&&l<mn){mn=l;yb=y}}
-      const fr=[];for(let y=uy-.6*ew;y<=uy-.35*ew;y+=1){const l=lum(y);if(l!==null)fr.push(l)}fr.sort((p,q)=>p-q);const Lf=Math.max(fr.length?fr[fr.length>>1]:sL,sL-10),thr=mn+(Lf-mn)*.4;
-      let n=mn<Lf-12?1:0;if(n)for(const dir of [-1,1]){let y=yb+dir,trou=0;while(y>=uy-.25*ew&&y<=ly+.12*ew){const l=lum(y);if(l!==null&&l<thr){n++;trou=0}else if(++trou>1)break;y+=dir}}
-      th.push(n/ew);ct.push(Lf-mn)}return{th,ct}};
+      const lum=y=>{let s2=0,n2=0;for(const dx of [-1,0,1]){const c=S.at(ux+dx,y);if(c){s2+=L(c);n2++}}return n2?s2/n2:null};let mn=999,yb=(uy+ly)/2;for(let y=uy-.15*ew;y<=ly+.15*ew;y+=.5){const l=lum(y);if(l!==null&&l<mn){mn=l;yb=y}}
+      const fr=[];for(let y=uy-.6*ew;y<=uy-.35*ew;y+=1){const l=lum(y);if(l!==null)fr.push(l)}fr.sort((p,q)=>p-q);const Lf=Math.max(fr.length?fr[fr.length>>1]:sL,sL-10),thr=mn+(Lf-mn)*.55;
+      let n=mn<Lf-12?1:0;if(n)for(const dir of [-1,1]){let y=yb+dir*.5,trou=0;while(y>=uy-.3*ew&&y<=ly+.15*ew){const l=lum(y);if(l!==null&&l<thr){n++;trou=0}else if(++trou>3)break;y+=dir*.5}}
+      th.push(n*.5/ew);ct.push(Lf-mn)}return{th,ct}};
   const PB=[profil([107,66,105,63,70],[55,65,52,53,46]),profil([336,296,334,293,300],[285,295,282,283,276])];
   const moy=(a,i,j)=>{let s=0;for(let k=i;k<=j;k++)s+=a[k];return s/(j-i+1)};
-  const thM=(moy(PB[0].th,2,13)+moy(PB[1].th,2,13))/2,thH=(moy(PB[0].th,1,4)+moy(PB[1].th,1,4))/2,thT=(moy(PB[0].th,11,14)+moy(PB[1].th,11,14))/2,ctM=(moy(PB[0].ct,2,13)+moy(PB[1].ct,2,13))/2;
-  const fentes=p=>{let n=0;for(let k=8;k<=14;k++){const a=p.th[k-1],b=p.th[k+1];if(a>.12&&b>.12&&p.th[k]<.25*(a+b)/2){n++;k++}}return n},nf=Math.max(fentes(PB[0]),fentes(PB[1]));
-  const court=PB.every(p=>moy(p.th,12,15)<.04&&moy(p.th,4,9)>.12);
+  const thM=(moy(PB[0].th,4,27)+moy(PB[1].th,4,27))/2,thH=(moy(PB[0].th,2,9)+moy(PB[1].th,2,9))/2,thT=(moy(PB[0].th,22,29)+moy(PB[1].th,22,29))/2,ctM=(moy(PB[0].ct,4,27)+moy(PB[1].ct,4,27))/2;
+  const fentes=p=>{let n=0;for(let k=16;k<=29;k++){const a=Math.max(p.th[k-2],p.th[k-1]),b=Math.max(p.th[k+1],p.th[Math.min(31,k+2)]);if(a>.12&&b>.12&&p.th[k]<.25*(a+b)/2){n++;k+=3}}return n},nf=Math.max(fentes(PB[0]),fentes(PB[1]));
+  const court=PB.every(p=>moy(p.th,24,31)<.04&&moy(p.th,8,19)>.12);
   let bro=0;
-  if(nf>=2)bro=9;else if(nf===1)bro=8;else if(court)bro=6;else if(thM>.42)bro=2;else if(thM<.1)bro=1;
+  if(nf>=2)bro=9;else if(nf===1)bro=8;else if(court)bro=6;else if(thM>.36)bro=2;else if(thM<.1)bro=1;
   else if(thT<.3*thH&&thH>.2)bro=4;else if(ctM<18)bro=7;
   let brows=0;
   if(bro===0&&bth>.34)brows=3;else if(bro===0&&bth<.12)brows=4;else if(slope>-.1)brows=5;else if(slope<-.48)brows=6;else if(arch>.31)brows=2;else if(arch<.12)brows=1;
@@ -4001,8 +4008,8 @@ function beardRead(px,W,H,S,M,fr,skin){
   else if(M_>=.3&&chinB>=.4&&J>=.4&&JI<.3&&Ck<.35)style=mFine?15:11;     // liseré fin le long de la mâchoire + moustache (fine : 15)
   else if(Ju>=.45&&J>=.45&&Ck<.35)style=M_<.4?4:11;                    // collier, avec ou sans moustache
   else if(Ju>=.45&&chinB<.3&&Ck<.35)style=M_>=.4?10:9;                 // favoris, côtelettes
-  else if(chinB>=.42&&M_>=.4)style=Cs<.22||Li<.3?7:J>=.55?8:2;        // Van Dyke (pas de lien), balbo, bouc + moustache
-  else if(chinB>=.28&&M_>=.55)style=Cs<.22||Li<.3?7:2;                        // v281g : moustache nette + menton marqué (poils clairs, photo floue)
+  else if(chinB>=.42&&M_>=.4)style=Li<.3?(Cs>=.3?16:7):Cs<.22?7:J>=.55?8:2;        // Van Dyke (pas de lien), balbo, bouc + moustache
+  else if(chinB>=.28&&M_>=.55)style=Li<.3?(Cs>=.3?16:7):Cs<.22?7:2;                        // v281g : moustache nette + menton marqué (poils clairs, photo floue)
   else if(chinB>=.42)style=Cs>=.4&&J>=.35?13:1;                        // barbe de menton, bouc
   else if(M_>=.55)style=Cs>=.38&&C<.3?14:3;                            // fer à cheval, moustache
   else if(C>=.3&&Cs<.15&&M_<.3)style=5;                                // mouche
@@ -4011,7 +4018,7 @@ function beardRead(px,W,H,S,M,fr,skin){
     // un style localisé (bouc, moustache, collier) se voit : au moins « courte »
     dens=key>.72&&dLm>22?3:key>.5||style>0?2:1}
   // couleur de la barbe (elle peut différer des cheveux teints) : pixels de barbe des zones du style
-  let color=null;if(style>=0){const zz=style===3||style===14?[mus]:style===1||style===5||style===13?[chin,chinL,chinR]:style===2||style===7||style===8?[mus,chin,chinL,chinR]:style===15?[mus,chin,jwL,jwR]:style===4||style===9?[jwL,jwR,juL,juR,chin]:[mus,chin,chinL,chinR,ckL,ckR,jwL,jwR];
+  let color=null;if(style>=0){const zz=style===3||style===14?[mus]:style===1||style===5||style===13?[chin,chinL,chinR]:style===2||style===7||style===8||style===16?[mus,chin,chinL,chinR]:style===15?[mus,chin,jwL,jwR]:style===4||style===9?[jwL,jwR,juL,juR,chin]:[mus,chin,chinL,chinR,ckL,ckR,jwL,jwR];
     const px2=zz.filter(z=>z!==-1).flatMap(z=>z.bp);if(px2.length>=12)color=tmed(px2,.15,.75)}
   const unsure=style<0&&Math.max(M_,chinB,Cs,J,Ck)>=.18;   // v281b : traces de poils mais pas assez nettes : l'appli demande
   // v281h : photo coupée sous le menton (le bouc pend sous le menton de la peau) : la barbe ne peut pas être lue
@@ -4120,7 +4127,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v281k",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v281l",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
