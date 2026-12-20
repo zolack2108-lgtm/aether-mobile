@@ -3841,14 +3841,24 @@ function hairRead(px,W,H,S,M,fr,mk,skin,bg,br,female){
     const earSkin=zone("oreille",0,vNose,.02,.15,isSkin),earHair=zone("",0,vNose,.02,.15,isHair);
     // à côté de la mâchoire (haut de la mâchoire seulement : plus bas, le cou est dans la zone)
     const jaw=zone("mâchoire",vMouth,vMouth+.55*(vChin-vMouth),.04,.26,isHair);
+    // v281o (un ami de Louis, cheveux longs bouclés, lus courts) : des boucles volumineuses tiennent loin du visage (jusqu'à presque
+    // une demi-largeur de visage de chaque côté), avec du fond ou des écouteurs entre elles et la joue : la recherche s'élargit
+    const earW=zone("oreille large",0,vNose,.02,.42,isHair),jawW=zone("mâchoire large",vMouth,vChin,.04,.5,isHair);
+    // silhouette : jusqu'où la tête déborde du visage à hauteur des yeux et de la bouche (la masse des cheveux)
+    let silN=0,silK=0;if(mk)for(let v=vBrow;v<=vMouth;v+=st){const e=fr.edge(v,s);if(e===null)continue;for(let u=e+s*.08*Wf;s<0?u>=e-.5*Wf:u<=e+.5*Wf;u+=s*st){const pp=fr.toI(u,v);if(pp[0]<0||pp[1]<0||pp[0]>=W||pp[1]>=H)continue;silN++;if(mk(pp[0],pp[1]))silK++}}
+    const sil=silN>=8?silK/silN:-1;
     // à côté du cou : fond derrière un cou dégagé, cheveux s'ils tombent jusqu'aux épaules
     const ja=Math.abs((s<0?F[172][0]:F[397][0])-uC),nu0=uC+s*(ja+.03*Wf),nu1=uC+s*(ja+.3*Wf),neck=frac(isHair,Math.min(nu0,nu1),Math.max(nu0,nu1),vChin-.15*faceH,vChin+(ambig?.1:.22)*faceH,null,"cou");
     const su0=uC+s*.36*Wf,su1=uC+s*.85*Wf,sh=ambig?-1:frac(isHair,Math.min(su0,su1),Math.max(su0,su1),vChin+.5*faceH,vChin+1.05*faceH,null,"épaule");
     const cu0=uC+s*.3*Wf,cu1=uC+s*.75*Wf,chest=ambig?-1:frac(isHair,Math.min(cu0,cu1),Math.max(cu0,cu1),vChin+1.1*faceH,vChin+1.7*faceH,null,"poitrine");
-    return{earSkin,earHair,jaw,neck,sh,chest};
+    return{earSkin,earHair,jaw,neck,sh,chest,earW,jawW,sil};
   };
   const Lf=side(-1),Rt=side(1),av=(a,b)=>a<0?b:b<0?a:(a+b)/2,hi=(a,b)=>Math.max(a,b,-1);
-  const ear={skin:av(Lf.earSkin,Rt.earSkin),hair:av(Lf.earHair,Rt.earHair)},jaw=av(Lf.jaw,Rt.jaw),neck=av(Lf.neck,Rt.neck),sh=av(Lf.sh,Rt.sh),chest=av(Lf.chest,Rt.chest);
+  const ear={skin:av(Lf.earSkin,Rt.earSkin),hair:av(Lf.earHair,Rt.earHair)};let jaw=av(Lf.jaw,Rt.jaw);const neck=av(Lf.neck,Rt.neck),sh=av(Lf.sh,Rt.sh),chest=av(Lf.chest,Rt.chest);
+  // v281o : boucles (texture du dessus) ou grosse masse de cheveux autour du visage → la lecture large compte aussi
+  let curl0=0;{const p0=fr.toI(uC-.3*Wf,vTop-.5*faceH),p1=fr.toI(uC+.3*Wf,vTop-.08*faceH);curl0=lapEnergy(px,W,H,Math.min(p0[0],p1[0]),Math.min(p0[1],p1[1]),Math.max(p0[0],p1[0]),Math.max(p0[1],p1[1]))/Math.max(8,L(hairC)*1.2+8)}
+  const silM=av(Lf.sil,Rt.sil),earWm=av(Lf.earW,Rt.earW),jawWm=av(Lf.jawW,Rt.jawW),masse=silM>=.45&&earWm>=.3;
+  if(curl0>1.3||masse){ear.hair=Math.max(ear.hair,Math.min(1,earWm*1.25));jaw=Math.max(jaw,Math.min(1,jawWm*1.25))}
   // longueur : 0 rasé, 1 court, 2 oreilles couvertes, 3 jusqu'au menton, 4 épaules, 5 sous les épaules, 6 très long
   let len=1;
   const jawM=hi(Lf.jaw,Rt.jaw),neckM=hi(Lf.neck,Rt.neck),shM=hi(Lf.sh,Rt.sh),chM=hi(Lf.chest,Rt.chest);
@@ -3857,7 +3867,8 @@ function hairRead(px,W,H,S,M,fr,mk,skin,bg,br,female){
   else if(!female){
     // homme : cheveux longs seulement s'ils couvrent les oreilles ET descendent le long de la mâchoire (un col, une barbe ou un
     // fond sombre ne suffisent pas)
-    if(jaw>=.45&&ear.hair>=.45&&!(br&&br.style===0&&ear.hair<.6)){len=neck>=.3?4:3;if(len===4&&sh>=.32)len=5;if(len===5&&chest>=.3)len=6}
+    const longs=(jaw>=.45&&ear.hair>=.45)||((curl0>1.3||masse)&&jaw>=.3&&ear.hair>=.35);
+    if(longs&&!(br&&br.style===0&&ear.hair<.6)){len=neck>=.3?4:3;if(len===4&&sh>=.32)len=5;if(len===5&&chest>=.3)len=6}
     else if(ear.hair>=.5&&ear.skin>=0&&ear.skin<.2)len=2;
   }else{
     // femme : les cheveux longs passent souvent d'un seul côté ou derrière l'épaule ; courts seulement si les oreilles et le cou
@@ -3873,14 +3884,16 @@ function hairRead(px,W,H,S,M,fr,mk,skin,bg,br,female){
   const tq=s=>{const e=fr.edge(vBrow-.2*faceH,s);if(e===null)return -1;const a=e+s*.02*Wf,b=e+s*.22*Wf;return frac(isHair,Math.min(a,b),Math.max(a,b),vBrow-.35*faceH,vBrow+.05*faceH,null,"tempe")};
   const templeF=av(tq(-1),tq(1));
   let vol=null;if(mk){let ty=null;for(let v=vBrow;v>=vBrow-1.6*faceH;v-=st){let n=0;for(let u=uC-.3*Wf;u<=uC+.3*Wf;u+=st){const p=fr.toI(u,v);if(p[0]>=0&&p[1]>=0&&p[0]<W&&p[1]<H&&mk(p[0],p[1]))n++}if(n>=3)ty=v;else if(v<vBrow-.3*faceH)break}vol=ty===null?null:(vBrow-ty)/faceH}
-  let curl=0;{const p0=fr.toI(uC-.3*Wf,vTop-.5*faceH),p1=fr.toI(uC+.3*Wf,vTop-.08*faceH);curl=lapEnergy(px,W,H,Math.min(p0[0],p1[0]),Math.min(p0[1],p1[1]),Math.max(p0[0],p1[0]),Math.max(p0[1],p1[1]))/Math.max(8,L(hairC)*1.2+8)}
-  return{bald,hat,texTop,hairC,hairLit:hat||bald||!litC?null:cheveuxClairs(litC),Th,cloth,ambig,ear,jaw,neck,sh,chest,len,bangsF,browCover,centreF,sideForeF,templeF,vol,curl,front,sides:[Lf,Rt]};
+  let curl=curl0;
+  return{masse,bald,hat,texTop,hairC,hairLit:hat||bald||!litC?null:cheveuxClairs(litC),Th,cloth,ambig,ear,jaw,neck,sh,chest,len,bangsF,browCover,centreF,sideForeF,templeF,vol,curl,front,sides:[Lf,Rt]};
 }
 // coiffure d'après la longueur et la forme (indices de A.HAIR_NAMES) ; « Plaqué en arrière » n'est jamais choisi seul (sa frange
 // de mèches ne ressemble pas à des cheveux plaqués)
 function pickHair2(h,female){
   const k=v=>v!=null&&v>=0;
   if(h.len===0)return 0;
+  // v281o : grosse masse de boucles autour du visage (cheveux longs bouclés, volumineux) : afro jusqu'au menton, long ondulé au-delà
+  if(h.masse&&h.curl>1.3&&h.len>=3)return h.len>=4?9:7;
   if(h.len===1){
     if(female)return h.bangsF>.5?21:1;
     if(k(h.vol)&&h.vol<.53&&(!k(h.templeF)||h.templeF<.15)&&(!k(h.bangsF)||h.bangsF<.1))return 0;   // tondu (très ras) : crâne peint aux cheveux ras
@@ -4130,7 +4143,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v281n",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v281o",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
