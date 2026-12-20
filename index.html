@@ -2158,8 +2158,11 @@ function beardW(st,x,y,z){
   const mouche=()=>1-SS(.55,1,Math.hypot(ax/.0075,(y-(YL-.0115))/.0085));
   // v281l (Louis : « il faudrait rajouter un bouc comme ça, c'est celui que j'ai ») : moustache, petite mouche sous la lèvre, et un
   // bouc large qui couvre tout le devant du menton d'un coin à l'autre, sans rejoindre la moustache
-  if(st===16){const top=YL-.0135+.0035*SS(.004,.022,ax),hw=.022+.009*SS(YL-.012,-.048,y),large=(1-SS(hw-.002,hw+.002,ax))*(1-SS(top-.0015,top+.0015,y));
-    const mou=1-SS(.55,1,Math.hypot(ax/.0055,(y-(YL-.0058))/.0042));return Math.max(must(),mou,large)}
+  // v281m (Louis, 15:50 : « ma moustache est beaucoup trop épaisse, le bouc juste au niveau du bas du menton ») : moustache fine le
+  // long de la lèvre, petite mouche, et le bouc sur le bas du menton seulement
+  if(st===16){const bot=-.0055-.0125*SS(.010,.028,ax),th=.0019*(1-.4*SS(.012,.03,ax)),yc=bot+th+.0003,fine=(1-SS(th-.0007,th+.0007,Math.abs(y-yc)))*(1-SS(.024,.028,ax));
+    const top=-.040+.0045*SS(.004,.02,ax),hw=.017+.010*SS(-.040,-.058,y),bas=(1-SS(hw-.002,hw+.002,ax))*(1-SS(top-.0015,top+.0015,y));
+    const mou=1-SS(.55,1,Math.hypot(ax/.005,(y-(YL-.0058))/.0038));return Math.max(fine,mou,bas)}
   if(st===1)return bouc(.004,.014);if(st===3)return must();if(st===5)return mouche();if(st===7)return Math.max(bouc(.0035,.011),must());
   if(st===2)return Math.max(bouc(.007,.018),must(),lien());
   if(st===8)return Math.max(must(),(1-SS(.03,.04,ax))*(1-SS(YL-.012,YL-.008,y)),mouche());
@@ -4127,7 +4130,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v281l",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v281m",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
