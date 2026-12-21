@@ -3158,7 +3158,8 @@ function vrTick(t,still){
         // v288 (Louis : « quand je tourne mon avatar ça fait une sorte de flou, comme si on le voyait deux fois ») : les 24 vues du jeu
         // sont à 15° l'une de l'autre ; les fondre tout du long montrait deux personnages superposés (cape, bras, bête). On montre
         // la vue la plus proche, nette, et on ne fond que sur un court passage au milieu (de 42 % à 58 % de l'écart)
-        let fb=B0?Math.min(1,Math.max(0,(fa-.42)/.16)):0;fb=fb*fb*(3-2*fb);
+        // v288c (Louis : « quand je tourne mon personnage je le vois encore en double ») : plus aucun fondu, la vue la plus proche
+        const fb=B0&&fa>=.5?1:0;
         u.tB.value=b.tex;u.rB.value.set(b.r[0],b.r[1],b.r[2],b.r[3]);u.f.value=fb;u.op.value=op;
         vgPoseBete(u,i0,B0?i0+1:i0,t,still);
         vrPlace(pl,P.cam,1,bob);pl.visible=true;shown=true;vgVu=true;continue}
@@ -3173,7 +3174,7 @@ function vrTick(t,still){
     const u=pl.material.uniforms,a=A0;if(!a){pl.visible=false;continue}
     u.qA.value.set(0,0,0,0);u.qB.value.set(0,0,0,0);
     u.tA.value=a.tex;u.rA.value.set(a.r[0],a.r[1],a.r[2],a.r[3]);
-    const b=B0||a;u.tB.value=b.tex;u.rB.value.set(b.r[0],b.r[1],b.r[2],b.r[3]);u.f.value=B0?f:0;u.op.value=op;
+    const b=B0||a;u.tB.value=b.tex;u.rB.value.set(b.r[0],b.r[1],b.r[2],b.r[3]);u.f.value=B0&&f>=.5?1:0;u.op.value=op;   // v288c : vue la plus proche, sans fondu (le visage se voyait en double)
     vrPlace(pl,vrCam(v,S),k,bob);pl.visible=true;shown=true;
   }
   // une image de plus par trame, en tâche de fond : d'abord le cadrage affiché (dans l'ordre de rotation), puis l'autre
@@ -4286,7 +4287,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v288c",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v288d",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
