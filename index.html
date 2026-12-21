@@ -1067,7 +1067,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 
     <div class="card">
       <h2>Aventuriers croisés</h2>
-      <div class="friends" id="everyone"><div class="empty">Personne en vue pour l'instant.</div></div>
+      <div class="friends" id="everyone"><div class="empty">Les aventuriers que tu croises en jeu apparaîtront ici.</div></div>
     </div>
     <p class="note" id="soNote" hidden></p>
   </section>
@@ -4287,7 +4287,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v288d",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v288e",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
@@ -4498,7 +4498,7 @@ function show(t){if(!document.querySelector('section[data-tab="'+t+'"]'))t="jour
 // ---------- amis, taverne, messages privés (version hébergée : base Supabase partagée avec le jeu) ----------
 // Comptes : pseudo + mot de passe (adresse e-mail interne dérivée du pseudo, identique au jeu : AetherSocial.MailOf).
 const SB_URL="https://gnbucrallwtnrrnxykuj.supabase.co",SB_KEY="sb_publishable_RhF1vOpjcUTXoXe3qU_gGw_BqBZ0ZgF",MAIL_DOMAIN="@joueurs.aether.invalid";
-let sess=null,profils={},links=[],msgs=[],lastId=0,dmWith=null,everyone=[];
+let sess=null,profils={},links=[],msgs=[],lastId=0,dmWith=null,everyone=[],croises=new Map();   // v288 : croises = rencontres en jeu (id → date)
 let vWant=new Set();   // messages vocaux dont la forme d'onde est téléchargée dès l'ouverture de la conversation
 const online=new Set();
 try{sess=JSON.parse(load("am_sb")||"null")}catch(e){sess=null}
@@ -4588,12 +4588,18 @@ async function poll(full){
   if(!sess||polling)return;polling=true;
   try{
     if(Date.now()>sess.exp)await refreshSess();if(!sess)return;
-    const [a,m,p]=await Promise.all([
+    const [a,m,p,cr]=await Promise.all([
       sb("GET","/rest/v1/amities?select=demandeur,destinataire,statut&or=(demandeur.eq."+sess.id+",destinataire.eq."+sess.id+")"),
       sb("GET",lastId?"/rest/v1/messages?select=*&id=gt."+lastId+"&order=id.asc&limit=200":"/rest/v1/messages?select=*&order=id.desc&limit=150"),
-      sb("GET","/rest/v1/profils?select=id,pseudo,look,face,styles,niveau,vu_le,en_jeu,fond&order=vu_le.desc&limit=300")]);
+      sb("GET","/rest/v1/profils?select=id,pseudo,look,face,styles,niveau,vu_le,en_jeu,fond&order=vu_le.desc&limit=300"),
+      sb("GET","/rest/v1/rencontres?select=autre,derniere&joueur=eq."+sess.id+"&order=derniere.desc&limit=200")]);
     if(a.ok&&Array.isArray(a.data))links=a.data;
     if(p.ok&&Array.isArray(p.data)){profils={};for(const x of p.data)profils[x.id]=x;everyone=p.data.map(x=>x.id)}
+    // v288 (Louis : « il faudrait vraiment que je le croise en jeu, pas juste dans l'appli, pour qu'il s'ajoute ») : les
+    // aventuriers croisés sont ceux que le jeu a notés à moins de 30 m de toi (rencontre_noter) ; leurs fiches manquantes sont lues ici
+    if(cr&&cr.ok&&Array.isArray(cr.data)){croises=new Map(cr.data.map(x=>[x.autre,Date.parse(x.derniere)||0]));
+      const manq=[...croises.keys()].filter(id=>!profils[id]).slice(0,60);
+      if(manq.length){const q=await sb("GET","/rest/v1/profils?select=id,pseudo,look,face,styles,niveau,vu_le,en_jeu,fond&id=in.("+manq.join(",")+")");if(q.ok&&Array.isArray(q.data))for(const x of q.data)profils[x.id]=x}}
     if(m.ok&&Array.isArray(m.data)&&m.data.length){const arr=lastId?m.data:m.data.slice().reverse();for(const x of arr)if(x.id>lastId){msgs.push(x);lastId=x.id}if(msgs.length>600)msgs=msgs.slice(-600)}
     online.clear();for(const id in profils)if(isOnline(profils[id]))online.add(id);
     {const ap=me().pseudo;if(ap&&sess&&sess.pseudo!==ap){sess.pseudo=ap;store("am_sb",JSON.stringify(sess))}if(ap&&pseudo!==ap){pseudo=ap;store("am_pseudo",ap)}}   // casse exacte du compte
@@ -4748,6 +4754,7 @@ $("lvForm").hidden=true;$("lvForm").nextElementSibling.textContent="Ton niveau s
 
 // ----- listes -----
 function btn(label,primary,fn){const b=document.createElement("button");b.type="button";b.className="btn"+(primary?" primary":"");b.textContent=label;b.onclick=fn;return b}
+function quand(t){const m=Math.max(0,Math.round((Date.now()-(t||0))/60000));return m<2?"à l'instant":m<60?"il y a "+m+" min":m<1440?"il y a "+Math.round(m/60)+" h":"il y a "+Math.round(m/1440)+" j"}   // v288
 function row(i,actions,extra){
   const r=document.createElement("div");r.className="friend";r.append(pic(i));
   const mid=document.createElement("div");mid.style.minWidth="0";const n=document.createElement("div");n.className="n";n.textContent=i.pseudo;
@@ -4770,9 +4777,9 @@ function renderFriends(){
   for(const id of fr.sort(sortFn)){const rel=relation(id),acts=[];if(rel==="ami"){const u=unread(id);acts.push(btn(u?"Message ("+u+")":"Message",!!u,()=>openDM(id)),callBtn(id))}
     if(rel==="ami"){const x=btn("✕",false,()=>{if(confirm("Retirer "+info(id).pseudo+" de tes amis ?"))unlink(id)});x.classList.add("ic");x.setAttribute("aria-label","Retirer "+info(id).pseudo+" de tes amis");x.title="Retirer";acts.push(x)}
     else acts.push(btn("Annuler",false,()=>unlink(id)));fb.append(row(info(id),acts,rel==="envoye"?"demande envoyée":null))}
-  const ev=$("everyone");ev.innerHTML="";const others=ids.filter(id=>relation(id)==="aucun");
-  if(!others.length)ev.innerHTML='<div class="empty">'+(ids.length?"Tu as déjà fait connaissance avec tout le monde.":"Personne en vue pour l'instant.")+'</div>';
-  for(const id of others.sort(sortFn).slice(0,60))ev.append(row(info(id),[btn("Ajouter",true,()=>ask(id))]));
+  const ev=$("everyone");ev.innerHTML="";const vus=[...croises.keys()].filter(id=>id!==sess.id&&profils[id]),others=vus.filter(id=>relation(id)==="aucun");
+  if(!others.length)ev.innerHTML='<div class="empty">'+(vus.length?"Tu as déjà fait connaissance avec tous ceux que tu as croisés.":"Les aventuriers que tu croises en jeu apparaîtront ici.")+'</div>';
+  for(const id of others.sort((a,b)=>(online.has(b)-online.has(a))||(croises.get(b)-croises.get(a))).slice(0,60))ev.append(row(info(id),[btn("Ajouter",true,()=>ask(id))],"croisé "+quand(croises.get(id))));
   const ob=$("onlineBar");ob.innerHTML="";const on=[...online].filter(id=>id!==sess.id);if(!on.length)ob.textContent="Personne d'autre en ligne pour l'instant.";
   for(const id of on){const s=document.createElement("button");s.type="button";s.className="o";s.textContent=info(id).pseudo+" · "+lvTxt(info(id).niveau)+(info(id).enJeu?" · en jeu":"");s.onclick=()=>ouvrirFiche(id);ob.append(s)}
 }
@@ -5166,7 +5173,7 @@ async function pushResync(){if(!pushOK()||!sess||Notification.permission!=="gran
 // ===== compte : déconnexion (supprime l'abonnement de ce téléphone) =====
 {const card=$("meName").closest(".card"),d=document.createElement("div");d.className="me-act";d.id="meAct";
   const b=btn("Se déconnecter",false,async()=>{if(!sess)return;if(call)hangup();recCancel();vStop();b.disabled=true;try{await pushForget(false)}catch(e){}
-    sess=null;store("am_sb","");links=[];msgs=[];lastId=0;reacts={};profils={};everyone=[];online.clear();achats=[];achatsOk=false;recompOk=false;vie=null;VG.ok=false;VG.cle=null;acces=null;bloque=false;monCode=null;majActBtn();renderMarche();renderJour();
+    sess=null;store("am_sb","");links=[];msgs=[];lastId=0;reacts={};profils={};everyone=[];croises=new Map();online.clear();achats=[];achatsOk=false;recompOk=false;vie=null;VG.ok=false;VG.cle=null;acces=null;bloque=false;monCode=null;majActBtn();renderMarche();renderJour();
     b.disabled=false;$("dm").hidden=true;dmWith=null;renderFriends();renderChat();$("chat").innerHTML='<div class="empty">Connecte-toi pour lire la discussion générale.</div>';pushUI("horsligne");showLogin()});
   b.id="logout";const ad=btn("Administration",false,ouvrirAdmin);ad.id="adBtn";ad.hidden=true;const ac=btn("Activer mon jeu",true,ouvrirActivation);ac.id="actBtn";ac.hidden=true;const mp=btn("Changer mon mot de passe",false,ouvrirMdp);mp.id="mdpBtn";mp.hidden=true;
   const ch=btn("Charte d'Aether",false,()=>ouvrirCharte(false));ch.id="charteBtn";ch.hidden=true;d.append(ac,ad,mp,ch,b);
