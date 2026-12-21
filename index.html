@@ -1217,7 +1217,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
         <div><small id="pSaison">Saison 1</small><h2>Passe de l'Aube</h2></div>
         <div class="passe-pal"><b id="pPal">0</b><small>palier</small></div>
       </div>
-      <div class="q-bar grand"><i><span id="pBar"></span></i><small id="pXp">0 / 1 000 XP</small></div>
+      <div class="q-bar grand"><i><span id="pBar"></span></i><small id="pXp">0 / 250 XP</small></div>
       <p class="note" id="pAide">L'expérience du passe se gagne en jeu et avec le coffre du jour.</p>
       <div class="passe-argent">
         <div><b>Piste d'argent</b><small>La piste de gauche : ses 20 récompenses, palier après palier. Le passe royal l'ouvre aussi.</small></div>
@@ -4286,7 +4286,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v288b",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v288c",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
@@ -5974,15 +5974,17 @@ $("jCoffreB").onclick=async()=>{const c=$("jCoffre"),b=$("jCoffreB");b.disabled=
   $("jCoffreT").textContent=(d.grand?"Grand coffre ! ":"")+"+"+fmtL(d.lumes)+" Lumes";$("jCoffreD").textContent="+"+d.xp+" XP de passe · série de "+d.serie+" jour"+(d.serie>1?"s":"");
   setTimeout(()=>{c.classList.remove("ouvert");chargerPasse()},4200)};
 // ----- passe de combat
-const XP_PAL=1000;   // v229 : 1 000 XP par palier (Louis : « 100 XP, c'est beaucoup trop simple »)
-function palierDe(xp){return Math.min(20,Math.floor((xp|0)/XP_PAL))}
+const PAL_B=250,PAL_D=75;   // v288 : 250 XP pour le 1er palier, puis +75 XP à chaque palier (même formule que passe_seuil côté serveur)
+function seuilPal(i){return i<=0?0:PAL_B*i+PAL_D*i*(i-1)/2}
+function palierDe(xp){xp=xp|0;let p=0;while(p<20&&xp>=seuilPal(p+1))p++;return p}
+function palProg(xp,pal){const a=seuilPal(pal),b=seuilPal(pal+1);return[(xp|0)-a,b-a]}
 // v242e (Louis, 04/12 : « dans le passe, le côté gauche coûte 2 500 et à droite le royal à 9,99 € ») : la piste de gauche
 // (piste d'argent) s'ouvre pour 2 500 Lumes ; le passe royal l'ouvre aussi. Tant que le serveur ne connaît pas encore la
 // piste d'argent (passe_etat sans « argent »), elle reste offerte comme avant.
 function argentOk(){return !passe||!("argent" in passe)||!!passe.argent||!!passe.premium||achats.some(a=>a.objet==="passe_argent")}
 function renderPasse(){const g=$("pGrille");if(!g)return;const xp=passe?passe.xp|0:0,pal=palierDe(xp),prem=!!(passe&&passe.premium);
   const jours=Math.max(0,Math.ceil((SAISON_FIN-Date.now())/864e5));$("pSaison").textContent="Saison 1 · encore "+jours+" jour"+(jours>1?"s":"");
-  $("pPal").textContent=pal;$("pBar").style.width=(pal>=20?100:(xp%XP_PAL)/XP_PAL*100)+"%";$("pXp").textContent=pal>=20?"Passe terminé !":fmtL(xp%XP_PAL)+" / "+fmtL(XP_PAL)+" XP";
+  $("pPal").textContent=pal;const prg=palProg(xp,pal);$("pBar").style.width=(pal>=20?100:prg[0]/prg[1]*100)+"%";$("pXp").textContent=pal>=20?"Passe terminé !":fmtL(prg[0])+" / "+fmtL(prg[1])+" XP";
   $("pAide").textContent=!sess?"Connecte-toi pour avancer dans le passe.":passeOk===false?"Le passe ouvre très bientôt.":"Le gros de l'expérience vient des défis de la semaine (onglet Quêtes : 300 à 1 000 XP chacun). En plus : les monstres et missions en jeu (jusqu'à 300 XP par jour"+(passe&&passe.jeu?", "+fmtL(passe.jeu)+" aujourd'hui":"")+") et le coffre du jour."+(recompAttente()?" "+fmtL(recompAttente())+" Lumes t'attendent à ta prochaine partie.":"");
   const prix=typeof window.prixPasse==="function"?window.prixPasse():"9,99 €",dm=passe&&passe.demande,ar=argentOk();
   const pa=$("pAcheter");pa.textContent=prem?"Actif":dm==="attente"?"En vérification":prix;pa.disabled=prem;
@@ -6213,7 +6215,7 @@ function renderAdDon(){const S=$("adSeg");if(!S.childElementCount){AD_KINDS.forE
     b.innerHTML=it.ic+"<span></span>"+(it.sous?"<small></small>":"");b.querySelector("span:last-of-type").textContent=it.nom;if(it.sous)b.querySelector("small").textContent=it.sous;
     b.onclick=()=>{adObj=it.obj;renderAdDon()};C.append(b)});
   if(adKind==="lumes"||adObj==="passe_xp"){const f=document.createElement("label");f.className="field ad-n";f.innerHTML='<span>'+(adKind==="lumes"?"Combien de Lumes":"Combien d\'XP de passe")+'</span><input id="adN" type="number" inputmode="numeric" min="1" step="1">';
-    f.querySelector("input").placeholder=adKind==="lumes"?"ex. 500":"ex. 1000 (= 1 palier)";C.append(f)}
+    f.querySelector("input").placeholder=adKind==="lumes"?"ex. 500":"ex. 250 (= 1er palier)";C.append(f)}
   const g=$("adGo");g.disabled=adKind!=="lumes"&&!adObj;g.textContent=adJoueur?"Donner à "+adJoueur.pseudo:"Donner"}
 $("adGo").onclick=async()=>{if(!adJoueur)return;const quoi=adKind==="lumes"?"lumes":adObj;if(!quoi)return;
   let n=0;if(quoi==="lumes"||quoi==="passe_xp"){n=parseInt(($("adN")||{}).value,10)|0;if(n<1){toast("Indique un nombre");$("adN").focus();return}}
@@ -6233,7 +6235,7 @@ function remplirRec(){if(!recOuverte)return;document.querySelectorAll("#pSheet .
   const box=$("pSBtns");box.innerHTML="";const fer=btn("Fermer",false,fermerRec);
   if(pris)box.append(fer,Object.assign(btn("Déjà reçu",false,()=>{}),{disabled:true}));
   else if(!sess)box.append(fer,btn("Se connecter",true,()=>{fermerRec();showLogin()}));
-  else if(i>pal)box.append(fer,Object.assign(btn("Palier "+i+" : encore "+fmtL(i*XP_PAL-xp)+" XP",false,()=>{}),{disabled:true}));
+  else if(i>pal)box.append(fer,Object.assign(btn("Palier "+i+" : encore "+fmtL(seuilPal(i)-xp)+" XP",false,()=>{}),{disabled:true}));
   else if(piste==="g"&&!argentOk())box.append(fer,btn("Ouvrir la piste d'argent",true,()=>{fermerRec();ouvrirArticle("passe","argent")}));
   else if(piste==="r"&&!prem)box.append(fer,passe&&passe.demande==="attente"?Object.assign(btn("Passe royal en vérification",false,()=>{}),{disabled:true}):btn("Avoir le passe royal",true,()=>{recOuverte={achat:true};remplirRec()}));
   else box.append(fer,btn("Prendre",true,async()=>{box.querySelectorAll("button").forEach(b=>b.disabled=true);
@@ -6307,7 +6309,7 @@ document.querySelectorAll("[data-qv]").forEach(b=>b.onclick=()=>{qVue=b.dataset.
 $("qPasseCarte").onclick=()=>{show("marche");const b=document.querySelector('[data-seg="passe"]');if(b)b.click()};
 // les quêtes du passe (profils.vie « pq ») : énigmes, habitants ; ce qui reste à faire, sans dévoiler la récompense
 function renderPq(){const L=$("qPqL");if(!L)return;L.innerHTML="";const pq=(vie&&Array.isArray(vie.pq))?vie.pq:[];
-  const xp=passe?passe.xp|0:0,pal=palierDe(xp);$("qPal").textContent=pal;$("qPBar").style.width=(pal>=20?100:(xp%XP_PAL)/XP_PAL*100)+"%";$("qPXp").textContent=pal>=20?"Passe terminé":fmtL(xp%XP_PAL)+" / "+fmtL(XP_PAL)+" XP";
+  const xp=passe?passe.xp|0:0,pal=palierDe(xp);$("qPal").textContent=pal;const prg=palProg(xp,pal);$("qPBar").style.width=(pal>=20?100:prg[0]/prg[1]*100)+"%";$("qPXp").textContent=pal>=20?"Passe terminé":fmtL(prg[0])+" / "+fmtL(prg[1])+" XP";
   $("qPasseCarte").hidden=!sess;
   // v242i (Louis : « retire Quêtes du passe avec sa description ») : le bloc n'apparaît que s'il y a vraiment des quêtes du passe
   $("qPq").hidden=!pq.length;if(!pq.length)return;
