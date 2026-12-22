@@ -602,6 +602,7 @@ html.vue-chat .send{flex:none}
 .ad-signe{padding:10px 12px;margin-bottom:8px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}
 .ad-signe .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ad-signe small{color:var(--muted);font-size:12.5px;display:block;margin-top:3px}
+.ad-signe .ad-pq{color:var(--text);line-height:1.4;margin-top:6px}.ad-signe .ad-code-act{margin-top:10px;flex-wrap:wrap}.ad-signe .ad-code-act .btn{min-height:44px;flex:1 1 140px}.ad-signe .ad-annuler{color:var(--warn)}
 #actMsg{margin:10px 2px 6px;min-height:1.3em;color:var(--muted)}
 #mdpForm{display:flex;flex-direction:column;gap:16px}
 #mdpMsg{margin:-4px 2px 0;min-height:1.3em;color:var(--muted)}
@@ -1444,7 +1445,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     <button type="button" class="btn primary rg-go" id="rgGo">Regarder en direct</button>
   </div>
   <div id="adVSignes" hidden>
-    <p class="note">Ce que le jeu ou le serveur a repéré ces 30 derniers jours (outil de triche, accélérateur, valeur impossible). Un compte signalé ne gagne plus rien en ligne pendant 7 jours.</p>
+    <p class="note">Ce que le jeu ou le serveur a repéré ces 30 derniers jours (outil de triche, accélérateur, valeur impossible). Un compte signalé ne gagne plus rien en ligne pendant 7 jours. Si c'est une erreur, « Remettre l'accès » efface l'avertissement et tout redevient normal pour lui.</p>
     <div id="adSignes" aria-live="polite"></div>
   </div>
   <div class="s-row"><button type="button" class="btn" id="adFermer">Fermer</button></div>
@@ -4287,7 +4288,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v288e",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v291",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
@@ -6176,14 +6177,21 @@ async function adSignes(){const L=$("adSignes");L.innerHTML='<div class="ad-vide
   if(!r.ok){L.innerHTML='<div class="ad-vide">Liste indisponible pour le moment</div>';return}
   const a=Array.isArray(r.data)?r.data:[];if(!a.length){L.innerHTML='<div class="ad-vide">Rien à signaler</div>';return}
   const NOMS={accelerateur:"Accélérateur",outil:"Outil de triche ouvert",injection:"Programme injecté",mods:"Chargeur de mods",memoire:"Valeur retouchée en mémoire",debogueur:"Débogueur",niveau:"Niveau impossible",lumes:"Lumes impossibles"};
+  // v291 (Louis : « il faudrait que dans signalement je puisse remettre l'accès ») : pourquoi, en clair, et deux boutons nets
+  const POURQUOI={niveau:"Son niveau a monté d'un coup. Souvent une fausse alerte : partie jouée sans connexion, ou personnage rendu après une mort.",lumes:"Il a annoncé plus de Lumes que ce qu'on peut gagner en si peu de temps.",accelerateur:"Le jeu tournait plus vite que l'horloge.",memoire:"Une valeur du jeu a changé toute seule en mémoire.",outil:"Un logiciel de triche connu était ouvert à côté du jeu."};
   a.forEach(x=>{const d=document.createElement("div");d.className="ad-signe";d.innerHTML='<div class="h"><b></b></div><small></small><small></small>';
     d.querySelector("b").textContent=x.pseudo||"(compte "+String(x.id).slice(0,8)+")";
-    const sm=d.querySelectorAll("small");sm[0].textContent=(NOMS[x.quoi]||x.quoi)+(x.detail?" — "+x.detail:"");
-    sm[1].textContent=x.n+" signe"+(x.n>1?"s":"")+" · dernier le "+new Date(x.dernier).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" · "+(x.acces?"accès ouvert":"accès retiré");
-    const b=btn(x.acces?"Retirer l'accès":"Rouvrir l'accès",!!x.acces,async()=>{if(!confirm((x.acces?"Retirer":"Rouvrir")+" l'accès au jeu de "+(x.pseudo||"ce compte")+" ?"))return;
-      b.disabled=true;const r2=await sb("POST","/rest/v1/rpc/admin_acces",{p_joueur:x.id,p_ok:!x.acces});b.disabled=false;
-      if(r2.ok){toast(x.acces?"Accès retiré":"Accès rouvert");adSignes()}else toast((r2.data&&r2.data.message)||"Impossible pour le moment")});
-    d.querySelector(".h").append(b);L.append(d)})}
+    const sm=d.querySelectorAll("small"),fin=new Date(Date.parse(x.dernier)+7*864e5),gele=x.gele!==undefined?!!x.gele:fin>new Date();sm[0].textContent=(NOMS[x.quoi]||x.quoi)+(x.detail?" — "+x.detail:"");
+    sm[1].textContent=x.n+" signe"+(x.n>1?"s":"")+" · dernier le "+new Date(x.dernier).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" · "+(x.acces?(gele?"gains en ligne bloqués jusqu'au "+fin.toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):"accès ouvert"):"accès retiré");
+    if(POURQUOI[x.quoi]){const w=document.createElement("small");w.className="ad-pq";w.textContent=POURQUOI[x.quoi];d.append(w)}
+    const acts=document.createElement("div");acts.className="ad-code-act";const qui=x.pseudo||"ce compte";
+    const lever=btn("Remettre l'accès",true,async()=>{if(!confirm("Remettre l'accès de "+qui+" ?\nL'avertissement est effacé et ses gains en ligne reprennent."))return;
+      lever.disabled=true;const r2=await sb("POST","/rest/v1/rpc/admin_signes_lever",{p_joueur:x.id});lever.disabled=false;
+      if(r2.ok){try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}toast("Accès remis : tout est redevenu normal pour "+qui);adSignes()}else toast(r2.status===404?"Le serveur n'a pas encore cette mise à jour (v291)":(r2.data&&r2.data.message)||"Impossible pour le moment")});acts.append(lever);
+    if(x.acces){const ret=btn("Retirer l'accès",false,async()=>{if(!confirm("Retirer l'accès au jeu de "+qui+" ?"))return;
+      ret.disabled=true;const r2=await sb("POST","/rest/v1/rpc/admin_acces",{p_joueur:x.id,p_ok:false});ret.disabled=false;
+      if(r2.ok){toast("Accès retiré");adSignes()}else toast((r2.data&&r2.data.message)||"Impossible pour le moment")});ret.classList.add("ad-annuler");acts.append(ret)}
+    d.append(acts);L.append(d)})}
 async function renderAdAcces(){const A=$("adAcces");A.innerHTML="";if(!adJoueur)return;
   const r=await sb("GET","/rest/v1/profils?select=beta&id=eq."+adJoueur.id);const ok=r.ok&&Array.isArray(r.data)&&r.data[0]?!!r.data[0].beta:null;
   const t=document.createElement("span");t.textContent=ok===null?"Accès au jeu : inconnu":ok?"Accès au jeu : ouvert":"Accès au jeu : fermé";A.append(t);
