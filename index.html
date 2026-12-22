@@ -4023,7 +4023,10 @@ function hairRead(px,W,H,S,M,fr,mk,skin,bg,br,female){
   let curl=curl0;
   // v281t (scan réel d'un ami aux cheveux bouclés foncés : 0,34 — sur une vraie photo, des boucles serrées et foncées se lisent comme
   // des ondulations de synthèse) : avec du volume autour de la tête, sous 0,42 ce sont des boucles
-  if(coh!=null){const gros=masse||(vol!=null&&vol>.66);const cc=coh<.1?2:coh<.26?1.6:(gros&&coh<.42)?1.6:coh<.46?1.25:0;if(cc>curl)curl=cc}
+  if(coh!=null){const gros=masse||(vol!=null&&vol>.66);const cc=coh<.1?2:coh<.26?1.6:(gros&&coh<.42)?1.6:coh<.46?1.25:0;if(cc>curl)curl=cc;
+    // v294 (Louis : « ça a mis des cheveux bouclés alors que non », scan partagé : reflets très marqués 1,69 mais mèches bien rangées 0,52) :
+    // des reflets sur des cheveux en bataille ne font pas des boucles ; quand la direction des mèches est lue, c'est elle qui décide
+    if(coh>=.46)curl=Math.min(curl,coh>=.6?1.05:1.2)}
   // v281q (mesures partagées du même ami : longueur 2, boucles 0,56 — des cheveux très foncés montrent peu de relief à la photo —,
   // volume 0,71) : une tête bien plus haute que le front et des mèches sur la plupart des lignes de chaque côté = masse de cheveux ;
   // la coupe passe au moins au menton, et la texture est demandée si les boucles se lisent mal
@@ -4174,6 +4177,8 @@ function beardRead(px,W,H,S,M,fr,skin){
   else if(M_>=.55)style=Cs>=.38&&C<.3?14:3;                            // fer à cheval, moustache
   else if(C>=.3&&Cs<.15&&M_<.3)style=5;                                // mouche
   else if((M_+C+Cs+Ck)/4>=.3&&Math.min(M_,chinB,Ck)>=.2&&dLm>10)style=0;   // barbe légère sur tout le bas du visage
+  // v294 : barbe de quelques jours (même scan) : peu de poils, mais partout — menton, côtés du menton, mâchoire haute et basse — et un menton au grain strié
+  else if(Math.min(C,Cs,J,Ju)>=.15&&M_>=.08&&BZ&&BZ.r.C>=1.15&&Math.max(BZ.r.CL||0,BZ.r.CR||0)>=1.2)style=0;
   if(style>=0){const key=style===0?(Ck+chinB+J+M_)/4:style===1?chinB:style===2?(chinB+M_)/2:style===3?M_:style===4?(J+chinB)/2:Math.max(M_,chinB,(J+Ju)/2);
     // un style localisé (bouc, moustache, collier) se voit : au moins « courte »
     dens=key>.72&&dLm>22?3:key>.5||style>0?2:1}
@@ -4288,7 +4293,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v292",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v294",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
