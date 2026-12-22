@@ -1440,6 +1440,7 @@ renderMe = function () { _renderMe2(); if (sess && monPrive === null) { monPrive
 // v242f (Louis : « on pourra aussi voir son avatar debout qu'on pourra tourner avec tous ses équipements sur elle ») : les
 // images du cadrage « corps » (une tous les 5°), dessinées à la demande, une sur deux gardée (36 angles), déjà réduites à la
 // taille de l'écran (createImageBitmap). Le doigt fait tourner ; lâché, l'avatar continue un peu sur son élan.
+// v292 (Louis : « quand je tourne l'avatar d'un ami c'est inversé ») : même sens que son propre avatar (vers la droite : la vue suivante).
 const T = { id: null, code: null, S: null, P: null, img: new Map(), a: 2, v: 0, file: [], tache: 0, raf: 0, cv: null, k: 1, prise: null };
 function codeDe(id) {
   if (sess && id === sess.id) { try { return A.encode(look); } catch (e) { return null; } }
@@ -1501,10 +1502,10 @@ function doigt(cv) {
   const elan = () => { if (Math.abs(T.v) < .004 || reduit.matches) { T.v = 0; return; } T.a += T.v * 16; T.v *= .93; dessinerTour(); T.raf = requestAnimationFrame(elan); };
   cv.addEventListener("pointerdown", e => { e.stopPropagation(); cancelAnimationFrame(T.raf); T.v = 0; x0 = lx = e.clientX; lt = e.timeStamp; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
   cv.addEventListener("pointermove", e => { if (x0 == null) return; e.stopPropagation(); const dx = e.clientX - lx, dt = Math.max(1, e.timeStamp - lt), pas = 36 / Math.max(240, cv.clientWidth * 1.3);
-    T.a -= dx * pas; T.v = -dx * pas / dt; lx = e.clientX; lt = e.timeStamp; dessinerTour(); });
+    T.a += dx * pas; T.v = dx * pas / dt; lx = e.clientX; lt = e.timeStamp; dessinerTour(); });
   const fin = e => { if (x0 == null) return; x0 = null; if (e.timeStamp - lt > 80) T.v = 0; T.raf = requestAnimationFrame(elan); };
   cv.addEventListener("pointerup", fin); cv.addEventListener("pointercancel", fin);
-  cv.tabIndex = 0; cv.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); T.a += e.key === "ArrowLeft" ? 1 : -1; dessinerTour(); } });
+  cv.tabIndex = 0; cv.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); T.a += e.key === "ArrowLeft" ? -1 : 1; dessinerTour(); } });
 }
 const _openDM = openDM;
 openDM = function (id) { _openDM(id); try { const v = vitDe(id); if (v) decorerNom($("dmName"), v); } catch (e) {} };
