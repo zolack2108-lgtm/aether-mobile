@@ -620,6 +620,8 @@ html.vue-chat .send{flex:none}
 @media (prefers-reduced-motion:reduce){.clr-grille button{transition:none}}
 .ad-vie{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:12px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}
 .ad-vie p{margin:0;font-size:13.5px;line-height:1.4;color:var(--muted)}.ad-vie p.res{color:var(--text);font-weight:600}.ad-vie p.res.non{color:var(--warn)}.ad-vie .btn{width:100%;min-height:48px}
+.ad-partie{display:flex;flex-direction:column;gap:8px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
+.ad-partie .btn{line-height:1.25;text-wrap:balance}
 .ad-acces{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;box-shadow:inset 0 1px 0 var(--edge);font-size:14px;color:var(--muted)}
 #adCodeForm{grid-template-columns:70px 1fr auto}
 .ad-code{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}
@@ -6585,31 +6587,49 @@ async function renderAdAcces(){const A=$("adAcces"),n=++adAccesN;A.innerHTML="";
 // v295 (Louis : « je ne peux pas redonner la vie à quelqu'un, ça bug ») : le personnage d'avant sa dernière mort, avec le résultat
 // affiché (en attente, fait, impossible, refusé). C'est le jeu du joueur qui le reprend sur son PC (AetherVieRendue259).
 let adVieN=0,adVieT=0;
+// v299 (24/12 : un second appui aurait ramené un joueur de niveau 10 à son tout premier personnage) : la vie que le jeu rendrait (AetherVieRendue259.Cible :
+// la dernière mort de niveau 2 ou plus, sinon la dernière) n'est proposée que si elle est plus avancée que son personnage actuel. Mort et pas encore revenu
+// (sa vie actuelle est dans les morts) : son niveau en ligne est celui d'avant, on n'en tient pas compte.
+function adVieCible(p){const uv=p&&p.vie&&p.vie.uv,m=uv&&Array.isArray(uv.m)?uv.m:null;if(!m)return{m:null};
+  const mort=m.some(x=>x.v===uv.vie),L=m.filter(x=>mort||uv.vie==null||x.v<uv.vie),der=l=>l.reduce((a,b)=>!a||b.v>a.v?b:a,null);
+  return{m,c:der(L.filter(x=>x.n>=2))||der(L),dern:der(m),niv:mort?0:p.niveau|0}}
 const adQuand=t=>t?new Date(t).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
 async function renderAdVie(){const V=$("adVie"),n=++adVieN,j=adJoueur;clearTimeout(adVieT);V.innerHTML="";if(!j)return;
   const info=document.createElement("p"),res=document.createElement("p");res.className="res";res.setAttribute("role","status");res.hidden=true;
-  const g=btn("REDONNER LA VIE",true,null);g.disabled=true;info.textContent="Lecture de son personnage…";V.append(info,g,res);
+  const g=btn("REDONNER LA VIE",true,null);g.disabled=true;info.textContent="Lecture de son personnage…";
+  const b2=document.createElement("div"),txt2=document.createElement("p"),res2=res.cloneNode(),g2=btn("RENDRE SA PARTIE GARDÉE EN LIGNE",false,null);b2.className="ad-partie";
+  txt2.textContent="Reprend sur le serveur sa partie la plus avancée (utile s'il a changé d'ordinateur ou si son personnage a reculé). Il lui faut le jeu v298.";
+  b2.append(txt2,g2,res2);V.append(info,g,res,b2);
   const perime=()=>n!==adVieN||adJoueur!==j||$("adSheet").hidden;
-  const dire=(t,non)=>{res.hidden=!t;res.textContent=t||"";res.classList.toggle("non",!!non)};
-  let enJeu=false;
-  async function profil(){const r=await sbA("GET","/rest/v1/profils?select=vie,vu_le,en_jeu&id=eq."+j.id);
+  const ecrire=(e,t,non)=>{e.hidden=!t;e.textContent=t||"";e.classList.toggle("non",!!non)},dire=(t,non)=>ecrire(res,t,non);
+  let enJeu=false,rendueLe=0;
+  async function profil(){const r=await sbA("GET","/rest/v1/profils?select=vie,niveau,vu_le,en_jeu&id=eq."+j.id);
     const p=r.ok&&Array.isArray(r.data)?r.data[0]:null;if(p)enJeu=!!(p.en_jeu&&isOnline(p));return{r,p}}
+  // ce qu'on peut faire, écrit au-dessus du bouton ; vrai si la vie peut être rendue
+  function lire(r,p){const t=x=>{info.textContent=x},ou=enJeu?" En jeu en ce moment.":" Hors ligne en ce moment.",{m,c,dern,niv}=adVieCible(p);g.disabled=true;
+    if(!r.ok||!p)t("Impossible de lire son personnage : "+(r.ok?"compte introuvable":(r.data&&r.data.message)||"erreur "+r.status)+".");
+    else if(m&&!m.length){t("Il est vivant et n'est jamais mort : il n'y a rien à rendre.");return false}
+    else if(rendueLe&&!(Date.parse(p.vie&&p.vie.maj||p.vu_le)>rendueLe+6e4)){t("Sa vie vient d'être rendue. Attends qu'il relance le jeu avant d'en redemander une.");return false}
+    else if(m&&!c){t("Il est vivant et n'a aucun personnage d'avant à reprendre.");return false}
+    else if(c&&niv&&c.n<niv){t("Son personnage actuel (niveau "+niv+") est plus avancé que celui d'avant sa dernière mort (niveau "+c.n+").");return false}
+    else if(c&&niv&&c.n===niv){t("Son personnage actuel est déjà au niveau "+niv+", comme celui d'avant sa dernière mort : il n'y a rien à y gagner.");return false}
+    else t((c?(c===dern?"Dernière mort : niveau "+c.n+(c.d?", le "+c.d:"")+". Il retrouvera ce personnage.":"Il retrouvera son personnage de niveau "+c.n+(c.d?", mort le "+c.d:"")+" (sa toute dernière mort, au niveau "+dern.n+", ne compte pas)."):"Morts inconnues (jeu pas encore publié) : la demande partira quand même.")+ou);
+    g.disabled=false;return true}
   function etat(e){
     if(!e||e.etat==="aucune")return;
     if(e.etat==="fait")dire("Fait : vie rendue le "+adQuand(e.quand)+".");
     else if(e.etat==="impossible")dire("Pas encore fait : "+(e.raison||"son PC ne peut pas la rendre")+". La demande reste en attente.",true);
     else if(e.etat==="attente")dire(enJeu?"En attente : il est en jeu, ce sera fait dans la minute (son jeu se fermera, il devra le relancer).":"Joueur hors ligne : sera fait à sa prochaine connexion.")}
   async function suivre(tours){if(perime())return;const x=await sbA("POST","/rest/v1/rpc/admin_vie_etat",{p_joueur:j.id});if(perime()||!x.ok)return;
-    if(x.data&&x.data.etat==="attente"){await profil();if(perime())return}
+    if(x.data&&x.data.etat==="fait"&&x.data.quand)rendueLe=Date.parse(x.data.quand)||0;      // elle vient d'être rendue : ce qui est écrit au-dessus n'est plus vrai
+    if(x.data&&(x.data.etat==="attente"||rendueLe)){const q=await profil();if(perime())return;if(rendueLe)lire(q.r,q.p)}
     etat(x.data);if(x.data&&(x.data.etat==="attente"||x.data.etat==="impossible")&&tours>0)adVieT=setTimeout(()=>suivre(tours-1),6000)}
   const{r,p}=await profil();if(perime())return;
-  const uv=p&&p.vie&&p.vie.uv,morts=uv&&Array.isArray(uv.m)?uv.m:null;
-  if(!r.ok){info.textContent="Impossible de lire son personnage : "+((r.data&&r.data.message)||"erreur "+r.status)+".";g.disabled=false}
-  else if(morts&&!morts.length){info.textContent="Il est vivant et n'est jamais mort : il n'y a rien à rendre."}
-  else{const m=morts&&morts.reduce((a,b)=>!a||b.v>a.v?b:a,null);
-    info.textContent=(m?"Dernière mort : niveau "+m.n+(m.d?", le "+m.d:"")+". Il retrouvera ce personnage.":"Morts inconnues (jeu pas encore publié) : la demande partira quand même.")+(enJeu?" En jeu en ce moment.":" Hors ligne en ce moment.");g.disabled=false}
+  lire(r,p);
   g.onclick=async()=>{if(!confirm("Redonner la vie à "+j.pseudo+" (compte "+j.id.slice(0,8)+") ?\nSon personnage d'avant sa dernière mort revient. S'il est en jeu, son jeu se ferme pour le recharger."))return;
     g.disabled=true;clearTimeout(adVieT);dire("Envoi…");
+    const q=await profil();if(perime())return;if(!q.r.ok){g.disabled=false;dire(q.r.status===0?"Pas de connexion : rien n'a été envoyé.":"Son personnage ne se lit pas : rien n'a été envoyé.",true);return}
+    if(!lire(q.r,q.p)){dire("Rien n'a été envoyé : son personnage a changé entre-temps.",true);return}g.disabled=true;      // relu juste avant d'envoyer
     let x=await sbA("POST","/rest/v1/rpc/admin_vie_donner",{p_joueur:j.id}),sansSuivi=false;
     if(x.status===404){sansSuivi=true;x=await sbA("POST","/rest/v1/rpc/admin_vie_rendue",{p_joueur:j.id})}
     if(perime())return;g.disabled=false;
@@ -6619,6 +6639,13 @@ async function renderAdVie(){const V=$("adVie"),n=++adVieN,j=adJoueur;clearTimeo
     await profil();if(perime())return;
     etat({etat:"attente"});toast(enJeu?"Demande envoyée : il est en jeu":"Demande envoyée : joueur hors ligne");
     if(!sansSuivi)adVieT=setTimeout(()=>suivre(30),6000)};
+  g2.onclick=async()=>{if(!confirm("Rendre à "+j.pseudo+" (compte "+j.id.slice(0,8)+") sa partie gardée en ligne ?\nSa partie la plus avancée remplace son personnage actuel."))return;
+    g2.disabled=true;ecrire(res2,"Envoi…");const x=await sbA("POST","/rest/v1/rpc/admin_partie_rendre",{p_joueur:j.id}),d=x.data;if(perime())return;g2.disabled=false;
+    if(!x.ok){ecrire(res2,x.status===404?"Refusé : fonction absente du serveur (partie_rendue_v298.sql).":x.status===0?"Pas de connexion : rien n'a été envoyé.":"Refusé : "+((d&&d.message)||"erreur "+x.status)+".",true);return}
+    if(!d||d.etat!=="attente"){ecrire(res2,"Refusé : "+((d&&d.raison)||"réponse illisible du serveur")+".",true);return}
+    try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}
+    await profil();if(perime())return;
+    ecrire(res2,"Prête : personnage de niveau "+d.niveau+(d.datee?", du "+adQuand(d.datee):"")+". "+(enJeu?"Il est en jeu : il la recevra dans les deux minutes (son jeu se fermera, il devra le relancer).":"Il la recevra à son prochain lancement."))};
   suivre(30)}
 function fermerAdmin(){cacherSheet("adSheet","adVoile")}
 $("adFermer").onclick=fermerAdmin;$("adVoile").onclick=fermerAdmin;
