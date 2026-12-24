@@ -716,6 +716,11 @@ body[data-heure="nuit"] .une-guirlande .lant rect,body[data-heure="soir"] .une-g
 .une-guirlande .lant:nth-of-type(odd) rect{animation-duration:1.9s!important;animation-delay:-.7s}
 @keyframes lantFlam{from{opacity:.82}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.une-guirlande .lant,.une-guirlande .lant rect{animation:none!important}}
+.une.noel{padding:min(63%,300px) 20px 20px;background:linear-gradient(180deg,#14253f,#0b1526)}
+.bg-d{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:360/236;max-height:318px;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.noel>:not(.bg-d){position:relative}.noel-d sup{font-size:.7em;line-height:0}.noel-d{margin:0;font-size:14px;font-weight:600;color:#a9d3f2}.noel-t{margin:4px 0 0;font-size:15px;line-height:1.5;color:rgba(255,255,255,.8)}.noel .une-compte{color:#d8efff}.noel .une-compte.on{color:#8fe3a0}
+.bg-n{animation:bgNeige 9s ease-in-out infinite alternate}.bg-n.b{animation-duration:13s}@keyframes bgNeige{from{transform:translate(-3px,-7px)}to{transform:translate(4px,9px)}}
+@media (prefers-reduced-motion:reduce){.bg-n{animation:none}}
 .une .crieur-oyez{font-family:var(--display);font-size:16px;color:#ffd38a;margin:0;letter-spacing:.02em}
 .une-titre{margin:0;font-size:27px;line-height:1.1;letter-spacing:-.02em;color:#fff}
 .une-compte{font-size:18px;font-weight:650;color:#ffe9c2;font-variant-numeric:tabular-nums}
@@ -1169,6 +1174,14 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     </div>
     <!-- v229 (Louis : « juste au-dessus du royaume, une interface un peu plus grande ») : À LA UNE — le crieur en grand,
          une guirlande de lanternes du marché nocturne dessinée ici -->
+    <!-- v301 : Barbegivre, un soir sur deux du 1er décembre au 6 janvier (noelUI) -->
+    <div class="une noel" id="noelCard" hidden><svg class="bg-d" viewBox="0 0 360 236" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="bgCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1428"/><stop offset=".5" stop-color="#28456b"/><stop offset="1" stop-color="#547699"/></linearGradient><radialGradient id="bgLune" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#cfe6ff" stop-opacity=".62"/><stop offset=".45" stop-color="#8db8e4" stop-opacity=".25"/><stop offset="1" stop-color="#8db8e4" stop-opacity="0"/></radialGradient><linearGradient id="bgDrap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a1c22"/><stop offset=".6" stop-color="#4a0f16"/><stop offset="1" stop-color="#22080d"/></linearGradient><linearGradient id="bgGlace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset=".5" stop-color="#a9d3f2"/><stop offset="1" stop-color="#4b7fae"/></linearGradient><linearGradient id="bgBarbe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe9f2"/><stop offset=".6" stop-color="#b3cbe0"/><stop offset="1" stop-color="#6f9cc4"/></linearGradient><linearGradient id="bgBronze" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2712"/><stop offset=".32" stop-color="#b98644"/><stop offset=".48" stop-color="#e6bd77"/><stop offset=".7" stop-color="#7d5526"/><stop offset="1" stop-color="#2a1b0c"/></linearGradient><linearGradient id="bgPeau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d7c90"/><stop offset="1" stop-color="#a9afb8"/></linearGradient><g id="bgBois"><path d="M8 0C22-6 34-16 40-30 43-38 42-48 38-58 47-50 51-40 50-31 58-36 64-45 65-57 72-44 69-29 57-20 66-20 76-25 82-34 82-20 71-8 54-8 42-6 26 2 12 8Z"/><path d="M24-8C24-22 20-33 12-42 24-37 32-26 34-14Z"/></g><path id="bgLant" d="M-7 0h14l3 5v17l-3 5h-14l-3-5V5zM-3-5h6v5h-6z"/></defs><path fill="url(#bgCiel)" d="M0 0h360v236H0z"/><circle cx="196" cy="86" r="132" fill="url(#bgLune)"/><path fill="#091325" d="M-6 236V-4H24C30 40 26 78 34 112 40 140 52 168 70 190L84 236ZM24 20C50 26 74 18 96-6H76C62 6 44 10 24 4ZM30 66C52 62 70 48 84 26 74 60 58 78 32 84ZM366 236V-4h-14c-2 50-6 96-14 128-6 24-16 40-30 52l-8 60ZM350 42C330 40 316 28 306 8c0 24 14 44 42 52Z"/><path fill="#8fb0d0" opacity=".35" d="M0 204C60 188 120 198 180 194S300 186 360 202V236H0Z"/><path fill="none" stroke="#141c28" stroke-width="5" stroke-linecap="round" d="M254 150C262 110 270 80 290 58M284 150C296 124 304 108 322 92M262 112 312 122M272 82 306 96"/><g fill="#1a2230" stroke="#7c93b0" stroke-width="1.300"><use href="#bgLant" transform="translate(290 66) rotate(5)"/><use href="#bgLant" transform="translate(322 100) rotate(9)"/><use href="#bgLant" transform="translate(304 128) rotate(4)"/></g><path fill="url(#bgDrap)" d="M66 236C68 190 88 152 132 134 154 125 238 125 262 134 304 150 322 190 326 236Z"/><path fill="#1a060a" opacity=".55" d="M112 236C112 204 118 180 128 160 124 188 126 214 132 236ZM284 236C284 204 278 180 266 160 272 188 268 214 262 236ZM90 236C92 214 96 200 102 188 100 206 100 222 102 236ZM306 236C304 214 300 200 294 188 296 206 296 222 294 236Z"/><path fill="#c9dbea" d="M88 162 80 148 93 146 88 131 104 133 104 118 120 123 126 109 140 117 152 106 162 117H232L242 106 254 117 268 109 274 123 290 118 290 133 306 131 301 146 314 148 306 162 294 158 288 168 274 160 262 168 250 158 144 158 132 168 120 160 106 168 100 158Z"/><path fill="#7d9ab8" opacity=".6" d="M100 158 106 168 120 160 132 168 144 158 160 150C140 152 116 150 96 146ZM294 158 288 168 274 160 262 168 250 158 234 150C254 152 278 150 298 146Z"/><g fill="url(#bgGlace)" stroke="#e9f6ff" stroke-width=".8" stroke-linejoin="round"><use href="#bgBois" transform="translate(212 62)"/><use href="#bgBois" transform="translate(182 62) scale(-1 1)"/></g><path fill="url(#bgPeau)" d="M168 66C172 52 222 52 226 66L230 92C228 112 214 124 197 126 180 124 166 112 164 92Z"/><path fill="#39465a" d="M168 82 193 90 190 97 172 96ZM226 82 201 90 204 97 222 96Z"/><g fill="#c9f1ff"><path d="M173 91.500 190 94 185 97 176 96.500Z"/><path d="M221 91.500 204 94 209 97 218 96.500Z"/></g><g fill="#5cc8ff" opacity=".45"><ellipse cx="181" cy="95" rx="13" ry="6"/><ellipse cx="213" cy="95" rx="13" ry="6"/></g><path fill="#dbe7f1" d="M163 80 194 88 192 92 166 88ZM231 80 200 88 202 92 228 88Z"/><path fill="#7f8b9b" d="M193 92H201L205 109 197 113 189 109Z"/><path fill="url(#bgBarbe)" d="M162 88 172 104 186 112 197 116 208 112 222 104 232 88 242 118 236 116 246 150 236 144 240 184 228 168 226 210 214 186 208 232 197 198 186 232 180 186 168 210 166 168 154 184 158 144 148 150 158 116 152 118Z"/><path fill="none" stroke="#f3faff" stroke-width="1.300" opacity=".8" d="M170 112 164 142M180 120 176 172M190 122 188 206M204 122 206 206M214 120 218 172M224 112 230 142"/><path fill="#26313f" d="M184 116Q197 111 210 116 197 123 184 116Z"/><path fill="url(#bgGlace)" stroke="#e9f6ff" stroke-width=".7" stroke-linejoin="round" d="M164 72 166 56 174 63 178 44 186 58 197 36 208 58 216 44 220 63 228 56 230 72C212 64 182 64 164 72Z"/><path fill="none" stroke="#120d0c" stroke-width="8" stroke-linecap="round" d="M126 252 82 116"/><path fill="none" stroke="#5c4839" stroke-width="1.600" d="M123 246 80 116"/><path fill="#4a0f16" d="M112 236C110 216 118 200 134 196L160 236Z"/><path fill="#c9dbea" d="M108 214 116 204 122 208 130 196 134 206 144 202 142 214 150 220 134 226 118 232Z"/><path fill="#2a323e" stroke="#54637a" stroke-width="1" stroke-linejoin="round" d="M93 186C95 178 105 175 113 178 121 180 126 188 126 197 126 207 119 213 110 213 100 213 94 206 94 198Z"/><path fill="none" stroke="#54637a" stroke-width="1.200" stroke-linecap="round" d="M95 193 112 188M96 201 114 196M100 208 116 204"/><g transform="translate(80 112) rotate(-14)"><path fill="url(#bgBronze)" d="M-9 8-10-4C-26-8-34-22-35-40-36-56-38-66-48-76H48C38-66 36-56 35-40 34-22 26-8 10-4L9 8Z"/><path fill="none" stroke="#f0d39a" stroke-opacity=".55" stroke-width="1.200" d="M-33-24C-14-15 14-15 33-24M-36-54C-14-45 14-45 36-54M-34-20C-14-11 14-11 34-20"/><ellipse cy="-76" rx="48" ry="11" fill="#8a6130"/><ellipse cy="-76.500" rx="41" ry="8" fill="#0c0f18"/><path fill="none" stroke="#e6bd77" stroke-width="1.200" d="M-48-76A48 11 0 0 0 48-76"/><circle cx="-6" cy="-75" r="6" fill="#4a3216"/><path fill="#0b1018" d="M18-67 8-52 15-45 2-31 9-24 1-10-4-24 1-32-7-45 3-54 6-66Z"/><path fill="none" stroke="#8fdcff" stroke-width="1.300" d="M17-67 8-52 15-45 2-31 9-24 1-11"/></g><g class="bg-n" fill="#fff"><circle cx="24" cy="40" r="1.600"/><circle cx="62" cy="150" r="2.200"/><circle cx="118" cy="26" r="1.500"/><circle cx="146" cy="190" r="1.800"/><circle cx="252" cy="28" r="2"/><circle cx="280" cy="170" r="2.400"/><circle cx="330" cy="70" r="1.700"/><circle cx="344" cy="190" r="2.200"/><circle cx="20" cy="210" r="2"/><circle cx="232" cy="222" r="1.700"/></g><g class="bg-n b" fill="#e6f3ff" opacity=".7"><circle cx="44" cy="92" r="1.100"/><circle cx="100" cy="66" r="1"/><circle cx="136" cy="98" r="1.200"/><circle cx="268" cy="96" r="1"/><circle cx="314" cy="30" r="1.200"/><circle cx="350" cy="130" r="1"/><circle cx="90" cy="220" r="1.200"/><circle cx="306" cy="214" r="1.100"/></g></svg>
+      <p class="noel-d">Du 1<sup>er</sup> décembre au 6 janvier, un soir sur deux</p>
+      <h2 class="une-titre">Barbegivre, le Roi du Long Hiver</h2>
+      <b class="une-compte" id="noelQuand">…</b>
+      <p class="noel-t">Il se dresse à l'Arbre Ancien et n'y reste que quinze minutes. Niveau 20, quatre barres de vie, dix attaques qui font très mal : viens à plusieurs, et esquive dès que sa cloche se lève.</p>
+      <button type="button" class="btn primary" id="noelIcs">Me rappeler ce combat</button>
+    </div>
     <div class="une" id="rdvCard">
       <svg class="une-guirlande" viewBox="0 0 360 70" aria-hidden="true" preserveAspectRatio="none">
         <path d="M-5 8 Q 90 46 180 22 T 365 10" fill="none" stroke="rgba(255,236,200,.35)" stroke-width="1.4"/>
@@ -2103,7 +2116,7 @@ function vrImg(name,onp){
   if(VR.wait[name])return VR.wait[name];
   if(VR.fail[name]&&Date.now()-VR.fail[name]<8000)return Promise.reject(new Error(name+" : réessai plus tard"));
   return VR.wait[name]=(async()=>{
-    const r=await fetch(VR.dir+name+"?v="+VR.ver);if(!r.ok)throw new Error(name+" : "+r.status);
+    const r=await fetch(name.includes("?")?name:VR.dir+name+"?v="+VR.ver);if(!r.ok)throw new Error(name+" : "+r.status);
     let blob;
     if(onp&&r.body&&r.body.getReader){const rd=r.body.getReader(),parts=[];let got=0;
       for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp(got)}
@@ -2117,7 +2130,7 @@ const vrSex=l=>(l||look).female?"F":"M";
 // fichiers nécessaires pour un corps, un cadrage et une coiffure
 // planche d'une coiffure pour un cadrage (corps / visage : une planche chacun depuis les 72 angles)
 const vrHairFile=(he,v)=>he?(he.files?he.files[v]:he.file):null;
-function vrFiles(S,v,hair){const f=[...VR.man.views[S][v].files];if(hair>0&&VR.man.hair[S][hair])f.push(vrHairFile(VR.man.hair[S][hair],v));
+function vrFiles(S,v,hair){const f=[...VR.man.views[S][v].files,...TN_V[S][v].files];if(hair>0&&VR.man.hair[S][hair])f.push(vrHairFile(VR.man.hair[S][hair],v));
   if(VR.man.pos&&VR.man.pos.views[S]&&VR.man.pos.views[S][v])f.push(...VR.man.pos.views[S][v].files);   // positions au repos (visage sculpté, barbe)
   return f}
 async function loadParts(){   // écran d'accueil : manifeste + planches du personnage actuel (corps entier)
@@ -2257,18 +2270,18 @@ const lum3=c=>.2126*c[0]+.7152*c[1]+.0722*c[2];
 function vrParams(l){
   const pick=(L,i)=>L[Math.max(0,Math.min(L.length-1,i|0))];   // comme le jeu : indice ramené dans la palette
   const dt=A.detailDecode(l.detail),dc=dt&&dt.colors;   // couleurs exactes du scan (comme AetherVrmLook.Skin / Hair / Eye)
-  const skin=dc?dt.skin:pick(A.SKINS,l.skin),hc=dc?dt.hair:pick(A.HAIR_COLORS,l.hairColor),eye=dc?dt.eye:pick(A.EYES,l.eyes),top=pick(A.OUTFITS,l.top),bot=pick(A.OUTFITS,l.bottom).map(v=>v*.85);
+  const skin=dc?dt.skin:pick(A.SKINS,l.skin),hc=dc?dt.hair:pick(A.HAIR_COLORS,l.hairColor),eye=dc?dt.eye:pick(A.EYES,l.eyes),tn=tnTeinte(l),top=tn[0].map(v=>v/255),bot=[.07,.07,.09];      // v301 : plus jamais la couleur du vêtement de la photo
   const T=new Float32Array([1,1,1,...skin,...eye,...top,...bot,.3,.2,.13]);   // zones : rien, peau, iris, haut, bas, chaussures (cuir)
   const sh=Math.max(0,Math.min(1,lum3(skin.map(v=>Math.pow(v,2.2)))/.8)),sk=.6+.4*sh;
   const tb=dt&&dt.btone?A.BEARD_TONES[dt.btone]:null,bc=(tb||hc.map(v=>v*.8)).map((v,i)=>v+(skin[i]*.5-v)*.15),lb=lum3(bc),s=Math.max(0,Math.min(1,(lb-.3)/.45)),kB=.88*(1-.35*s*s*(3-2*s));
   const hair=vrHair(l.hair),gs=l.glasses?((l.glassesStyle|0)>=0&&(l.glassesStyle|0)<=5?l.glassesStyle|0:0):-1;
   // barbe : densité du scan (comme AetherVrmLook.BeardAlpha), style (segment D version 2)
   const bA=!dt||!dt.beard?.88:dt.beard===1?.42:dt.beard===2?.66:.9;
-  return {bro:dt&&dt.bro|0,S:l.female?"F":"M",coiffe:dt&&dt.co&&dt.co.on?dt.co:null,T,sk,bc,kB:kB*bA/.88,bz:hc.map((v,i)=>(v+(skin[i]-v)*.35)*.85),br:tb?hc.map((v,i)=>v*.75+(tb[i]-v*.75)*.6):hc.map(v=>v*.75),hc,hair,gs,beard:!!l.beard&&!l.female,shaved:hair===0,m:lookM(l),bst:dt?dt.bstyle|0:0};
+  return {tn,bro:dt&&dt.bro|0,S:l.female?"F":"M",coiffe:dt&&dt.co&&dt.co.on?dt.co:null,T,sk,bc,kB:kB*bA/.88,bz:hc.map((v,i)=>(v+(skin[i]-v)*.35)*.85),br:tb?hc.map((v,i)=>v*.75+(tb[i]-v*.75)*.6):hc.map(v=>v*.75),hc,hair,gs,beard:!!l.beard&&!l.female,shaved:hair===0,m:lookM(l),bst:dt?dt.bstyle|0:0};
 }
 // coiffure : comme AetherVrmLook.HairResource (hors liste → « Court »)
 const vrHair=h=>(h|0)>=0&&(h|0)<=22?h|0:1;
-const vrKey=l=>[l.female?1:0,l.skin|0,l.hairColor|0,l.eyes|0,l.top|0,l.bottom|0,vrHair(l.hair),l.beard?1:0,l.glasses?(l.glassesStyle|0):-1,l.detail||"",l.face|0,l.faceShape|0,l.eyeShape|0,l.brows|0,l.nose|0,l.mouth|0].join(",");
+const vrKey=l=>[l.female?1:0,l.skin|0,l.hairColor|0,l.eyes|0,l.top|0,l.bottom|0,vrHair(l.hair),l.beard?1:0,l.glasses?(l.glassesStyle|0):-1,l.detail||"",l.face|0,l.faceShape|0,l.eyeShape|0,l.brows|0,l.nose|0,l.mouth|0,l.teinte||""].join(",");
 // ---------- visage sculpté et barbe par style dans l'aperçu ----------
 // Chaque dessin a sa carte des positions au repos (repère de la tête du modèle, mm près) et des parties du visage (planches pos_*) :
 // le visage y est déformé par les 20 réglages du code exactement comme dans le jeu (AetherVrmSculpt.Sculpt), et la barbe est
@@ -2411,8 +2424,10 @@ function vrCompose(b,bim,g,gim,h,him,P,WP,K){
   let G=null,gx=0,gy=0,gw=0,gh=0,Hh=null,hx=0,hy=0,hw=0,hh=0,D=null;
   if(g&&gim&&P.gs>=0){gx=g[3];gy=g[4];gw=g[5];gh=g[6];G=K&&K.G||vrRead(gim,g[1]+P.gs*gw,g[2],gw,gh)}
   if(h&&him){hx=h[2];hy=h[3];hw=h[4];hh=h[5];Hh=K&&K.Hh||vrRead(him,h[0],h[1],hw,hh);if(G&&h.length>6)D=K&&K.D||vrRead(him,h[6],h[7],gw,gh)}
-  if(K){K.B=B;K.G=G;K.Hh=Hh;K.D=D}
+  const TN=K&&K.TN!==undefined?K.TN:P.tn?tnCouche(b,P):null,tx=TN?TN.x:0,ty=TN?TN.y:0,tw=TN?TN.w:0,th=TN?TN.h:0,td=TN?TN.d:null,tc=TN?TN.yc:0;      // v301 : la tenue de départ
+  if(K){K.B=B;K.G=G;K.Hh=Hh;K.D=D;K.TN=TN}
   let x0=bx,y0=by,x1=bx+bw,y1=by+bh;
+  if(TN){x0=Math.min(x0,tx);y0=Math.min(y0,ty);x1=Math.max(x1,tx+tw);y1=Math.max(y1,ty+th)}
   if(G){x0=Math.min(x0,gx);y0=Math.min(y0,gy);x1=Math.max(x1,gx+gw);y1=Math.max(y1,gy+gh)}
   if(Hh){x0=Math.min(x0,hx);y0=Math.min(y0,hy);x1=Math.max(x1,hx+hw);y1=Math.max(y1,hy+hh)}
   if(K&&K.clip){x0=Math.max(x0,K.clip[0]);y0=Math.max(y0,K.clip[1]);x1=Math.max(x0,Math.min(x1,K.clip[2]+1));y1=Math.max(y0,Math.min(y1,K.clip[3]+1))}
@@ -2442,6 +2457,10 @@ function vrCompose(b,bim,g,gim,h,him,P,WP,K){
           else if(ba){const w=ba/255,bA=B[p3+2]*k,u=1-w;r=r*u+br0*bA;gg=gg*u+br1*bA;bl=bl*u+br2*bA}
         }
       }
+      if(TN){      // du corps d'origine, seulement la tête et le cou ; puis la tenue par-dessus
+        if(al&&(y>=tc||B[(iy*bs+ix*4)+bq*2+1]>=90)){if(y<tc&&x>=TN.n0&&x<TN.n1){const q=B[iy*bs+ix*4]*k;r=T[3]*q;gg=T[4]*q;bl=T[5]*q}else r=gg=bl=al=0}
+        const lx=x-tx,ly=y-ty;if(lx>=0&&ly>=0&&lx<tw&&ly<th){const q=(ly*tw+lx)*4,a=td[q+3];if(a>0){const u=1-a;r=r*u+td[q];gg=gg*u+td[q+1];bl=bl*u+td[q+2];al=al*u+a}}
+      }
       let gc=0,gl=0,gd=255,hal=0,ha=0,hb=0,hd=255;
       const giy=gsy-gy,gix=gsx-gx;
       if(G&&giy>=0&&giy<gh&&gix>=0&&gix<gw){const q=(giy*gw+gix)*4;gc=G[q+1]/255;gl=G[q]/255;gd=G[q+2]}
@@ -2459,11 +2478,31 @@ function vrCompose(b,bim,g,gim,h,him,P,WP,K){
   }
   return {data:out,x:x0,y:y0,w:W,h:H};
 }
+// ---------- v301 (Louis, 24/12 : « les personnes qui n'ont pas d'armure ou d'habit auront celui de base (…) le mien a une tenue blanche ») ----------
+// Le corps des planches vroid/ porte l'ancien habit du modèle, teint d'après le vêtement vu sur la photo : c'était la « tenue blanche ». Par-dessus, l'appli pose
+// maintenant la vraie tenue de départ du jeu (même maillage, homme et femme, rendu avec les mêmes caméras : outils/tenue/), dans la couleur préférée du
+// joueur ; du corps d'origine il ne reste que la tête et le cou. Tout passe par vrCompose : onglet Avatar, portraits, amis, cartes, coiffeur, scan partagé.
+// Une vue = [planche, x, y, x0, y0, largeur, hauteur, bas du cou, sa gauche, sa droite] ; trois tuiles : ce qui ne change pas | tissu éclairé, tissu à l'ombre, peau | transparence.
+const TN_V={"M":{"body":{"files":["tenues/t295_M_body_1.webp?v=85272963","tenues/t295_M_body_2.webp?v=a76cb39d"],"fr":[[1,0,1722,135,174,242,573,177,239,273],[0,0,2880,136,174,243,574,177,238,272],[0,1386,1729,138,174,241,575,177,236,270],[0,2109,1729,140,174,238,575,177,235,269],[0,1956,0,143,174,233,576,177,234,270],[0,2655,0,147,174,229,576,177,234,270],[0,0,577,152,174,222,576,178,233,271],[0,666,577,157,174,215,576,178,232,273],[0,1311,577,163,174,206,576,178,231,273],[0,1929,577,170,174,195,576,178,230,274],[0,2514,577,177,174,184,576,178,230,275],[0,0,0,185,173,170,577,178,229,276],[0,510,0,193,173,156,577,178,229,277],[0,3066,577,201,173,142,576,178,228,277],[0,3492,577,204,173,132,576,179,228,277],[0,2823,1729,206,173,122,575,179,228,278],[0,3189,1729,209,173,111,575,179,233,278],[0,3522,1729,212,172,106,575,179,227,278],[0,729,2880,211,172,107,574,179,227,278],[0,1050,2880,209,172,111,574,180,228,278],[1,726,1722,207,172,122,573,180,228,278],[1,1476,2295,206,172,132,572,180,228,278],[1,1092,1722,204,172,142,573,180,251,278],[0,1383,2880,203,171,150,574,180,228,278],[0,1833,2880,201,171,158,574,180,228,278],[0,2307,2880,193,171,171,574,180,229,277],[0,2820,2880,186,171,182,574,179,229,277],[1,0,0,179,171,193,574,177,230,277],[1,579,0,172,171,202,574,175,230,277],[1,1185,0,166,171,210,574,174,232,276],[1,1815,0,160,171,216,574,174,233,276],[0,0,2305,155,170,223,575,173,233,276],[1,2463,0,150,170,229,574,172,234,276],[1,3150,0,146,170,233,574,172,235,275],[1,1518,1722,143,170,234,573,172,236,274],[1,2220,1722,140,170,236,573,171,237,274],[1,1872,2295,138,170,236,572,171,238,274],[1,2928,1722,136,170,236,573,171,238,275],[1,0,2295,135,170,234,573,172,238,276],[1,0,574,134,170,232,574,172,237,277],[1,696,574,133,170,229,574,173,236,278],[0,669,2305,134,170,223,575,173,236,279],[1,1383,574,136,171,216,574,174,236,279],[1,2031,574,136,171,210,574,174,236,280],[1,2661,574,138,171,202,574,175,235,282],[1,3267,574,140,171,193,574,177,235,282],[1,0,1148,144,171,182,574,179,235,283],[1,546,1148,148,171,171,574,180,235,283],[1,1059,1148,153,171,158,574,180,234,284],[1,1533,1148,159,171,150,574,180,234,284],[1,702,2295,166,172,140,573,180,234,280],[1,2580,2295,174,172,130,572,180,234,284],[1,1122,2295,183,172,118,573,180,234,284],[1,1983,1148,192,172,108,574,180,234,284],[1,2307,1148,194,172,108,574,179,234,285],[1,2631,1148,194,173,110,574,179,234,258],[0,1338,2305,192,173,114,575,179,234,278],[0,1680,2305,184,173,124,575,179,234,284],[0,0,1153,176,173,133,576,179,235,284],[0,399,1153,169,173,142,576,178,235,284],[0,978,0,163,173,156,577,178,235,284],[0,1446,0,157,173,170,577,178,236,283],[0,825,1153,151,174,184,576,178,237,282],[0,1377,1153,147,174,195,576,178,238,282],[0,1962,1153,143,174,206,576,178,239,281],[0,2580,1153,140,174,215,576,178,239,280],[0,3225,1153,138,174,222,576,178,241,279],[0,0,1729,136,174,229,576,177,242,278],[0,687,1729,136,174,233,576,177,242,278],[0,2052,2305,134,174,238,575,177,243,277],[0,2766,2305,133,174,241,575,177,242,276],[1,2961,1148,133,174,243,574,177,240,274]]},"face":{"files":["tenues/t295_M_face_1.webp?v=6c450931","tenues/t295_M_face_2.webp?v=aeb4eaf5"],"fr":[[1,0,1118,184,490,489,278,526,285,511],[1,1467,1118,180,490,515,278,527,287,510],[1,0,1396,161,490,552,278,527,288,507],[1,1959,280,140,489,590,279,528,290,504],[1,0,560,120,489,623,279,529,292,500],[0,0,281,101,488,653,280,529,293,495],[0,0,561,90,488,673,280,530,296,490],[0,0,841,79,488,689,280,530,299,487],[0,0,1121,65,488,703,280,530,302,483],[0,0,1401,49,488,719,280,531,305,478],[0,0,1681,36,488,732,280,531,308,473],[0,0,1961,23,488,740,280,531,312,467],[0,0,0,12,487,744,281,531,307,461],[0,0,2241,5,488,740,280,531,301,456],[0,0,2521,0,488,732,280,531,295,460],[0,0,2801,0,488,719,280,531,290,463],[0,0,3081,0,488,703,280,530,285,466],[0,0,3361,0,488,689,280,530,281,469],[1,0,0,5,488,673,280,530,278,472],[1,0,280,14,488,653,280,529,273,475],[1,1869,560,25,489,623,279,529,268,476],[1,0,839,38,489,590,279,528,264,478],[1,1770,839,55,489,552,279,527,261,480],[1,1656,1396,73,490,514,278,527,258,481],[1,0,1674,95,490,488,278,526,257,483]]},"portrait":{"files":["tenues/t295_M_portrait.webp?v=bfe66105"],"fr":[[0,0,0,1,140,187,52,155,65,123]]}},"F":{"body":{"files":["tenues/t295_F_body_1.webp?v=8c790a75","tenues/t295_F_body_2.webp?v=a1c7c34c","tenues/t295_F_body_3.webp?v=d47699d3"],"fr":[[2,0,0,143,184,226,561,188,241,271],[1,654,2825,145,184,226,562,188,240,270],[1,1332,2825,147,184,224,562,188,238,269],[1,2907,1696,151,183,220,564,188,237,268],[1,0,566,153,183,216,565,188,237,267],[1,648,566,155,183,214,565,188,236,266],[0,2892,0,154,182,214,566,188,235,265],[0,0,567,153,182,214,566,188,234,264],[0,642,567,152,182,212,566,188,233,264],[0,1278,567,153,182,208,566,188,235,263],[0,0,0,153,181,204,567,187,232,263],[0,612,0,154,181,198,567,187,232,262],[0,1902,567,155,181,192,566,186,232,262],[0,2478,567,153,181,188,566,186,236,261],[0,1206,0,152,180,182,567,185,231,261],[0,3042,567,151,180,176,566,185,230,261],[0,0,1133,151,180,169,566,184,234,261],[1,1290,566,152,180,164,565,184,238,261],[1,1782,566,154,179,161,565,183,230,261],[1,2265,566,155,179,166,565,183,230,261],[1,2763,566,153,179,176,565,182,230,261],[1,3291,566,151,179,185,565,182,233,261],[0,507,1133,151,178,192,566,181,230,279],[0,1083,1133,151,178,199,566,181,230,279],[0,1680,1133,152,178,203,566,181,231,278],[0,2289,1133,154,178,206,566,181,231,277],[0,2907,1133,155,178,208,566,180,232,276],[0,0,1699,153,178,213,566,180,232,275],[0,639,1699,153,178,215,566,180,233,274],[0,1284,1699,153,178,216,566,180,234,272],[0,1932,1699,152,177,217,566,180,235,272],[0,2583,1699,153,177,218,566,180,236,271],[0,3237,1699,154,177,217,566,179,236,270],[1,0,1131,156,177,215,565,178,237,268],[1,0,2261,152,177,217,564,178,238,269],[1,651,2261,150,177,218,564,178,240,270],[1,0,2825,147,177,218,563,178,241,271],[1,1305,2261,144,177,218,564,178,242,272],[1,1959,2261,143,177,217,564,178,243,274],[1,645,1131,141,177,215,565,178,244,275],[0,0,2265,141,177,217,566,179,242,276],[0,651,2265,141,177,218,566,180,241,276],[0,1305,2265,143,177,217,566,180,240,277],[0,1956,2265,143,178,216,566,180,240,278],[0,2604,2265,144,178,215,566,180,238,279],[0,3249,2265,146,178,213,566,180,237,280],[0,0,2831,149,178,208,566,180,236,280],[0,624,2831,152,178,206,566,181,235,281],[0,1242,2831,157,178,203,566,181,234,281],[0,1851,2831,162,178,199,566,181,233,282],[1,1290,1131,169,179,192,565,181,251,280],[1,1866,1131,176,179,185,565,182,251,273],[1,2421,1131,183,179,176,565,182,251,282],[1,2949,1131,191,179,166,565,183,251,282],[1,0,1696,197,179,161,565,183,251,282],[1,483,1696,196,180,164,565,184,251,275],[0,2448,2831,192,180,169,566,184,251,280],[0,2955,2831,185,180,176,566,185,251,282],[0,1752,0,178,180,182,567,185,251,282],[1,0,0,171,181,188,566,186,251,278],[1,564,0,165,181,192,566,186,250,281],[0,2298,0,160,181,198,567,187,250,280],[1,1140,0,155,182,204,566,187,249,280],[1,1752,0,151,182,208,566,188,249,279],[1,2376,0,148,182,212,566,188,248,279],[1,3012,0,145,182,214,566,188,248,278],[1,975,1696,144,183,214,565,188,247,276],[1,1617,1696,143,183,214,565,188,246,276],[1,2259,1696,143,183,216,565,188,245,275],[1,2610,2261,141,183,220,564,188,244,275],[1,2004,2825,141,184,224,562,188,243,274],[1,2676,2825,141,184,226,562,188,242,272]]},"face":{"files":["tenues/t295_F_face.webp?v=427c2d14"],"fr":[[0,0,2999,151,521,493,247,574,355,501],[0,1611,2254,150,520,509,248,576,354,500],[0,0,2503,150,520,523,248,577,352,497],[0,1680,1755,149,519,537,249,577,294,495],[0,0,2005,148,519,548,249,578,301,491],[0,0,1255,145,518,560,250,578,306,487],[0,1680,1255,131,518,580,250,579,314,483],[0,0,0,118,517,597,251,580,321,479],[0,1791,0,105,517,613,251,580,326,475],[0,0,251,92,517,626,251,581,321,473],[0,1878,251,81,517,635,251,582,316,470],[0,0,502,71,517,641,251,588,309,467],[0,1923,502,62,517,644,251,593,305,464],[0,0,753,56,517,641,251,593,302,459],[0,1923,753,52,517,635,251,582,299,452],[0,0,1004,50,517,626,251,581,296,446],[0,1878,1004,50,517,613,251,580,293,441],[0,0,1505,53,518,597,250,580,289,446],[0,1791,1505,57,518,580,250,579,285,454],[0,0,1755,63,518,560,250,578,281,462],[0,1644,2005,72,519,545,249,578,277,467],[0,0,2254,82,519,537,249,577,274,474],[0,1569,2503,95,520,525,248,577,271,416],[0,0,2751,109,520,512,248,576,269,415],[0,1536,2751,124,520,496,248,574,267,413]]},"portrait":{"files":["tenues/t295_F_portrait.webp?v=fe1a990e"],"fr":[[0,0,0,10,149,164,43,170,67,117]]}}};
+const TN_L=Float32Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}),TN_S=Float32Array.from({length:4097},(_,i)=>{const v=i/4096;return v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055});
+let tnTable=null;
+function tnVue(b){if(!tnTable){const m=tnTable=new Map(),M=VR.man;for(const S of ["M","F"]){for(const v of ["body","face"])M.views[S][v].fr.forEach((f,i)=>m.set(f.b,{V:TN_V[S][v],q:TN_V[S][v].fr[i]}));m.set(M.portrait[S].b,{V:TN_V[S].portrait,q:TN_V[S].portrait.fr[0]})}}
+  return tnTable.get(b)}
+// la planche est là (ou introuvable : l'habit d'origine prend alors la couleur préférée, jamais le blanc de la photo) ? sinon elle est demandée
+function tnPrete(b){const t=tnVue(b);if(!t)return true;const f=t.V.files[t.q[0]];if(VR.img[f]||VR.fail[f])return true;vrImg(f).then(()=>{try{renderFriends()}catch(e){}}).catch(()=>{});return false}
+// les couleurs du tissu, comme le jeu : [éclairé, ombre] (sans couleur choisie : le bleu de la tenue, 272B52)
+function tnTeinte(l){const h=A.teinteOk(l.teinte)&&l.teinte!==A.TEINTE_DEFAUT?l.teinte:"272B52",t=teintes(h);return[t.base,t.ombre].map(x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16)))}
+function tnCouche(b,P){const t=tnVue(b);if(!t)return null;const q=t.q,im=VR.img[t.V.files[q[0]]];if(!im)return null;
+  const w=q[5],h=q[6],p=vrRead(im,q[1],q[2],w*3,h),d=new Float32Array(w*h*4),[c,o]=P.tn.map(x=>x.map(v=>TN_L[v])),pe=[3,4,5].map(i=>TN_L[Math.max(0,Math.min(255,Math.round(P.T[i]*255)))]);
+  for(let y=0,n=0;y<h;y++)for(let x=0,i=y*w*12;x<w;x++,i+=4,n+=4){const a=p[i+w*8]/255;if(a<.012)continue;const r=TN_L[p[i+w*4]],v=TN_L[p[i+w*4+1]],s=TN_L[p[i+w*4+2]];d[n+3]=a;
+    for(let k=0;k<3;k++){const l=(TN_L[p[i+k]]+r*c[k]+v*o[k]+s*pe[k])/a;d[n+k]=TN_S[l>=1?4096:l*4096|0]*a}}
+  return{d,x:q[3],y:q[4],w,h,yc:q[7],n0:q[8],n1:q[9]}}
 // image i d'un cadrage (null tant qu'une planche manque : elle est alors demandée)
 function vrFrame(S,v,i,P){
   const M=VR.man,vw=M.views[S][v],fr=vw.fr[i],bim=VR.img[vw.files[fr.b[0]]];
   const co=P.coiffe,he=!co&&P.hair>0?M.hair[S][P.hair]:null,him=he?VR.img[vrHairFile(he,v)]:null,g=P.gs>=0&&fr.g?fr.g:null,gim=g?VR.img[vw.files[g[0]]]:null;
   if(!bim||(g&&!gim)||(he&&!him)){vrImgs(vrFiles(S,v,co?0:P.hair)).catch(e=>{VR.err=String(e&&e.message||e)});return null}
+  if(!tnPrete(fr.b))return null;
   const WP=vrWarp(S,v,i,P);if(WP===null)return null;   // carte des positions pas encore là
   if(co){const CL=coiffeLayer(S,v,i,co,fr.b);if(CL===null)return null;if(CL)return vrCompose(fr.b,bim,g,gim,CL.h,1,P,WP||null,{Hh:CL.d})}   // v281 : coiffure générée
   return vrCompose(fr.b,bim,g,gim,he?he[v][i]||null:null,him,P,WP||null);
@@ -3411,6 +3450,7 @@ function portrait(code){
   try{
     let l=null;if(/^AE/i.test(code))l=A.decode(code);if(!l){const [lk]=String(code).split(":");l=A.unpack(parseInt(lk,10)>>>0)}
     const S=vrSex(l),P=vrParams(l),pe=M.portrait[S],c=M.sex[S].portrait,g=P.gs>=0&&pe.g?pe.g:null,h=!P.coiffe&&P.hair>0&&pe.h[P.hair]?pe.h[P.hair]:null;
+    if(!tnPrete(pe.b))return null;
     const CL=P.coiffe?coiffeLayer(S,"portrait",0,P.coiffe,pe.b):null;if(CL===null&&P.coiffe)return null;   // v281
     const WP=vrWarp(S,"portrait",0,P);
     if(WP===null){if(!VR.prWait){VR.prWait=true;vrImg(M.pos.portrait.file).then(()=>{try{renderFriends()}catch(e){}}).catch(()=>{}).then(()=>{VR.prWait=false})}return null}
@@ -3460,6 +3500,7 @@ function vzVue(S,P,vue){
   const vw=M.views[S].face;let i=0,e=1e9;vw.yaw.forEach((y,k)=>{const q=Math.abs(y-a*Math.PI/180);if(q<e){e=q;i=k}});
   const fr=vw.fr[i],he=!P.coiffe&&P.hair>0?M.hair[S][P.hair]:null,g=P.gs>=0&&fr.g?fr.g:null;
   const fb=vw.files[fr.b[0]],fg=g?vw.files[g[0]]:null,fh=he?vrHairFile(he,"face"):null,bim=VR.img[fb],gim=fg?VR.img[fg]:null,him=fh?VR.img[fh]:null;
+  if(!tnPrete(fr.b))return null;
   if(!bim||(fg&&!gim)||(fh&&!him)){vrImgs([fb,fg,fh].filter(Boolean)).catch(()=>{});return null}
   const c=M.sex[S].face,dp=Math.hypot(cp.pos[0]-cp.at[0],cp.pos[1]-cp.at[1],cp.pos[2]-cp.at[2]),hp=2*dp*Math.tan(cp.fov*Math.PI/360);
   const q0=vzPx(c,cp.at[0],cp.at[1]+hp/2,cp.at[2]),q1=vzPx(c,cp.at[0],cp.at[1]-hp/2,cp.at[2]),cote=Math.min(c.W,c.H,Math.round(q1[1]-q0[1]));
@@ -4971,10 +5012,28 @@ function bossHoraires(j){const d=j.getUTCDay(),h=[12.5,18.5];if(d===6||d===0)h.p
 // de sa version du jeu. Une seule liste, celle du jeu, dans le même ordre (lot300/noel/CONTRAT.md, « Sites ») : ne la changer qu'avec le jeu.
 const BATTUE_SITES=["les collines de l'ouest","les collines du nord","les collines du sud"];
 function bossSite(cle){return BATTUE_SITES[(Math.imul(cle,2654435761)>>>0)%BATTUE_SITES.length]}
+// v301 (Louis, 24/12) : Barbegivre, un soir sur deux à 21 h 45 (heure de Paris), du 1er décembre au 6 janvier inclus, chaque année, compté depuis le 1er décembre
+// (1, 3 … 31 décembre, 2, 4, 6 janvier), vendredi compris ; la même règle que le jeu
+const NOEL_H=21.75*36e5;
+function noelJour(j){const y=j.getUTCFullYear()-(j.getUTCMonth()===0?1:0),d=Math.round((Date.UTC(j.getUTCFullYear(),j.getUTCMonth(),j.getUTCDate())-Date.UTC(y,11,1))/864e5);return d>=0&&d<=36?d:-1}      // 0 = le 1er décembre, 36 = le 6 janvier
+function noelLe(j){const d=noelJour(j);return d>=0&&d%2===0}
+// le combat en cours ou le prochain, en heure de Paris ; null hors période
+function noelProchain(){const p=parisNow();if(noelJour(p)<0)return null;const j=Date.UTC(p.getUTCFullYear(),p.getUTCMonth(),p.getUTCDate());
+  for(let k=0;k<3;k++){const t=j+k*864e5+NOEL_H;if(noelLe(new Date(t))&&p<t+15*6e4)return{t,k,la:p>=t,ms:p>=t?t+15*6e4-p:t-p}}return null}
+function noelUI(){const c=$("noelCard"),n=noelProchain();c.hidden=!n;if(!n)return;const m=Math.max(1,Math.ceil(n.ms/6e4)),h=Math.floor(m/60),e=$("noelQuand");
+  e.classList.toggle("on",n.la);e.textContent=n.la?"En ce moment, encore "+m+" min":n.k===2?"Après-demain, "+FJ_JOURS[new Date(n.t).getUTCDay()]+", à 21 h 45":(n.k?"Demain":"Ce soir")+" à 21 h 45, dans "+(h?h+" h"+(m%60?" "+String(m%60).padStart(2,"0"):""):m+" min");
+  $("noelIcs").hidden=n.la}
+function icsNoel(){const n=noelProchain();if(!n)return;const z=t=>new Date(t).toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z"),t=n.t-36e5;      // tout l'événement est en heure d'hiver : Paris = UTC + 1
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Aether//Barbegivre//FR","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:barbegivre-"+z(t).slice(0,8)+"@aether-royaume","DTSTAMP:"+z(Date.now()),
+    "DTSTART:"+z(t),"DTEND:"+z(t+15*6e4),"SUMMARY:Aether — Barbegivre\\, le Roi du Long Hiver","LOCATION:Arbre Ancien (Aether)","DESCRIPTION:Niveau 20\\, quatre barres de vie. Il ne reste que quinze minutes : viens à plusieurs.",
+    "BEGIN:VALARM","TRIGGER:-PT15M","ACTION:DISPLAY","DESCRIPTION:Barbegivre arrive à l'Arbre Ancien dans 15 minutes","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="barbegivre-aether.ics";document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("Ouvre le fichier pour ajouter le rappel à ton agenda")}
+$("noelIcs").addEventListener("click",icsNoel);
 function bossProchain(){
   const p=parisNow();
-  for(let k=0;k<2;k++){const j=new Date(Date.UTC(p.getUTCFullYear(),p.getUTCMonth(),p.getUTCDate()+k));const hs=bossHoraires(j);
-    for(let i=0;i<hs.length;i++){const t=new Date(j.getTime()+hs[i]*36e5),cle=((j.getUTCFullYear()%100)*10000+(j.getUTCMonth()+1)*100+j.getUTCDate())*100+i;
+  for(let k=0;k<2;k++){const j=new Date(Date.UTC(p.getUTCFullYear(),p.getUTCMonth(),p.getUTCDate()+k));const hs=bossHoraires(j),n=hs.length-(noelLe(j)?1:0);   // le soir, Barbegivre prend sa place (toujours le dernier créneau : les autres gardent leur numéro, donc leur lieu)
+    for(let i=0;i<n;i++){const t=new Date(j.getTime()+hs[i]*36e5),cle=((j.getUTCFullYear()%100)*10000+(j.getUTCMonth()+1)*100+j.getUTCDate())*100+i;
       if(p>=t&&p<t.getTime()+15*6e4)return"EN CE MOMENT — "+bossSite(cle);
       if(t>p)return(k?"demain":"aujourd'hui")+" à "+vH(hs[i])+" — "+bossSite(cle)}}
   return"—"}
@@ -4985,7 +5044,7 @@ function marcheEtat(){
   const t=new Date(Date.UTC(p.getUTCFullYear(),p.getUTCMonth(),p.getUTCDate()+j,21)),ms=t-p;
   const jj=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);
   return{on:false,txt:j===0?"ce soir à 21 h (dans "+(hh?hh+" h ":"")+mm+" min)":(j===1?"demain":"vendredi")+" à 21 h — dans "+(jj?jj+" j ":"")+hh+" h"}}
-function rdvUI(){const m=marcheEtat();const e=$("rdvMarche");if(!e)return;e.textContent=m.txt;e.classList.toggle("on",m.on);$("rdvBoss").textContent=bossProchain();if(typeof feteUI==="function")feteUI();renderJour()}
+function rdvUI(){noelUI();const m=marcheEtat();const e=$("rdvMarche");if(!e)return;e.textContent=m.txt;e.classList.toggle("on",m.on);$("rdvBoss").textContent=bossProchain();if(typeof feteUI==="function")feteUI();renderJour()}
 function icsMarche(){
   const p=parisNow();const j=(5-p.getUTCDay()+7)%7;const d=new Date(Date.UTC(p.getUTCFullYear(),p.getUTCMonth(),p.getUTCDate()+j));
   const ymd=d.toISOString().slice(0,10).replace(/-/g,""),stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z");
@@ -5436,6 +5495,12 @@ function tenueTeindre(cv,S,hex){const d=tenueLire(S);if(!d)return false;const t=
   if(cv.width!==d.w||cv.height!==d.h){cv.width=d.w;cv.height=d.h}cv.getContext("2d").putImageData(d.px,0,0);return true}
 // clr.coupe : « M » ou « F » pour montrer l'autre coupe (icônes homme / femme) ; sans elle, celle de l'avatar
 function clrApercu(){const b=$("clrVue"),S=clr.coupe||(look.female?"F":"M");let cv=b.querySelector("canvas");
+  if(!clr.coupe&&VR.man&&!VR.err){      // v301 : le vrai personnage du joueur (cheveux, barbe, peau de son scan), pas le mannequin d'une image fixe
+    clearTimeout(clr.t);let f=null;try{f=vrFrame(S,"body",70,vrParams({...look,teinte:clr.hex}))}catch(e){f=0}
+    if(f===null){if(!cv)b.textContent="";clr.t=setTimeout(()=>{if(!$("clrSheet").hidden)clrApercu()},250);return}
+    if(f){if(!cv){cv=document.createElement("canvas");cv.setAttribute("role","img")}cv.width=f.w+16;cv.height=f.h+16;const o=new ImageData(f.w,f.h),d=o.data,s=f.data;
+      for(let i=0;i<d.length;i+=4){const a=s[i+3];if(!a)continue;const k=255/a;d[i]=s[i]*k;d[i+1]=s[i+1]*k;d[i+2]=s[i+2]*k;d[i+3]=a}
+      cv.getContext("2d").putImageData(o,8,8);cv.setAttribute("aria-label","Ton personnage dans sa tenue de départ");if(cv.parentNode!==b)b.replaceChildren(cv);return}}
   if(!cv){cv=document.createElement("canvas");cv.setAttribute("role","img")}
   if(tenueTeindre(cv,S,clr.hex)){cv.setAttribute("aria-label","Ta tenue de départ, "+(S==="F"?"femme":"homme"));if(cv.parentNode!==b)b.replaceChildren(cv)}else b.innerHTML=clrTenue(clr.hex,S==="F")}
 function clrRendre(d){
@@ -7392,7 +7457,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.fx241={etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2),msAmbiance:+coutF.toFixed(2)})};   // essais
 })();
 </script>
-<script src="boutique.js?v=51d7eb89"></script>
+<script src="boutique.js?v=19f9cf4b"></script>
 <script src="coiffeur295.js?v=22ccf753"></script>
-<script src="appli2.js?v=f2f3ec3b"></script>
+<script src="appli2.js?v=7debc385"></script>
 </body></html>

@@ -418,7 +418,7 @@ async function monCorps() {
   if (jeu) try { const f = vgFrame(-1), t = f && f.tex && f.tex.image; if (t) cv = detoure(t.data, t.width, t.height); } catch (e) {}
   if (!cv && VR.ok && VR.man) {
     const S = vrSex(look), P = vrParams(look);
-    for (let n = 0; n < 60 && !cv; n++) { let r = 0; try { r = vrFrame(S, "body", 68, P); } catch (e) { break; } if (r === null) { await attendre(250); continue; } if (r) cv = detoure(r.data, r.w, r.h, true); else break; }      // une planche arrive : on attend un peu
+    for (let n = 0; n < 60 && !cv; n++) { let r = 0; try { r = vrFrame(S, "body", 68, P); } catch (e) { break; } if (r === null) { await attendre(250); continue; } if (r) cv = detoure(r.data, r.w, r.h); else break; }      // une planche arrive : on attend un peu
   }
   if (cv) corpsGarde = { cle, cv }; return cv;
 }

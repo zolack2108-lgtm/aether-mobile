@@ -6,13 +6,13 @@
 //  · un fichier n'est resservi que s'il est exactement celui de cette version : chaque copie porte son empreinte, vérifiée avant d'être gardée ;
 //  · nouvelle version = nouvelle liste = ce fichier change : le téléphone l'installe tout seul, jette les copies périmées et garde les autres ;
 //  · le serveur du jeu, le paiement, la voix et les photos des joueurs ne passent jamais par ici.
-const VERSION = "v300-ec4757c3";
+const VERSION = "v301-79c68168";
 const DOSSIERS = {"vroid/": "3", "lieux/": "8018f1be"};      // la version demandée par l'appli pour tout un dossier (?v=…)
 const FICHIERS = {
   "accueil.jpg": "0869d1ad20ba16c2",
-  "appli2.js": "f2f3ec3b7b4c8fe2",
+  "appli2.js": "7debc385fedac4fc",
   "avatar-parts.json": "eb27006dcc549243",
-  "boutique.js": "51d7eb899fad7c17",
+  "boutique.js": "19f9cf4b212a4a30",
   "coiffeur295.js": "22ccf75346e1138d",
   "hm/blazeface.json": "7cd3f96dcbcb8d2e",
   "hm/blazeface.wasm": "dc9a97fdc50bc432",
@@ -26,7 +26,7 @@ const FICHIERS = {
   "hm/selfie.wasm": "8f57aaa72dc068a5",
   "icone-192.png": "29501d4960903a28",
   "icone-512.png": "f58e22de7a1c208f",
-  "index.html": "09041f8c24294435",
+  "index.html": "0a5c3f735e55c9f2",
   "lieux/aube.webp": "5b28b70669d7f440",
   "lieux/bois.webp": "153e9dddb0be9af3",
   "lieux/epee.webp": "2bef7095961d384e",
@@ -40,6 +40,16 @@ const FICHIERS = {
   "tenues/depart_femme_masque.webp": "c23cf3e00399f947",
   "tenues/depart_homme.webp": "41e3dde18bc67778",
   "tenues/depart_homme_masque.webp": "3086093ee79027ab",
+  "tenues/t295_F_body_1.webp": "8c790a756a976246",
+  "tenues/t295_F_body_2.webp": "a1c7c34cf9441e18",
+  "tenues/t295_F_body_3.webp": "d47699d3aea4fc38",
+  "tenues/t295_F_face.webp": "427c2d1429464661",
+  "tenues/t295_F_portrait.webp": "fe1a990e224bca71",
+  "tenues/t295_M_body_1.webp": "852729631cb49517",
+  "tenues/t295_M_body_2.webp": "a76cb39d29d8a783",
+  "tenues/t295_M_face_1.webp": "6c4509316f0f4b16",
+  "tenues/t295_M_face_2.webp": "aeb4eaf52ed1eeff",
+  "tenues/t295_M_portrait.webp": "bfe661054e60156e",
   "vroid/F_body.webp": "65b62b9dcb481a03",
   "vroid/F_body_2.webp": "dfb2f3508980575b",
   "vroid/F_body_3.webp": "0060a83ddb86de4e",
