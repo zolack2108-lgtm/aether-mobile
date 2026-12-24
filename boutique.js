@@ -1314,7 +1314,7 @@ function photoEl(im, code, vue, id) {
   if (b) quandPrete(b, () => { if (im.dataset.vz === cle) im.src = b.url; }); else if (b !== 0) demanderPose(code, vue, id);
 }
 // v295 : les coiffures calculées ont été refaites ; seules les photos qui en montrent une changent de nom, donc se refont
-function coupeNeuve(code) { try { const l = A.decode(code), d = l && A.detailDecode(l.detail); return d && d.co && d.co.on ? "|2" : "|1"; } catch (e) { return "|1"; } }
+function coupeNeuve(code) { try { const l = A.decode(code), d = l && A.detailDecode(l.detail); return d && d.co && d.co.on ? "|3" : "|1"; } catch (e) { return "|1"; } }
 function hashPhoto(code, vue, id) { let h = 0x811c9dc5; const t = cleDe(code, vue, id) + coupeNeuve(code); for (let k = 0; k < t.length; k++) { h ^= t.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
 const urlPhoto = (id, h) => SB_URL + "/storage/v1/object/public/profils/" + id + "/" + h + ".webp";
 function photoDe(w, id, v, code) {
@@ -1326,6 +1326,13 @@ function photoDe(w, id, v, code) {
     im.src = urlPhoto(id, v.photo); return;
   }
   if (vid) photoEl(im, code, "classique", vid);
+}
+// v297 : la photo d'un joueur avec SES décorations, d'après ce que le serveur dit de lui (invitation). Un visiteur sans compte n'a pas son
+// identifiant, donc pas sa photo envoyée : sa vue et son expression se dessinent ici, une fois.
+function photoAvec(w, id, v, code) {
+  if (v.cadre) w.dataset.cad = v.cadre.slice(6); else delete w.dataset.cad;
+  if (v.moi || id) return photoDe(w, id, v, code);
+  const im = w.querySelector("img"), vue = vueDe(v.vue), vid = idDe(v.visage); if (im && code && (vid || vue !== "classique")) photoEl(im, code, vue, vid);
 }
 // ma photo dans la boutique (vitrines, fiche, liste d'Aether+) : l'expression dans ma vue
 function avPose(id) {
@@ -2049,7 +2056,7 @@ function formAdmin(p) {
 }
 
 // ------------------------------------------------------------------------------------------------ v295 : pour appli2.js
-window.bqApi = { NE, eur, SVG_OK, SVG_PLAY, SVG_STOP, prixDe, enVente, aMoi, achete, admin, etatArticle, scene, avDeco, badgesHtml, vitDe, monStyle, monVisage, monPortrait, avPose, teinte, lum, instrument, ecouter, reprendreEcoute, stopEcoute,
+window.bqApi = { NE, eur, SVG_OK, SVG_PLAY, SVG_STOP, prixDe, enVente, aMoi, achete, admin, etatArticle, scene, avDeco, badgesHtml, vitDe, monStyle, monVisage, monPortrait, avPose, photoAvec, decorerNom, poseAttendue, vueDe, idDe, teinte, lum, instrument, ecouter, reprendreEcoute, stopEcoute,
   rendrePhoto, mettreStyle, mettreVisage, nomPhoto, icone, lienKofi, chargerBoutique, rafraichir, resteDe, copier, tel, listes: LISTES, themes: () => THEMES, plus: PLUS, royal: PASSE_ART, argent: PASSE_ARGENT, prets: () => ({ bqOk, serveurPret }),
   // un petit tintement de cristal (ouverture d'un cadeau, objectif atteint) : [note, instant, force]
   tinter(L) { try { const a = ac(); if (!a) return; const S = ouvrirSeance(a, .42, 1.5), t = a.currentTime + .03; for (const [n, d, v] of L) frappe(S, "cristal", t + d, hz(n), v || .13, 0); setTimeout(() => fermerSeance(S, false), 2600); } catch (e) {} },

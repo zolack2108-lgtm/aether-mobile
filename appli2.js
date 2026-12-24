@@ -44,7 +44,7 @@ st.textContent = `
 .a2-f .s-row .btn{min-height:50px;font-size:16px}
 .a2-f .s-row .btn:not(.primary):not(:only-child){flex:0 0 auto;padding:0 20px;font-size:15px}
 .av.ph>.a2-ini{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:19px;font-style:normal;color:var(--muted)}
-.ip-qui .a2-ini{font-size:42px!important}.ip-don .a2-ini{font-size:28px!important}
+.ip-qui .a2-ini{font-size:48px!important}.iv-qui .a2-ini{font-size:34px!important}
 .a2-p{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
 .a2-p b{color:var(--text);font-weight:650}
 .a2-h{margin:0 0 -8px;font-size:16px;font-weight:700;letter-spacing:-.01em}
@@ -94,6 +94,14 @@ st.textContent = `
 .iv-ob i{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:#06210f;box-shadow:0 0 0 3px var(--sheet-plein,var(--surface))}
 .iv-pal b{color:var(--text);font-weight:650;font-size:12.500px}
 .iv-pal li:not(.ok) .iv-ob>*{opacity:.62}
+/* un objet à gagner se montre seul : l'anneau vide, jamais sur la photo de quelqu'un */
+.iv-ob .av,.ip-don .av{background:none;box-shadow:none}
+/* celui qui invite, comme ses amis le voient : photo, cadre, nom, badges, titre, bulle, dans son thème */
+.iv-qui{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;align-items:center;padding:16px;border-radius:var(--r-m);background:var(--surface-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--edge)}
+.iv-qui .av{width:88px;height:88px}
+.iv-nom{font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.25;overflow-wrap:anywhere}
+.iv-titre{display:block;font-size:14px;line-height:1.35;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.iv-qui .msg{display:inline-block;margin-top:10px;max-width:100%;font-size:14.500px}
 .iv-l{display:flex;flex-direction:column;gap:14px;list-style:none;margin:0;padding:0}
 .iv-l li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center}
 .iv-l .av{width:44px;height:44px}
@@ -110,11 +118,16 @@ st.textContent = `
 .ip-img{position:relative;height:min(46vh,400px);background:#7fa9d6 url(lieux/epee.webp?v=2bef7095) 50% 34%/cover;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
 .ip-in{position:relative;max-width:520px;margin:-92px auto 0;padding:0 20px 150px;display:flex;flex-direction:column;gap:22px}
 .ip-qui{display:flex;flex-direction:column;gap:14px}
-.ip-qui .av{width:104px;height:104px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.ip-tete{display:flex;align-items:center;gap:14px;min-width:0}
+.ip-tete .av{width:124px;height:124px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.ip-tete .msg{align-self:flex-end;margin-bottom:4px;font-size:15px;line-height:1.35;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.ip-qui .iv-titre{font-size:15px;margin:0 0 -8px}
+.ip-qui h1 .bdg{height:24px;min-width:24px;padding:0 5px;font-size:15px;border-radius:8px;margin-left:7px;position:relative;top:-2px}.ip-qui h1 .bdg svg{width:15px;height:15px}
 .ip-qui h1{font-size:33px;letter-spacing:-.024em;line-height:1.06}
 .ip-qui p{margin:0;font-size:16.500px;line-height:1.5;color:var(--muted);text-wrap:pretty}
 .ip-don{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center}
 .ip-don .av{width:72px;height:72px}
+.ip-don small{display:block;font-size:13.500px;color:var(--accent);font-weight:650;margin-bottom:2px}
 .ip-don p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}.ip-don b{display:block;color:var(--text);font-size:16.500px;font-weight:700;letter-spacing:-.01em;margin-bottom:2px}
 .ip-et{margin:0;padding:0;list-style:none;counter-reset:e;display:flex;flex-direction:column;gap:16px}
 .ip-et li{counter-increment:e;display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;font-size:15px;line-height:1.45;color:var(--muted)}
@@ -418,9 +431,9 @@ async function marque(c, x, y, k) {      // l'emblème et le nom du jeu
   try { const e = await embleme(); c.drawImage(e, x, y - 78 * k, 78 * k * e.width / e.height, 78 * k); } catch (e) {}
   ecris(c, "AETHER", x + 84 * k, y - 20 * k, 50 * k, { f: TITRE, p: 700, es: .06, c: or(c, y - 58 * k, y - 16 * k) });
 }
-function panneauCode(c, x, y, w, h, code, texte) {
+function panneauCode(c, x, y, w, h, code, texte, coul) {
   c.save(); arrondi(c, x, y, w, h, h * .26); c.fillStyle = "rgba(9,14,32,.62)"; c.fill(); c.lineWidth = 2; c.strokeStyle = "rgba(255,255,255,.2)"; c.stroke(); c.restore();
-  const p = h * .3, lc = ecris(c, code, x + w - p, y + h * .665, h * .46, { f: CHASSE, p: 600, es: .06, al: "right", c: "#f6d88a", max: w * .5 });
+  const p = h * .3, lc = ecris(c, code, x + w - p, y + h * .665, h * .46, { f: CHASSE, p: 600, es: .06, al: "right", c: coul || "#f6d88a", max: w * .5 });
   ecris(c, texte[0], x + p, y + h * .46, h * .25, { p: 700, max: w - lc - p * 2.6 }); ecris(c, texte[1], x + p, y + h * .745, h * .2, { p: 500, c: "rgba(255,255,255,.8)", max: w - lc - p * 2.6 });
 }
 const enBlob = cv => new Promise(ok => cv.toBlob(ok, "image/jpeg", .9));
@@ -438,21 +451,96 @@ const PALIERS_IV = [[1, "Anneau des compagnons", "cadre_compagnons"], [3, "Pli d
 const codeNet = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
 const joliCode = c => c.slice(0, 3) + " " + c.slice(3);
 const adresse = c => location.origin + location.pathname + "#invite=" + c;
-const objetVu = o => o === "badge_guide" ? '<span class="bdg bdg-guide">' + (B.badgesHtml({ badges: ["guide"] }).match(/<svg.*<\/svg>/) || [""])[0] + "</span>" : o.startsWith("cadre_") ? B.avDeco(o.slice(6)) : '<span class="msg me bul-' + o.slice(6) + '"></span>';
+const anneauSeul = k => B.avDeco(k, null).replace(' ph"', '"');      // un cadre à gagner, sans la photo de personne dedans
+const objetVu = o => o === "badge_guide" ? '<span class="bdg bdg-guide">' + (B.badgesHtml({ badges: ["guide"] }).match(/<svg.*<\/svg>/) || [""])[0] + "</span>" : o.startsWith("cadre_") ? anneauSeul(o.slice(6)) : '<span class="msg me bul-' + o.slice(6) + '"></span>';
+// v297 (Louis : « quand on invite une personne, elle reçoit notre avatar dans la photo de profil avec nos décorations ») : celui qui invite est montré
+// comme ses amis le voient. Ses décorations viennent du serveur (d.deco) ; si elles manquent, sa photo reste nue : jamais les décorations d'un autre.
+const APPEL = "Rejoins-moi à Aether !";
+function decoDe(d) {
+  if (sess && (d.moi || d.id === sess.id)) return Object.assign(B.vitDe(sess.id), { fond: monFond(), theme: themeActuel, titre: vie && typeof vie.titre === "string" ? vie.titre.trim().slice(0, 60) : "" });
+  const s = d.deco || (d.id && B.vitDe(d.id)) || {}, v = { plus: !!s.plus, badges: Array.isArray(s.badges) ? s.badges : [], photo: s.photo || null, titre: typeof s.titre === "string" ? s.titre.slice(0, 60) : "" };
+  for (const k of ["cadre", "bulle", "nom", "visage", "vue", "fond", "theme"]) v[k] = typeof s[k] === "string" && /^[a-z0-9_]{2,40}$/.test(s[k]) ? s[k] : null;
+  return v;
+}
+function lui(d, v) {      // sa photo de profil, avec son cadre et son fond
+  if (v.moi) return photo({ id: sess.id, code: A.encode(look), fond: v.fond });
+  const code = /^AE/.test(d.styles || "") ? d.styles : null, cle = code || (d.look != null ? String(d.look >>> 0) + ":" + ((d.face == null ? A.FACE_NEUTRAL : d.face) >>> 0) : null);
+  const pose = w => B.photoAvec(w, d.id || null, v, cle), a = photo({ id: d.id, code, look: d.look, face: d.face, fond: v.fond, pseudo: d.pseudo }, pose); pose(a); return a;
+}
+const nomDecore = (n, v) => { const s = NE("span"); s.textContent = n; B.decorerNom(s, v); return s.innerHTML; };      // son nom : couleur et badges
+const bulleDe = v => '<div class="msg me' + (v.bulle ? " bul-" + v.bulle.slice(6) : "") + '">' + APPEL + "</div>", titreDe = v => v.titre ? '<span class="iv-titre">«\u00a0' + vEsc(v.titre) + "\u00a0»</span>" : "";
+function ficheDe(d) {      // dans un tiroir : sa photo, son nom, son titre et sa bulle, dans son thème
+  const v = decoDe(d), z = NE("div", "iv-qui", '<div style="min-width:0"><span class="iv-nom">' + nomDecore(d.pseudo, v) + "</span>" + titreDe(v) + bulleDe(v) + "</div>");
+  if (v.theme && TCOL[v.theme]) z.dataset.theme = v.theme; z.prepend(lui(d, v)); return z;
+}
+const cadeauIv = (t, p) => { const z = NE("div", "ip-don a2-bloc", anneauSeul("compagnons") + "<p><small>" + t + "</small><b>L'Anneau des compagnons</b>" + p + "</p>"); z.querySelector(".av").setAttribute("aria-hidden", "true"); return z; };      // le cadeau : l'anneau seul
+
+// ----- les mêmes décorations, dessinées dans une image. Tout est lu dans le style de l'appli : un cadre ajouté un jour se dessinera tout seul.
+const couper = t => { const L = []; let n = 0, d = 0; for (let i = 0; i < t.length; i++) { const x = t[i]; if (x === "(") n++; else if (x === ")") n--; else if (x === "," && !n) { L.push(t.slice(d, i).trim()); d = i + 1; } } L.push(t.slice(d).trim()); return L; };
+function degrade(g) {      // « conic-gradient(red 0deg 14deg, blue 20%) » → { de, rep, S: [[position, r, v, b, a], …] }
+  const L = couper(g.slice(g.indexOf("(") + 1, g.lastIndexOf(")"))), S = [], tour = (x, u) => u === "deg" ? x / 360 : u === "%" ? x / 100 : x; let de = 0;
+  if (!/^(rgb|hsl|#|transparent|color)/.test(L[0])) { const m = /(-?[\d.]+)(deg|turn)/.exec(L.shift()); if (m) de = tour(+m[1], m[2]); }
+  for (const x of L) { const m = /^rgba?\(([^)]*)\)/.exec(x), k = m ? m[1].split(/[\s,/]+/).map(Number) : [0, 0, 0, 0], P = [...x.slice(m ? m[0].length : 0).matchAll(/(-?[\d.]+)(deg|%|turn)?/g)].map(q => tour(+q[1], q[2])); for (const p of P.length ? P : [null]) S.push([p, k[0], k[1], k[2], k[3] == null ? 1 : k[3]]); }
+  if (S[0][0] == null) S[0][0] = 0; if (S[S.length - 1][0] == null) S[S.length - 1][0] = 1;
+  for (let i = 1; i < S.length; i++) if (S[i][0] == null) { let j = i; while (S[j][0] == null) j++; const a = S[i - 1][0], b = S[j][0], n = j - i + 1; for (let k = i; k < j; k++) S[k][0] = a + (b - a) * (k - i + 1) / n; }
+  return { de, rep: /^repeating/.test(g), S };
+}
+function anneau(g, ep, D) {      // un anneau de couleurs qui tournent, épaisseur « ep » (part du rayon)
+  const { de, rep, S } = degrade(g), fin = S[S.length - 1][0] || 1, cv = NE("canvas"); cv.width = cv.height = D; const c = cv.getContext("2d"), im = c.createImageData(D, D), d = im.data, R = D / 2, r0 = R * (1 - ep), T = [];
+  for (let n = 0, i = 0; n < 2880; n++) { let t = n / 2880; if (rep) t %= fin; if (!n || t < S[i][0]) i = 0; while (i < S.length - 1 && S[i + 1][0] <= t) i++; const a = S[i], b = S[Math.min(i + 1, S.length - 1)], u = t < a[0] || b[0] <= a[0] ? 0 : Math.min(1, (t - a[0]) / (b[0] - a[0])), al = a[4] + (b[4] - a[4]) * u; T.push([...[1, 2, 3].map(k => al ? (a[k] * a[4] * (1 - u) + b[k] * b[4] * u) / al : 0), al]); }
+  for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) { const X = x + .5 - R, Y = y + .5 - R, r = Math.hypot(X, Y), a = Math.min(1, Math.max(0, R - r)) * Math.min(1, Math.max(0, r - r0 + .5)); if (!a) continue; const t = T[Math.floor((((Math.atan2(X, -Y) / 6.283185307 - de) % 1) + 1) % 1 * 2880) % 2880], o = (y * D + x) * 4; d[o] = t[0]; d[o + 1] = t[1]; d[o + 2] = t[2]; d[o + 3] = 255 * t[3] * a; }
+  c.putImageData(im, 0, 0); return cv;
+}
+const imageDe = bg => { const m = /^url\((["']?)(.*)\1\)$/s.exec(bg.trim()); return m ? image(m[2].replace(/\\(["'])/g, "$1").replace(/^(data:image\/svg\+xml[^,]*,(?:%3C|<)svg )/i, "$1width='600' height='600' ")) : Promise.reject(new Error("fond")); };
+const attrape = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), attendre(ms).then(() => null)]);
+async function medaillon(D) {      // ma photo de profil : { cv, pret }
+  const v = decoDe({ moi: true }), code = A.encode(look), z = NE("div"), vue = B.vueDe(v.vue), vid = B.idDe(v.visage); z.style.cssText = "position:fixed;left:-9999px;top:0;width:100px;height:100px"; const w = moiPic(); w.style.cssText = "width:100px;height:100px"; z.append(w); document.body.append(z);
+  const cv = NE("canvas"); cv.width = cv.height = D; const c = cv.getContext("2d");
+  try {
+    const st = getComputedStyle(w), couche = {}; for (const p of ["::before", "::after"]) { const s = getComputedStyle(w, p); if (v.cadre && s.content !== "none" && s.display !== "none" && s.backgroundImage !== "none") couche[p] = { bg: s.backgroundImage, ep: parseFloat(s.getPropertyValue("--ep")) / 100 || .13, op: Math.max(.75, +s.opacity), dessus: s.zIndex === "1" }; }
+    let src = !VR.err && (vid || vue !== "classique") ? await attrape(B.poseAttendue(code, vue, vid), 15000) : null; src = src && src.url; for (let n = 0; !src && !VR.err && n < 50; n++) { src = B.monPortrait(); if (!src) await attendre(300); }
+    const im = src ? await attrape(image(src), 6000) : null, fond = v.fond && v.fond !== "aucun" && st.backgroundImage !== "none" ? await attrape(imageDe(st.backgroundImage), 6000) : null;
+    c.save(); c.beginPath(); c.arc(D / 2, D / 2, D / 2 - .5, 0, 7); c.clip(); c.fillStyle = st.backgroundColor; c.fillRect(0, 0, D, D); c.imageSmoothingQuality = "high"; if (fond) couvre(c, fond, D, D); if (im) couvre(c, im, D, D); else ecris(c, (myName()[0] || "A").toUpperCase(), D / 2, D * .64, D * .4, { p: 700, al: "center", c: "rgba(255,255,255,.85)" }); c.restore();
+    const L = [couche["::before"], couche["::after"]].filter(Boolean); if (L[0] && L[0].dessus) L.reverse();
+    for (const k of L) { c.globalAlpha = k.op; if (/^url/.test(k.bg)) { const i = await attrape(imageDe(k.bg), 6000); if (i) c.drawImage(i, 0, 0, D, D); } else if (/conic-gradient/.test(k.bg)) c.drawImage(anneau(k.bg, k.ep, D), 0, 0); c.globalAlpha = 1; }
+    return { cv, pret: !!im };
+  } finally { z.remove(); }
+}
+const NOM_C = { or: ["#d9ae4f", "#fff1b8", "#e9bd5a", "#fff6d6"], aurore: ["#ff7ac8", "#b06cff", "#7dd8ff"], cristal: ["#7cc4ff", "#ffffff", "#9fe8ff"], braise: ["#ff6a3d", "#ffc46a", "#ff8a3d", "#ffe08a"] };
+async function nomEtBadges(c, x, y, taille, max) {      // mon nom dans sa couleur, puis mes badges
+  const v = decoDe({ moi: true }), z = NE("div", "", B.badgesHtml(v)), H = taille * .52, esp = H * .22, l = z.children.length, o = { p: 800, es: -.025, max: max - l * (H * 1.080 + esp) }; z.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.append(z);
+  try {
+    const N = v.nom && NOM_C[v.nom.slice(4)]; c.save(); c.globalAlpha = N ? 0 : 1; const L = ecris(c, myName(), x, y, taille, o); c.globalAlpha = 1; if (N) { const g = c.createLinearGradient(x, 0, x + L, 0); N.forEach((k, i) => g.addColorStop(i / (N.length - 1), k)); ecris(c, myName(), x, y, taille, Object.assign({}, o, { c: g })); } c.restore();
+    let X = x + L + esp * 1.400; const Y = y - taille * .36 - H / 2;
+    for (const b of z.children) {
+      const s = getComputedStyle(b), W = Math.max(H, H * (b.offsetWidth / (b.offsetHeight || 17)) || H); c.save(); arrondi(c, X, Y, W, H, H * .34); c.fillStyle = s.backgroundColor;
+      if (/^linear-gradient/.test(s.backgroundImage)) { const g = c.createLinearGradient(X, Y, X + W, Y + H); for (const k of degrade(s.backgroundImage).S) g.addColorStop(Math.min(1, Math.max(0, k[0])), "rgba(" + k.slice(1).join(",") + ")"); c.fillStyle = g; } c.fill();
+      const sv = b.querySelector("svg"); if (sv) { const t = sv.cloneNode(true); t.setAttribute("xmlns", "http://www.w3.org/2000/svg"); t.setAttribute("width", 96); t.setAttribute("height", 96); const i = await attrape(image("data:image/svg+xml;charset=utf-8," + encodeURIComponent(t.outerHTML.replace(/currentColor/g, s.color))), 4000), k = H * .66; if (i) c.drawImage(i, X + (W - k) / 2, Y + (H - k) / 2, k, k); }
+      else { if (b.classList.contains("bdg-beta")) { c.lineWidth = H * .06; c.strokeStyle = "#b98a35"; c.stroke(); } ecris(c, b.textContent, X + W / 2, Y + H * .76, H * .7, { p: 800, al: "center", c: s.color, f: b.classList.contains("bdg-beta") ? TITRE : POL }); }
+      c.restore(); X += W + esp;
+    }
+  } finally { z.remove(); }
+}
+function maLumiere() {      // la couleur vive de mon thème, si elle se lit sur une image sombre ; sinon l'or d'Aether
+  const z = NE("i"); z.dataset.theme = themeActuel; z.hidden = true; document.body.append(z); const m = /^#([0-9a-f]{6})$/i.exec(getComputedStyle(z).getPropertyValue("--accent").trim()); z.remove(); if (!m || themeActuel === "nuit") return "#f6d88a";
+  const n = parseInt(m[1], 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 150 ? "#" + m[1] : "#f6d88a";
+}
 let carteIv = null;      // la carte à partager : { cle, url, blob }
-async function carteInvitation(code) {
-  const cle = code + "|" + myName() + "|" + A.encode(look); if (carteIv && carteIv.cle === cle) return carteIv;
-  const cv = NE("canvas"); cv.width = 1080; cv.height = 1350; const c = cv.getContext("2d");
-  const [fond, corps] = await Promise.all([image("lieux/epee.webp?v=2bef7095"), monCorps(), polices()]);
+async function carteInvitation(code) {      // ma photo de profil décorée, mon nom, et mon personnage en pied
+  const v = decoDe({ moi: true }), cle = [code, myName(), A.encode(look), v.cadre, v.fond, v.nom, v.badges, v.plus, v.titre, v.visage, v.vue, v.theme].join("|"); if (carteIv && carteIv.cle === cle) return carteIv;
+  const cv = NE("canvas"); cv.width = 1080; cv.height = 1350; const c = cv.getContext("2d"), D = 256, lum = maLumiere(), bas = v.titre ? 0 : -26;
+  const [fond, corps, rond] = await Promise.all([image("lieux/epee.webp?v=2bef7095"), monCorps(), medaillon(D).catch(() => null), polices()]);
   couvre(c, fond, 1080, 1350, .5, .42); voile(c, 0, 0, 1080, 0, [[0, .6], [.42, .34], [.74, 0]], 1080, 1350); voile(c, 0, 0, 0, 1350, [[0, .22], [.16, 0], [.74, 0], [1, .7]], 1080, 1350);
   if (corps) poserCorps(c, corps, 806, 1136, 872);
-  await marque(c, 66, 158, 1);
-  ecris(c, myName(), 66, 372, 96, { p: 800, es: -.025, max: 620 }); ecris(c, "t'invite", 66, 476, 96, { p: 800, es: -.025 }); ecris(c, "à Aether", 66, 580, 96, { p: 800, es: -.025 });
-  const y = paragraphe(c, "Un monde d'îles suspendues à explorer à plusieurs, en réalité virtuelle.", 66, 668, 36, 52, 470, { c: "rgba(255,255,255,.92)" });
-  paragraphe(c, "Un objet décoratif pour chacun de nous quand tu rejoins.", 66, y + 34, 31, 45, 440, { c: "#f6d88a", p: 600 });
-  panneauCode(c, 60, 1172, 960, 130, code, ["Viens avec mon code", "Appli Aether Mobile"]);
+  await marque(c, 66, 144, .92);
+  if (rond) { c.save(); c.shadowColor = "rgba(4,8,20,.5)"; c.shadowBlur = 34; c.shadowOffsetY = 12; c.drawImage(rond.cv, 66, 192); c.restore(); }
+  if (v.titre) ecris(c, "«\u00a0" + v.titre + "\u00a0»", 68, 506, 32, { p: 600, c: "rgba(255,255,255,.88)", max: 540 });
+  await nomEtBadges(c, 66, 592 + bas, 88, 600); ecris(c, "t'invite", 66, 682 + bas, 88, { p: 800, es: -.025 }); ecris(c, "à Aether", 66, 772 + bas, 88, { p: 800, es: -.025 });
+  const y = paragraphe(c, "Un monde d'îles suspendues à explorer à plusieurs, en réalité virtuelle.", 66, 846 + bas, 34, 48, 430, { c: "rgba(255,255,255,.92)" });
+  paragraphe(c, "Un décor pour ta photo et la mienne quand tu rejoins.", 66, y + 26, 30, 43, 440, { c: lum, p: 600 });
+  panneauCode(c, 60, 1172, 960, 130, code, ["Viens avec mon code", "Appli Aether Mobile"], lum);
   const blob = await enBlob(cv); if (carteIv) URL.revokeObjectURL(carteIv.url);
-  return carteIv = { cle, blob, url: URL.createObjectURL(blob) };
+  return carteIv = { cle: rond && rond.pret && corps ? cle : "", blob, url: URL.createObjectURL(blob) };      // dessinée avant que tout soit arrivé : refaite la prochaine fois
 }
 const texteIv = c => "Rejoins-moi à Aether, un monde en réalité virtuelle à explorer à plusieurs. Mon code d'invitation : " + c + ".";
 function prochainPalier(n) { return PALIERS_IV.find(p => p[0] > n) || null; }
@@ -498,11 +586,12 @@ function remplirInvitation() {
   f.in.append(NE("h3", "a2-h", "Tes invités"));
   if (p.filleuls.length) f.in.append(L);
   f.in.append(NE("p", "a2-p", p.ouvertures ? "Ton lien a été ouvert " + pluriel(p.ouvertures, "fois", "fois") + "." + (p.filleuls.length ? "" : " Personne ne s'est encore inscrit avec.") : "Personne n'a encore ouvert ton lien."));
-  boutons(f, btn("Partager la carte", false, async () => { try { const k = carteIv || await carteInvitation(p.code); await partager(k.blob, "Aether_invitation.jpg", texteIv(p.code), adresse(p.code)); } catch (e) { f.e.textContent = "La carte n'a pas pu se dessiner. Envoie plutôt le lien."; } }),
-    btn("Envoyer le lien", true, async () => {
+  const img = (() => { try { return navigator.canShare({ files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] }); } catch (e) { return false; } })();      // le téléphone sait partager une image : la carte passe devant (elle porte ma photo, et le lien part avec elle)
+  boutons(f, ...[btn("Partager la carte", img, async () => { try { const k = carteIv || await carteInvitation(p.code); await partager(k.blob, "Aether_invitation.jpg", texteIv(p.code), adresse(p.code)); } catch (e) { f.e.textContent = "La carte n'a pas pu se dessiner. Envoie plutôt le lien."; } }),
+    btn("Envoyer le lien", !img, async () => {
       try { if (navigator.share) { await navigator.share({ title: "Aether", text: texteIv(p.code), url: adresse(p.code) }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
       try { await navigator.clipboard.writeText(texteIv(p.code) + " " + adresse(p.code)); toast("Invitation copiée : colle-la à ton ami"); } catch (e) { prompt("Copie ce lien et envoie-le à ton ami :", adresse(p.code)); }
-    }));
+    })].sort((a, b) => a.classList.contains("primary") - b.classList.contains("primary")));
   f.in.scrollTop = haut;
 }
 // les deux boutons « Inviter un ami » de l'appli mènent ici (sans les invitations du serveur : le lien d'ami d'avant)
@@ -525,18 +614,16 @@ async function lier(code) {
   if (r.ok && r.data && r.data.ok) { garderIv(null); invit = null; vibre([14, 40, 20]); if (r.data.demande) { notify({ table: "amities", demandeur: sess.id, destinataire: r.data.parrain }); poll(); } if (!r.data.deja) toast("Invitation " + de(r.data.pseudo) + " acceptée"); return { ok: true, d: r.data }; }
   return { ok: false, m: dire(r), refus: r.status !== 0 };
 }
-const lui = d => { const a = photo({ code: /^AE/.test(d.styles || "") ? d.styles : null, look: d.look, face: d.face, pseudo: d.pseudo }); a.dataset.cad = "compagnons"; return a; };
 function pageInvite() {
   const { d } = invit; let o = $("ivPage");
   if (!o) { o = NE("div"); o.id = "ivPage"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "ipT"); document.body.append(o); }
-  const n = vEsc(d.pseudo), prix = d.prix != null ? eur(d.prix) : null;
-  o.innerHTML = '<div class="ip-img"></div><div class="ip-in"><div class="ip-qui"><h1 id="ipT" tabindex="-1">' + n + " t'invite à Aether</h1><p>Un monde d'îles suspendues autour d'une Tour, à explorer à plusieurs en réalité virtuelle. On s'y bat à l'épée, on pêche, on fonde sa guilde.</p></div>"
-    + '<div class="ip-don a2-bloc"><p><b>Anneau des compagnons</b>Pour ' + n + " et pour toi, dès que tu as activé ton jeu et joué 30 minutes. C'est un décor pour ta photo.</p></div>"
+  const n = vEsc(d.pseudo), prix = d.prix != null ? eur(d.prix) : null, v = decoDe(d); if (v.theme && TCOL[v.theme]) o.dataset.theme = v.theme; else delete o.dataset.theme;      // la page prend le thème de celui qui invite
+  o.innerHTML = '<div class="ip-img"></div><div class="ip-in"><div class="ip-qui"><div class="ip-tete">' + bulleDe(v) + "</div>" + titreDe(v) + '<h1 id="ipT" tabindex="-1">' + nomDecore(d.pseudo, v) + " t'invite à Aether</h1><p>Un monde d'îles suspendues autour d'une Tour, à explorer à plusieurs en réalité virtuelle. On s'y bat à l'épée, on pêche, on fonde sa guilde.</p></div>"
     + '<h2>Comment venir</h2><ol class="ip-et"><li><div><b>Installe le lanceur d\'Aether sur ton PC</b>Il te faut un casque de réalité virtuelle relié au PC (un Quest convient).<br><button type="button" class="a2-lien" id="ipPc"></button></div></li>'
     + "<li><div><b>Soutiens le jeu dans le lanceur</b>" + (prix ? "Aether est en avant-première : un soutien de " + prix + " ouvre ton accès, et ton code de jeu arrive aussitôt." : "L'avant-première n'est pas ouverte en ce moment. Demande à " + n + " quand elle rouvre.") + "</div></li>"
     + "<li><div><b>Reviens ici avec ton code de jeu</b>Tu crées ton compte et ton avatar. L'invitation " + de(n) + " est déjà notée.</div></li></ol><p class=\"a2-p\">Aether montre des combats et du sang : il est déconseillé aux moins de 16 ans.</p></div>"
     + '<div class="ip-bas"><div></div></div>';
-  o.querySelector(".ip-qui").prepend(lui(d)); o.querySelector(".ip-don").prepend(lui(d));
+  o.querySelector(".ip-tete").prepend(lui(d, v)); o.querySelector(".ip-qui").after(cadeauIv("Ce que vous gagnez", "Un décor à mettre autour de vos photos : un pour " + n + ", un pour toi, dès que tu as activé ton jeu et joué 30 minutes."));
   const pc = $("ipPc"); pc.textContent = d.lanceur ? "M'envoyer le lien du lanceur" : "Demander le lanceur sur le Discord d'Aether";
   pc.onclick = async () => { if (!d.lanceur) { window.open(discordLien, "_blank", "noopener"); return; } try { if (navigator.share) { await navigator.share({ title: "Lanceur d'Aether", url: d.lanceur }); return; } } catch (e) { if (e && e.name === "AbortError") return; } try { await navigator.clipboard.writeText(d.lanceur); toast("Lien copié : ouvre-le sur ton PC"); } catch (e) { prompt("Ouvre ce lien sur ton PC :", d.lanceur); } };
   const suite = m => { o.hidden = true; showLogin(); lgEtat(m); majLogin(); };
@@ -551,14 +638,18 @@ function majLogin() {      // l'écran de connexion rappelle l'invitation gardé
 }
 function feuilleInvite() {
   const { code, d } = invit, f = feuille("iiSheet", d.moi ? "C'est ton lien" : d.pseudo + " t'invite", { ferme: () => { garderIv(null); } }); f.in.innerHTML = "";
-  if (d.moi) { f.in.append(NE("p", "a2-p", "Envoie-le à un ami qui ne joue pas encore à Aether.")); boutons(f, btn("Voir mes invitations", true, () => { fermer("iiSheet"); ouvrirInvitation(); })); return; }
+  if (d.moi) {
+    // mes décorations arrivent parfois après l'ouverture : la fiche se redessine alors
+    const voir = () => ficheDe(Object.assign({}, d, { pseudo: myName() })), etat = () => JSON.stringify(decoDe(d)); let fiche297 = voir(), vu = etat(), n = 0;
+    const t = setInterval(() => { if (++n > 40 || !fiche297.isConnected) { clearInterval(t); return; } const e = etat(); if (e !== vu) { vu = e; const x = voir(); fiche297.replaceWith(x); fiche297 = x; } }, 300);
+    f.in.append(fiche297, NE("p", "a2-p", "Voilà comment ton ami te verra. Envoie ce lien à quelqu'un qui ne joue pas encore à Aether.")); boutons(f, btn("Voir mes invitations", true, () => { fermer("iiSheet"); ouvrirInvitation(); })); return; }
   profils[d.id] = Object.assign({ id: d.id, pseudo: d.pseudo, styles: d.styles, look: d.look, face: d.face }, profils[d.id] || {});
-  const l = NE("div", "ip-don"); l.append(lui(d)); const rel = relation(d.id);
+  f.in.append(ficheDe(d)); const rel = relation(d.id);
   if (d.peut_lier) {
-    l.append(NE("p", "", "<b>Venez à deux</b>Vous recevrez chacun l'Anneau des compagnons quand tu auras activé ton jeu et joué 30 minutes.")); f.in.append(l);
+    f.in.append(cadeauIv("Ce que vous gagnez", "Un pour chacun, quand tu auras activé ton jeu et joué 30 minutes."));
     const ok = btn("Accepter l'invitation", true, async () => { bloque(f, true); const r = await lier(code); if (r.ok) { fermer("iiSheet"); await charger(true); ouvrirInvitation(); } else { bloque(f, false); f.e.textContent = r.m; } }); boutons(f, btn("Plus tard", false, () => fermer("iiSheet")), ok);
   } else {
-    l.append(NE("p", "", "<b>Tu joues déjà</b>Les invitations sont pour les comptes de moins de 30 jours. " + (rel === "ami" ? "Et vous êtes déjà amis." : "Vous pouvez quand même devenir amis."))); f.in.append(l);
+    f.in.append(NE("p", "a2-p", "<b>Tu joues déjà.</b> Les invitations sont pour les comptes de moins de 30 jours. " + (rel === "ami" ? "Et vous êtes déjà amis." : "Vous pouvez quand même devenir amis.")));
     boutons(f, btn("Fermer", rel === "ami", () => fermer("iiSheet"))); if (rel === "aucun") f.b.append(btn("Ajouter en ami", true, async () => { bloque(f, true); await ask(d.id); fermer("iiSheet"); }));
   }
 }
@@ -876,13 +967,20 @@ window.a2Carte = function (a, box, fermerB, etat, kofi) {      // appelée par l
   });
   box.append(fermerB, p); etat.textContent = etatAccord.msg || (a.mensuel ? "Un mois, payé une fois : il ne se renouvelle pas tout seul. Carte, Apple Pay ou Google Pay." : "Carte, Apple Pay ou Google Pay, sur la page sécurisée de Stripe."); if (etatAccord.manque) manque(l, etat, etatAccord, true); return true;
 };
+// une fonction du serveur pas encore mise en ligne répond sans les en-têtes attendus : pour le téléphone, c'est la même erreur qu'une coupure. On demande donc
+// au serveur une petite chose qui marche toujours : s'il répond, le réseau va bien.
+const delai = ms => { const a = new AbortController(); setTimeout(() => a.abort(), ms); return a.signal; };
+async function reseauMarche() { if (navigator.onLine === false) return false; try { await fetch(SB_URL + "/rest/v1/reglages?select=cle&limit=1", { headers: { apikey: SB_KEY }, cache: "no-store", signal: delai(8000) }); return true; } catch (e) { return false; } }
+const pasBranche = () => "Le paiement par carte n'est pas encore branché. Rien n'a été payé" + (lienOk() ? "\u00a0: utilise Ko-fi." : ".");
 async function payerCarte(q) {      // ouvre la page de Stripe ; rend un message si ça n'a pas marché
+  let r, d;
   try {
-    if (Date.now() > sess.exp) await refreshSess();
-    const r = await fetch(SB_URL + "/functions/v1/payer", { method: "POST", headers: { apikey: SB_KEY, authorization: "Bearer " + sess.access, "content-type": "application/json" }, body: JSON.stringify({ objet: q.cadeau ? null : q.objet, cadeau: q.cadeau || null, accord: true }) }), d = await r.json().catch(() => null);
-    if (!r.ok || !d || !d.url || !/^https:\/\//.test(d.url)) return (d && d.message) || "La page de paiement ne s'ouvre pas pour le moment. Rien n'a été payé.";
-    store("am_paiement", JSON.stringify({ id: d.paiement, objet: q.objet, cadeau: q.cadeau || null, ami: q.ami || null, t: Date.now() })); location.assign(d.url); return null;
-  } catch (e) { return RESEAU + " Rien n'a été payé."; }
+    if (Date.now() > sess.exp) await refreshSess(); if (!sess) return "Reconnecte-toi, puis réessaie. Rien n'a été payé.";
+    r = await fetch(SB_URL + "/functions/v1/payer", { method: "POST", signal: delai(25000), headers: { apikey: SB_KEY, authorization: "Bearer " + sess.access, "content-type": "application/json" }, body: JSON.stringify({ objet: q.cadeau ? null : q.objet, cadeau: q.cadeau || null, accord: true }) }); d = await r.json().catch(() => null);
+  } catch (e) { return await reseauMarche() ? pasBranche() : RESEAU + " Rien n'a été payé."; }
+  if (r.ok && d && /^https:\/\//.test(d.url || "")) { store("am_paiement", JSON.stringify({ id: d.paiement, objet: q.objet, cadeau: q.cadeau || null, ami: q.ami || null, t: Date.now() })); location.assign(d.url); return null; }
+  const m = d && typeof d.message === "string" ? d.message : ""; if (r.status === 404 || /pas encore branché/.test(m) || (d && /^BOOT_ERROR$/.test(d.code))) return pasBranche();
+  return m && d.code == null ? m : "La page de paiement ne s'ouvre pas pour le moment. Rien n'a été payé.";      // avec un « code », c'est Supabase qui parle (en anglais), pas nous
 }
 const paiementGarde = () => { try { const p = JSON.parse(load("am_paiement") || "null"); return p && p.id && Date.now() - p.t < 864e5 ? p : null; } catch (e) { return null; } };
 let py = null;

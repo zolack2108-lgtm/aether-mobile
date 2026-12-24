@@ -5,7 +5,7 @@ const K295_gen = (() => {
         const P = [], N = [], U = [], TG = [], C = [], I = [];
         const PI = Math.PI, DEG = Math.PI / 180;
         const NMAX = 400, KMAX = 48;
-        const K_fx2 = 0, K_fx = 1, K_tx = 2, K_lt = 3, K_ls = 4, K_lb = 5, K_ov = 6, K_lm = 7, K_ne = 8, K_co = 9, K_ir = 10, K_av = 11, K_ap = 12, K_lp = 13, K_a0 = 14, K_as = 15, K_lg = 16, K_vt = 17, K_vs = 18, K_vb = 19, K_vf = 20, K_vj = 21, K_vl = 22, K_yc = 23, K_yd = 24, K_dg = 25, K_dn = 26, K_la = 27, K_ba = 28, K_mo = 29, K_ft = 30, K_fl = 31, K_fg = 32, K_fw = 33, K_rt = 34, K_rh = 35, K_rd = 36, K_ch = 37, K_ra = 38, K_qt = 39, K_qp = 40, K_lq = 41, K_gq = 42, K_eq = 43, K_qa = 44, K_rc = 45, K_cf = 46, K_lw = 47, K_fd = 48, K_np = 49, K_le = 50, K_we = 51, K_lr = 52, K_ep = 53, K_el = 54, K_es = 55, K_dc = 56, K_y0 = 57, K_y1 = 58, K_pi = 59, K_nf = 60, K_ml = 61, K_ly = 62;
+        const K_fx2 = 0, K_fx = 1, K_tx = 2, K_lt = 3, K_ls = 4, K_lb = 5, K_ov = 6, K_lm = 7, K_ne = 8, K_co = 9, K_ir = 10, K_av = 11, K_ap = 12, K_lp = 13, K_a0 = 14, K_as = 15, K_lg = 16, K_vt = 17, K_vs = 18, K_vb = 19, K_vf = 20, K_vj = 21, K_vl = 22, K_yc = 23, K_yd = 24, K_dg = 25, K_dn = 26, K_la = 27, K_ba = 28, K_mo = 29, K_ft = 30, K_fl = 31, K_fg = 32, K_fw = 33, K_rt = 34, K_rh = 35, K_rd = 36, K_ch = 37, K_ra = 38, K_qt = 39, K_qp = 40, K_lq = 41, K_gq = 42, K_eq = 43, K_qa = 44, K_rc = 45, K_cf = 46, K_lw = 47, K_fd = 48, K_np = 49, K_le = 50, K_we = 51, K_lr = 52, K_ep = 53, K_el = 54, K_es = 55, K_dc = 56, K_y0 = 57, K_y1 = 58, K_pi = 59, K_nf = 60, K_ml = 61, K_ly = 62, K_fa = 63, K_fb = 64, K_rb = 65;
         const CraneM = [ 651, 689, 681, 636, 608, 590, 581, 526, 463, 441, 429, 423, 419, 418, 416, 415, 413, 412, 410, 407, 404, 402, 399, 397, 395, 393, 391, 389, 385, 383, 381, 380, 380, 649, 682, 672, 630, 602, 572, 535, 485, 448, 433, 425, 420, 417, 414, 413, 412, 411, 409, 408, 406, 403, 401, 398, 396, 394, 392, 391, 389, 385, 383, 381, 380, 380, 642, 662, 653, 621, 592, 560, 518, 470, 440, 425, 419, 417, 414, 411, 410, 409, 408, 407, 405, 404, 402, 400, 398, 396, 394, 392, 391, 389, 385, 383, 381, 380, 380, 629, 641, 634, 613, 586, 555, 515, 473, 444, 427, 418, 417, 415, 412, 410, 409, 408, 407, 405, 403, 401, 399, 397, 396, 394, 392, 391, 389, 385, 383, 382, 380, 380, 616, 621, 616, 601, 581, 553, 513, 476, 449, 432, 422, 421, 419, 416, 413, 411, 410, 408, 405, 403, 401, 399, 398, 396, 394, 392, 391, 388, 385, 383, 382, 381, 380, 602, 603, 598, 586, 570, 546, 513, 479, 453, 437, 428, 425, 422, 419, 417, 414, 410, 407, 405, 402, 400, 399, 398, 396, 394, 393, 391, 388, 385, 383, 382, 381, 380, 588, 587, 580, 567, 551, 529, 503, 477, 456, 441, 431, 425, 421, 418, 415, 411, 408, 405, 402, 400, 399, 398, 397, 395, 394, 393, 390, 387, 385, 383, 381, 381, 380, 574, 572, 561, 547, 528, 505, 482, 462, 444, 432, 422, 416, 411, 407, 405, 402, 400, 397, 396, 395, 395, 395, 394, 394, 394, 392, 389, 387, 385, 383, 381, 381, 380, 559, 557, 545, 526, 503, 480, 460, 443, 428, 417, 409, 402, 397, 394, 392, 391, 389, 388, 388, 389, 389, 390, 391, 392, 391, 390, 388, 387, 385, 383, 381, 381, 381, 541, 542, 528, 505, 480, 459, 441, 426, 413, 404, 396, 390, 385, 382, 380, 380, 380, 380, 381, 383, 384, 387, 388, 388, 388, 388, 388, 386, 384, 383, 381, 381, 381, 766, 549, 510, 486, 463, 443, 426, 413, 401, 393, 386, 380, 375, 372, 371, 372, 373, 375, 377, 379, 381, 382, 384, 386, 387, 387, 387, 385, 383, 382, 381, 381, 381, 839, 660, 489, 469, 453, 436, 418, 405, 395, 386, 379, 373, 369, 367, 366, 367, 370, 372, 374, 376, 378, 380, 383, 384, 386, 386, 386, 385, 384, 383, 382, 381, 381, 819, 665, 462, 447, 445, 433, 419, 407, 398, 390, 382, 373, 368, 366, 364, 365, 367, 370, 372, 375, 377, 380, 383, 384, 386, 387, 387, 386, 384, 383, 382, 381, 381, 792, 650, 457, 437, 428, 426, 417, 407, 399, 392, 386, 377, 370, 368, 366, 367, 369, 371, 374, 377, 379, 382, 384, 386, 388, 388, 388, 387, 386, 384, 382, 381, 381, 785, 651, 452, 432, 421, 414, 408, 400, 397, 389, 382, 377, 374, 372, 370, 371, 373, 376, 378, 381, 384, 386, 388, 390, 391, 390, 390, 389, 386, 385, 383, 381, 381, 742, 531, 448, 432, 422, 416, 409, 402, 395, 389, 385, 383, 380, 378, 377, 378, 380, 382, 385, 388, 390, 392, 394, 394, 394, 394, 392, 390, 387, 385, 383, 382, 381, 730, 503, 446, 432, 424, 417, 411, 405, 399, 394, 391, 388, 385, 384, 383, 384, 386, 388, 391, 394, 397, 399, 401, 400, 399, 397, 394, 391, 389, 386, 383, 382, 381, 540, 482, 445, 433, 424, 419, 413, 408, 402, 397, 393, 391, 388, 387, 387, 388, 390, 392, 396, 400, 403, 405, 405, 404, 402, 399, 397, 393, 390, 386, 384, 382, 381, 544, 481, 446, 434, 425, 420, 414, 408, 404, 400, 396, 393, 391, 391, 390, 391, 393, 396, 400, 403, 406, 408, 408, 407, 404, 401, 398, 394, 390, 387, 384, 382, 381, 537, 475, 444, 434, 427, 421, 416, 412, 406, 403, 400, 398, 396, 396, 396, 397, 399, 402, 404, 407, 409, 410, 410, 408, 406, 403, 399, 395, 391, 388, 385, 382, 381, 537, 475, 445, 436, 428, 423, 418, 414, 410, 407, 405, 403, 403, 403, 403, 404, 406, 407, 409, 410, 411, 411, 411, 409, 407, 404, 401, 396, 392, 388, 385, 382, 381, 539, 479, 447, 438, 431, 426, 422, 418, 414, 412, 410, 410, 410, 410, 410, 411, 411, 412, 413, 413, 413, 413, 412, 411, 408, 405, 401, 397, 393, 389, 385, 382, 381, 533, 478, 450, 441, 434, 430, 426, 423, 420, 418, 417, 416, 416, 416, 416, 416, 416, 416, 416, 416, 416, 415, 414, 412, 409, 406, 402, 398, 393, 389, 386, 382, 381, 535, 480, 452, 444, 438, 434, 431, 429, 426, 425, 423, 422, 422, 421, 421, 420, 419, 419, 419, 419, 419, 418, 416, 413, 410, 407, 402, 398, 394, 389, 386, 383, 381, 540, 486, 455, 446, 440, 437, 434, 432, 429, 428, 426, 426, 425, 424, 423, 422, 421, 421, 421, 421, 420, 419, 417, 414, 411, 407, 403, 399, 394, 390, 386, 383, 381 ];
         const CraneF = [ 605, 640, 670, 648, 621, 600, 561, 476, 442, 428, 419, 415, 413, 414, 415, 415, 415, 414, 413, 410, 407, 404, 400, 396, 393, 387, 383, 378, 374, 371, 369, 368, 369, 601, 633, 655, 637, 608, 577, 522, 465, 437, 425, 417, 413, 411, 411, 411, 412, 412, 411, 411, 409, 406, 403, 399, 396, 392, 387, 382, 378, 374, 371, 369, 368, 369, 592, 619, 635, 620, 595, 562, 511, 460, 434, 420, 414, 411, 410, 409, 408, 409, 409, 409, 408, 407, 404, 401, 398, 395, 391, 386, 382, 378, 374, 371, 370, 369, 369, 581, 603, 616, 607, 586, 556, 508, 463, 438, 423, 415, 413, 411, 410, 409, 409, 410, 409, 408, 406, 403, 400, 398, 394, 390, 385, 381, 378, 374, 371, 370, 369, 369, 569, 587, 598, 592, 578, 551, 508, 467, 442, 428, 419, 417, 415, 414, 412, 412, 411, 410, 408, 405, 403, 400, 397, 394, 389, 385, 381, 377, 373, 371, 370, 369, 369, 556, 571, 579, 575, 564, 542, 507, 471, 446, 432, 424, 421, 419, 417, 416, 415, 412, 410, 407, 404, 401, 399, 396, 393, 388, 384, 381, 377, 374, 371, 370, 369, 369, 542, 556, 561, 557, 545, 525, 500, 473, 450, 437, 428, 423, 419, 416, 415, 412, 409, 406, 403, 401, 399, 397, 394, 390, 386, 383, 379, 376, 374, 371, 370, 369, 369, 528, 541, 544, 537, 524, 504, 482, 462, 445, 432, 422, 415, 409, 406, 404, 402, 400, 398, 396, 395, 393, 392, 389, 387, 384, 381, 378, 375, 374, 371, 370, 369, 369, 516, 526, 528, 519, 503, 483, 463, 446, 431, 419, 410, 402, 396, 393, 392, 391, 389, 387, 387, 386, 386, 385, 384, 383, 382, 379, 377, 375, 373, 371, 369, 369, 369, 508, 511, 514, 503, 485, 465, 447, 431, 418, 407, 398, 391, 385, 381, 380, 379, 378, 378, 378, 379, 379, 380, 380, 379, 379, 378, 377, 375, 373, 371, 369, 369, 369, 550, 502, 499, 489, 471, 451, 434, 419, 407, 397, 388, 381, 376, 372, 371, 371, 372, 372, 373, 373, 374, 376, 376, 377, 377, 377, 376, 374, 372, 371, 370, 369, 369, 778, 515, 484, 477, 463, 444, 426, 412, 401, 390, 382, 375, 370, 367, 366, 367, 368, 368, 370, 370, 372, 373, 375, 376, 376, 376, 375, 374, 372, 371, 370, 369, 369, 765, 509, 467, 466, 459, 443, 428, 415, 404, 394, 382, 374, 369, 366, 364, 364, 366, 367, 368, 370, 371, 373, 375, 375, 376, 377, 376, 374, 373, 372, 370, 369, 369, 542, 484, 463, 452, 450, 439, 427, 416, 406, 397, 388, 377, 372, 368, 367, 366, 367, 369, 370, 372, 373, 375, 377, 377, 378, 378, 377, 376, 374, 373, 371, 369, 369, 499, 477, 459, 446, 437, 428, 420, 414, 405, 393, 386, 381, 376, 373, 371, 371, 372, 373, 375, 376, 378, 379, 380, 381, 381, 380, 379, 377, 375, 373, 371, 370, 369, 500, 476, 457, 447, 438, 430, 420, 411, 402, 396, 392, 387, 382, 380, 378, 378, 378, 380, 381, 383, 384, 385, 386, 385, 384, 383, 381, 379, 376, 373, 371, 370, 369, 499, 474, 457, 448, 440, 432, 423, 416, 408, 402, 397, 393, 389, 386, 385, 385, 385, 386, 389, 390, 392, 392, 392, 391, 389, 386, 383, 380, 377, 374, 371, 370, 369, 499, 474, 457, 449, 442, 434, 426, 419, 411, 405, 400, 396, 392, 390, 389, 389, 390, 391, 394, 396, 398, 398, 397, 395, 392, 389, 386, 381, 378, 375, 372, 370, 369, 501, 475, 459, 450, 442, 435, 427, 421, 413, 407, 403, 399, 396, 394, 393, 393, 394, 395, 397, 400, 402, 402, 400, 398, 394, 391, 387, 383, 379, 375, 372, 370, 369, 500, 475, 460, 452, 444, 436, 430, 423, 417, 412, 408, 404, 401, 400, 399, 399, 399, 401, 402, 403, 404, 403, 402, 399, 396, 392, 388, 384, 379, 376, 373, 370, 369, 501, 476, 462, 454, 446, 439, 433, 427, 421, 417, 413, 411, 409, 408, 406, 406, 406, 406, 407, 407, 406, 405, 403, 400, 397, 393, 389, 385, 380, 377, 373, 370, 369, 506, 480, 464, 456, 449, 442, 437, 431, 426, 422, 420, 417, 416, 415, 413, 412, 411, 411, 410, 410, 408, 407, 404, 402, 399, 394, 390, 386, 381, 377, 373, 370, 369, 507, 481, 467, 459, 453, 447, 441, 436, 432, 429, 426, 424, 422, 421, 419, 417, 416, 414, 414, 413, 411, 409, 406, 403, 400, 395, 391, 386, 382, 377, 374, 371, 369, 508, 483, 469, 463, 457, 452, 447, 443, 439, 435, 433, 430, 428, 426, 424, 421, 419, 418, 417, 416, 413, 411, 408, 405, 400, 396, 391, 387, 382, 378, 374, 371, 369, 512, 486, 471, 465, 459, 454, 450, 446, 442, 439, 436, 433, 431, 429, 426, 423, 421, 420, 419, 417, 415, 412, 409, 406, 401, 397, 392, 387, 383, 378, 374, 371, 369 ];
         function CentreY(femme) { return femme ? 1.5167 : 1.6802; }
@@ -175,7 +175,7 @@ const K295_gen = (() => {
             }
             if (ft == 3)
             {
-                let q = au, ts = Mel(0.74, 1.20, q), pt = Mel(Mel(8, -16, fl), Mel(4, -40, fl), Ss(0, 1, q)) * DEG + dl, pr = Mel(28, 62, q) * DEG; let t0 = ap;
+                let q = au, ts = Mel(Mel(0.74, 0.40, fl), 1.20, q), pt = Mel(Mel(8, -16, fl), Mel(4, -40, fl), Ss(0, 1, q)) * DEG + dl, pr = Mel(28, 62, q) * DEG; let t0 = ap;
                 Ks(t0 + sg * 0.03, pr, h * 0.8); Ks(t0 + sg * Mel(0.16, 0.30, q), Mel(pr, 16 * DEG, 0.40), h * 1.5); Ks(Mel(t0, sg * ts, 0.55), Mel(pr, pt, 0.55), h * 1.35); Ks(sg * ts * 0.88, Mel(pr, pt, 0.82), h * 1.05); Ks(sg * ts, pt, h * 1.1); Ks(sg * ts * 1.03, pt - 10 * DEG, h * 1.25); return;
             }
             {
@@ -194,6 +194,7 @@ const K295_gen = (() => {
             P.push(x); P.push(y + cy); P.push(z + cz); N.push(ax); N.push(ay); N.push(az); U.push(u); U.push(w); TG.push(tx); TG.push(ty); TG.push(tz); C.push(cl); C.push(gAl); C.push(fx); C.push(de);
         }
         function Souple(x, y, z, s) { let a = x / 0.1, b = y / 0.0986, c = z / 0.1098, f = Math.sqrt(a * a + b * b + c * c), libre = Math.max(Ss(1.10, 1.60, f), Ss(-0.07, -0.17, y)); return Math.min(1, Math.pow(Math.max(0, s) / 0.32, 1.35)) * (0.25 + 0.75 * libre); }
+        let helice = 0; const HC = new Float64Array(NMAX);   
         let poidsN = 0.38;   
         function Ruban(n, w, wr, wp, deb, cell, sh, col, bombe, sr)
         {
@@ -205,7 +206,7 @@ const K295_gen = (() => {
                 let bx = ty * NZ[i] - tz * NY[i], by = tz * NX[i] - tx * NZ[i], bz = tx * NY[i] - ty * NX[i]; { let l = Math.sqrt(bx * bx + by * by + bz * bz); if (l < 0.08) { bx = px; by = py; bz = pz; l = Math.sqrt(bx * bx + by * by + bz * bz); if (l < 1e-6) { bx = 1; l = 1; } } bx /= l; by /= l; bz /= l; }
                 if (i > 0) { if (bx * px + by * py + bz * pz < 0) { bx = -bx; by = -by; bz = -bz; } bx = bx * 0.7 + px * 0.3; by = by * 0.7 + py * 0.3; bz = bz * 0.7 + pz * 0.3; let l = Math.sqrt(bx * bx + by * by + bz * bz); if (l < 1e-6) l = 1; bx /= l; by /= l; bz /= l; } px = bx; py = by; pz = bz;
                 let mx = by * tz - bz * ty, my = bz * tx - bx * tz, mz = bx * ty - by * tx; if (mx * NX[i] + my * NY[i] + mz * NZ[i] < 0) { mx = -mx; my = -my; mz = -mz; }
-                let t = AX[i] / tot, hw = w * 0.5 * (wr + (1 - wr) * Ss(0, 0.28, t)) * (1 - (1 - wp) * Math.pow(Ss(deb, 1, t), 1.15)), bo = hw * bombe * (0.30 + 0.70 * Ss(0.08, 0.60, t)), cl = sh * (0.52 + 0.36 * Ss(-0.004, 0.042, AX[i] + sr * 0.1) + 0.12 * Ss(0, 0.8, t)), fx = Souple(TX[i], TY[i], TZ[i], SS[i]), vv = boucle ? vb0 + AX[i] * vbk : v0 + (0.994 - v0) * t;
+                let t = AX[i] / tot, hw = w * 0.5 * (wr + (1 - wr) * Ss(0, 0.28, t)) * (1 - (1 - wp) * Math.pow(Ss(deb, 1, t), 1.15)), bo = hw * bombe * (0.30 + 0.70 * Ss(0.08, 0.60, t)), cl = sh * (0.52 + 0.36 * Ss(-0.004, 0.042, AX[i] + sr * 0.1) + 0.12 * Ss(0, 0.8, t)) * (helice ? HC[i] : 1), fx = Souple(TX[i], TY[i], TZ[i], SS[i]), vv = boucle ? vb0 + AX[i] * vbk : v0 + (0.994 - v0) * t;
                 for (let j = 0; j < col; j++)
                 {
                     let e = col == 2 ? j * 2 - 1 : j - 1, hb = e == 0 ? bo * 0.62 : -bo * 0.38, pe = boucle ? 1.05 * e : 0.55 * e, ax = mx + bx * pe, ay = my + by * pe, az = mz + bz * pe, l = Math.sqrt(ax * ax + ay * ay + az * az); if (l < 1e-9) l = 1;
@@ -242,7 +243,11 @@ const K295_gen = (() => {
         let phase = 0, plonge = 1; let devantEpaule;
         function Poser(s0, s1, w, cell, sh, courbe, derive, wr, wp, deb, col, hmin, lever)
         {
-            let L = s1 - s0; if (L < 0.010 || DN < 2) return; if (tex >= 3) { Touffes(s0, s1, w * 1.2, sh); return; } let loin = niveau > 0; let tx = tex; if (L < 0.028 && tx == 2) tx = 1; let lam = tx == 1 ? 0.085 * (0.92 + 0.20 * Rnd()) : 0.100 * (0.80 + 0.42 * Rnd());
+            let L = s1 - s0; if (L < 0.010 || DN < 2) return; if (tex >= 3) { Touffes(s0, s1, w * 1.2, sh); return; }
+            if (tex == 2 && L >= 0.022 && sh > 0.81)   
+            {   
+                let nb = niveau > 0 || w < 0.017 ? 1 : 2; let gr = tailleB * (0.80 + 0.45 * Rnd()); for (let k = 0; k < nb; k++) { let x = nb == 1 ? 0 : (k - 0.5) * w * 0.62, ro = k == 0 ? 0 : 0.012 * Rnd(); Spirale(s0 + ro, s1 - 0.10 * L * Rnd() * k, x, 0.0066 * gr, sh * (k == 0 ? 1 : 0.93), courbe, hmin); } return;
+            } let loin = niveau > 0; let tx = tex; if (L < 0.028 && tx == 2) tx = 1; let lam = tx == 1 ? 0.085 * (0.92 + 0.20 * Rnd()) : 0.100 * (0.80 + 0.42 * Rnd());
             let n = Math.trunc(Math.ceil(L / (loin ? 0.034 : 0.0175))) + 1; if (tx == 1) n = Math.max(n, Math.trunc(Math.ceil(L / lam * (loin ? 3.2 : 5.5))) + 1); n = Math.min(loin ? 14 : 22, Math.max(loin ? 3 : 5, n));
             Points(n, s0, s1); Normales(n); let r0 = Math.sqrt(TX[0] * TX[0] + TY[0] * TY[0] + TZ[0] * TZ[0]), e0 = r0 - Rs(Math.atan2(TX[0], TZ[0]), Math.asin(Borne(TY[0] / r0, -1, 1))) - 0.0012, amp = tx == 1 ? 0.0080 + 0.0030 * Rnd() : 0.0042 + 0.0034 * Rnd(), jp = (Rnd() - 0.5) * (tx == 1 ? 0.9 : 4.2); if (e0 < 0 || TY[0] < -0.10) e0 = 0; e0 *= plonge;
             for (let i = 0; i < n; i++) { BX[i] = TX[i]; BY[i] = TY[i]; BZ[i] = TZ[i]; }
@@ -258,6 +263,20 @@ const K295_gen = (() => {
             if (tx >= 2 && w > 0.010) Ruban(n, w, Math.min(wr, 0.55), Math.max(wp, 0.30), Math.max(deb, 0.62), 3, sh * sh * (0.86 + 0.14 * Rnd()), loin ? Math.min(col, 2) : col, 0.85, 0);   
             else Ruban(n, w, wr, wp, deb, cell == 3 ? 5 : cell, sh, loin ? Math.min(col, 2) : col, 0.36, 0);
         }
+        let eco = 1;   
+        function Spirale(s0, s1, cote, R, sh, courbe, hmin)
+        {
+            let L = s1 - s0, lam = R * (L > 0.20 ? 6.2 : L > 0.13 ? 5.2 : 4.4) * (0.88 + 0.26 * Rnd()) / Math.sqrt(eco); if (L < 0.015) return; let loin = niveau > 0; let pt = (loin ? 4.0 : L > 0.20 ? 6.0 : 6.6) * Math.sqrt(eco); let n = Math.min(loin ? 24 : 64, Math.max(loin ? 5 : 9, Math.trunc(Math.ceil(L / lam * pt)) + 1));
+            Points(n, s0, s1); Normales(n); let r0 = Math.sqrt(TX[0] * TX[0] + TY[0] * TY[0] + TZ[0] * TZ[0]), e0 = r0 - Rs(Math.atan2(TX[0], TZ[0]), Math.asin(Borne(TY[0] / r0, -1, 1))) - 0.0012, f0 = Rnd() * 2 * PI, sens = Rnd() < 0.5 ? -1 : 1, fuite = (Rnd() - 0.5) * 0.016; if (e0 < 0 || TY[0] < -0.10) e0 = 0; e0 *= plonge;
+            for (let i = 0; i < n; i++) { BX[i] = TX[i]; BY[i] = TY[i]; BZ[i] = TZ[i]; }
+            for (let i = 0; i < n; i++)
+            {
+                let t = i / (n - 1), s = SS[i] - s0, A = R * Ss(-0.004, 0.026, s) * (1 + 0.22 * Math.sin(t * 5 + f0) - 0.25 * Ss(0.72, 1, t)), f = f0 + sens * 2 * PI * s / lam, c = Math.cos(f), q = Math.sin(f), o = -e0 * (1 - Ss(0, Math.min(0.030, L * 0.4), s)) + A * (0.75 + c) + courbe * Ss(0.45, 1, t), lat = cote * Ss(0, 0.03, s) + A * q + fuite * t * t; let a = i > 0 ? i - 1 : 0, b = i < n - 1 ? i + 1 : n - 1;
+                let ux = BX[b] - BX[a], uy = BY[b] - BY[a], uz = BZ[b] - BZ[a], bx = uy * NZ[i] - uz * NY[i], by = uz * NX[i] - ux * NZ[i], bz = ux * NY[i] - uy * NX[i], l = Math.sqrt(bx * bx + by * by + bz * bz); if (l < 1e-9) l = 1; bx /= l; by /= l; bz /= l;
+                TX[i] += NX[i] * o + bx * lat; TY[i] += NY[i] * o + by * lat; TZ[i] += NZ[i] * o + bz * lat; let g = Ss(0, 0.02, s); nfx = NX[i]; nfy = NY[i]; nfz = NZ[i]; NX[i] = nfx * Mel(1, c, g) + bx * q * g; NY[i] = nfy * Mel(1, c, g) + by * q * g; NZ[i] = nfz * Mel(1, c, g) + bz * q * g; HC[i] = 1 - 0.46 * g * (0.5 - 0.5 * c);
+            }
+            Dehors(n, hmin, devantEpaule); helice = true; let pn = poidsN; poidsN = 0.55; Ruban(n, R * (loin ? 2.7 : 1.75), 0.75, 0.30, 0.80, L > 0.05 ? 4 : 0, sh * (0.90 + 0.14 * Rnd()), loin ? 2 : 2, 0.2, 0); poidsN = pn; helice = false;
+        }
         function Racine(sp) { return Mel(0.30, 1, Ss(0.50, 0.95, sp)); }   
         function Pointe(nette) { let r = Rnd(); if (r < nette) return 4; r = Rnd(); if (tex >= 2) return r < 0.62 ? 0 : 1; return r < 0.38 ? 0 : r < 0.76 ? 1 : 2; }
         let rasH = 0, rasD = 0; let rasT;   
@@ -268,7 +287,7 @@ const K295_gen = (() => {
             let NT = niveau > 0 ? 28 : 40, NP = niveau > 0 ? 8 : ras || rasT > 0 ? 13 : 9, b0 = P.length / 3; gAl = 0.5;
             for (let j = 0; j <= NP; j++) for (let i = 0; i <= NT; i++)
                 {
-                    let th = i / NT * 2 * PI - PI, l0 = Ligne(th), l1 = Math.max(l0 + 0.02, Haut(th)), w = j / NP, arc = (l1 - l0) * 0.1, d = j == 0 ? 0 : j == 1 ? 0.0065 : j == 2 ? 0.0145 : 0.0145 + (arc - 0.0145) * Math.pow((j - 2.0) / (NP - 2), 1.0); if (niveau > 0) d = arc * w; if (d > arc) d = arc;
+                    let th = i / NT * 2 * PI - PI, l0 = Ligne(th) - (tex == 2 && !ras ? 8 * DEG * Ss(6, 20, Math.abs(th) / DEG) * Ss(74, 62, Math.abs(th) / DEG) : 0), l1 = Math.max(l0 + 0.02, Haut(th)), w = j / NP, arc = (l1 - l0) * 0.1, d = j == 0 ? 0 : j == 1 ? 0.0065 : j == 2 ? 0.0145 : 0.0145 + (arc - 0.0145) * Math.pow((j - 2.0) / (NP - 2), 1.0); if (niveau > 0) d = arc * w; if (d > arc) d = arc;
                     let ph = l0 + (l1 - l0) * (arc > 0 ? d / arc : 0), dens = Ss(-0.004, 0.0135, d) * 0.96 + 0.04, hh = Math.max(h, 0.0024) * Ss(-0.006, 0.010, d) + 0.0006 + (niveau > 0 ? 0.0024 : 0); if (masse > 0) { Dir(th, ph); hh += masse * Env(dx, dy, dz) * Ss(0.014, 0.055, d); } if (niveau > 0) dens = j == 0 ? 0.45 : 1; if (ligne == 2) dens *= Ss(0, 0.022, arc - d) * Ss(52 * DEG, 66 * DEG, Math.abs(th));
                     if (rasT > 0) { let li = Limite(th), q = li < l0 + 0.02 ? 1 : Ss(l0, li, ph); let de = li < l0 + 0.02 ? 1 : rasT == 1 ? Mel(rasD, 1, q * q) : Mel(rasD, 1, Ss(li - 0.03, li + 0.05, ph)); dens *= de; hh = 0.0024 * Ss(-0.006, 0.010, d) + 0.0006 + (niveau > 0 ? 0.0024 : 0) + Math.max(0, hh - 0.0030 - (niveau > 0 ? 0.0024 : 0)) * Ss(li - 0.05, li + 0.08, ph); }
                     let r = Rs(th, ph) + hh; Dir(th, ph); let x = dx * r, y = dy * r, z = dz * r; Normale(x, y, z); let ax = nx, ay = ny, az = nz, uu, vv;
@@ -439,7 +458,7 @@ const K295_gen = (() => {
         {
             if (genre != 1) { Natte(s0, s1, w * 1.25, sh, 0.9, false); return; }
             let L = s1 - s0; if (L < 0.02) return; let n = Math.min(16, Math.max(4, Math.trunc(Math.ceil(L / (niveau > 0 ? 0.05 : L > 0.25 ? 0.042 : 0.031))) + 1)); reparti = L > 0.25 ? 1.40 : 1; Points(n, s0, s1); reparti = 1; let r1 = Rnd() * 6.28, r2 = Rnd(); Normales(n);
-            for (let i = 0; i < n; i++) { let t = i / (n - 1), g = 0.0035 * Ss(0, 0.3, t); TX[i] += NZ[i] * g * Math.sin(t * 7 + r1); TZ[i] -= NX[i] * g * Math.sin(t * 7 + r1); RW[i] = w * 0.5 * (1 + 0.10 * Math.sin(i * 2.3 + r1)) * (i == n - 1 ? 0.55 : 1 - 0.12 * t); RT[i] = RW[i] * 0.94; SH[i] = sh * (0.55 + 0.45 * Ss(0, 0.25, t)); }
+            for (let i = 0; i < n; i++) { let t = i / (n - 1), g = 0.0035 * Ss(0, 0.3, t); TX[i] += NZ[i] * g * Math.sin(t * 7 + r1); TZ[i] -= NX[i] * g * Math.sin(t * 7 + r1); RW[i] = w * 0.5 * (1 + 0.20 * Math.sin(i * 2.3 + r1)) * (i == n - 1 ? 0.55 : 1 - 0.12 * t); RT[i] = RW[i] * 0.94; SH[i] = sh * (0.55 + 0.45 * Ss(0, 0.25, t)) * (0.84 + 0.16 * Math.sin(i * 2.9 + r1 * 2)) * (0.86 + 0.28 * r2); }
             Dehors(n, w * 0.45, devantEpaule); { let e0 = Math.sqrt(TX[0] * TX[0] + TY[0] * TY[0] + TZ[0] * TZ[0]), k0 = (Rs(Math.atan2(TX[0], TZ[0]), Math.asin(Borne(TY[0] / e0, -1, 1))) + 0.001) / e0; if (TY[0] > -0.08) { TX[0] *= k0; TY[0] *= k0; TZ[0] *= k0; } } Normales(n); Tuyau(n, niveau > 0 ? 3 : 5, false, 1, true);
         }
         function Collees()
@@ -472,7 +491,7 @@ const K295_gen = (() => {
                     CheminT(a, hl * (0.90 + 0.22 * r1), false, S(K_av)); Lisser(); let SL = SdeLigne(0.02), s0 = SL * fr * (0.85 + 0.3 * r2); if (ligne == 2) { if (k == 3) continue; let sh_ = SdePhi(Haut(a) - (1 + 11 * r3 * r3) * DEG); s0 = sh_ + (SL - sh_) * (k == 0 ? 0.55 : k == 1 ? 0.26 : 0.0) * (0.85 + 0.3 * r2); } let L = (k >= 2 ? lt : Mel(ls, lb, ba)) * (1 - irr * 0.5 + irr * r3), s1 = Math.min(s0 + L, SL + (over + (ft == 2 || ft == 3 ? 0.036 * Ss(74, 52, aa / DEG) : 0)) * (0.35 + 0.9 * r1)); if ((ft == 2 || ft == 3) && k >= 1 && aa < 64 * DEG) s1 = Math.max(s1, SL + 0.026 + 0.012 * r1);
                     if (rasT > 0) { let li = Limite(a), sR = SdePhi(li + 2 * DEG); if (s0 > sR - 0.02) continue; s1 = Math.min(s1, sR + 0.012 * r1); }
                     if (s1 - s0 < 0.02) continue; phase = Onde(a); let w = (0.030 + 0.012 * r2) * S(K_lm) * Lg_() * (tex >= 2 ? 0.86 : 1), dr = (r3 - 0.5) * irr * (s1 - s0) * 0.9;
-                    let ro = k == 3 ? Racine(raieP) : 1, lr = k == 3 ? Mel(0.42, 1, Ss(0, 0.22, raieP)) : 0.72; plonge = ro; Poser(s0, s1, pq ? w * 1.06 : w, pq ? 0 : Pointe(S(K_ne)), k == 0 ? 0.80 : k == 1 ? 0.89 : 0.97, S(K_co) * (0.6 + 0.8 * r2) * (pq && k == 0 ? 0.45 : 1), dr, lr, pq ? 0.05 : 0.16, pq ? 0.34 : 0.42, 3, 0.0015, 0);
+                    let ro = k == 3 ? Racine(raieP) : 1, lr = k == 3 ? Mel(0.42, 1, Ss(0, 0.22, raieP)) : 0.72; plonge = ro; Poser(s0, s1, pq ? w * 1.06 : w, pq ? 0 : Pointe(S(K_ne)), k == 0 ? (tex == 2 ? 0.82 : 0.80) : k == 1 ? 0.89 : 0.97, S(K_co) * (0.6 + 0.8 * r2) * (pq && k == 0 ? 0.45 : 1), dr, lr, pq ? 0.05 : 0.16, pq ? 0.34 : 0.42, 3, 0.0015, 0);
                     if (niveau == 0 && k > 0 && (++fille) % 3 != 0 && (!pq || fille % 3 == 1)) { plonge = 1; CheminT(a + (r1 - 0.5) * 0.16, hl * 1.06 + 0.10, false, S(K_av)); Lisser(); Poser(s0 + (0.15 + 0.25 * r3) * (s1 - s0), Math.min(Long_(), s1 + (r2 - 0.45) * 0.016), w * (0.34 + 0.2 * r3), r1 < 0.5 ? 5 : 3, 1.0, S(K_co) * 1.5 + 0.003 * r2, dr + (r1 - 0.5) * 0.014, 0.6, 0.12, 0.35, 2, 0.002, 0); } plonge = 1;
                 }
             }
@@ -496,7 +515,7 @@ const K295_gen = (() => {
         }
         function Frange()
         {
-            if (ft == 0) return; let fille = 0; let cote = ft == 2; devantEpaule = true;
+            if (ft == 0) return; if (ft == 6) { Bataille(); return; } let fille = 0; let cote = ft == 2; devantEpaule = true;
             for (let k = 0; k < 2; k++)
             {
                 let n = Math.trunc(Nb(cote ? (k == 0 ? 7 : 9) : ft == 3 ? (k == 0 ? 8 : 12) : k == 0 ? 9 : 10)); let hl = k > 0 ? 1.0 : cote || ft == 3 ? 0.48 : 0.70;
@@ -508,6 +527,29 @@ const K295_gen = (() => {
                     let w = (ft == 1 ? 0.0250 : 0.0225 + 0.012 * r2) * S(K_fw) * Lg_() * (tex >= 2 ? 0.8 : 1) * (1 + 0.40 * loin_), wp = ft == 1 ? 0.80 : 0.14, deb = ft == 1 ? 0.85 : 0.45; let cell = ft == 1 ? (k == 0 || r3 < 0.8 ? 4 : 0) : S(K_pi) > 0 ? 0 : Pointe(0); plonge = k == 0 || ft == 5 ? 1 : cote ? Mel(1, 0.35, Ss(0.12, 0.75, q)) : ft == 3 ? Mel(1, 0.35, Ss(0.12, 0.75, Math.abs(u))) : Racine(lp);
                     Poser(s0, s1, w, cell, k == 0 ? 0.80 : 0.98, ft == 3 ? 0.004 : S(K_pi) > 0 ? S(K_co) * (0.5 + 0.8 * r2) : -0.0015, (r3 - 0.5) * (ft == 4 ? 0.022 : ft == 1 ? 0.003 : 0.010), cote ? Mel(0.28, 0.62, Ss(0, 0.45, q)) : ft == 3 ? Mel(0.30, 0.62, Ss(0, 0.5, Math.abs(u))) : 0.62, wp, deb, 3, 0.0035, 0);
                     if (niveau == 0 && k == 1 && (++fille) % 2 == 0) { plonge = 1; CheminF(Borne(u + (r1 - 0.5) * 0.2, -1, 1), hl * 1.18, dl + (r3 - 0.6) * 4 * DEG); Lisser(); let e1 = sPointe > -90 ? SdePhi(sPointe) : KN > 5 ? SdePhi2(KN - 2) : Long_(); Poser(s0 + 0.02 * r3, e1, w * (0.30 + 0.16 * r2), 5, 1.0, 0.002, (r2 - 0.5) * 0.014, 0.6, 0.12, 0.4, 2, 0.004, 0); } plonge = 1;
+                }
+            }
+        }
+        let fAsym = 0, fBal = 0, tailleB = 1;
+        function Bataille()
+        {
+            devantEpaule = true; for (let k = 0; k < 2; k++)
+            {
+                let nt = Math.trunc(Nb(k == 0 ? 8 : tex >= 2 ? 8 : 10)); let hl = k == 0 ? 0.62 : 1.0;
+                for (let j = 0; j < nt; j++)
+                {
+                    let r1 = Rnd(), r2 = Rnd(), r3 = Rnd(), u = (j + 0.25 + 0.5 * r1) / nt * 2 - 1, tt = u * fLarg * 1.04, e = Borne(fl + fAsym * Borne(tt / 0.42, -1, 1) * Mel(0.25, 1, fl) - irr * (k == 0 ? 0.12 + 0.12 * r2 : 0.46 * r2 * r2), -0.12, 1.10), bal = fBal + irr * (0.40 * Math.sin(j * 2.4 + id295 + 3 * k) + (r3 - 0.5) * 0.34); let nm = niveau > 0 || tex >= 2 ? 1 : k == 0 ? 2 : 3;
+                    for (let m = 0; m < nm; m++)
+                    {
+                        let q1 = Rnd(), q2 = Rnd(), q3 = Rnd(), d = m - (nm - 1) * 0.5, tr = tt * 0.92 - bal + d * 0.17, t1 = tt + bal * 0.40 + d * 0.036, dl = (q1 - 0.5) * 4 + Math.abs(d) * 5 * q2, h = Math.max(vf, 0.007) * hl * (0.92 + 0.20 * q2) * Mel(1, 0.58, Ss(0.55, 1, Math.abs(u))), pt = Mel(17, -22, e) - 6 * Ss(0.6, 0.95, Math.abs(t1)) + dl, pr = 57 - 9 * q3 + (k == 0 ? -6 : 0), pm = Math.max(pt + 5, Mel(pt, 30, 0.42));
+                        KN = 0; Ks(tr * 0.86, (pr + 7) * DEG, EnvT(tr, pr * DEG) * hl * 0.9); Ks(Mel(tr, t1, 0.28), Mel(pr, 30, 0.50) * DEG, h * 1.50); Ks(Mel(tr, t1, 0.52), 31 * DEG, h * 1.62); Ks(Mel(tr, t1, 0.80), pm * DEG, h * 1.38); Ks(t1, pt * DEG, h * 1.02); Ks(t1 + bal * 0.30, (pt - 9) * DEG, h * 0.90);
+                        Lisser(); let s1 = SdePhi((pt + 0.31) * DEG), s0 = 0.006 + 0.016 * q1; if (s1 - s0 < 0.02) continue; phase = Onde(u * 0.8) + 0.8 * r2; plonge = k == 0 ? 1 : 0.55; let w = ((k == 0 ? 0.028 : 0.021) + 0.010 * q2) * S(K_fw) * Lg_() * (nm == 1 && tex < 2 ? 1.5 : tex >= 2 ? 0.95 : 1);
+                        Poser(s0, s1, w, q3 < 0.45 ? 0 : q3 < 0.8 ? 1 : 2, k == 0 ? 0.68 : 0.92 + 0.08 * q1, 0.0030 * (q2 - 0.25), (q3 - 0.5) * 0.034 * (0.3 + irr), 0.62, 0.10, 0.56, 3, 0.0032, 0); plonge = 1;
+                    }
+                    if (niveau == 0 && k == 1 && tex < 2 && j % 2 == 0)
+                    {   
+                        let q1 = Rnd(), q2 = Rnd(), t1 = tt + (q1 - 0.5) * 0.30, h = Math.max(vf, 0.007) * 1.15, pt = Mel(17, -22, Borne(e + 0.10 * q2, -0.1, 1.05)) - 6 * Ss(0.6, 0.95, Math.abs(t1)); KN = 0; Ks(tt * 0.9 - bal, 50 * DEG, h * 1.3); Ks(Mel(tt, t1, 0.4), 33 * DEG, h * 1.7); Ks(Mel(tt, t1, 0.8), Math.max(pt + 5, Mel(pt, 30, 0.42)) * DEG, h * 1.55); Ks(t1, pt * DEG, h * 1.2); Ks(t1 + (q1 - 0.5) * 0.1, (pt - 8) * DEG, h); Lisser(); Poser(0.012 + 0.02 * q2, SdePhi((pt + 0.31) * DEG), (0.008 + 0.004 * q1) * S(K_fw), 5, 1.0, 0.003, (q2 - 0.5) * 0.02, 0.55, 0.10, 0.35, 2, 0.004, 0);
+                    }
                 }
             }
         }
@@ -579,6 +621,11 @@ const K295_gen = (() => {
             let tx = tex; tex = Math.min(tex, 1); for (let k = 0; k < (niveau > 0 ? 1 : 3); k++) { let q = Rnd() - 0.5; KN = 0; Kp(x0, y0, z0); Kp(x1, y1, z1); Kp(x1 + q * 0.016, y1 - 0.026, z1 + (k == 1 ? 0.004 : -0.002)); Kp(x1 + q * 0.022, y1 - 0.050 - 0.015 * q, z1); Lisser(); phase = 0; Poser(0.012, Long_(), w * 0.62, 0, 0.96, 0, 0, 0.62, 0.12, 0.25, niveau > 0 ? 2 : 3, 0.002, 0); } tex = tx;
         }
         function Generer(estFemme, id, ovTex, ovLen, ovVol, ovFr, ovCotes, miroir, g, ovFin, niv, aplati)
+        {   
+            eco = 1; Couper(estFemme, id, ovTex, ovLen, ovVol, ovFr, ovCotes, miroir, g, ovFin, niv, aplati); if (tex != 2) return; let lim = niv > 0 ? 1880 : 8700;
+            for (let k = 0; k < 3 && I.length / 3.0 > lim; k++) { eco *= Math.max(0.55, 0.96 * lim / (I.length / 3.0)); Couper(estFemme, id, ovTex, ovLen, ovVol, ovFr, ovCotes, miroir, g, ovFin, niv, aplati); }
+        }
+        function Couper(estFemme, id, ovTex, ovLen, ovVol, ovFr, ovCotes, miroir, g, ovFin, niv, aplati)
         {
             P.length = 0; N.length = 0; U.length = 0; TG.length = 0; C.length = 0; I.length = 0; femme = estFemme; niveau = niv; plat = aplati; id295 = id; crane = femme ? CraneF : CraneM; cy = CentreY(femme); cz = CentreZ(femme);
             seed = Math.imul((g + 1) * 7919 + id * 104729 + (femme ? 31 : 0), 2654435761) >>> 0; if (seed == 0) seed = 1; for (let i = 0; i < 4; i++) Rnd();
@@ -586,8 +633,9 @@ const K295_gen = (() => {
             v[K_lt] *= kL; v[K_ls] *= kL * kC; v[K_lb] *= kL; if (v[K_yc] < 0) { v[K_yc] = 0.02 + (v[K_yc] - 0.02) * kL; v[K_yd] = 0.02 + (v[K_yd] - 0.02) * kL; } v[K_lq] *= kL;
             let kf = fin == 1 ? 0.82 : fin == 2 ? 1.14 : 1; vt = S(K_vt) * kV * kf; vs = S(K_vs) * kV * kf; vb = S(K_vb) * kV * kf; vf = S(K_vf) * kV * kf; vj = S(K_vj) * kV * kf; vl = S(K_vl) * kV * kf; if (tex >= 2) { vt *= 1.15; vs *= 1.2; vb *= 1.15; vj *= 1.3; vl *= 1.3; }
             if (plat) { v[K_co] = Math.min(0, v[K_co]); v[K_ir] = Math.min(v[K_ir], 0.3); vt = Math.min(vt, 0.004); vs = Math.min(vs, 0.004); vb = Math.min(vb, 0.005); vf = Math.min(vf, 0.004); }
-            dens = S(K_dn) * (fin == 1 ? 1.12 : fin == 2 ? 0.92 : 1) * (tex == 2 ? (S(K_yc) < 0 ? 0.80 : 0.98) : tex == 3 ? 0.80 : 1); ap = S(K_ap) * (miroir ? -1 : 1); lp = S(K_lp); a0 = S(K_a0) * DEG; asp = S(K_as) * DEG; irr = S(K_ir); ligne = Math.trunc(S(K_lg)); lAr = S(K_la) * DEG; balai = S(K_ba) * (miroir ? -1 : 1); montee = S(K_mo);
-            ft = Math.trunc(S(K_ft)); fl = S(K_fl); fLarg = S(K_fg); if (ovFr >= 0) { if (ovFr <= 0.02 && ft != 5) { if (ft == 2 || ft == 3) fl = 0; else if (ft != 0 && Math.trunc(S(K_fx2)) == 0) { if (S(K_yc) < 0) { ft = 0; lp = 1; } else ft = 5; } else ft = 0; } else { if (ft == 0) ft = Math.abs(ap) > 0.15 ? 2 : 4; fl = Borne(ovFr, 0, 1); } }
+            dens = S(K_dn) * (fin == 1 ? 1.12 : fin == 2 ? 0.92 : 1) * (tex == 2 ? (S(K_yc) < 0 ? 0.80 : 0.98) : tex == 3 ? 0.80 : 1); ap = S(K_ap) * (miroir ? 1 : -1);   
+             lp = S(K_lp); a0 = S(K_a0) * DEG; asp = S(K_as) * DEG; irr = S(K_ir); ligne = Math.trunc(S(K_lg)); lAr = S(K_la) * DEG; balai = S(K_ba) * (miroir ? 1 : -1); fAsym = S(K_fa) * (miroir ? -1 : 1); fBal = S(K_fb) * (miroir ? -1 : 1); tailleB = S(K_rb); montee = S(K_mo);
+            ft = Math.trunc(S(K_ft)); fl = S(K_fl); fLarg = S(K_fg); if (ovFr >= 0) { if (ovFr <= 0.02 && ft != 5) { if (ft == 2 || ft == 3) fl = 0; else if (ft != 0 && Math.trunc(S(K_fx2)) == 0) { if (S(K_yc) < 0) { ft = 0; lp = 1; } else ft = 5; } else ft = 0; } else { if (ft == 0) { ft = 6; if (Math.abs(ap) > 0.15) { fAsym = ap < 0 ? 0.30 : -0.30; fBal = ap < 0 ? 0.22 : -0.22; } } fl = Borne(ovFr, 0, 1); } }
             rasT = Math.trunc(S(K_rt)); rasH = S(K_rh); rasD = S(K_rd);
             Dir(PI, 63 * DEG); WX = -0.35 * ap * 0.5; WY = dy; WZ = dz; { let l = Math.sqrt(WX * WX + WY * WY + WZ * WZ); WX /= l; WY /= l; WZ /= l; } Dir(ap, Ligne(ap) + 2 * DEG); RX = dx; RY = dy; RZ = dz;
             let flux = Math.trunc(S(K_fx2)), at = Math.trunc(S(K_qa)); devantEpaule = true; QT = S(K_qt) * DEG * (at == 9 && miroir ? -1 : 1); QP = S(K_qp) * DEG; if (plat && QP > -20 * DEG && at != 7 && at != 8) QP = -28 * DEG;   
@@ -612,14 +660,14 @@ const K295_gen = (() => {
             Libres();
             Frange();
         }
-        const Cles = [ "fl2", "fx", "tx", "lt", "ls", "lb", "ov", "lm", "ne", "co", "ir", "av", "ap", "lp", "a0", "as", "lg", "vt", "vs", "vb", "vf", "vj", "vl", "yc", "yd", "dg", "dn", "la", "ba", "mo", "ft", "fl", "fg", "fw", "rt", "rh", "rd", "ch", "ra", "qt", "qp", "lq", "gq", "eq", "qa", "rc", "cf", "lw", "fd", "np", "le", "we", "lr", "ep", "el", "es", "dc", "y0", "y1", "pi", "nf", "ml", "ly" ], Defaut = [ 0, 0, 0, 0.09, 0.07, 0.07, 0.012, 1, 0, 0, 0.25, 0.25, 0, 0, 50, 74, 0, 0.02, 0.012, 0.02, 0.012, 0.01, 0.008, 0, 0, 0, 1, 80, 0, 0, 0, 0.6, 0.88, 1, 0, 5, 0.35, 0.002, 0, 180, 20, 0, 0.026, 0, 0, 0.03, 0, 0.03, 0, 110, 60, 0.026, 1, 0, 0.05, 0.4, 1, 55, 150, 0, 300, 0, -0.11 ];
+        const Cles = [ "fl2", "fx", "tx", "lt", "ls", "lb", "ov", "lm", "ne", "co", "ir", "av", "ap", "lp", "a0", "as", "lg", "vt", "vs", "vb", "vf", "vj", "vl", "yc", "yd", "dg", "dn", "la", "ba", "mo", "ft", "fl", "fg", "fw", "rt", "rh", "rd", "ch", "ra", "qt", "qp", "lq", "gq", "eq", "qa", "rc", "cf", "lw", "fd", "np", "le", "we", "lr", "ep", "el", "es", "dc", "y0", "y1", "pi", "nf", "ml", "ly", "fa", "fb", "rb" ], Defaut = [ 0, 0, 0, 0.09, 0.07, 0.07, 0.012, 1, 0, 0, 0.25, 0.25, 0, 0, 50, 74, 0, 0.02, 0.012, 0.02, 0.012, 0.01, 0.008, 0, 0, 0, 1, 80, 0, 0, 0, 0.6, 0.88, 1, 0, 5, 0.35, 0.002, 0, 180, 20, 0, 0.026, 0, 0, 0.03, 0, 0.03, 0, 110, 60, 0.026, 1, 0, 0.05, 0.4, 1, 55, 150, 0, 300, 0, -0.11, 0, 0, 1 ];
         const TM = [
             "fl2=9 ra=1 ch=.0035 dc=.92 rt=1 rh=30 rd=.62",
             "fl2=3 fd=1 lt=.020 ls=.010 lb=.012 le=70 av=.35 rt=1 rh=18 rd=.5 ra=1 ch=.003 dc=.94",
             "fl2=3 fd=2 lt=.030 rt=1 rh=24 rd=.45 ra=1 ch=.003",
-            "lt=.155 ls=.095 lb=.11 vt=.020 vs=.012 vb=.019 ap=.35 ft=4 fl=.42 ir=.4 co=-.005",
-            "lt=.14 ls=.08 lb=.09 vt=.020 vs=.012 vb=.018 ft=4 fl=.32 ir=.45 co=-.003 rt=1 rh=16 rd=.4 ra=1",
-            "lt=.14 ls=.085 lb=.10 vt=.015 vs=.009 vb=.016 vf=.008 ft=1 fl=.32 ir=.25 co=-.005 lm=.9",
+            "lt=.155 ls=.095 lb=.11 vt=.020 vs=.012 vb=.019 ap=.35 ft=6 fl=.24 ir=.45 co=-.005",
+            "lt=.14 ls=.08 lb=.09 vt=.020 vs=.012 vb=.018 ft=6 fl=.20 ir=.45 co=-.003 rt=1 rh=16 rd=.4 ra=1",
+            "lt=.14 ls=.085 lb=.10 vt=.015 vs=.009 vb=.016 vf=.008 ft=1 fl=.22 ir=.25 co=-.005 lm=.9",
             "ap=.46 lp=.9 lt=.16 ls=.095 lb=.11 ft=2 fl=.08 vf=.017 vt=.018 vs=.010 vb=.017 a0=44 ir=.22 co=-.004",
             "ap=.46 lp=.9 lt=.16 ls=.09 lb=.09 ft=2 fl=.08 vf=.018 vt=.019 vs=.011 vb=.015 a0=44 ir=.22 co=-.003 rt=1 rh=16 rd=.4 ra=1",
             "fl2=1 lt=.16 ir=.15 vt=.014 vs=.008 vb=.015 vf=.010 co=-.003",
@@ -627,12 +675,12 @@ const K295_gen = (() => {
             "fl2=1 lt=.17 ir=.12 vt=.026 vs=.009 vb=.016 vf=.030 mo=.5 co=-.003",
             "fl2=1 lt=.13 ir=.35 vt=.022 vs=.010 vb=.015 vf=.027 mo=.35 ba=-.35 co=.004 rt=1 rh=18 rd=.45 ra=1",
             "pi=1 lt=.125 ls=.080 lb=.090 vt=.017 vs=.011 vb=.017 vf=.013 ft=4 fl=.12 ir=.45 co=.028 ov=.014",
-            "pi=1 lt=.165 ls=.115 lb=.130 vt=.020 vs=.013 vb=.020 vf=.016 ft=4 fl=.75 ir=.5 co=.044 ov=.030 lm=1.1",
-            "lt=.135 ls=.085 lb=.10 vt=.022 vs=.013 vb=.020 vf=.015 ft=4 fl=.5 ir=.9 co=.006",
-            "yc=-.070 yd=-.115 dg=.35 ir=.8 co=.010 vt=.024 vs=.016 vb=.024 vf=.016 vj=.012 ft=4 fl=.9 a0=48",
-            "lt=.155 ls=.095 lb=.11 ft=1 fl=.72 ir=.25 co=-.004",
-            "yc=-.040 yd=-.052 ne=.85 co=-.010 ir=.05 vt=.020 vs=.016 vb=.022 vf=.014 vj=.012 ft=1 fl=.78 a0=48",
-            "lt=.17 ls=.10 lb=.12 ap=.45 lp=.6 ft=2 fl=.85 a0=42 vf=.014 co=-.005 ir=.35",
+            "pi=1 lt=.190 ls=.130 lb=.130 vt=.022 vs=.018 vb=.020 vf=.016 ft=4 fl=.50 ir=.5 co=.044 ov=.030 lm=1.1",
+            "lt=.135 ls=.085 lb=.10 vt=.024 vs=.015 vb=.020 vf=.019 ft=6 fl=.30 ir=.85 co=.006 fb=-.05 ep=30 el=.030 le=-4 es=.1 we=.028 a0=40",
+            "yc=-.070 yd=-.115 dg=.35 ir=.8 co=.010 vt=.024 vs=.016 vb=.024 vf=.018 vj=.012 ft=6 fl=.40 a0=48",
+            "lt=.155 ls=.095 lb=.11 ft=1 fl=.62 ir=.25 co=-.004",
+            "yc=-.066 yd=-.098 ne=.85 co=-.010 ir=.05 vt=.020 vs=.016 vb=.022 vf=.014 vj=.012 ft=1 fl=.68 a0=48",
+            "lt=.17 ls=.10 lb=.12 ap=.45 lp=.2 ft=6 fl=.42 a0=42 vf=.018 co=-.005 ir=.5 fb=.28 fa=1.05",
             "lt=.18 ls=.12 lb=.13 lp=.8 ft=3 fl=.8 vf=.016 a0=40 co=-.004 ir=.35",
             "lt=.155 ls=.095 lb=.11 lp=.9 ft=3 fl=.30 vf=.014 a0=42 co=-.004 ir=.3",
             "yc=-.105 yd=-.12 lp=.85 ft=3 fl=.6 a0=48 dg=.25 ir=.22 vs=.013 vj=.010",
@@ -640,97 +688,97 @@ const K295_gen = (() => {
             "yc=-.135 yd=-.145 lp=1 a0=52 ne=.3 ir=.12 co=-.006 vs=.014 vj=.012 vb=.021",
             "yc=-.28 yd=-.32 lp=1 a0=54 ir=.16 vs=.013 vb=.020",
             "lg=2 lt=.05 ls=.06 lb=.08 a0=60 vt=.006 vs=.005 vb=.007 co=-.003 ov=.006",
-            "yc=-.42 yd=-.50 lp=1 a0=54 ir=.12 vs=.013 vb=.020",
-            "yc=-.012 yd=-.205 y0=98 y1=138 ft=4 fl=.5 ir=.45 dg=.3 co=.006 vs=.011 vb=.020 vj=.010",
-            "ap=.5 lp=.85 lt=.20 ls=.12 lb=.10 ft=2 fl=1 a0=42 vf=.017 vt=.021 vs=.013 vb=.016 ir=.25 rt=2 rh=22 rd=.6 ra=1",
+            "yc=-.42 yd=-.445 lp=1 a0=54 ir=.12 vs=.013 vb=.020",
+            "yc=-.046 yd=-.205 y0=98 y1=138 ft=6 fl=.34 ir=.45 dg=.3 co=.006 vs=.011 vb=.020 vj=.010",
+            "ap=.5 lp=.2 lt=.20 ls=.12 lb=.10 ft=6 fl=.48 a0=42 vf=.020 vt=.021 vs=.013 vb=.016 ir=.45 rt=2 rh=22 rd=.6 ra=1 fb=.32 fa=.70",
             "fl2=3 fd=3 lt=.080 rt=3 rh=60 rd=.62 ra=1 ch=.002",
             "fl2=3 fd=3 lt=.052 lr=2.3 rt=1 rh=30 rd=.5 ra=1 ch=.003",
             "fl2=2 qt=180 qp=-12 lq=.18 gq=.020 vt=.010 vs=.006 vb=.010 vf=.008 ml=1 ly=-.085",
             "fl2=2 qa=1 qt=180 qp=42 rc=.027 cf=.6 vt=.010 vs=.006 vb=.008 vf=.007",
             "fl2=2 qa=1 qt=180 qp=60 rc=.028 cf=.3 vt=.010 vs=.006 vb=.008 vf=.008 rt=2 rh=24 rd=.6 ra=1",
             "fl2=2 qa=7 qt=180 qp=34 lq=.10 gq=.015 yc=-.17 yd=-.20 vt=.012 vs=.010 vb=.018 vf=.009 ir=.2",
-            "fx=1 tx=2 lt=.12 ls=.07 lb=.08 vt=.022 vs=.014 vb=.022 ft=4 fl=.5 ir=.5",
-            "fx=1 tx=2 lt=.12 ls=.06 lb=.07 vt=.024 vs=.014 vb=.018 ft=4 fl=.5 ir=.5 rt=1 rh=20 rd=.45 ra=1",
-            "fx=1 tx=2 yc=-.085 yd=-.12 lp=.3 ft=4 fl=.7 vt=.024 vs=.018 vb=.026 vj=.014 dg=.25 ir=.35",
-            "fx=1 tx=2 yc=-.20 yd=-.24 lp=.95 a0=52 vt=.022 vs=.016 vb=.024 vj=.014 vl=.012 dg=.15 ir=.25",
+            "fx=1 tx=2 lt=.12 ls=.09 lb=.10 vt=.024 vs=.026 vb=.030 ft=6 fl=.30 ir=.45 vf=.020 rb=.95",
+            "fx=1 tx=2 lt=.12 ls=.06 lb=.07 vt=.027 vs=.020 vb=.024 ft=6 fl=.28 ir=.45 rt=1 rh=20 rd=.45 ra=1 vf=.022 rb=.95",
+            "fx=1 tx=2 yc=-.085 yd=-.12 lp=.3 ft=6 fl=.40 vt=.026 vs=.030 vb=.034 vj=.030 dg=.25 ir=.4 vf=.020 rb=1.05",
+            "fx=1 tx=2 yc=-.20 yd=-.24 lp=.95 a0=52 vt=.024 vs=.030 vb=.032 vj=.034 vl=.024 dg=.15 ir=.25 rb=1.15",
             "fx=1 tx=1 yc=-.125 yd=-.14 lp=.9 ft=3 fl=.7 a0=48 dg=.2 vs=.014 vj=.012",
             "fx=1 tx=1 yc=-.19 yd=-.215 ap=.35 lp=.95 a0=50 ir=.35 dg=.25 vs=.014 vb=.020 vf=.014",
             "fl2=4 fx=1 tx=3 vt=.020 vs=.014 vb=.018 vf=.016 nf=360",
             "fl2=4 fx=1 tx=3 vt=.044 vs=.034 vb=.040 vf=.034 nf=400",
             "fl2=4 fx=1 tx=3 vt=.068 vs=.058 vb=.066 vf=.052 nf=460",
             "fl2=4 fx=1 tx=3 vt=.042 vs=.022 vb=.030 vf=.032 nf=340 rt=1 rh=20 rd=.4 ra=1",
-            "fl2=6 fd=4 fx=1 lt=.085 ft=4 fl=.35 vt=.022 vs=.015 vb=.022 vf=.015 a0=46",
-            "fl2=6 fd=1 fx=1 yc=-.10 yd=-.12 lp=.4 ft=4 fl=.7 vt=.022 vs=.014 vb=.022",
+            "fl2=6 fd=4 fx=1 lt=.085 ft=4 fl=.06 vt=.022 vs=.015 vb=.022 vf=.015 a0=46",
+            "fl2=6 fd=1 fx=1 yc=-.118 yd=-.12 lp=.8 ft=0 fl=.7 vt=.022 vs=.014 vb=.022",
             "fl2=6 fd=1 fx=1 yc=-.27 yd=-.31 lp=1 a0=54 dn=.95 vt=.020 vs=.012 vb=.020",
             "fl2=5 fx=1 lt=.3 vt=.004 vs=.004 vb=.004 vf=.004 ra=1 ch=.001 dc=.62",
             "fl2=6 fd=2 fx=1 yc=-.29 yd=-.34 lp=1 a0=54 vt=.016 vs=.011 vb=.018",
-            "lt=.13 ls=.07 lb=.08 vt=.018 vs=.010 vb=.015 vf=.010 ft=1 fl=.42 ir=.5 co=.002 lm=.85 rt=1 rh=20 rd=.4 ra=1",
+            "lt=.13 ls=.07 lb=.08 vt=.018 vs=.010 vb=.015 vf=.010 ft=1 fl=.32 ir=.5 co=.002 lm=.85 rt=1 rh=20 rd=.4 ra=1",
             "lp=.75 ft=3 fl=.75 lt=.185 ls=.12 lb=.11 vt=.021 vs=.015 vb=.018 vf=.016 a0=40 ir=.25 rt=2 rh=12 rd=.65 ra=1 ov=.02",
-            "yc=-.020 yd=-.170 y0=95 y1=135 ft=4 fl=.75 ir=.7 dg=.4 co=.010 vt=.023 vs=.013 vb=.021 vj=.010",
+            "yc=-.062 yd=-.170 y0=95 y1=135 ft=6 fl=.30 ir=.7 dg=.4 co=.010 vt=.023 vs=.013 vb=.021 vj=.010",
             "yc=-.095 yd=-.19 lp=.5 ft=3 fl=.9 ir=.75 dg=.55 co=.012 vt=.026 vs=.017 vb=.025 vf=.017 vj=.011",
             "fl2=1 yc=-.10 yd=-.145 vt=.019 vs=.011 vb=.019 vf=.018 mo=.25 ir=.22 la=74",
             "fl2=1 lt=.135 dn=1.15 ir=.25 vt=.017 vs=.009 vb=.014 vf=.019 mo=.2 ba=-.55 rt=1 rh=22 rd=.3 ra=1",
             "ap=.46 lp=1 lt=.20 ls=.13 lb=.15 ov=.018 ft=2 fl=.30 vf=.019 vt=.020 vs=.012 vb=.019 a0=44 ir=.25 co=-.003",
-            "fx=1 tx=2 lt=.13 ls=.06 lb=.07 vt=.026 vs=.014 vb=.018 vf=.018 ft=4 fl=.85 ir=.5 rt=1 rh=20 rd=.45 ra=1"
+            "fx=1 tx=2 lt=.13 ls=.06 lb=.07 vt=.028 vs=.020 vb=.024 vf=.024 ft=6 fl=.45 ir=.45 rt=1 rh=20 rd=.45 ra=1 rb=.95"
         ], TF = [
-            "ap=.42 lp=.55 ft=2 fl=.8 a0=44 lt=.16 ls=.09 lb=.095 vt=.020 vs=.010 vb=.019 vf=.013 ir=.4 co=-.005",
-            "ap=.42 lp=.6 ft=2 fl=1 a0=44 lt=.19 ls=.125 lb=.12 ov=.022 vt=.021 vs=.012 vb=.020 vf=.015 ir=.4 co=-.004",
+            "ap=.42 lp=.25 ft=6 fl=.40 a0=44 lt=.16 ls=.09 lb=.095 vt=.020 vs=.010 vb=.019 vf=.013 ir=.4 co=-.005 fb=.24 fa=.50",
+            "ap=.42 lp=.25 ft=6 fl=.42 a0=44 lt=.19 ls=.125 lb=.12 ov=.022 vt=.021 vs=.012 vb=.020 vf=.015 ir=.4 co=-.004 fb=.28 fa=.95",
             "ap=.42 lp=.75 ft=2 fl=.30 a0=44 lt=.15 ls=.085 lb=.09 vt=.018 vs=.009 vb=.017 vf=.014 ir=.35 co=-.004",
             "fl2=9 ra=1 ch=.0035 dc=.92 rt=1 rh=30 rd=.62",
             "yc=-.125 yd=-.115 lp=1 a0=50 ne=.75 co=-.012 ir=.06 vs=.016 vb=.024 vj=.016",
-            "yc=-.125 yd=-.115 lp=.5 a0=50 ne=.75 co=-.012 ir=.06 vs=.016 vb=.024 vj=.016 ft=1 fl=.80",
+            "yc=-.125 yd=-.115 lp=.15 a0=50 ne=.75 co=-.012 ir=.06 vs=.016 vb=.024 vj=.016 ft=1 fl=.68",
             "yc=-.175 yd=-.092 y0=70 y1=165 lp=1 a0=50 ne=.65 co=-.010 ir=.07 vs=.016 vb=.026 vj=.015",
             "yc=-.185 yd=-.19 lp=1 a0=50 ne=.6 co=-.012 ir=.08 vs=.016 vb=.022 vj=.014",
             "ap=.46 lp=1 yc=-.125 yd=-.118 a0=48 ne=.65 co=-.011 ir=.08 vt=.024 vs=.016 vb=.024 vj=.016 vf=.016",
-            "fx=1 tx=2 yc=-.125 yd=-.125 lp=.95 a0=50 vt=.024 vs=.022 vb=.028 vj=.018 ir=.3 dg=.15",
-            "yc=-.25 yd=-.28 lp=1 a0=50 ir=.12 vs=.015 vb=.022",
-            "yc=-.25 yd=-.28 lp=.5 a0=50 ir=.12 vs=.015 vb=.022 ft=1 fl=.82",
-            "yc=-.25 yd=-.28 lp=.8 a0=50 ir=.14 vs=.015 vb=.022 ft=3 fl=.9 vf=.014",
-            "ap=.42 lp=.9 yc=-.24 yd=-.27 dg=.55 ir=.35 co=.010 ft=2 fl=.65 a0=46 vt=.022 vs=.016 vb=.024 vf=.015",
-            "yc=-.36 yd=-.42 lp=1 a0=50 ir=.12 vs=.015 vb=.023",
-            "ap=.46 lp=1 yc=-.36 yd=-.42 a0=48 ir=.12 vt=.022 vs=.015 vb=.023 vf=.016",
-            "yc=-.36 yd=-.42 lp=.5 a0=50 ir=.12 vs=.015 vb=.023 ft=1 fl=.82",
-            "yc=-.36 yd=-.42 lp=.8 a0=50 ir=.12 vs=.015 vb=.023 ft=3 fl=.95 vf=.015",
-            "ap=.42 lp=.65 yc=-.36 yd=-.42 a0=46 ir=.14 vt=.022 vs=.015 vb=.023 ft=2 fl=.9 vf=.015",
-            "yc=-.50 yd=-.60 lp=1 a0=50 ir=.10 vs=.015 vb=.023",
-            "yc=-.50 yd=-.60 lp=.5 a0=50 ir=.10 vs=.015 vb=.023 ft=1 fl=.82",
+            "fx=1 tx=2 yc=-.125 yd=-.125 lp=.95 a0=50 vt=.025 vs=.034 vb=.036 vj=.036 ir=.3 dg=.15 rb=1.05",
+            "yc=-.282 yd=-.29 lp=1 a0=50 ir=.12 vs=.015 vb=.022",
+            "yc=-.282 yd=-.29 lp=.15 a0=50 ir=.12 vs=.015 vb=.022 ft=1 fl=.68",
+            "yc=-.282 yd=-.29 lp=.8 a0=50 ir=.14 vs=.015 vb=.022 ft=3 fl=.9 vf=.014",
+            "ap=.42 lp=.9 yc=-.262 yd=-.282 dg=.55 ir=.35 co=.010 ft=2 fl=.65 a0=46 vt=.022 vs=.016 vb=.024 vf=.015",
+            "yc=-.41 yd=-.44 lp=1 a0=50 ir=.12 vs=.015 vb=.023",
+            "ap=.46 lp=1 yc=-.41 yd=-.44 a0=48 ir=.12 vt=.022 vs=.015 vb=.023 vf=.016",
+            "yc=-.41 yd=-.44 lp=.15 a0=50 ir=.12 vs=.015 vb=.023 ft=1 fl=.68",
+            "yc=-.41 yd=-.44 lp=.8 a0=50 ir=.12 vs=.015 vb=.023 ft=3 fl=.95 vf=.015",
+            "ap=.42 lp=.65 yc=-.41 yd=-.44 a0=46 ir=.14 vt=.022 vs=.015 vb=.023 ft=2 fl=.9 vf=.015",
+            "yc=-.555 yd=-.635 lp=1 a0=50 ir=.10 vs=.015 vb=.023",
+            "yc=-.555 yd=-.635 lp=.15 a0=50 ir=.10 vs=.015 vb=.023 ft=1 fl=.68",
             "fx=1 tx=1 yc=-.34 yd=-.40 lp=1 a0=50 vs=.016 vj=.013 vl=.012 vb=.024",
             "fx=1 tx=1 ap=.42 lp=1 yc=-.22 yd=-.25 a0=48 vt=.022 vs=.016 vj=.013 vl=.010 vb=.024 vf=.015",
-            "fx=1 tx=2 yc=-.32 yd=-.38 lp=1 a0=50 vt=.022 vs=.018 vj=.016 vl=.014 vb=.026 ir=.25",
-            "fx=1 tx=2 yc=-.20 yd=-.23 lp=1 a0=50 vt=.023 vs=.020 vj=.017 vl=.014 vb=.027 ir=.25",
-            "fx=1 tx=2 ap=.4 yc=-.44 yd=-.52 lp=1 a0=48 vt=.022 vs=.018 vj=.016 vl=.014 vb=.026 ir=.25",
-            "fx=1 tx=2 lt=.14 ls=.10 lb=.11 ov=.020 vt=.026 vs=.019 vb=.026 vf=.018 ft=4 fl=.65 ir=.5",
+            "fx=1 tx=2 yc=-.345 yd=-.38 lp=1 a0=50 vt=.024 vs=.030 vj=.034 vl=.028 vb=.032 ir=.25 rb=1.2",
+            "fx=1 tx=2 yc=-.20 yd=-.23 lp=1 a0=50 vt=.025 vs=.031 vj=.034 vl=.028 vb=.033 ir=.25 rb=1.1",
+            "fx=1 tx=2 ap=.4 yc=-.465 yd=-.52 lp=1 a0=48 vt=.023 vs=.030 vj=.033 vl=.030 vb=.032 ir=.25 rb=1.3",
+            "fx=1 tx=2 lt=.14 ls=.10 lb=.11 ov=.020 vt=.025 vs=.028 vb=.032 vf=.021 ft=6 fl=.34 ir=.45 rb=.95",
             "fl2=4 fx=1 tx=3 vt=.022 vs=.016 vb=.020 vf=.017 nf=360",
             "fl2=4 fx=1 tx=3 vt=.046 vs=.038 vb=.044 vf=.036 nf=400",
             "fl2=4 fx=1 tx=3 vt=.072 vs=.064 vb=.070 vf=.056 nf=460",
-            "fx=1 tx=3 yc=-.23 yd=-.27 lp=.95 a0=50 vt=.026 vs=.026 vj=.028 vl=.018 vb=.032",
-            "fl2=2 qt=180 qp=38 lq=.34 gq=.032 eq=.5 vt=.010 vs=.006 vb=.008 vf=.007 ml=2",
-            "fl2=2 qt=180 qp=-22 lq=.34 gq=.030 vt=.012 vs=.007 vb=.012 vf=.009 ml=2",
-            "fl2=2 qt=180 qp=38 lq=.34 gq=.032 eq=.5 vt=.012 vs=.006 vb=.008 vf=.012 ft=1 fl=.82 ml=1",
+            "fx=1 tx=2 yc=-.23 yd=-.27 lp=.95 a0=50 vt=.026 vs=.034 vj=.038 vl=.030 vb=.036 rb=.72 ir=.3",
+            "fl2=2 qt=180 qp=38 lq=.30 gq=.032 eq=.5 vt=.010 vs=.006 vb=.008 vf=.007 ml=2",
+            "fl2=2 qt=180 qp=-22 lq=.30 gq=.030 vt=.012 vs=.007 vb=.012 vf=.009 ml=2",
+            "fl2=2 qt=180 qp=38 lq=.30 gq=.032 eq=.5 vt=.012 vs=.006 vb=.008 vf=.012 ft=1 fl=.68 ml=1 lp=.15",
             "fl2=2 qa=9 qt=118 qp=-14 lq=.30 gq=.026 vt=.012 vs=.007 vb=.012 vf=.010 ml=2",
             "fl2=2 qa=3 qt=118 qp=28 lq=.30 gq=.024 eq=.35 vt=.011 vs=.006 vb=.009 vf=.010 ft=3 fl=.7",
             "fl2=2 qa=3 qt=138 qp=-26 lq=.27 vt=.012 vs=.008 vb=.010 vf=.009 gq=.022 ml=1",
             "fl2=2 qa=1 qt=180 qp=55 rc=.036 cf=.3 vt=.010 vs=.006 vb=.008 vf=.007 ml=2",
             "fl2=2 qa=1 qt=180 qp=-18 rc=.036 cf=.3 vt=.013 vs=.008 vb=.012 vf=.010 ml=2",
-            "fl2=2 qa=1 qt=180 qp=55 rc=.036 cf=.3 vt=.012 vs=.006 vb=.008 vf=.012 ft=4 fl=.85 ml=1",
+            "fl2=2 qa=1 qt=180 qp=55 rc=.036 cf=.3 vt=.012 vs=.006 vb=.008 vf=.012 ft=6 fl=.62 ml=1 ir=.5",
             "fl2=2 qa=4 qt=112 qp=50 rc=.029 cf=.2 vt=.010 vs=.006 vb=.008 vf=.010 ft=3 fl=.6",
-            "fl2=2 qa=7 qt=180 qp=30 lq=.22 gq=.020 yc=-.33 yd=-.38 vt=.014 vs=.012 vb=.022 vf=.010 ml=2",
-            "fl2=2 qa=8 qt=180 qp=36 rc=.026 cf=.4 yc=-.33 yd=-.38 vt=.014 vs=.012 vb=.022 vf=.010 ml=2",
-            "fl2=2 qa=2 qt=180 qp=-30 lq=.40 lw=.040 vt=.012 vs=.007 vb=.012 vf=.009 ml=2",
-            "fl2=2 qa=5 qt=136 qp=-30 lq=.36 lw=.030 vt=.012 vs=.008 vb=.010 vf=.009 ft=3 fl=.7",
+            "fl2=2 qa=7 qt=180 qp=30 lq=.22 gq=.020 yc=-.365 yd=-.38 vt=.014 vs=.012 vb=.022 vf=.010 ml=2",
+            "fl2=2 qa=8 qt=180 qp=36 rc=.026 cf=.4 yc=-.365 yd=-.38 vt=.014 vs=.012 vb=.022 vf=.010 ml=2",
+            "fl2=2 qa=2 qt=180 qp=-30 lq=.21 lw=.040 vt=.012 vs=.007 vb=.012 vf=.009 ml=2",
+            "fl2=2 qa=5 qt=136 qp=-30 lq=.20 lw=.030 vt=.012 vs=.008 vb=.010 vf=.009 ft=3 fl=.7",
             "fl2=6 fd=2 fx=1 yc=-.36 yd=-.42 lp=1 vt=.018 vs=.012 vb=.020",
-            "fl2=5 fx=1 yc=-.2 yd=-.20 vt=.004 vs=.004 vb=.004 vf=.004 ra=1 ch=.001 dc=.62",
+            "fl2=5 fx=1 vt=.004 vs=.004 vb=.004 vf=.004 ra=1 ch=.001 dc=.62 lt=.3",
             "fl2=6 fd=1 fx=1 yc=-.32 yd=-.38 lp=1 a0=52 dn=.88 vt=.020 vs=.012 vb=.020",
             "fl2=2 qa=6 fx=1 tx=3 qt=122 qp=46 rc=.046 vt=.008 vs=.006 vb=.008 vf=.006",
-            "fl2=2 fx=1 tx=2 qt=180 qp=38 lq=.28 eq=.4 gq=.034 vt=.011 vs=.006 vb=.008 vf=.008 ml=2",
-            "yc=-.092 yd=-.088 lp=.4 a0=48 ne=.7 co=-.011 ir=.07 vs=.016 vb=.024 vj=.015 ft=1 fl=.88",
+            "fl2=2 fx=1 tx=2 qt=180 qp=38 lq=.28 eq=.4 gq=.034 vt=.011 vs=.006 vb=.008 vf=.008 ml=2 rb=1.15",
+            "yc=-.092 yd=-.088 lp=.15 a0=48 ne=.7 co=-.011 ir=.07 vs=.016 vb=.024 vj=.015 ft=1 fl=.68",
             "fx=1 tx=1 ap=.40 lp=1 yc=-.14 yd=-.145 a0=48 vt=.022 vs=.018 vb=.024 vj=.016 vf=.016 ir=.25",
             "yc=-.17 yd=-.24 lp=.6 ft=3 fl=.95 ir=.7 dg=.55 co=.012 vt=.027 vs=.019 vb=.026 vf=.017 vj=.012",
-            "ap=.15 lp=.9 yc=-.32 yd=-.39 ft=3 fl=1 ir=.35 dg=.5 co=.014 vt=.027 vs=.020 vb=.028 vf=.019 vj=.014",
-            "tx=1 yc=-.155 yd=-.185 lp=.4 ft=4 fl=.85 ir=.6 dg=.45 co=.008 vt=.025 vs=.018 vb=.025 vf=.015 vj=.013",
+            "ap=.15 lp=.9 yc=-.375 yd=-.41 ft=3 fl=1 ir=.35 dg=.5 co=.014 vt=.027 vs=.020 vb=.028 vf=.019 vj=.014",
+            "tx=1 yc=-.155 yd=-.185 lp=.4 ft=6 fl=.62 ir=.6 dg=.45 co=.008 vt=.025 vs=.018 vb=.025 vf=.015 vj=.013",
             "fl2=1 yc=-.36 yd=-.42 vt=.013 vs=.009 vb=.018 vf=.011 ir=.12 la=76",
             "fl2=2 qa=1 qt=180 qp=50 rc=.037 cf=1 vt=.017 vs=.011 vb=.014 vf=.014 ml=3 ft=3 fl=.55",
-            "fl2=2 qt=180 qp=-26 lq=.36 gq=.032 vt=.016 vs=.012 vb=.016 vf=.013 ml=3 ft=3 fl=.75"
+            "fl2=2 qt=180 qp=-26 lq=.315 gq=.032 vt=.016 vs=.012 vb=.016 vf=.013 ml=3 ft=3 fl=.75"
         ];
         function Lire(femme, id) { const v = Float64Array.from(Defaut), l = (femme ? TF : TM)[id] || ""; for (const m of l.split(" ")) { const e = m.indexOf("="); if (e < 1) continue; const k = Cles.indexOf(m.slice(0, e)); if (k >= 0) v[k] = parseFloat(m.slice(e + 1)); } return v; }
         return (S, id, ov, niv, aplati) => {
