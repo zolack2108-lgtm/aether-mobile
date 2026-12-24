@@ -1,23 +1,25 @@
 // =====================================================================================================================
-// Aether Mobile — v242 : LA BOUTIQUE (Louis, 04/12 : « Aether+ … le pack bêta testeur … les apparences d'armes, seulement sur les
+// Aether Mobile — v242 : LA BOUTIQUE (Louis, 04/12 : « Aether+ … le pack bêta testeur … les apparences d'armes, seulement sur les
 // armes et armures éligibles … fais aussi les autres idées … refais l'interface pour éviter de chercher partout, dans le même
-// thème que Discord »).
+// thème que Discord »).
 // Un seul endroit pour tout ce qui se gagne (Lumes du jeu) et tout ce qui s'offre (euros, par Ko-fi) : Aether+ en tête, puis les
 // rayons (packs, thèmes, décorations d'avatar, bulles, sonneries, photo, fonds, émojis, jeu, passe). Les achats en euros passent
 // par un code collé dans le message Ko-fi : le serveur (boutique_v242.sql) le reconnaît et débloque tout seul.
-// Aether+ : rien n'est « donné » — tout ce qu'il ouvre se referme à la fin du mois payé (Ko-fi ne prévient pas d'une résiliation).
+// Aether+ : rien n'est « donné » — tout ce qu'il ouvre se referme à la fin du mois payé (Ko-fi ne prévient pas d'une résiliation).
 // Chargé après le script principal : il en reprend les fonctions (sb, toast, btn, pic, bubble…) et en remplace quelques-unes.
-// v242b (Louis : « refais bien l'interface des articles à vendre, que ça donne envie et que ce ne soit pas moche ») : chaque article
+// v242b (Louis : « refais bien l'interface des articles à vendre, que ça donne envie et que ce ne soit pas moche ») : chaque article
 // est dans sa vitrine, éclairée de SA couleur (le lierre en vert, les flammes en orange, le givre en bleu…) et montré sur toi
 // (ta photo, ton nom, ta réponse dans une conversation) ; trois affiches à la une ; les sonneries s'écoutent sans ouvrir la fiche ;
 // la fiche montre l'article en grand sur une scène, son prix sur une étiquette dorée, un seul gros bouton pour acheter.
-// v242c (Louis : « refais bien les sonneries aussi ») : sept vraies sonneries (harpe, cloches, boîte à musique, flûte, tambour,
+// v242c (Louis : « refais bien les sonneries aussi ») : sept vraies sonneries (harpe, cloches, boîte à musique, flûte, tambour,
 // fanfare, et le carillon de départ) au lieu de bips, toutes fabriquées ici sans fichier ; chacune a son instrument dessiné dans
 // sa vitrine, avec un rond doré pour l'écouter sur place.
-// v242c (Louis, 04/12 : « ça fait super chargé comme interface », puis « ne retire pas les filtres, c'est bien comme ça
-// finalement, c'est juste que je n'aimais pas que ça fasse aussi chargé ») : les filtres restent, allégés (de simples mots, le
-// rayon choisi est souligné) ; sur « Tout », chaque rayon tient sur UNE rangée que l'on fait glisser au lieu d'une grille ;
+// v242c (Louis, 04/12 : « ça fait super chargé comme interface », puis « ne retire pas les filtres, c'est bien comme ça
+// finalement, c'est juste que je n'aimais pas que ça fasse aussi chargé ») : les filtres restent, allégés (de simples mots, le
+// rayon choisi est souligné) ; sur « Tout », chaque rayon tient sur UNE rangée que l'on fait glisser au lieu d'une grille ;
 // le passe n'a plus d'affiche en double de son filtre.
+// v295 (Louis, 23/12 : « oui pour le 1, le 2, le 3, le 4, le 5 et le 6 ») : articles d'invitation et Pack de Noël (à durée limitée), et des
+// crochets pour appli2.js (offrir, essayer sur moi, payer par carte, mes achats). Sans appli2.js ou sans son SQL, la boutique reste celle d'avant.
 // =====================================================================================================================
 (function () {
 "use strict";
@@ -34,7 +36,10 @@ const CADRES = [
   { id: "lierre", obj: "cadre_lierre", nom: "Lierre enchanté", eur: 1.49, desc: "Une couronne de feuilles qui ondule doucement autour de ta photo." },
   { id: "flammes", obj: "cadre_flammes", nom: "Cercle de flammes", eur: 1.49, desc: "Un anneau de feu qui danse autour de ta photo." },
   { id: "givre", obj: "cadre_givre", nom: "Couronne de givre", eur: 1.49, desc: "Des éclats de glace qui tournent lentement, bleus et blancs." },
-  { id: "runes", obj: "cadre_runes", nom: "Runes anciennes", prix: 1500, desc: "Un cercle de pierre gravé de runes qui s'allument tour à tour." }];
+  { id: "runes", obj: "cadre_runes", nom: "Runes anciennes", prix: 1500, desc: "Un cercle de pierre gravé de runes qui s'allument tour à tour." },
+  { id: "compagnons", obj: "cadre_compagnons", nom: "Anneau des compagnons", gagne: 1, desc: "Deux rubans tressés, l'un pour toi, l'autre pour ton ami. Vous le recevez tous les deux quand un ami rejoint Aether sur ton invitation." },
+  { id: "heraut", obj: "cadre_heraut", nom: "Lauriers du héraut", gagne: 10, desc: "Deux branches de laurier et un cristal au sommet. Pour qui a fait venir dix amis à Aether." },
+  { id: "solstice", obj: "cadre_solstice", nom: "Couronne du solstice", pack: "pack_noel", desc: "Une couronne de sapin où brillent de petites lanternes. Dans le Pack de Noël." }];
 const BULLES = [
   { id: "plus", obj: "bulle_plus", nom: "Bulle d'Aether+", plus: true, desc: "Une bulle cerclée de lumière prismatique. Réservée à Aether+." },
   { id: "beta", obj: "bulle_beta", nom: "Bulle des pionniers", pack: "pack_beta", desc: "Nuit et or, la bulle de la bêta. Dans le pack Bêta testeur." },
@@ -42,7 +47,9 @@ const BULLES = [
   { id: "braise", obj: "bulle_braise", nom: "Braise", eur: 0.99, desc: "Une bulle chaude comme le cœur de la forge." },
   { id: "aurore", obj: "bulle_aurore", nom: "Aurore", eur: 0.99, desc: "Le vert et le violet d'une nuit polaire." },
   { id: "parchemin", obj: "bulle_parchemin", nom: "Parchemin", prix: 800, desc: "Tes messages écrits sur un vieux parchemin." },
-  { id: "feuille", obj: "bulle_feuille", nom: "Feuille de chêne", prix: 1200, desc: "Le vert profond de la forêt des collines." }];
+  { id: "feuille", obj: "bulle_feuille", nom: "Feuille de chêne", prix: 1200, desc: "Le vert profond de la forêt des collines." },
+  { id: "messager", obj: "bulle_messager", nom: "Pli du messager", gagne: 3, desc: "Un papier à lettres bordé d'or, fermé d'un petit sceau de cire. Pour trois amis venus sur ton invitation." },
+  { id: "neige", obj: "bulle_neige", nom: "Première neige", pack: "pack_noel", desc: "Une bulle bleu nuit où la neige s'est posée. Dans le Pack de Noël." }];
 const SONNERIES = [   // base : la sonnerie de départ (rien à acheter, on la choisit comme les autres)
   { id: "plus", obj: "sonnerie_plus", nom: "Fanfare d'Aether", plus: true, desc: "Les cuivres et les timbales du palais annoncent ton appel. Réservée à Aether+." },
   { id: "carillon", obj: null, base: true, nom: "Carillon d'Aether", desc: "La sonnerie de départ : des cristaux qui tintent, clairs et légers. Offerte à tous." },
@@ -50,35 +57,43 @@ const SONNERIES = [   // base : la sonnerie de départ (rien à acheter, on la c
   { id: "beffroi", obj: "sonnerie_beffroi", nom: "Beffroi", eur: 0.99, desc: "Quatre cloches descendent, puis le bourdon de la tour répond." },
   { id: "boite", obj: "sonnerie_boite", nom: "Boîte à musique", eur: 0.99, desc: "Une berceuse de boîte à musique qui tourne, toute en douceur." },
   { id: "flute", obj: "sonnerie_flute", nom: "Flûte des bergers", prix: 600, desc: "L'air des bergers des collines, sur un bourdon." },
-  { id: "tambour", obj: "sonnerie_tambour", nom: "Tambour de guerre", prix: 900, desc: "Le tambour des gardes : impossible de le manquer." }];
+  { id: "tambour", obj: "sonnerie_tambour", nom: "Tambour de guerre", prix: 900, desc: "Le tambour des gardes : impossible de le manquer." },
+  { id: "grelots", obj: "sonnerie_grelots", nom: "Grelots de la veillée", pack: "pack_noel", desc: "Des grelots qui trottent et une mélodie claire comme le givre. Dans le Pack de Noël." }];
 const NOMS = [
   { id: "or", obj: "nom_or", nom: "Or royal", plus: true }, { id: "aurore", obj: "nom_aurore", nom: "Aurore", plus: true },
   { id: "cristal", obj: "nom_cristal", nom: "Cristal", plus: true }, { id: "braise", obj: "nom_braise", nom: "Braise", plus: true }];
-// v242e (Louis : « ce serait sympa de pouvoir mettre des animations de visage à notre avatar que l'on met à notre photo de
-// profil », puis : « je ne voulais pas une animation, juste une photo ») : une EXPRESSION fixe sur ta photo, partout dans
+// v242e (Louis : « ce serait sympa de pouvoir mettre des animations de visage à notre avatar que l'on met à notre photo de
+// profil », puis : « je ne voulais pas une animation, juste une photo ») : une EXPRESSION fixe sur ta photo, partout dans
 // l'appli et chez tes amis. Deux offertes à tous, cinq en Lumes, une avec Aether+. L'image est fabriquée ici, à partir de TA
 // photo (aucun fichier) : voir vzPose dans index.html.
 const VISAGES = [
   { id: "doux", obj: "visage_doux", nom: "Petit sourire", base: true, desc: "Un sourire léger, bouche fermée. Offerte à tous." },
   { id: "regard", obj: "visage_regard", nom: "Regard en coin", base: true, desc: "Tu regardes de côté, l'air de rien. Offerte à tous." },
   { id: "serein", obj: "visage_serein", nom: "Serein", prix: 500, desc: "Les yeux fermés, apaisé, un léger sourire." },
-  { id: "sourcils", obj: "visage_sourcils", nom: "Sourcils levés", prix: 500, desc: "Les sourcils levés, l'air de dire « tu as vu ? »." },
+  { id: "sourcils", obj: "visage_sourcils", nom: "Sourcils levés", prix: 500, desc: "Les sourcils levés, l'air de dire « tu as vu ? »." },
   { id: "clin", obj: "visage_clin", nom: "Clin d'œil", prix: 800, desc: "Un clin d'œil complice, avec un demi-sourire." },
   { id: "sourire", obj: "visage_sourire", nom: "Grand sourire", prix: 1000, desc: "Un grand sourire, les yeux plissés." },
-  { id: "surprise", obj: "visage_surprise", nom: "Surprise", prix: 1200, desc: "Les yeux grands ouverts, la bouche en « o »." },
+  { id: "surprise", obj: "visage_surprise", nom: "Surprise", prix: 1200, desc: "Les yeux grands ouverts, la bouche en « o »." },
   { id: "rire", obj: "visage_rire", nom: "Fou rire", plus: true, desc: "Les yeux fermés, tu éclates de rire. Réservé à Aether+." }];
 const PHOTOS = [
   { id: "pack", obj: "pack_photo", nom: "Pack photo", eur: 1.99, plusLot: true, contenu: ["photo_cadre_or", "photo_cadre_polaroid", "photo_cadre_vitrail", "photo_filtre_crepuscule", "photo_filtre_givre", "photo_filtre_nuit"],
     desc: "Trois cadres (or, polaroïd, vitrail) et trois filtres (crépuscule, givre, nuit) pour tes photos du jeu. Inclus dans Aether+." },
   { id: "bois", obj: "photo_cadre_bois", nom: "Cadre de bois", prix: 700, desc: "Un cadre de bois sculpté pour tes photos du jeu." },
   { id: "sepia", obj: "photo_filtre_sepia", nom: "Filtre sépia", prix: 500, desc: "Les couleurs d'une vieille gravure." }];
-const PH_CADRES = [["", "Aucun"], ["photo_cadre_or", "Or"], ["photo_cadre_polaroid", "Polaroïd"], ["photo_cadre_vitrail", "Vitrail"], ["photo_cadre_bois", "Bois"]];
+const PH_CADRES = [["", "Aucun"], ["photo_cadre_or", "Or"], ["photo_cadre_polaroid", "Polaroïd"], ["photo_cadre_vitrail", "Vitrail"], ["photo_cadre_bois", "Bois"], ["photo_cadre_houx", "Houx", "pack"]];   // « pack » : montré seulement à qui l'a
 const PH_FILTRES = [["", "Aucun"], ["photo_filtre_crepuscule", "Crépuscule"], ["photo_filtre_givre", "Givre"], ["photo_filtre_nuit", "Nuit"], ["photo_filtre_sepia", "Sépia"]];
 const PACKS = [
   { id: "beta", obj: "pack_beta", nom: "Pack Bêta testeur", eur: 9.99,
-    contenu: [["badge_beta", "Badge « Bêta testeur » à côté de ton nom"], ["cadre_beta", "Sceau des pionniers, autour de ta photo"], ["bulle_beta", "Bulle des pionniers"],
-      ["titre:beta_testeur", "Titre « Bêta testeur » sous ton nom, dans le jeu"], ["cape:beta", "Cape des pionniers, dans le jeu (sans effet sur le combat)"]],
-    desc: "Pour celles et ceux qui ont cru en Aether dès la bêta. Vendu seulement pendant la bêta : il ne reviendra jamais." }];
+    contenu: [["badge_beta", "Badge « Bêta testeur » à côté de ton nom"], ["cadre_beta", "Sceau des pionniers, autour de ta photo"], ["bulle_beta", "Bulle des pionniers"],
+      ["titre:beta_testeur", "Titre « Bêta testeur » au-dessus de ton nom, dans le jeu"], ["cape:beta", "Cape des pionniers, dans le jeu (sans effet sur le combat)"]],
+    desc: "Pour celles et ceux qui ont cru en Aether dès la bêta. Vendu seulement pendant la bêta : il ne reviendra jamais." },
+  { id: "noel", obj: "pack_noel", nom: "Pack de Noël", eur: 4.99, limite: true,
+    contenu: [["theme_veillee", "Thème « Veillée d'hiver »", "La neige tombe sur toute l'appli"], ["cadre_solstice", "Couronne du solstice", "Autour de ta photo"], ["bulle_neige", "Bulle Première neige", "Pour tes messages"],
+      ["sonnerie_grelots", "Sonnerie Grelots de la veillée", "Quand un ami t'appelle"], ["photo_cadre_houx", "Cadre de houx", "Pour tes photos du jeu"], ["badge_noel", "Badge « Noël 2026 »", "À côté de ton nom"]],
+    desc: "Six objets d'hiver pour l'appli. Tout est montré ici, rien n'est tiré au hasard, et rien ne rend plus fort en jeu." }];
+const NOM_PACK = { pack_beta: ["Pack Bêta", "beta", "pack Bêta testeur"], pack_noel: ["Pack de Noël", "noel", "Pack de Noël"] };
+const horloge = () => typeof window.a2Heure === "function" ? window.a2Heure() : Date.now();   // l'heure du serveur : un téléphone mal réglé ne prolonge pas une vente
+const ouvertA2 = k => typeof window.a2Ouvert === "function" && window.a2Ouvert(k);
 const JEU = [
   { id: "obsidienne", obj: "skin_arme_obsidienne", nom: "Lame d'obsidienne", eur: 2.99, soon: true, k: "arme", c: ["#1b1424", "#7d5cff", "#c9b8ff"],
     desc: "Une apparence pour les armes éligibles : lame noire veinée de violet. Mêmes dégâts, même portée : seule l'allure change." },
@@ -91,7 +106,7 @@ const JEU = [
   { id: "pseudo", obj: "jeton_pseudo", nom: "Jeton de pseudo", eur: 2.99, soon: true, k: "jeton", desc: "Change ton pseudo une fois, dans le jeu et dans l'appli." }];
 const PLUS = { kind: "plus", id: "plus", obj: "aether_plus", nom: "Aether+", eur: 3.99, mensuel: true,
   desc: "L'abonnement qui soutient Aether, chaque mois. Tu arrêtes quand tu veux." };
-// v242e (Louis, 04/12 : « dans le passe, le côté gauche coûte 2 500 et à droite le royal à 9,99 € »)
+// v242e (Louis, 04/12 : « dans le passe, le côté gauche coûte 2 500 et à droite le royal à 9,99 € »)
 const PASSE_ARGENT = { kind: "passe", id: "argent", obj: "passe_argent", nom: "Piste d'argent", prix: 2500,
   desc: "La piste de gauche du passe de l'Aube : ses 20 récompenses, palier après palier, pour toute la saison. Le passe royal l'ouvre aussi." };
 const PASSE_ART = { kind: "passe", id: "royal", obj: "passe_royal", nom: "Passe royal", eur: 9.99,
@@ -107,13 +122,13 @@ let prixSrv = {};   // objet → { prix, actif, fin_vente }
 let serveurPret = false;   // la boutique du serveur (boutique_v242.sql) est-elle en place ? sinon : rien ne se paie encore
 let vit = {};       // joueur → { plus, badges, bulle, cadre, nom }
 let flux = null;    // achat en euros en cours : { obj, code, joli, lien, t0, fini }
-let rayon = load("am_bq") || "tout";   // « tout », un rayon ou « passe »
+let rayon = load("am_bq") || "tout";   // « tout », un rayon ou « passe »
 window.bqInclus = o => !!(o && bq.plus && PLUS_INCLUS.has(o));
 window.bqPret = () => bqOk || !sess;
 const achete = o => achats.some(a => a.objet === o) || recomp.some(x => x.objet === o);
 const admin = () => !!((passe && passe.admin) || bq.admin);
 const aMoi = o => !o || admin() || achete(o) || bqInclus(o);
-// v242f (Louis : « pas mal de cosmétiques que je mets me marquent impossible pour le moment ») : tant que le serveur n'a pas
+// v242f (Louis : « pas mal de cosmétiques que je mets me marquent impossible pour le moment ») : tant que le serveur n'a pas
 // la boutique (boutique_v242.sql), le choix est gardé sur ce téléphone ; il est envoyé au serveur dès qu'il peut.
 let etatSrv = false;   // boutique_etat a répondu
 const STY = "am_styles", aLui = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
@@ -128,12 +143,12 @@ function monStyle(t) {
   if (!surServeur(t) && !aMoi(o)) return null;   // gardé sur ce téléphone : seulement ce qu'on possède
   return o;
 }
-// l'expression et la vue de ma photo (vue : « vue_tqg »… ; rien = le portrait classique)
+// l'expression et la vue de ma photo (vue : « vue_tqg »… ; rien = le portrait classique)
 const visageDe = o => { const v = o && VISAGES.find(x => x.obj === o); return v && typeof VZ_POSES !== "undefined" && VZ_POSES[v.id] ? v : null; };
 function monVisage() { const v = visageDe(styleBrut("visage")); return v && (v.base || aMoi(v.obj)) ? v.obj : null; }
 const vueDe = o => { const k = o && String(o).replace(/^vue_/, ""); return k && typeof VZ_VUES !== "undefined" && VZ_VUES[k] != null ? k : "classique"; };
 const maVue = () => vueDe(styleBrut("vue"));
-function prixDe(a) {   // prix en euros (le serveur d'abord ; les anciens thèmes animés notaient « 1,99 € » en texte)
+function prixDe(a) {   // prix en euros (le serveur d'abord ; les anciens thèmes animés notaient « 1,99 € » en texte)
   const s = prixSrv[a.obj];
   if (s && s.prix != null) return Number(s.prix);
   return typeof a.eur === "number" ? a.eur : (a.eur || a.don ? 1.99 : null);
@@ -142,10 +157,11 @@ function enVente(a) {
   const s = prixSrv[a.obj];
   if (a.soon && !(s && s.actif)) return false;
   if (s && !s.actif) return false;
-  if (s && s.fin_vente && new Date(s.fin_vente) < new Date()) return false;
+  if (s && s.fin_vente && Date.parse(s.fin_vente) <= horloge()) return false;
+  if (a.limite && !s) return false;   // vente à durée limitée : seulement si le serveur la connaît
   return true;
 }
-const finVente = a => { const s = prixSrv[a.obj]; return !!(s && s.fin_vente && new Date(s.fin_vente) < new Date()); };
+const finVente = a => { const s = prixSrv[a.obj]; return !!(s && s.fin_vente && Date.parse(s.fin_vente) <= horloge()); };
 const lienKofi = mensuel => (mensuel ? reglages.kofi_abonnement : null) || reglages.kofi_lien || reglages.cagnotte_lien || "";
 
 let bqT = 0;
@@ -236,7 +252,7 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 .bq-chips button:active{opacity:.7}
 .bq-chips button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 #bqCorps{display:flex;flex-direction:column;gap:28px}
-/* page « Tout » : un rayon = son titre (il ouvre le rayon) et une rangée que l'on fait glisser — deux vitrines et le bord de la troisième */
+/* page « Tout » : un rayon = son titre (il ouvre le rayon) et une rangée que l'on fait glisser — deux vitrines et le bord de la troisième */
 .bq-sec{display:flex;flex-direction:column;gap:10px}
 .bq-sec-h{margin:0;font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
 .bq-sec-h button{display:inline-flex;align-items:center;gap:4px;min-height:40px;margin:-8px 0;padding:0;border:0;background:none;color:var(--text);font:inherit;letter-spacing:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -503,10 +519,36 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 @media (max-width:359px){.bq-rang{grid-auto-columns:128px}.bq-chips{gap:18px}}
 @media (min-width:520px){.bq-grille{grid-template-columns:repeat(3,minmax(0,1fr))}.bq-rang{grid-auto-columns:164px}.bq-une{grid-auto-columns:calc(72% - 10px)}}
 `;
+const CSS295 = `/* ---------- v295 : anneaux dessinés (invitations, Pack de Noël), bulles, badges, cadre de houx ---------- */
+.av[data-cad="compagnons"]::after,.av[data-cad="heraut"]::after,.av[data-cad="solstice"]::after,.av[data-cad="solstice"]::before{-webkit-mask:none;mask:none;background-size:100% 100%;background-repeat:no-repeat}
+.av[data-cad="compagnons"]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='o' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff0c0'/%3E%3Cstop offset='.5' stop-color='%23e2b04c'/%3E%3Cstop offset='1' stop-color='%23a8762a'/%3E%3C/linearGradient%3E%3ClinearGradient id='a' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23dff3ff'/%3E%3Cstop offset='.5' stop-color='%2362adf2'/%3E%3Cstop offset='1' stop-color='%232b62bd'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45.8' fill='none' stroke='%230a1430' stroke-width='8.4' opacity='.62'/%3E%3Cpath d='M95.6 50C96.91 52.65 97.86 55.6 97.37 58.35C96.88 61.11 94.99 63.55 92.85 65.6C90.71 67.64 88.58 69.38 87.33 71.55C86.07 73.72 85.63 76.44 84.93 79.31C84.23 82.18 83.06 85.05 80.92 86.85C78.77 88.65 75.75 89.3 72.8 89.49C69.85 89.68 67.1 89.64 64.74 90.5C62.38 91.36 60.3 93.16 57.92 94.91C55.53 96.66 52.8 98.1 50 98.1C47.2 98.1 44.47 96.66 42.08 94.91C39.7 93.16 37.62 91.36 35.26 90.5C32.9 89.64 30.15 89.68 27.2 89.49C24.25 89.3 21.23 88.65 19.08 86.85C16.94 85.05 15.77 82.18 15.07 79.31C14.37 76.44 13.93 73.72 12.67 71.55C11.42 69.38 9.29 67.64 7.15 65.6C5.01 63.55 3.12 61.11 2.63 58.35C2.14 55.6 3.09 52.65 4.4 50C5.71 47.35 7.12 44.99 7.55 42.52C7.99 40.05 7.47 37.34 7.15 34.4C6.83 31.46 6.95 28.37 8.34 25.95C9.74 23.53 12.36 21.88 15.07 20.69C17.78 19.5 20.38 18.6 22.3 16.98C24.22 15.37 25.56 12.97 27.2 10.51C28.84 8.05 30.92 5.76 33.55 4.8C36.18 3.84 39.24 4.26 42.08 5.09C44.92 5.92 47.49 6.9 50 6.9C52.51 6.9 55.08 5.92 57.92 5.09C60.76 4.26 63.82 3.84 66.45 4.8C69.08 5.76 71.16 8.05 72.8 10.51C74.44 12.97 75.78 15.37 77.7 16.98C79.62 18.6 82.22 19.5 84.93 20.69C87.64 21.88 90.26 23.53 91.66 25.95C93.05 28.37 93.17 31.46 92.85 34.4C92.53 37.34 92.01 40.05 92.45 42.52C92.88 44.99 94.29 47.35 95.6 50Z' fill='none' stroke='%230a1430' stroke-width='4.2'/%3E%3Cpath d='M95.6 50C96.91 52.65 97.86 55.6 97.37 58.35C96.88 61.11 94.99 63.55 92.85 65.6C90.71 67.64 88.58 69.38 87.33 71.55C86.07 73.72 85.63 76.44 84.93 79.31C84.23 82.18 83.06 85.05 80.92 86.85C78.77 88.65 75.75 89.3 72.8 89.49C69.85 89.68 67.1 89.64 64.74 90.5C62.38 91.36 60.3 93.16 57.92 94.91C55.53 96.66 52.8 98.1 50 98.1C47.2 98.1 44.47 96.66 42.08 94.91C39.7 93.16 37.62 91.36 35.26 90.5C32.9 89.64 30.15 89.68 27.2 89.49C24.25 89.3 21.23 88.65 19.08 86.85C16.94 85.05 15.77 82.18 15.07 79.31C14.37 76.44 13.93 73.72 12.67 71.55C11.42 69.38 9.29 67.64 7.15 65.6C5.01 63.55 3.12 61.11 2.63 58.35C2.14 55.6 3.09 52.65 4.4 50C5.71 47.35 7.12 44.99 7.55 42.52C7.99 40.05 7.47 37.34 7.15 34.4C6.83 31.46 6.95 28.37 8.34 25.95C9.74 23.53 12.36 21.88 15.07 20.69C17.78 19.5 20.38 18.6 22.3 16.98C24.22 15.37 25.56 12.97 27.2 10.51C28.84 8.05 30.92 5.76 33.55 4.8C36.18 3.84 39.24 4.26 42.08 5.09C44.92 5.92 47.49 6.9 50 6.9C52.51 6.9 55.08 5.92 57.92 5.09C60.76 4.26 63.82 3.84 66.45 4.8C69.08 5.76 71.16 8.05 72.8 10.51C74.44 12.97 75.78 15.37 77.7 16.98C79.62 18.6 82.22 19.5 84.93 20.69C87.64 21.88 90.26 23.53 91.66 25.95C93.05 28.37 93.17 31.46 92.85 34.4C92.53 37.34 92.01 40.05 92.45 42.52C92.88 44.99 94.29 47.35 95.6 50Z' fill='none' stroke='url(%23o)' stroke-width='2.9'/%3E%3Cpath d='M95.6 50C94.29 52.65 92.88 55.01 92.45 57.48C92.01 59.95 92.53 62.66 92.85 65.6C93.17 68.54 93.05 71.63 91.66 74.05C90.26 76.47 87.64 78.12 84.93 79.31C82.22 80.5 79.62 81.4 77.7 83.02C75.78 84.63 74.44 87.03 72.8 89.49C71.16 91.95 69.08 94.24 66.45 95.2C63.82 96.16 60.76 95.74 57.92 94.91C55.08 94.08 52.51 93.1 50 93.1C47.49 93.1 44.92 94.08 42.08 94.91C39.24 95.74 36.18 96.16 33.55 95.2C30.92 94.24 28.84 91.95 27.2 89.49C25.56 87.03 24.22 84.63 22.3 83.02C20.38 81.4 17.78 80.5 15.07 79.31C12.36 78.12 9.74 76.47 8.34 74.05C6.95 71.63 6.83 68.54 7.15 65.6C7.47 62.66 7.99 59.95 7.55 57.48C7.12 55.01 5.71 52.65 4.4 50C3.09 47.35 2.14 44.4 2.63 41.65C3.12 38.89 5.01 36.45 7.15 34.4C9.29 32.36 11.42 30.62 12.67 28.45C13.93 26.28 14.37 23.56 15.07 20.69C15.77 17.82 16.94 14.95 19.08 13.15C21.23 11.35 24.25 10.7 27.2 10.51C30.15 10.32 32.9 10.36 35.26 9.5C37.62 8.64 39.7 6.84 42.08 5.09C44.47 3.34 47.2 1.9 50 1.9C52.8 1.9 55.53 3.34 57.92 5.09C60.3 6.84 62.38 8.64 64.74 9.5C67.1 10.36 69.85 10.32 72.8 10.51C75.75 10.7 78.77 11.35 80.92 13.15C83.06 14.95 84.23 17.82 84.93 20.69C85.63 23.56 86.07 26.28 87.33 28.45C88.58 30.62 90.71 32.36 92.85 34.4C94.99 36.45 96.88 38.89 97.37 41.65C97.86 44.4 96.91 47.35 95.6 50Z' fill='none' stroke='%230a1430' stroke-width='4.2'/%3E%3Cpath d='M95.6 50C94.29 52.65 92.88 55.01 92.45 57.48C92.01 59.95 92.53 62.66 92.85 65.6C93.17 68.54 93.05 71.63 91.66 74.05C90.26 76.47 87.64 78.12 84.93 79.31C82.22 80.5 79.62 81.4 77.7 83.02C75.78 84.63 74.44 87.03 72.8 89.49C71.16 91.95 69.08 94.24 66.45 95.2C63.82 96.16 60.76 95.74 57.92 94.91C55.08 94.08 52.51 93.1 50 93.1C47.49 93.1 44.92 94.08 42.08 94.91C39.24 95.74 36.18 96.16 33.55 95.2C30.92 94.24 28.84 91.95 27.2 89.49C25.56 87.03 24.22 84.63 22.3 83.02C20.38 81.4 17.78 80.5 15.07 79.31C12.36 78.12 9.74 76.47 8.34 74.05C6.95 71.63 6.83 68.54 7.15 65.6C7.47 62.66 7.99 59.95 7.55 57.48C7.12 55.01 5.71 52.65 4.4 50C3.09 47.35 2.14 44.4 2.63 41.65C3.12 38.89 5.01 36.45 7.15 34.4C9.29 32.36 11.42 30.62 12.67 28.45C13.93 26.28 14.37 23.56 15.07 20.69C15.77 17.82 16.94 14.95 19.08 13.15C21.23 11.35 24.25 10.7 27.2 10.51C30.15 10.32 32.9 10.36 35.26 9.5C37.62 8.64 39.7 6.84 42.08 5.09C44.47 3.34 47.2 1.9 50 1.9C52.8 1.9 55.53 3.34 57.92 5.09C60.3 6.84 62.38 8.64 64.74 9.5C67.1 10.36 69.85 10.32 72.8 10.51C75.75 10.7 78.77 11.35 80.92 13.15C83.06 14.95 84.23 17.82 84.93 20.69C85.63 23.56 86.07 26.28 87.33 28.45C88.58 30.62 90.71 32.36 92.85 34.4C94.99 36.45 96.88 38.89 97.37 41.65C97.86 44.4 96.91 47.35 95.6 50Z' fill='none' stroke='url(%23a)' stroke-width='2.9'/%3E%3Cpath d='M92.45 42.52C92.88 44.99 94.29 47.35 95.6 50C96.91 52.65 97.86 55.6 97.37 58.35M87.33 71.55C86.07 73.72 85.63 76.44 84.93 79.31C84.23 82.18 83.06 85.05 80.92 86.85M64.74 90.5C62.38 91.36 60.3 93.16 57.92 94.91C55.53 96.66 52.8 98.1 50 98.1M35.26 90.5C32.9 89.64 30.15 89.68 27.2 89.49C24.25 89.3 21.23 88.65 19.08 86.85M12.67 71.55C11.42 69.38 9.29 67.64 7.15 65.6C5.01 63.55 3.12 61.11 2.63 58.35M7.55 42.52C7.99 40.05 7.47 37.34 7.15 34.4C6.83 31.46 6.95 28.37 8.34 25.95M22.3 16.98C24.22 15.37 25.56 12.97 27.2 10.51C28.84 8.05 30.92 5.76 33.55 4.8M50 6.9C52.51 6.9 55.08 5.92 57.92 5.09C60.76 4.26 63.82 3.84 66.45 4.8M77.7 16.98C79.62 18.6 82.22 19.5 84.93 20.69C87.64 21.88 90.26 23.53 91.66 25.95' fill='none' stroke='%230a1430' stroke-width='4.2'/%3E%3Cpath d='M92.45 42.52C92.88 44.99 94.29 47.35 95.6 50C96.91 52.65 97.86 55.6 97.37 58.35M87.33 71.55C86.07 73.72 85.63 76.44 84.93 79.31C84.23 82.18 83.06 85.05 80.92 86.85M64.74 90.5C62.38 91.36 60.3 93.16 57.92 94.91C55.53 96.66 52.8 98.1 50 98.1M35.26 90.5C32.9 89.64 30.15 89.68 27.2 89.49C24.25 89.3 21.23 88.65 19.08 86.85M12.67 71.55C11.42 69.38 9.29 67.64 7.15 65.6C5.01 63.55 3.12 61.11 2.63 58.35M7.55 42.52C7.99 40.05 7.47 37.34 7.15 34.4C6.83 31.46 6.95 28.37 8.34 25.95M22.3 16.98C24.22 15.37 25.56 12.97 27.2 10.51C28.84 8.05 30.92 5.76 33.55 4.8M50 6.9C52.51 6.9 55.08 5.92 57.92 5.09C60.76 4.26 63.82 3.84 66.45 4.8M77.7 16.98C79.62 18.6 82.22 19.5 84.93 20.69C87.64 21.88 90.26 23.53 91.66 25.95' fill='none' stroke='url(%23o)' stroke-width='2.9'/%3E%3C/svg%3E");animation:bq-tour 40s linear infinite}
+.av[data-cad="heraut"]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='o' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3c6'/%3E%3Cstop offset='.55' stop-color='%23e9bd5a'/%3E%3Cstop offset='1' stop-color='%23a06f22'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='45.6' fill='none' stroke='%23101a3a' stroke-width='8.8' opacity='.72'/%3E%3Cpath d='M55.42 94.97L59.89 94.21L64.25 93L68.47 91.36L72.51 89.31L76.32 86.87L79.87 84.06L83.12 80.9L86.04 77.44L88.6 73.71L90.77 69.74L92.54 65.57L93.88 61.24L94.79 56.81L95.24 52.3L95.25 47.77L94.8 43.27L93.9 38.83L92.57 34.5L90.81 30.33L88.64 26.35L86.08 22.61L83.17 19.15L79.92 15.99L76.38 13.17L72.57 10.72M44.58 94.97L40.11 94.21L35.75 93L31.53 91.36L27.49 89.31L23.68 86.87L20.13 84.06L16.88 80.9L13.96 77.44L11.4 73.71L9.23 69.74L7.46 65.57L6.12 61.24L5.21 56.81L4.76 52.3L4.75 47.77L5.2 43.27L6.1 38.83L7.43 34.5L9.19 30.33L11.36 26.35L13.92 22.61L16.83 19.15L20.08 15.99L23.62 13.17L27.43 10.72' fill='none' stroke='%238a5f1e' stroke-width='1.1'/%3E%3Cpath d='M63.42 93.37Q67.61 91.93 68.38 86.85Q63.69 88.95 63.42 93.37ZM72.28 89.56Q76 87.3 75.69 82.27Q71.63 85.26 72.28 89.56ZM80.14 83.95Q83.24 81.02 81.9 76.27Q78.63 79.97 80.14 83.95ZM86.64 76.81Q88.99 73.37 86.73 69.09Q84.36 73.31 86.64 76.81ZM91.48 68.46Q93.02 64.68 89.97 61.05Q88.57 65.58 91.48 68.46ZM94.44 59.28Q95.13 55.34 91.46 52.5Q91.07 57.12 94.44 59.28ZM95.4 49.67Q95.25 45.76 91.15 43.81Q91.73 48.31 95.4 49.67ZM94.3 40.08Q93.35 36.38 89.03 35.36Q90.51 39.54 94.3 40.08ZM91.21 30.94Q89.53 27.6 85.19 27.52Q87.47 31.21 91.21 30.94ZM86.25 22.66Q83.95 19.81 79.8 20.63Q82.74 23.68 86.25 22.66ZM79.65 15.62Q76.87 13.37 73.08 15.01Q76.51 17.32 79.65 15.62ZM71.71 10.13Q68.6 8.56 65.32 10.91Q69.07 12.4 71.71 10.13ZM36.58 93.37Q32.31 92.2 28.8 95.95Q33.85 96.87 36.58 93.37ZM27.72 89.56Q23.86 87.54 19.72 90.41Q24.38 92.34 27.72 89.56ZM19.86 83.95Q16.58 81.23 12.02 83.12Q16.08 85.93 19.86 83.95ZM13.36 76.81Q10.79 73.52 6.03 74.39Q9.34 77.92 13.36 76.81ZM8.52 68.46Q6.74 64.78 2.01 64.63Q4.44 68.69 8.52 68.46ZM5.56 59.28Q4.62 55.39 0.12 54.26Q1.61 58.65 5.56 59.28ZM4.6 49.67Q4.5 45.76 0.44 43.75Q0.95 48.26 4.6 49.67ZM5.7 40.08Q6.41 36.32 2.94 33.56Q2.5 37.98 5.7 40.08ZM8.79 30.94Q10.26 27.5 7.51 24.14Q6.18 28.27 8.79 30.94ZM13.75 22.66Q15.86 19.67 13.93 15.9Q11.81 19.57 13.75 22.66ZM20.35 15.62Q22.98 13.2 21.92 9.21Q19.13 12.26 20.35 15.62ZM28.29 10.13Q31.29 8.36 31.1 4.33Q27.82 6.68 28.29 10.13Z' fill='%23c8923a'/%3E%3Cpath d='M58.98 94.3Q61.4 98.14 66.65 97.72Q63.46 93.54 58.98 94.3ZM68.14 91.4Q71.26 94.58 76.21 93.09Q72.28 89.74 68.14 91.4ZM76.48 86.63Q80.13 89.03 84.56 86.58Q80.1 84.18 76.48 86.63ZM83.63 80.2Q87.62 81.75 91.36 78.48Q86.59 77.11 83.63 80.2ZM89.25 72.41Q93.4 73.06 96.3 69.16Q91.45 68.84 89.25 72.41ZM93.1 63.61Q97.21 63.37 99.18 59.04Q94.47 59.73 93.1 63.61ZM95.01 54.19Q98.88 53.12 99.87 48.56Q95.51 50.2 95.01 54.19ZM94.87 44.58Q98.36 42.75 98.36 38.19Q94.53 40.66 94.87 44.58ZM92.71 35.22Q95.67 32.75 94.73 28.39Q91.57 31.54 92.71 35.22ZM88.62 26.52Q90.94 23.55 89.14 19.58Q86.77 23.24 88.62 26.52ZM82.79 18.89Q84.38 15.57 81.84 12.15Q80.34 16.14 82.79 18.89ZM75.47 12.66Q76.31 9.17 73.18 6.43Q72.57 10.54 75.47 12.66ZM41.02 94.3Q40.28 89.82 35.29 88.16Q36.6 93.25 41.02 94.3ZM31.86 91.4Q32.08 86.95 27.64 84.32Q27.84 89.48 31.86 91.4ZM23.52 86.63Q24.65 82.41 20.94 78.97Q20.06 83.96 23.52 86.63ZM16.37 80.2Q18.34 76.4 15.49 72.33Q13.61 76.93 16.37 80.2ZM10.75 72.41Q13.42 69.17 11.53 64.69Q8.78 68.7 10.75 72.41ZM6.9 63.61Q10.12 61.06 9.25 56.38Q5.79 59.65 6.9 63.61ZM4.99 54.19Q8.61 52.42 8.74 47.76Q4.75 50.17 4.99 54.19ZM5.13 44.58Q8.95 43.63 10.04 39.2Q5.72 40.69 5.13 44.58ZM7.29 35.22Q11.14 35.1 13.09 31.09Q8.66 31.62 7.29 35.22ZM11.38 26.52Q15.08 27.21 17.77 23.78Q13.43 23.37 11.38 26.52ZM17.21 18.89Q20.61 20.31 23.89 17.59Q19.83 16.3 17.21 18.89ZM24.53 12.66Q27.48 14.71 31.17 12.8Q27.56 10.73 24.53 12.66Z' fill='url(%23o)' stroke='%237a5216' stroke-width='.35'/%3E%3Cpath d='M44.5 95.2q5.500-4 11 0l-2 2.600q-3.500-2-7 0z' fill='%23e9bd5a' stroke='%237a5216' stroke-width='.4'/%3E%3Cpath d='M50 .8l3.900 4.600L50 13.400l-3.900-8z' fill='%237cc4ff'/%3E%3Cpath d='M50 .8l3.900 4.600H50z' fill='%23fff'/%3E%3Cpath d='M46.100 5.400L50 .8v4.600z' fill='%23cfeaff'/%3E%3Cpath d='M50 5.400h3.900L50 13.400z' fill='%233f86d8'/%3E%3C/svg%3E")}
+.av[data-cad="heraut"]::before{display:block;--ep:9%;background:conic-gradient(from 0deg,transparent 0 78%,rgba(255,246,206,.8) 88%,transparent 96%);animation:bq-tour 7s linear infinite}
+.av[data-cad="solstice"]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45.4' fill='none' stroke='%230b2a1c' stroke-width='8'/%3E%3Cpath d='M95.99 50l1.3 5.03M94.49 54l-2.54 4.64M95.18 58.2l2.68 4.29M94.14 62.18l-1.3 6.08M93.22 66.22l-0.33 4.8M90.9 69.7l-0.13 5.42M89.51 73.6l-4.37 4.61M87.42 77.19l-3.19 4.84M85.29 80.83l-3.28 3.23M80.48 81.88l-3.96 2.63M79.2 86.62l-2.83 3.79M75.55 88.71l-2.94 3.88M70.75 88.57l-4.61 1.21M67.34 90.58l-6.27 -1.45M64 93.08l-5.4 2.56M59.7 92.51l-6.2 1.49M55.88 93.38l-5.31 -1.16M52.02 94.97l-5.56 2.2M47.99 94.75l-4.61 1.38M43.94 94.75l-4.29 -2.3M40.43 91.94l-5.77 -2.53M35.82 93.64l-5.59 1.05M31.26 93.85l-3.31 -4.89M28.02 90.85l-5.42 -3.47M24.6 88.48l-5.16 -1.1M22.7 84.24l-6.1 -2.42M18.77 82.66l-5.87 -1.97M14.2 81.28l-2.2 -4.2M12.8 77.02l-0.38 -4.86M13 72.11l-3.96 -3.78M10.5 69.02l-4.14 -2.18M9.15 65.33l-3.81 -5.06M3.78 62.76l-0.41 -5.37M6.05 57.98l0.57 -6.28M4.91 54.06l-0.44 -6.54M5.11 50l2.9 -4.43M6.98 46.13l-1.34 -5.48M5.09 41.85l2.68 -3.91M8.04 38.42l-0.64 -5.58M5.41 33.27l2.33 -6.12M9.75 30.62l1.12 -6.49M12.43 27.56l4.22 -3.34M12.25 22.57l2.31 -5.4M14.05 18.59l5.55 -2.05M18.2 16.74l4.16 -4.54M20.69 13.24l4.73 -0.91M24.28 11.04l6.22 -0.99M27.79 8.73l6.22 0.35M31.83 7.5l4.9 0.27M35.34 4.88l5.12 1.89M40.02 6.29l5.68 0.73M44.17 6.97l5.15 1.89M47.94 4.21l4.85 -0.26M52.02 5.07l5.56 -1.4M56.2 4.22l5.63 0.94M59.65 7.71l4.1 5.08M64.62 5l4.83 -0.86M67.75 8.48l4.89 2.24M71.51 10.03l6.24 -1.31M73.77 14l5.69 2.22M78.24 14.59l5.19 1.28M82.16 16.36l4.95 2.23M85.94 18.6l4.03 3.26M85.93 23.89l0.98 4.64M88.25 27.15l-0.54 4.79M92.01 29.77l-1.64 5.52M94.25 33.39l-0.6 5.5M91.73 38.48l3.52 4.29M95.53 41.74l-0.89 6.26M97.1 45.76l1.26 5.49' stroke='%2312402b' stroke-width='1.150' stroke-linecap='round'/%3E%3Cpath d='M96.44 51.39l3.53 5.56M97.18 55.67l3.47 5.11M94.82 59.53l-3.58 3.36M93.13 63.3l-3.78 3.84M94.01 68.04l-1.51 5.63M88.9 70.19l-0.67 4.77M87.63 74.04l-2.58 3.84M86.14 77.95l-4.59 2.84M83.42 81.01l-4.62 2.22M82.07 85.62l-6.42 0.89M76.35 85.14l-4.61 0.74M75.04 90.51l-4.34 2.75M69.95 89.88l-4.81 -0.62M66.04 90.86l-5.78 1.99M62.69 93.44l-4.68 -0.56M58.54 93.33l-5.19 0.35M54.74 95.12l-4.26 4.68M50.67 94.95l-5.31 -2.14M46.67 94.37l-5.88 -1.14M42.77 93.56l-4.63 0.4M38.99 92.34l-5.37 -1.59M34.41 93.52l-3.81 -4.39M31.71 89.47l-5.57 1.08M26.29 91.06l-3.39 -3.67M25.16 85.29l-1.38 -5.95M20.54 84.75l-5.5 -1.13M16.85 82.66l-6.33 -0.41M14.24 79.41l-5.89 -0.99M11.77 76.07l-0.91 -5.3M10.09 72.25l-5.21 -2.64M9.14 68.19l-0.64 -5.28M7.06 64.67l-0.49 -5.91M7.99 60.25l0.61 -6.13M7.46 56.41l1.92 -5.79M5.31 52.68l-3.02 -4.59M6.83 48.71l-1.71 -4.72M4.23 44.5l-0.53 -4.86M4.98 40.43l0.95 -4.57M6.61 36.61l-2.54 -5.84M10.19 33.68l2.43 -5.31M8.31 28.36l-0.39 -5.91M13.1 26.43l4.54 -1.79M12.17 20.75l2.35 -4.35M15.65 18.13l3.81 -4.25M20.1 16.79l3.81 -5.35M21.46 11.93l4.53 -3.39M27.14 13.01l5.21 -0.56M30.27 10.55l5.32 -0.06M32.73 6l5.22 -0.28M37.09 5.8l4.41 1.36M41.18 5.21l6.02 -0.15M45.34 5.71l4.94 -3.2M49.32 4.83l5.61 0.89M53.5 3.29l5 -1.29M57.86 2.67l4.99 -2.41M61.8 4.61l4.17 3.63M66.02 5.31l5.78 -0.96M69.04 8.9l5.72 1.74M73.21 9.8l4.83 -0.13M77.47 10.98l4.82 1.46M79.75 14.9l3.56 5.02M84.18 16.33l4.79 4.32M83.25 22.66l5.66 2.98M88.58 23.69l3.84 4.29M89.03 28.24l-0.44 5.63M92.7 30.99l-0.91 6.27M95.16 34.58l1.46 5.68M91.96 39.76l3.87 4.19M93.41 43.46l-0.79 5.09M96.04 47.24l2.27 4.74' stroke='%231f6a45' stroke-width='1.150' stroke-linecap='round'/%3E%3Cpath d='M97.8 52.86l2.09 6.2M92.57 56.42l-2.54 4.84M94.45 60.85l-4.43 3.25M91.34 64.12l-3.95 4.87M89.4 67.54l0.69 6.32M91.12 72.93l-3.03 4.07M86.65 74.99l-3.62 5.45M83.69 77.7l-4.38 2.65M83.9 83.4l-3.06 5.5M78.8 83.98l-5.23 1.12M77.62 89.23l-4.59 2.79M73.19 90.17l-4.43 3.96M68.39 89.7l-5.76 -1.88M65.33 92.79l-5.07 1.25M61.41 93.91l-5.27 -2.64M57.81 97.05l-5.13 -1.17M53.26 93.56l-4.43 -2.09M49.3 96.65l-5.54 -1.73M45.29 94.84l-6.07 2.43M41.15 94.94l-4.93 -0.05M36.91 94.81l-4.49 -1.96M33.69 91.56l-6.38 -0.04M30.21 89.57l-6.32 -0.56M26.77 87.59l-2.54 -3.95M21.25 88.35l-1.31 -6.32M20.95 82.26l-4.8 -2.59M16.6 80.99l-3.71 -3.01M13.82 77.98l-6.16 -1.79M12.26 74.11l-4.18 -2.41M10.34 70.58l-1.81 -4.52M9.88 66.44l-3.55 -4.48M7.27 63.18l0.18 -5.72M6.01 59.35l-4.38 -3.61M4.92 55.42l3.43 -5.39M3.73 51.38l2.2 -4.61M5.33 47.32l1.52 -5.52M7.05 43.53l1.55 -4.39M6.39 39.36l0.63 -4.65M5.12 34.67l3.53 -3.01M9.45 31.94l-0.36 -6.45M8.94 27.11l0.25 -4.8M11.7 23.89l3.97 -4.81M15.55 21.67l4.74 -1.29M19.09 19.55l3.98 -2.79M21.77 16.69l1.89 -4.5M23.94 12.98l5.94 -0M26.76 9.75l6.58 -0.21M30.61 8.14l2.28 -4.17M34.66 7.19l5.65 -2.87M38.85 7.12l4.95 -0.77M42.25 3.35l4.52 -1.64M46.59 4.46l5.62 -1.39M50.71 2.79l5.62 2.57M54.94 2.96l5.67 -2.11M58.85 5.05l5.57 0.06M62.45 7.39l3.25 3.56M66.26 8.58l4.99 -1.95M71.02 7.96l4.67 0.21M74.4 10.51l3.28 4.06M77.04 13.93l5.79 2.88M79.11 17.67l3.89 4.27M82.27 20.06l4.07 4.05M87.79 20.78l5.12 2.44M86.48 26.7l0.49 4.62M91.08 28.68l3.98 4.26M93.24 32.28l-1.21 5.37M94.97 36.13l2.73 3.94M93.8 40.69l3.02 4.69M93.11 44.82l-2.97 4.55M94.55 48.67l-1.42 5.56' stroke='%233f9a62' stroke-width='1.150' stroke-linecap='round'/%3E%3Ccircle cx='69.62' cy='9.28' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='72.33' cy='8.53' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='71.01' cy='11.45' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='94.07' cy='39.95' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='96.35' cy='41.6' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='93.24' cy='42.39' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='85.33' cy='78.19' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='85.46' cy='81' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='82.91' cy='79.06' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='49.99' cy='95.2' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='47.87' cy='97.05' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='47.8' cy='93.84' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='14.66' cy='78.17' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='11.89' cy='77.67' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='14.35' cy='75.61' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='5.94' cy='39.93' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='4.6' cy='37.46' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='7.74' cy='38.1' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='30.4' cy='9.27' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='31.5' cy='6.68' r='1.350' fill='%23d8404a'/%3E%3Ccircle cx='32.96' cy='9.54' r='1.350' fill='%23d8404a'/%3E%3C/svg%3E")}
+.av[data-cad="solstice"]::before{display:block;z-index:1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='h'%3E%3Cstop offset='0' stop-color='%23ffcf7a' stop-opacity='.85'/%3E%3Cstop offset='1' stop-color='%23ff9a3d' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='l'%3E%3Cstop offset='0' stop-color='%23fffbe8'/%3E%3Cstop offset='.6' stop-color='%23ffd27a'/%3E%3Cstop offset='1' stop-color='%23f0993a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='5' r='5.200' fill='url(%23h)'/%3E%3Ccircle cx='50' cy='5' r='1.900' fill='url(%23l)'/%3E%3Ccircle cx='85.18' cy='21.94' r='5.200' fill='url(%23h)'/%3E%3Ccircle cx='85.18' cy='21.94' r='1.900' fill='url(%23l)'/%3E%3Ccircle cx='93.87' cy='60.01' r='5.200' fill='url(%23h)'/%3E%3Ccircle cx='93.87' cy='60.01' r='1.900' fill='url(%23l)'/%3E%3Ccircle cx='69.52' cy='90.54' r='5.200' fill='url(%23h)'/%3E%3Ccircle cx='69.52' cy='90.54' r='1.900' fill='url(%23l)'/%3E%3Ccircle cx='30.48' cy='90.54' r='5.200' fill='url(%23h)'/%3E%3Ccircle cx='30.48' cy='90.54' r='1.900' fill='url(%23l)'/%3E%3Ccircle cx='6.13' cy='60.01' r='5.200' fill='url(%23h)'/%3E%3Ccircle cx='6.13' cy='60.01' r='1.900' fill='url(%23l)'/%3E%3Ccircle cx='14.82' cy='21.94' r='5.200' fill='url(%23h)'/%3E%3Ccircle cx='14.82' cy='21.94' r='1.900' fill='url(%23l)'/%3E%3C/svg%3E");animation:bq-lueur 2.6s ease-in-out infinite alternate}
+@keyframes bq-lueur{from{opacity:.72}to{opacity:1}}
+.msg:is(.me,*).bul-messager{background:radial-gradient(circle at calc(100% - 13px) calc(100% - 12px),#f0cf7e 0 2.4px,#b9822d 2.9px 6px,transparent 6.6px),linear-gradient(172deg,#ffffff,#dde7f7);color:#15233f;padding-right:28px;box-shadow:inset 0 0 0 1px #b4c5e2,inset 0 0 0 3px #fdfeff,inset 0 0 0 3.6px #d9b565}
+.msg:is(.me,*).bul-messager .a,.msg:is(.me,*).bul-messager time{color:#7d5712}
+.msg:is(.me,*).bul-neige{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='58' height='9'%3E%3Cpath d='M0 0h58v3.500c-3 4-7 4.500-10 2.200-3.500 3.600-9 3.800-12.500.4-3 2.300-7 2-9.500-.6-3.500 4-10 4.200-13.500.4C8.500 8 3 7 0 3.500z' fill='%23f4faff'/%3E%3C/svg%3E") top left/58px 9px repeat-x,radial-gradient(1.5px 1.5px at 16% 46%,#fffc 50%,transparent 54%),radial-gradient(1.1px 1.1px at 38% 78%,#fff9 50%,transparent 54%),radial-gradient(1.7px 1.7px at 64% 38%,#fffa 50%,transparent 54%),radial-gradient(1.2px 1.2px at 84% 72%,#fffb 50%,transparent 54%),linear-gradient(165deg,#26558c,#122a52);color:#f0f7ff;padding-top:14px;box-shadow:inset 0 0 0 1px rgba(196,224,255,.5)}
+.msg:is(.me,*).bul-neige .a{color:#bfe0ff}
+.bdg-guide{background:linear-gradient(160deg,#8fd0ff,#2f74d6);color:#fff}
+.bdg-noel{background:linear-gradient(160deg,#c23a46,#7d1724);color:#ffe2a8;box-shadow:inset 0 0 0 1px rgba(255,214,150,.45)}
+.bdg svg{display:block}
+.bq-ph[data-c="photo_cadre_houx"]{border:6px solid #1f5138;box-shadow:inset 0 0 0 1px #e2b65a,0 0 0 1px #0f2c1e,0 10px 22px rgba(0,0,0,.34)}
+.bq-ph[data-c="photo_cadre_houx"]::before,.bq-ph[data-c="photo_cadre_houx"]::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8a,#c8323e 60%,#7d1724)}
+.bq-ph[data-c="photo_cadre_houx"]::before{left:-7px;top:-7px;box-shadow:9px 2px 0 -1px #c8323e,2px 9px 0 -1px #a82632}
+.bq-ph[data-c="photo_cadre_houx"]::after{right:-7px;bottom:-7px;box-shadow:-9px -2px 0 -1px #c8323e,-2px -9px 0 -1px #a82632}
+/* à la une : le Pack de Noël */
+.bq-af.af-noel{background:radial-gradient(1.6px 1.6px at 12% 22%,#fffc 50%,transparent 54%),radial-gradient(1.2px 1.2px at 34% 9%,#fffa 50%,transparent 54%),radial-gradient(1.8px 1.8px at 57% 27%,#fffb 50%,transparent 54%),radial-gradient(1.2px 1.2px at 71% 12%,#fff9 50%,transparent 54%),radial-gradient(1.5px 1.5px at 93% 24%,#fffb 50%,transparent 54%),radial-gradient(1.3px 1.3px at 47% 52%,#fff8 50%,transparent 54%),
+  radial-gradient(58% 60% at 82% 40%,rgba(255,190,104,.34),transparent 70%),radial-gradient(120% 40% at 30% 112%,rgba(222,240,255,.24),transparent 70%),linear-gradient(165deg,#1c4a58,#0c2130 62%,#0a1a26);box-shadow:inset 0 0 0 1.5px rgba(255,211,142,.42),var(--shadow)}
+.bq-af.af-noel .bq-af-c{background:linear-gradient(180deg,#ffe3ad,#eea94e);color:#211302}
+.bq-af.af-noel .bq-af-c.fait{background:rgba(255,255,255,.16);color:#fff}
+.bq-af-f{font-size:12.5px;line-height:1.35;color:#ffe2b0;font-weight:600}
+`;
 const st = document.createElement("style"); st.id = "bqCss"; document.head.append(st);
 
 // ------------------------------------------------------------------------------------------------ la page
-// Les filtres (des mots à faire glisser). Sur « Tout » : deux affiches (Aether+, le pack Bêta testeur), puis une rangée par rayon ;
+// Les filtres (des mots à faire glisser). Sur « Tout » : deux affiches (Aether+, le pack Bêta testeur), puis une rangée par rayon ;
 // sur un rayon : tous ses articles, deux par ligne — décorations, bulles, fonds et photos en vitrines carrées éclairées de la
 // couleur de l'article, thèmes en petits téléphones, sonneries avec leur instrument.
 const sec = document.querySelector('section[data-tab="marche"]');
@@ -536,7 +578,7 @@ if (sec) {
     });
   }, { passive: true });
 }
-// le bouton du bas : « Boutique », un sac
+// le bouton du bas : « Boutique », un sac
 (function () {
   const b = document.querySelector('nav.tabs [data-go="marche"]'); if (!b) return;
   b.innerHTML = '<span class="tic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/></svg></span>Boutique';
@@ -571,7 +613,8 @@ function etatArticle(a) {   // ce qu'affiche la carte sous le nom
   if (on) return { t: a.kind === "fond" && a.id === "aucun" ? "Choisi" : PORTE[a.kind] || "Utilisé", c: "u", own };
   if (own) return { t: SVG_OK + (bqInclus(a.obj) && !achete(a.obj) ? "Avec ton Aether+" : "À toi"), c: "a", own };
   if (a.plus && !a.eur && !a.prix) return { t: '<span class="bq-plusmini">+</span>Avec Aether+', c: "", own };
-  if (a.pack && !a.eur && !a.prix) return { t: "Dans le pack Bêta", c: "", own };
+  if (a.pack && !a.eur && !a.prix) return { t: "Dans le " + NOM_PACK[a.pack][0].replace("Pack Bêta", "pack Bêta"), c: "", own };
+  if (a.gagne) return { t: a.gagne > 1 ? a.gagne + " amis invités" : "Invite un ami", c: "", own };
   const p = prixDe(a);
   if (p != null) { if (!enVente(a)) return { t: finVente(a) ? "Plus en vente" : a.soon ? eur(p) : "Bientôt", c: "", own }; return { t: "<b>" + eur(p) + "</b>" + (a.mensuel ? " par mois" : ""), c: "", own }; }
   if (a.prix) return { t: LUME + "<b>" + fmtL(a.prix) + "</b>", c: "", own };
@@ -587,13 +630,15 @@ function etiquette(a) {
   if (p != null) return enVente(a) ? '<span class="bq-etq">' + eur(p) + '</span>' : '<span class="bq-etq calme">' + (finVente(a) ? "Plus en vente" : "Bientôt, " + eur(p)) + '</span>';
   if (a.prix) return '<span class="bq-etq">' + LUME + fmtL(a.prix) + '</span>';
   if (a.plus) return '<span class="bq-etq calme"><span class="bq-plusmini">+</span>Avec Aether+</span>';
-  if (a.pack) return '<span class="bq-etq calme">Pack Bêta</span>';
+  if (a.pack) return '<span class="bq-etq calme">' + NOM_PACK[a.pack][0] + '</span>';
+  if (a.gagne) return aMoi(a.obj) ? "" : '<span class="bq-etq calme">À gagner</span>';
   return '<span class="bq-etq calme">Offert</span>';
 }
 
 // ------------------------------------------------------------------------------------------------ ce que montre chaque vitrine
 const PAYSAGE = "url(\"data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'><defs><linearGradient id='c' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#5b8fd8'/><stop offset='.65' stop-color='#f4c58a'/><stop offset='1' stop-color='#e88a5a'/></linearGradient></defs><rect width='160' height='100' fill='url(#c)'/><circle cx='118' cy='58' r='12' fill='#fff2c8' opacity='.9'/><path d='M0 70 30 48 52 62 80 38 112 64 136 52 160 66V100H0z' fill='#4a5a8a'/><path d='M0 82 26 70 58 80 92 66 126 80 160 72V100H0z' fill='#2c3d5c'/><path d='M66 66V50h4v-6h3v6h6v-10h3v-5h3v5h3v10h4v16z' fill='#1c2742'/></svg>") + "\")";
-st.textContent = CSS + ".bq-ph{background-image:" + PAYSAGE + "}";
+st.textContent = CSS + CSS295 + ".bq-ph{background-image:" + PAYSAGE + "}";
+const SVG_GUIDE = '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M8 .8l1.7 5.500L15.200 8l-5.500 1.700L8 15.200l-1.700-5.500L.8 8l5.500-1.700z" fill="currentColor"/></svg>', SVG_NOEL = '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M8 1v14M1.900 4.500l12.200 7M14.100 4.500l-12.200 7M8 3.800L6.200 2.200M8 3.800l1.800-1.600M8 12.200l-1.800 1.600M8 12.200l1.800 1.600" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/></svg>';
 const SVG_COURONNE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 34 5.5 15l10 8L24 9l8.500 14 10-8L40 34z" fill="#3a1230" stroke="#3a1230" stroke-width="2" stroke-linejoin="round"/><path d="M9 38.500h30" stroke="#3a1230" stroke-width="3.500" stroke-linecap="round"/></svg>';
 const SVG_NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg>';
 const IC_TITRE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="6" width="17" height="12" rx="3"/><path d="M8 10.500h8M8 14h5"/></svg>';
@@ -612,6 +657,8 @@ const TEINTES = {
   skin_arme_obsidienne: ["#9a7dff", "#1b1424"], skin_arme_celeste: ["#7cc4ff", "#123a66"], skin_armure_aube: ["#f1cf7a", "#4a3410"], skin_armure_givre: ["#9fd8ff", "#123a66"], jeton_pseudo: ["#e8c46a", "#3a2a0c"],
   visage_clignement: ["#a9c8ff", "#1c2a52"], visage_regard: ["#8fe3d0", "#123d3a"], visage_sourcils: ["#f2c38a", "#3d2a14"], visage_clin: ["#ff9fc4", "#4a1630"],
   visage_sourire: ["#ffd27a", "#4a3208"], visage_surprise: ["#c59bff", "#2a1a40"], visage_rire: ["#8fa2ff", "#16224f"],
+  cadre_compagnons: ["#8fc4ff", "#1c2c58"], cadre_heraut: ["#f1cf7a", "#33280f"], cadre_solstice: ["#ffc06a", "#12382a"], bulle_messager: ["#dfe8fb", "#24345c"], bulle_neige: ["#a9d4ff", "#143056"],
+  sonnerie_grelots: ["#ffc06a", "#143a2e"], pack_noel: ["#ffc06a", "#133443"], theme_veillee: ["#ffcb7d", "#10202b"],
   fond_dragon: ["#4fcf8a", "#0f3a26"], fond_aurore: ["#c59bff", "#2a1a40"], fond_sceau: ["#d0607f", "#3a0f20"], fond_eclipse: ["#c9d3e6", "#1a2030"] };
 function teinte(a) { return TEINTES[a.obj || a.kind + "_" + a.id] || null; }
 const lum = t => t ? ' style="--c1:' + t[0] + ';--c2:' + t[1] + '"' : "";
@@ -651,7 +698,7 @@ function vis(a) {
     if (a.contenu) return '<span class="bq-pile"><span class="bq-ph" data-c="photo_cadre_polaroid" data-f="photo_filtre_givre"></span><span class="bq-ph" data-c="photo_cadre_or" data-f="photo_filtre_crepuscule"></span></span>';
     return '<span class="bq-ph" data-c="' + (a.obj.startsWith("photo_cadre") ? a.obj : "") + '" data-f="' + (a.obj.startsWith("photo_filtre") ? a.obj : "") + '"></span>';
   }
-  if (k === "pack") return '<span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">β</span></span>';
+  if (k === "pack") return a.id === "noel" ? '<span class="bq-lot">' + avDeco("solstice") + '</span>' : '<span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">β</span></span>';
   if (k === "jeu") return iconeJeu(a);
   if (k === "plus") return avDeco("plus");
   if (k === "passe") return '<span class="bq-couronne">' + SVG_COURONNE + '</span>';
@@ -667,6 +714,7 @@ function scene(a) {
   if (k === "cadre" || k === "fond" || k === "visage") h = '<div class="bq-profil">' + vis(a) + '<span class="bq-qui">' + nomDeco() + '</span></div>';
   else if (k === "bulle") h = conv("bul-" + a.id, true);
   else if (k === "sonnerie") h = '<div class="bq-appel">' + instrument(a.id) + '<span data-play></span></div>';
+  else if (k === "pack" && a.id === "noel") h = '<div class="bq-profil">' + avDeco("solstice") + '<span class="bq-qui"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-noel">' + SVG_NOEL + '</span></span><span class="msg me bul-neige bq-af-b">On se retrouve au marché !</span></div>';
   else if (k === "pack") h = '<div class="bq-profil"><span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">β</span></span><span class="bq-qui"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-beta">β</span></span></div>';
   else h = vis(a);
   return '<div class="bq-scene"' + lum(teinte(a)) + '>' + h + '</div>';
@@ -751,6 +799,9 @@ const INSTR = {
     + '<ellipse cx="110" cy="60" rx="4" ry="24.5" fill="#fff1b8" stroke="#7a5618" stroke-width="1.2"/><ellipse cx="110.6" cy="60" rx="1.9" ry="18.5" fill="#8a5f1e" opacity=".55"/>'
     + '<rect x="26.5" y="55.3" width="5" height="9.4" rx="1.6" fill="#fff1b8" stroke="#7a5618" stroke-width=".9"/><rect x="61" y="55.3" width="5" height="9.4" rx="1.6" fill="#fff1b8" stroke="#7a5618" stroke-width=".9"/>'
     + '<path d="M11 58.6h65" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></g>',
+  // v295 : les grelots de la veillée, sur leur lanière, sous un brin de sapin
+  grelots: '<defs><radialGradient id="biG1" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#fff6cf"/><stop offset=".42" stop-color="#eec565"/><stop offset="1" stop-color="#9a6f22"/></radialGradient></defs>' + OMBRE
+    + '<path d="M16 30Q60 58 104 30" fill="none" stroke="#3a1a0c" stroke-width="10" stroke-linecap="round"/><path d="M16 30Q60 58 104 30" fill="none" stroke="#8a4a26" stroke-width="7.4" stroke-linecap="round"/><path d="M18 28.500Q60 55 102 28.500" fill="none" stroke="#d99a66" stroke-width="1.2" stroke-dasharray="3 3.6" stroke-linecap="round" opacity=".8"/><g class="i-bal" style="--r0:-9deg;--r1:9deg;--bd:.24s;animation-delay:0s"><path d="M31 50v-7" stroke="#7a5618" stroke-width="2.4" stroke-linecap="round"/><circle cx="31" cy="62" r="13" fill="url(#biG1)" stroke="#7a5618" stroke-width="1.3"/><path d="M23.85 66.42h14.3" stroke="#5a3a0c" stroke-width="2" stroke-linecap="round"/><circle cx="23.85" cy="66.42" r="2" fill="#5a3a0c"/><circle cx="38.15" cy="66.42" r="2" fill="#5a3a0c"/><path d="M23.46 61.74q0.52 -6.76 6.5 -7.28" fill="none" stroke="#fff8d8" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></g><g class="i-bal" style="--r0:-9deg;--r1:9deg;--bd:.24s;animation-delay:-0.12s"><path d="M89 50v-7" stroke="#7a5618" stroke-width="2.4" stroke-linecap="round"/><circle cx="89" cy="62" r="13" fill="url(#biG1)" stroke="#7a5618" stroke-width="1.3"/><path d="M81.85 66.42h14.3" stroke="#5a3a0c" stroke-width="2" stroke-linecap="round"/><circle cx="81.85" cy="66.42" r="2" fill="#5a3a0c"/><circle cx="96.15" cy="66.42" r="2" fill="#5a3a0c"/><path d="M81.46 61.74q0.52 -6.76 6.5 -7.28" fill="none" stroke="#fff8d8" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></g><g class="i-bal" style="--r0:-9deg;--r1:9deg;--bd:.24s;animation-delay:-0.2s"><path d="M60 58.5v-7" stroke="#7a5618" stroke-width="2.4" stroke-linecap="round"/><circle cx="60" cy="74" r="16.5" fill="url(#biG1)" stroke="#7a5618" stroke-width="1.3"/><path d="M50.92 79.61h18.15" stroke="#5a3a0c" stroke-width="2" stroke-linecap="round"/><circle cx="50.92" cy="79.61" r="2" fill="#5a3a0c"/><circle cx="69.08" cy="79.61" r="2" fill="#5a3a0c"/><path d="M50.43 73.67q0.66 -8.58 8.25 -9.24" fill="none" stroke="#fff8d8" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></g><path d="M66 24l7 -5.4M66 24l7 5.4M70.6 24.5l7 -5.4M70.6 24.5l7 5.4M75.2 23l7 -5.4M75.2 23l7 5.4M79.8 23.5l7 -5.4M79.8 23.5l7 5.4M84.4 22l7 -5.4M84.4 22l7 5.4M89 22.5l7 -5.4M89 22.5l7 5.4M93.6 21l7 -5.4M93.6 21l7 5.4M98.2 21.5l7 -5.4M98.2 21.5l7 5.4M54 24l-7 -5.4M54 24l-7 5.4M49.4 24.5l-7 -5.4M49.4 24.5l-7 5.4M44.8 23l-7 -5.4M44.8 23l-7 5.4M40.2 23.5l-7 -5.4M40.2 23.5l-7 5.4M35.6 22l-7 -5.4M35.6 22l-7 5.4M31 22.5l-7 -5.4M31 22.5l-7 5.4M26.4 21l-7 -5.4M26.4 21l-7 5.4M21.8 21.5l-7 -5.4M21.8 21.5l-7 5.4" stroke="#2f8a57" stroke-width="2.3" stroke-linecap="round"/><path d="M24 25q36 5 72 0" fill="none" stroke="#174a30" stroke-width="2" stroke-linecap="round"/><path d="M60 26c-7-9-17-9-18-3s9 7 18 3zM60 26c7-9 17-9 18-3s-9 7-18 3z" fill="#c8323e" stroke="#6f1620" stroke-width="1.1" stroke-linejoin="round"/><path d="M57 27l-6 13 5-2 2 5 3-15M63 27l6 13-5-2-2 5-3-15" fill="#a82632" stroke="#6f1620" stroke-width=".9" stroke-linejoin="round"/><circle cx="60" cy="26" r="4" fill="#e2505a" stroke="#6f1620" stroke-width="1"/>',
   // carillon d'Aether (la sonnerie de départ) : cinq cristaux pendus à une barre dorée
   carillon: '<defs><linearGradient id="biC1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e6eaff"/><stop offset=".5" stop-color="#b4beff"/><stop offset="1" stop-color="#8794ee"/></linearGradient><linearGradient id="biC2" x1="0" y1="0" x2="0" y2="1">' + OR + '</linearGradient></defs>'
     + '<ellipse cx="60" cy="109" rx="30" ry="3.6" fill="#000" opacity=".22"/><g transform="translate(0 7)"><circle cx="60" cy="9.5" r="4.2" fill="none" stroke="#eec565" stroke-width="2"/>' + CRISTAUX
@@ -768,7 +819,8 @@ function carte(a) {
   if (a.soon && !enVente(a)) tag = "Bientôt";
   else if (a.kind === "theme" && a.anim) tag = "Animé";
   else if (a.plus && !a.eur && !a.prix) tag = '<span class="bq-plusmini">+</span>Aether+';
-  else if (a.pack && !a.eur && !a.prix) tag = "Pack Bêta";
+  else if (a.pack && !a.eur && !a.prix) tag = NOM_PACK[a.pack][0];
+  else if (a.gagne && !aMoi(a.obj)) tag = "À gagner";
   b.innerHTML = '<span class="bq-niche"' + lum(teinte(a)) + '>' + (tag ? '<span class="bq-tag">' + tag + '</span>' : "") + vis(a) + '</span><span class="bq-tn">' + vEsc(a.nom) + '</span><span class="bq-tp ' + e.c + '">' + e.t + '</span>';
   b.setAttribute("aria-label", a.nom + ", " + texte(e.t));
   b.onclick = () => ouvrirArticle(a.kind, a.id);
@@ -782,28 +834,29 @@ function tuileSon(a, large) {
   b.innerHTML = '<span class="bq-niche"' + lum(teinte(a)) + '>' + (a.plus ? '<span class="bq-tag"><span class="bq-plusmini">+</span>Aether+</span>' : "") + instrument(a.id) + '</span><span class="bq-tn">' + vEsc(a.nom) + '</span><span class="bq-tp ' + e.c + '">' + e.t + '</span>';
   b.setAttribute("aria-label", a.nom + ", " + texte(e.t));
   b.onclick = () => ouvrirArticle(a.kind, a.id);
-  const z = NE("span", "bq-sp-z"), p = NE("button", "bq-sp", SVG_PLAY + SVG_STOP); p.type = "button"; p.dataset.nom = a.nom; p.setAttribute("aria-label", "Écouter « " + a.nom + " »");
+  const z = NE("span", "bq-sp-z"), p = NE("button", "bq-sp", SVG_PLAY + SVG_STOP); p.type = "button"; p.dataset.nom = a.nom; p.setAttribute("aria-label", "Écouter « " + a.nom + " »");
   p.onclick = () => ecouter(a, p);
   z.append(p); d.append(b, z); reprendreEcoute(a, p); return d;
 }
 function listeDe(r) {
   const avec = k => L => L.map(x => Object.assign({ kind: k }, x));
-  if (r === "theme") return avec("theme")(THEMES.filter(t => !t.passe || aAchete(t.obj)));
+  const vu = c => aMoi(c.obj) || (!c.pack && (!c.gagne || ouvertA2("parrainage")));
+  if (r === "theme") return avec("theme")(THEMES.filter(t => !(t.passe || t.pack) || aAchete(t.obj)));
   if (r === "fond") return avec("fond")(FONDS.filter(t => !t.passe || aAchete(t.obj)));
   if (r === "emo") return avec("emo")(EMOS.filter(t => !t.passe || aAchete(t.obj)));
-  if (r === "cadre") return avec("cadre")(CADRES.filter(c => !c.pack || aMoi(c.obj)));
-  if (r === "bulle") return avec("bulle")(BULLES.filter(c => !c.pack || aMoi(c.obj)));
-  if (r === "sonnerie") return avec("sonnerie")(SONNERIES);
+  if (r === "cadre") return avec("cadre")(CADRES.filter(vu));
+  if (r === "bulle") return avec("bulle")(BULLES.filter(vu));
+  if (r === "sonnerie") return avec("sonnerie")(SONNERIES.filter(vu));
   if (r === "visage") return avec("visage")(VISAGES);
   if (r === "photo") return avec("photo")(PHOTOS);
   if (r === "jeu") return avec("jeu")(JEU);
   return [];
 }
-// les rayons, dans l'ordre de la page « Tout » : [rayon, titre]
+// les rayons, dans l'ordre de la page « Tout » : [rayon, titre]
 const SECTIONS = [["cadre", "Décorations d'avatar"], ["visage", "Expressions du visage"], ["bulle", "Bulles de discussion"], ["theme", "Thèmes de l'appli"], ["sonnerie", "Sonneries d'appel"],
   ["photo", "Atelier photo"], ["fond", "Fonds de photo"], ["emo", "Émojis du jeu"], ["jeu", "Bientôt dans le jeu"]];
 const AIDE = { theme: "Touche un thème pour l'essayer : toute l'appli change derrière la fiche.", fond: "Le fond se voit derrière ta photo, partout dans l'appli.",
-  emo: "Dans le jeu : Menu → Amis → Émojis.", cadre: "Ta décoration se voit autour de ta photo, chez tous tes amis.", bulle: "Ta bulle habille tes messages dans Général et en privé.",
+  emo: "Dans le jeu : Menu › Social › Amis › Émojis.", cadre: "Ta décoration se voit autour de ta photo, chez tous tes amis.", bulle: "Ta bulle habille tes messages dans Général et en privé.",
   sonnerie: "Touche le rond doré pour écouter. C'est la sonnerie que tu entends quand un ami t'appelle.", photo: "Dans tes photos du jeu : touche une photo pour choisir un cadre et un filtre.",
   jeu: "Les apparences ne changent que l'allure, jamais les dégâts ni la protection.",
   visage: "L'expression de ta photo de profil, partout dans l'appli et chez tes amis. Tu peux aussi la prendre de trois quarts ou de profil." };
@@ -811,10 +864,16 @@ const tuile = (r, a, entier) => r === "sonnerie" ? tuileSon(a, entier && a.plus)
 const SVG_CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
 
 // ------------------------------------------------------------------------------------------------ à la une
-function affiche(cls, a, titre, texteA, cta, fait, visuel, clic) {
+// « Encore 14 jours, jusqu'au 6 janvier » : la vraie date de fin du serveur ; le dernier jour, les heures et les minutes
+function resteDe(fin) {
+  const t = Date.parse(fin) - horloge(); if (!(t > 0)) return "";
+  const j = Math.floor(t / 864e5), h = Math.floor(t % 864e5 / 36e5), m = Math.max(1, Math.floor(t % 36e5 / 6e4)), der = new Date(Date.parse(fin) - 1000).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" }).replace(" ", "\u00a0");
+  return j >= 1 ? "Encore " + j + (j > 1 ? "\u00a0jours" : "\u00a0jour") + ", jusqu'au " + der : "Encore " + (h ? h + " h " + String(m).padStart(2, "0") : m + " min") + ", puis il disparaît";
+}
+function affiche(cls, a, titre, texteA, cta, fait, visuel, clic, reste) {
   const b = NE("button", "bq-af " + cls); b.type = "button";
-  b.innerHTML = '<span class="bq-af-t"><b class="bq-af-n">' + titre + '</b><span class="bq-af-d">' + texteA + '</span><span class="bq-af-c' + (fait ? " fait" : "") + '">' + (fait ? SVG_OK : "") + cta + '</span></span><span class="bq-af-v" aria-hidden="true">' + visuel + '</span>';
-  b.setAttribute("aria-label", texte(titre) + ". " + texteA + " " + texte(cta));
+  b.innerHTML = '<span class="bq-af-t"><b class="bq-af-n">' + titre + '</b><span class="bq-af-d">' + texteA + '</span>' + (reste ? '<span class="bq-af-f">' + reste + '</span>' : "") + '<span class="bq-af-c' + (fait ? " fait" : "") + '">' + (fait ? SVG_OK : "") + cta + '</span></span><span class="bq-af-v" aria-hidden="true">' + visuel + '</span>';
+  b.setAttribute("aria-label", texte(titre) + ". " + texteA + " " + (reste ? reste + ". " : "") + texte(cta));
   b.onclick = clic;
   return b;
 }
@@ -824,10 +883,13 @@ function renderUne() {
   const une = $("bqUne"), pts = $("bqPts"); if (!une || !pts) return;
   const pk = Object.assign({ kind: "pack" }, PACKS[0]), pkMoi = aMoi(pk.obj) && !!sess, pkOk = enVente(pk) || pkMoi;
   let lk = ""; try { lk = A.encode(look); } catch (e) {}
-  const cle = JSON.stringify([bq.plus, bq.plus_jusqua, prixDe(PLUS), prixDe(pk), pkOk, pkMoi, myName(), lk, (monPortrait() || "").length]);
+  const nl = Object.assign({ kind: "pack" }, PACKS[1]), nlMoi = achete(nl.obj), nlOk = enVente(nl), reste = nlOk && !nlMoi ? resteDe(prixSrv[nl.obj].fin_vente) : "";
+  const cle = JSON.stringify([nlOk, nlMoi, prixDe(nl), reste, bq.plus, bq.plus_jusqua, prixDe(PLUS), prixDe(pk), pkOk, pkMoi, myName(), lk, (monPortrait() || "").length]);
   if (cle === cleUne && une.childElementCount) return;
   cleUne = cle; une.innerHTML = "";
   const qui = '<span class="bq-af-q"><span class="nm nm-or">' + vEsc(myName()) + '</span><span class="bdg bdg-plus">+</span></span>';
+  if (nlOk) une.append(affiche("af-noel", nl, "Pack de Noël", "Neige sur l'appli, couronne, bulle, sonnerie, cadre et badge.", nlMoi ? "À toi" : eur(prixDe(nl)), nlMoi,
+    avDeco("solstice") + '<span class="bq-af-q"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-noel">' + SVG_NOEL + '</span></span><span class="msg bul-neige bq-af-b">Belle veillée !</span>', () => ouvrirArticle("pack", "noel"), reste));
   une.append(affiche("af-plus", PLUS, "Aether+", bq.plus ? "Ouvert" + (bq.plus_jusqua ? " jusqu'au " + jourFr(bq.plus_jusqua) : "") + " : thèmes animés, pseudo qui brille, Couronne d'Aether et pack photo." : "Thèmes animés, pseudo qui brille, Couronne d'Aether et pack photo.",
     bq.plus ? "Actif" : eur(prixDe(PLUS)) + " par mois", !!bq.plus,
     avDeco("plus") + qui + '<span class="msg bul-plus bq-af-b">Rendez-vous au hall !</span>', () => ouvrirArticle("plus", "plus")));
@@ -843,7 +905,7 @@ let cleRendu = "", essaisPortrait = 0, portraitT = 0;
 function cleEtat() {
   let lk = "", fd = ""; try { lk = A.encode(look); } catch (e) {} try { fd = monFond(); } catch (e) {}
   return JSON.stringify([rayon, sess ? sess.id : 0, bq.plus, bq.plus_jusqua, bq.styles, bq.badges, bq.admin, achats.map(a => a.objet), recomp.map(x => x.objet), prixSrv, solde(), themeActuel, fd,
-    !!(passe && passe.premium), !!(passe && passe.admin), myName(), lk, (monPortrait() || "").length, serveurPret, achatsOk, monVisage(), maVue()]);
+    !!(passe && passe.premium), !!(passe && passe.admin), myName(), lk, (monPortrait() || "").length, serveurPret, achatsOk, monVisage(), maVue(), ouvertA2("parrainage"), ouvertA2("cadeaux"), ouvertA2("carte")]);
 }
 renderMarche = function () {
   const corps = $("bqCorps"); if (!corps || !jourPret) return;
@@ -905,7 +967,7 @@ const SVG_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v1
 remplirSheet = function () {
   const a = sheetArt; if (!a) return;
   const riche = $("bqRiche"); riche.innerHTML = "";
-  const nouveau = NOUVEAUX.has(a.kind) || a.don || a.eur;
+  const nouveau = NOUVEAUX.has(a.kind) || a.don || a.eur || (a.pack && !aMoi(a.obj));
   if (!nouveau && !(bqInclus(a.obj) && !achete(a.obj))) {   // thèmes, fonds et émojis en Lumes : la fiche de toujours, avec la scène et l'étiquette de la boutique
     _remplir(); $("mSPrix").innerHTML = etiquette(a);
     const pb = $("mSBtns").querySelector(".btn.primary"); if (pb && /^Acheter · /.test(pb.textContent)) pb.textContent = "Acheter pour " + fmtL(a.prix) + " Lumes";
@@ -916,14 +978,14 @@ remplirSheet = function () {
   if (!vis.hidden) {
     vis.innerHTML = scene(a);
     const pp = vis.querySelector("[data-play]");
-    if (pp) { const pb = NE("button", "bq-play", SVG_PLAY + SVG_STOP + '<span class="l">Écouter</span>'); pb.type = "button"; pb.dataset.nom = a.nom; pb.setAttribute("aria-label", "Écouter « " + a.nom + " »"); pb.onclick = () => ecouter(a, pb); pp.replaceWith(pb); reprendreEcoute(a, pb); }
+    if (pp) { const pb = NE("button", "bq-play", SVG_PLAY + SVG_STOP + '<span class="l">Écouter</span>'); pb.type = "button"; pb.dataset.nom = a.nom; pb.setAttribute("aria-label", "Écouter « " + a.nom + " »"); pb.onclick = () => ecouter(a, pb); pp.replaceWith(pb); reprendreEcoute(a, pb); }
   }
   $("mSNom").textContent = a.nom;
   const p = prixDe(a);
   $("mSPrix").innerHTML = etiquette(a);
   $("mSDesc").textContent = a.desc || "";
   if (k === "plus") return remplirPlus(riche);
-  if (k === "pack") { const ul = NE("ul", "bq-liste"); for (const [o, t] of a.contenu) ul.append(ligne(o, t, /^(titre|cape):/.test(o) ? "Avec la prochaine version du jeu" : "")); riche.append(ul); }
+  if (k === "pack") { const ul = NE("ul", "bq-liste"); for (const [o, t, s] of a.contenu) ul.append(ligne(o, t, s || (o === "cape:beta" ? "Chez le tailleur, onglet « Pionniers » : visible ou cachée" : ""))); riche.append(ul); }
   if (k === "photo" && a.contenu) { const ul = NE("ul", "bq-liste"); for (const o of a.contenu) ul.append(ligne(o, nomPhoto(o))); riche.append(ul); }
   const box = $("mSBtns"); box.innerHTML = "";
   const fermer = btn("Fermer", false, fermerArticle);
@@ -944,18 +1006,19 @@ remplirSheet = function () {
         : a.base ? "Offerte à tous : à toi de la mettre." : bqInclus(a.obj) && !achete(a.obj) ? "Inclus dans ton Aether+." : "À toi pour toujours.";
     } else if (k === "theme") {
       const on = themeActuel === a.id;
-      box.append(fermer, on ? off("Thème utilisé") : btn("Utiliser ce thème", true, () => { appliquerTheme(a.id, true); toast("Thème « " + a.nom + " »"); fermerArticle(); }));
+      box.append(fermer, on ? off("Thème utilisé") : btn("Utiliser ce thème", true, () => { appliquerTheme(a.id, true); toast("Thème « " + a.nom + " »"); fermerArticle(); }));
       etat.textContent = bqInclus(a.obj) && !achete(a.obj) ? "Inclus dans ton Aether+ : il reste tant que ton abonnement est actif." : "À toi pour toujours.";
     } else if (k === "photo") {
       box.append(fermer, btn("Mes photos du jeu", true, () => { fermerArticle(); ouvrirPhotos(); }));
       etat.textContent = "Touche une de tes photos du jeu pour choisir un cadre et un filtre.";
     } else if (k === "passe" && a.id === "argent") { box.append(fermer, off("Piste d'argent ouverte")); etat.textContent = passe && passe.premium ? "Ton passe royal l'ouvre aussi." : "Elle est à toi pour toute la saison."; }
     else if (k === "passe") { box.append(fermer, off("Passe royal ouvert")); etat.textContent = "La piste dorée et la piste d'argent sont à toi pour toute la saison."; }
-    else { box.append(fermer, off("À toi")); etat.textContent = k === "pack" ? "Le badge, la décoration et la bulle sont dans tes rayons. Le titre et la cape arrivent dans le jeu avec la prochaine version." : "À toi pour toujours."; }
+    else { box.append(fermer, off("À toi")); etat.textContent = k === "pack" && a.id === "noel" ? "Tout est dans tes rayons : le thème, la couronne, la bulle, la sonnerie et le cadre. Le badge est à côté de ton nom." : k === "pack" ? "Le badge, la décoration et la bulle sont dans tes rayons. Le titre et la cape sont à toi dans le jeu." : "À toi pour toujours."; }
     return;
   }
   if (a.plus && !a.eur && !a.prix) { box.append(fermer, btn("Découvrir Aether+", true, () => ouvrirArticle("plus", "plus"))); etat.textContent = "Réservé à Aether+ : il s'ouvre avec l'abonnement."; return; }
-  if (a.pack && !a.eur && !a.prix) { box.append(fermer, btn("Voir le pack", true, () => ouvrirArticle("pack", "beta"))); etat.textContent = "Il fait partie du pack Bêta testeur."; return; }
+  if (a.pack && !a.eur && !a.prix) { box.append(fermer, btn("Voir le pack", true, () => ouvrirArticle("pack", NOM_PACK[a.pack][1]))); etat.textContent = "Il fait partie du " + NOM_PACK[a.pack][2] + "."; return; }
+  if (a.gagne) { box.append(fermer); if (ouvertA2("parrainage")) box.append(btn("Inviter un ami", true, () => { fermerArticle(); window.a2Inviter(); })); etat.textContent = "Il ne s'achète pas : il se gagne en faisant venir " + (a.gagne > 1 ? a.gagne + " amis." : "un ami."); return; }
   if (!sess) { box.append(fermer, btn("Se connecter", true, () => { fermerArticle(); showLogin(); })); etat.textContent = "Connecte-toi avec ton compte Aether."; return; }
   if (p != null) return remplirEuros(a, box, fermer, off, etat);
   if (a.prix) return remplirLumes(a, box, fermer, off, etat);
@@ -964,6 +1027,8 @@ remplirSheet = function () {
 // une ligne de liste (contenu d'un pack, avantages d'Aether+) : à gauche, l'article lui-même en petit
 function icone(o) {
   if (o === "badge_beta") return '<span class="bdg bdg-beta" style="margin:0">β</span>';
+  if (o === "badge_noel") return '<span class="bdg bdg-noel" style="margin:0">' + SVG_NOEL + '</span>';
+  if (o === "badge_guide") return '<span class="bdg bdg-guide" style="margin:0">' + SVG_GUIDE + '</span>';
   if (o === "badge_plus") return '<span class="bdg bdg-plus" style="margin:0">+</span>';
   if (o.startsWith("cadre_")) return avDeco(o.slice(6));
   if (o.startsWith("bulle_")) return '<span class="msg bul-' + o.slice(6) + '"></span>';
@@ -1017,7 +1082,7 @@ function remplirLumes(a, box, fermer, off, etat) {
     if (r.ok && d && d.id != null) {
       achats.push({ id: d.id, objet: d.objet || a.obj, prix: d.prix || a.prix });
       try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {}
-      sheetEtape = 0; toast("« " + a.nom + " » est à toi");
+      sheetEtape = 0; toast("« " + a.nom + " » est à toi");
       if (a.kind === "cadre" || a.kind === "bulle" || a.kind === "sonnerie") await mettreStyle(a.kind, a.obj, a);
       else if (a.kind === "visage") await mettreVisage(a.obj);
       else { if (a.kind === "passe") try { await chargerPasse(); } catch (x) {} renderMarche(); remplirSheet(); }
@@ -1034,6 +1099,7 @@ function remplirLumes(a, box, fermer, off, etat) {
 function remplirEuros(a, box, fermer, off, etat, alt) {
   const p = prixDe(a);
   if (!enVente(a)) { box.append(fermer, off(finVente(a) ? "Plus en vente" : "Bientôt, " + eur(p))); etat.textContent = finVente(a) ? "Cet article n'est plus en vente." : "Il arrive avec une prochaine version : il apparaîtra ici dès qu'il sera prêt."; return; }
+  if (!(flux && flux.obj === a.obj) && typeof window.a2Carte === "function" && window.a2Carte(a, box, fermer, etat, () => demanderCode(a, alt))) return;   // v295 : par carte
   const lien = serveurPret ? lienKofi(a.mensuel && !alt) : "";
   if (!lien) { box.append(fermer, off("Paiement bientôt ouvert")); etat.textContent = "Le paiement par Ko-fi s'ouvre très bientôt. Tu peux déjà tout voir."; return; }
   const f = flux && flux.obj === a.obj ? flux : null;
@@ -1051,8 +1117,8 @@ function remplirEuros(a, box, fermer, off, etat, alt) {
   const cp = btn("Copier", false, () => copier(f.joli)); c.append(cp);
   const ol = NE("ol", "bq-etapes");
   ol.innerHTML = (a.mensuel && !alt
-    ? "<li>Touche « Payer sur Ko-fi » : choisis le palier <b>Aether+</b>.</li><li>Colle le code dans le message (il est déjà copié).</li><li>Reviens ici : Aether+ s'ouvre tout seul.</li>"
-    : "<li>Touche « Payer sur Ko-fi » et donne au moins <b>" + eur(p) + "</b>.</li><li>Colle le code dans le message (il est déjà copié).</li><li>Reviens ici : ça se débloque tout seul.</li>");
+    ? "<li>Touche « Payer sur Ko-fi » : choisis le palier <b>Aether+</b>.</li><li>Colle le code dans le message (il est déjà copié).</li><li>Reviens ici : Aether+ s'ouvre tout seul.</li>"
+    : "<li>Touche « Payer sur Ko-fi » et donne au moins <b>" + eur(p) + "</b>.</li><li>Colle le code dans le message (il est déjà copié).</li><li>Reviens ici : ça se débloque tout seul.</li>");
   const at = NE("div", "bq-attente", '<span class="bq-spin" aria-hidden="true"></span><span>En attente du paiement…</span>');
   const rec = NE("div", "bq-rec");
   const lr = NE("button", "lien"); lr.type = "button"; lr.textContent = "Ko-fi ne m'a pas laissé écrire le code";
@@ -1091,7 +1157,7 @@ let suiviT = 0;
 function suivre() {
   clearTimeout(suiviT);
   if (!flux || flux.fini || !sheetArt || sheetArt.obj !== flux.obj) return;
-  if (Date.now() - flux.t0 > 30 * 60000) return;   // 30 min au plus ; « Retrouver mon paiement » reste possible
+  if (Date.now() - flux.t0 > 30 * 60000) return;   // 30 min au plus ; « Retrouver mon paiement » reste possible
   suiviT = setTimeout(async () => {
     if (document.hidden) { suivre(); return; }
     const r = await sb("POST", "/rest/v1/rpc/don_etat", { p_code: flux && flux.code }, true, "return=representation");
@@ -1174,7 +1240,7 @@ function remplirPlus(riche) {
   if (!flux || flux.obj !== a.obj) {
     const un = NE("button", "lien"); un.type = "button"; un.textContent = "Un seul mois, sans abonnement"; un.style.alignSelf = "center";
     un.onclick = () => demanderCode(a, true);
-    if (lienKofi(false)) $("bqRiche").append(un);
+    if (lienKofi(false) && !ouvertA2("carte")) $("bqRiche").append(un);
   }
 }
 
@@ -1188,6 +1254,8 @@ function badgesHtml(v) {
   let s = "";
   if (v.plus) s += '<span class="bdg bdg-plus" title="Aether+" aria-label="Aether+">+</span>';
   if (v.badges && v.badges.indexOf("beta") >= 0) s += '<span class="bdg bdg-beta" title="Bêta testeur" aria-label="Bêta testeur">β</span>';
+  if (v.badges && v.badges.indexOf("guide") >= 0) s += '<span class="bdg bdg-guide" title="Guide : cinq amis venus à Aether grâce à lui" aria-label="Guide">' + SVG_GUIDE + '</span>';
+  if (v.badges && v.badges.indexOf("noel") >= 0) s += '<span class="bdg bdg-noel" title="Noël 2026" aria-label="Noël 2026">' + SVG_NOEL + '</span>';
   return s;
 }
 function decorerNom(el, v) {
@@ -1207,10 +1275,10 @@ pic = function (i) {
   return w;
 };
 // ------------------------------------------------------------------------------------------------ la photo de profil
-// v242f (Louis : « je ne voulais pas une animation, juste une photo », « avec plusieurs vues » : trois quarts et profil) :
+// v242f (Louis : « je ne voulais pas une animation, juste une photo », « avec plusieurs vues » : trois quarts et profil) :
 // une vue (classique, trois quarts ou profil, des deux côtés) et une expression. Chaque photo est fabriquée une seule fois
 // quand le téléphone est libre (les grandes planches se décodent hors du fil principal), puis gardée. La mienne est aussi
-// envoyée au serveur (stockage « profils », 20 à 40 Ko) : mes amis la téléchargent au lieu de la refaire ; s'ils ne l'ont
+// envoyée au serveur (stockage « profils », 20 à 40 Ko) : mes amis la téléchargent au lieu de la refaire ; s'ils ne l'ont
 // pas, ou si elle ne correspond plus à mon avatar, ils voient mon portrait classique avec mon expression.
 const VUES = [["classique", "Classique", ""], ["tqg", "Trois quarts", "à gauche"], ["tqd", "Trois quarts", "à droite"], ["pg", "Profil", "à gauche"], ["pd", "Profil", "à droite"]];
 const vzFile = [], vzVu = new Set(), vzEssais = {};
@@ -1245,7 +1313,9 @@ function photoEl(im, code, vue, id) {
   const cle = cleDe(code, vue, id), b = VZ.poses[cle]; im.dataset.vz = cle;
   if (b) quandPrete(b, () => { if (im.dataset.vz === cle) im.src = b.url; }); else if (b !== 0) demanderPose(code, vue, id);
 }
-function hashPhoto(code, vue, id) { let h = 0x811c9dc5; const t = cleDe(code, vue, id) + "|1"; for (let k = 0; k < t.length; k++) { h ^= t.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
+// v295 : les coiffures calculées ont été refaites ; seules les photos qui en montrent une changent de nom, donc se refont
+function coupeNeuve(code) { try { const l = A.decode(code), d = l && A.detailDecode(l.detail); return d && d.co && d.co.on ? "|2" : "|1"; } catch (e) { return "|1"; } }
+function hashPhoto(code, vue, id) { let h = 0x811c9dc5; const t = cleDe(code, vue, id) + coupeNeuve(code); for (let k = 0; k < t.length; k++) { h ^= t.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
 const urlPhoto = (id, h) => SB_URL + "/storage/v1/object/public/profils/" + id + "/" + h + ".webp";
 function photoDe(w, id, v, code) {
   const im = w.querySelector("img"); if (!im || !code) return;
@@ -1276,7 +1346,7 @@ function poseAttendue(code, vue, id) {
   return new Promise(ok => { let n = 0; const voir = () => { const b = VZ.poses[cleDe(code, vue, id)]; if (b) return quandPrete(b, () => ok(b)); if (b === 0 || ++n > 90) return ok(null); demanderPose(code, vue, id); setTimeout(voir, 500); }; voir(); });
 }
 async function majPhotoServeur() {
-  if (!sess || !etatSrv || photoEnvoi || !aLui(bq, "photo")) return;   // serveur sans « photo » : pas encore à jour
+  if (!sess || !etatSrv || photoEnvoi || !aLui(bq, "photo")) return;   // serveur sans « photo » : pas encore à jour
   let code = ""; try { code = A.encode(look); } catch (e) { return; }
   const vue = maVue(), vid = idDe(monVisage()), h = vue === "classique" && !vid ? null : hashPhoto(code, vue, vid), avant = bq.photo || null;
   if (avant === h) return;
@@ -1301,7 +1371,7 @@ async function mettreVisage(o) {
   toast(o ? "Nouvelle expression sur ta photo" : "Expression retirée");
   majPhotos(); if (sheetArt) remplirSheet(); majPhotoServeur();
 }
-// ------------------------------------------------------------------------------------------------ « Ma photo de profil »
+// ------------------------------------------------------------------------------------------------ « Ma photo de profil »
 // La vue et l'expression se choisissent ensemble, avec l'aperçu en grand. On peut essayer une expression qu'on n'a pas
 // encore : le bouton mène alors à la boutique.
 let choixPhoto = null;   // { vue, vis } en cours de choix
@@ -1351,7 +1421,7 @@ function remplirStudio() {
   box.append(btn("Fermer", false, fermerPhotoProfil));
   if (!moi) box.append(btn(x.plus ? "Découvrir Aether+" : "Débloquer pour " + fmtL(x.prix) + " Lumes", true, () => { fermerPhotoProfil(); x.plus ? ouvrirArticle("plus", "plus") : ouvrirArticle("visage", x.id); }));
   else { const e = btn(memes ? "C'est ta photo" : "Enregistrer", true, enregistrerPhoto); e.disabled = memes; box.append(e); }
-  $("vzEtat").textContent = !moi ? "Tu essaies « " + x.nom + " » : " + (x.plus ? "elle s'ouvre avec Aether+." : "elle se débloque dans la boutique.") : surServeur("vue") ? "Tes amis voient cette photo partout où tu apparais." : "Pour l'instant, toi seul la vois : tes amis la verront dès que le serveur sera à jour.";
+  $("vzEtat").textContent = !moi ? "Tu essaies « " + x.nom + " » : " + (x.plus ? "elle s'ouvre avec Aether+." : "elle se débloque dans la boutique.") : surServeur("vue") ? "Tes amis voient cette photo partout où tu apparais." : "Pour l'instant, toi seul la vois : tes amis la verront dès que le serveur sera à jour.";
 }
 async function enregistrerPhoto() {
   if (!choixPhoto) return;
@@ -1362,7 +1432,7 @@ async function enregistrerPhoto() {
   try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) {}
   toast("Photo de profil enregistrée"); fermerPhotoProfil(); majPhotos(); majPhotoServeur();
 }
-// les portes : toucher ma photo dans « Ta fiche », le bouton à côté, et le rayon des expressions
+// les portes : toucher ma photo dans « Ta fiche », le bouton à côté, et le rayon des expressions
 (function () {
   const mp = $("mePic"); if (mp) { mp.setAttribute("role", "button"); mp.tabIndex = 0; mp.setAttribute("aria-label", "Changer ma photo de profil"); mp.style.cursor = "pointer";
     mp.addEventListener("click", ouvrirPhotoProfil); mp.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrirPhotoProfil(); } }); }
@@ -1393,8 +1463,8 @@ remplirFiche = function () {
   } catch (e) { console.warn("fiche", e); }
 };
 // ------------------------------------------------------------------------------------------------ compte privé
-// v242f (Louis : « une fonction pour mettre son compte en privé : quand on clique sur notre profil, ça marque qu'il est en
-// privé et ça masque tout sauf le pseudo et la photo de profil avec son cadre, et la bannière s'il y en a une ») : la bio,
+// v242f (Louis : « une fonction pour mettre son compte en privé : quand on clique sur notre profil, ça marque qu'il est en
+// privé et ça masque tout sauf le pseudo et la photo de profil avec son cadre, et la bannière s'il y en a une ») : la bio,
 // le niveau, le titre, la guilde, le style et l'avatar ne se voient plus, sauf pour ses compagnons (ses amis).
 const PRIVE = {};   // joueur → true / false (undefined : pas encore su)
 let monPrive = null;
@@ -1417,7 +1487,7 @@ function ficheEnPlus() {
   else if (!ficheDon) { $("fMeta").hidden = false; }
   tourFiche(prive || ficheDon || d.erreur ? null : id);
 }
-// mon réglage, dans « Ta fiche »
+// mon réglage, dans « Ta fiche »
 (function () {
   const mb = document.querySelector(".me-btns"); if (!mb) return;
   const l = NE("div", "bq-prive");
@@ -1437,10 +1507,10 @@ async function basculerPrive() {
 const _renderMe2 = renderMe;
 renderMe = function () { _renderMe2(); if (sess && monPrive === null) { monPrive = false; chargerPrive(sess.id); } };
 // ------------------------------------------------------------------------------------------------ son avatar debout, qui tourne
-// v242f (Louis : « on pourra aussi voir son avatar debout qu'on pourra tourner avec tous ses équipements sur elle ») : les
-// images du cadrage « corps » (une tous les 5°), dessinées à la demande, une sur deux gardée (36 angles), déjà réduites à la
+// v242f (Louis : « on pourra aussi voir son avatar debout qu'on pourra tourner avec tous ses équipements sur elle ») : les
+// images du cadrage « corps » (une tous les 5°), dessinées à la demande, une sur deux gardée (36 angles), déjà réduites à la
 // taille de l'écran (createImageBitmap). Le doigt fait tourner ; lâché, l'avatar continue un peu sur son élan.
-// v292 (Louis : « quand je tourne l'avatar d'un ami c'est inversé ») : même sens que son propre avatar (vers la droite : la vue suivante).
+// v292 (Louis : « quand je tourne l'avatar d'un ami c'est inversé ») : même sens que son propre avatar (vers la droite : la vue suivante).
 const T = { id: null, code: null, S: null, P: null, img: new Map(), a: 2, v: 0, file: [], tache: 0, raf: 0, cv: null, k: 1, prise: null };
 function codeDe(id) {
   if (sess && id === sess.id) { try { return A.encode(look); } catch (e) { return null; } }
@@ -1523,17 +1593,17 @@ const _chargerAchats = chargerAchats;
 chargerAchats = async function () { const r = await _chargerAchats.apply(this, arguments); chargerBoutique(); return r; };
 
 // ------------------------------------------------------------------------------------------------ sonneries (WebAudio, aucun fichier)
-// v242c (Louis : « refais bien les sonneries aussi ») : de vrais timbres au lieu de bips, tous fabriqués ici, sans aucun fichier :
+// v242c (Louis : « refais bien les sonneries aussi ») : de vrais timbres au lieu de bips, tous fabriqués ici, sans aucun fichier :
 //  - harpe : cordes pincées (une ligne à retard qui s'amortit, comme une vraie corde) ;
-//  - beffroi : cloches à partiels de fonderie (bourdon, tierce mineure, quinte…) dont les voisins « battent », coup du battant ;
+//  - beffroi : cloches à partiels de fonderie (bourdon, tierce mineure, quinte…) dont les voisins « battent », coup du battant ;
 //  - boîte à musique : lames d'acier, une mélodie, une basse et une voix du milieu ; - carillon de départ : cristaux ;
 //  - tambour : peaux dont la hauteur tombe, un peu saturées pour passer dans un petit haut-parleur, baguette sur le cercle ;
 //  - flûte : souffle plus fort à l'attaque, vibrato qui vient après l'attaque, bourdon dessous ;
 //  - fanfare : cuivres dont le timbre s'ouvre à l'attaque, à trois voix, avec timbales.
 // Une même salle (réverbération fabriquée) et un limiteur pour toutes. Mélodies composées pour Aether.
-// Léger pour le téléphone : cloches, lames, cristaux et peaux sont calculés une seule fois (un « coup » par instrument), puis
+// Léger pour le téléphone : cloches, lames, cristaux et peaux sont calculés une seule fois (un « coup » par instrument), puis
 // relus plus ou moins vite pour chaque note — une note = une seule source, au lieu d'une douzaine d'oscillateurs.
-// Une sonnerie = une « séance » : sa sortie s'éteint en douceur quand on décroche (plus de coupure sèche), et la boucle est posée
+// Une sonnerie = une « séance » : sa sortie s'éteint en douceur quand on décroche (plus de coupure sèche), et la boucle est posée
 // sur l'horloge audio un peu à l'avance (elle reste en mesure même quand le téléphone ralentit les minuteries).
 const moteurs = new WeakMap();   // contexte audio → { entree, salle, retour, bruit, onde, coups }
 const NIVEAU = 1, SALLE = 1.6;
@@ -1605,18 +1675,19 @@ function corde(S, t, n, v, pan, eclat) {   // eclat : 0,2 sourd … 0,9 brillant
   const f = hz(n), sr = S.a.sampleRate, L = Math.max(8, Math.round(sr / f - .5)), c = tamponCorde(S, L, f < 262 ? 2.8 : f < 700 ? 2 : 1.3, eclat || .5);   // la boucle dure L + ½ échantillons
   lire(S, c[0], t, f * (L + .5) / sr, v * c[1], pan);
 }
-// un « coup » (cloche, lame, cristal, peau, baguette), calculé une fois puis relu plus ou moins vite :
+// un « coup » (cloche, lame, cristal, peau, baguette), calculé une fois puis relu plus ou moins vite :
 // [hauteur de départ, partiels [rapport, force, durée en s], { clic: [fréquence, finesse, force, durée] (battant, mailloche), chute (la hauteur tombe après le coup),
 //   sat et biais (écrêtage doux, un peu de travers : il ajoute les harmoniques qu'un petit haut-parleur sait rendre, là où il ne rend pas le grave),
 //   demi (les sons sans aigus sont calculés à la moitié de la cadence : deux fois moins de calcul et de mémoire) }]
-const P_CLOCHE = [];   // bourdon, fondamentale, tierce mineure, quinte, octave, puis les aigus brefs ; les plus graves ont un voisin tout proche : la cloche « bat »
+const P_CLOCHE = [];   // bourdon, fondamentale, tierce mineure, quinte, octave, puis les aigus brefs ; les plus graves ont un voisin tout proche : la cloche « bat »
 for (const p of [[.5, .22, 4.2], [1, 1, 4], [1.183, .6, 3.4], [1.506, .35, 2.8], [2, .7, 2.4], [2.514, .25, 1.5], [3.011, .2, 1.1], [4.166, .12, .7], [5.433, .07, .45]]) { P_CLOCHE.push(p); if (p[0] < 1.6) P_CLOCHE.push([p[0] * 1.0025, p[1] * .5, p[2]]); }
 const COUPS = {
   cloche: [hz(67), P_CLOCHE, { clic: [2400, .8, 1.5, .045], demi: 1 }],
   lame: [hz(77), [[1, 1, 1.5], [2.02, .09, .75], [4.03, .15, .45], [6.27, .08, .12]], {}],
   cristal: [hz(76), [[1, 1, 1.5], [2.76, .34, .75], [5.4, .16, .33], [8.93, .06, .15]], {}],
   peau: [150, [[1, .35, .66], [1.59, .7, .5], [2.14, 1, .41], [2.65, 1, .34], [3.16, .9, .26], [3.5, .8, .23], [4.06, .7, .19], [4.6, .6, .16], [5.1, .5, .13]], { chute: .6, sat: 2, biais: .3, clic: [1300, .5, 2.2, .12], demi: 1 }],
-  baguette: [430, [[1, .5, .055], [2.4, .2, .03]], { clic: [2100, 2.2, 3, .07] }]
+  baguette: [430, [[1, .5, .055], [2.4, .2, .03]], { clic: [2100, 2.2, 3, .07] }],
+  grelot: [2650, [[1, 1, .2], [1.21, .8, .17], [1.52, .7, .15], [1.94, .45, .11], [2.37, .3, .08]], { clic: [6200, .8, 1.6, .03] }]   // v295 : la bille dans le grelot, plusieurs partiels qui ne s'accordent pas
 };
 function coup(S, nom) {   // → [tampon, gain qui le met à niveau]
   const m = S.m; let c = m.coups.get(nom); if (c) return c;
@@ -1692,6 +1763,13 @@ const SONS = {
     const G = (d, v) => frappe(S, "peau", t + d, 150, v, 0), M = (d, v) => frappe(S, "peau", t + d, 225, v, .3), B = (d, v) => frappe(S, "baguette", t + d, 430, v, -.3);
     G(0, .4); M(.4, .24); G(.6, .34); B(1, .12); B(1.2, .14); G(1.4, .4); M(1.8, .24); B(2, .13); G(2.2, .44);
   } },
+  // v295 : les grelots de la veillée : ils trottent sur les croches, une mélodie de lames par-dessus, deux basses
+  grelots: { periode: 3.84, niveau: 1.7, salle: .3, queue: 1.3, jouer(S, t) {
+    const b = .24;
+    for (let i = 0; i < 16; i++) { const f = i % 4 === 0 ? 1 : i % 2 === 0 ? .72 : .46; frappe(S, "grelot", t + i * b, 2650, .085 * f, i % 2 ? .35 : -.35); frappe(S, "grelot", t + i * b + .021, 3120, .05 * f, i % 2 ? .5 : -.2); }
+    [[79, 0], [83, 2], [86, 3], [84, 4], [83, 6], [81, 7], [83, 8], [79, 10], [76, 11], [78, 12], [79, 14]].forEach(([n, i]) => frappe(S, "lame", t + i * b, hz(n), i % 4 === 0 ? .2 : .155, .1));
+    [[67, 0], [72, 4], [64, 8], [62, 12]].forEach(([n, i]) => frappe(S, "lame", t + i * b, hz(n), .12, -.25, 1.3)); frappe(S, "cristal", t + 14 * b, hz(91), .07, .4);
+  } },
   // la fanfare d'Aether : trois notes d'appel, puis l'accord qui s'ouvre, timbales dessous
   plus: { periode: 3.6, niveau: 0.9, salle: .34, queue: 1.3, jouer(S, t) {
     const V = (n, d, l, v, p) => cuivre(S, t + d, n, l, v, p);
@@ -1723,9 +1801,9 @@ tone = function (kind) {
 };
 // écouter une sonnerie dans la boutique : une fois en entier, la salle finit de résonner
 let ecouteB = null, ecouteT = 0, ecouteS = null, ecouteId = null, ecouteT0 = 0;
-function marquer(b, on) {   // le bouton (rond de la vitrine ou pastille de la fiche) et sa vitrine passent en « écoute »
+function marquer(b, on) {   // le bouton (rond de la vitrine ou pastille de la fiche) et sa vitrine passent en « écoute »
   b.classList.toggle("joue", on);
-  b.setAttribute("aria-label", (on ? "Arrêter « " : "Écouter « ") + (b.dataset.nom || "") + " »");
+  b.setAttribute("aria-label", (on ? "Arrêter « " : "Écouter « ") + (b.dataset.nom || "") + " »");
   const l = b.querySelector(".l"); if (l) l.textContent = on ? "Arrêter" : "Écouter";
   const c = b.closest(".bq-ts, .bq-scene"); if (c) c.classList.toggle("joue", on);
 }
@@ -1793,7 +1871,7 @@ function chipsStudio() {
       c.append(b);
     }
   };
-  remplir("psCadres", PH_CADRES, "cadre"); remplir("psFiltres", PH_FILTRES, "filtre");
+  remplir("psCadres", PH_CADRES.filter(x => !x[2] || aMoi(x[0])), "cadre"); remplir("psFiltres", PH_FILTRES, "filtre");
 }
 let dessinT = 0;
 function dessinerStudio(apercuSeul) {
@@ -1832,13 +1910,34 @@ function fondCadre(c, cadre, W, H, m, u) {
     for (let x = 0; x < W; x += pas) { carreau(x, (m[0] - t) / 2, Math.min(pas, W - x), t); carreau(x, H - m[2] + (m[2] - t) / 2, Math.min(pas, W - x), t); }
     for (let y = m[0]; y < H - m[2]; y += pas) { carreau((m[3] - t) / 2, y, t, Math.min(pas, H - m[2] - y)); carreau(W - m[1] + (m[1] - t) / 2, y, t, Math.min(pas, H - m[2] - y)); }
   }
+  else if (cadre === "photo_cadre_houx") {   // un velours vert profond, à fines rayures
+    const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#2a6b4a"); g.addColorStop(.5, "#17442e"); g.addColorStop(1, "#245c40"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.strokeStyle = "rgba(190,240,205,.07)"; c.lineWidth = Math.max(1, u * .5); for (let x = -H; x < W; x += u * 1.6) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + H, H); c.stroke(); }
+  }
   else if (cadre === "photo_cadre_bois") {
     const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#8a5a2b"); g.addColorStop(.5, "#6e4220"); g.addColorStop(1, "#5a3418"); c.fillStyle = g; c.fillRect(0, 0, W, H);
     c.strokeStyle = "rgba(40,20,6,.35)"; c.lineWidth = Math.max(1, u * .18);
     for (let i = 0; i < 26; i++) { const y0 = (i / 26) * H; c.beginPath(); for (let x = 0; x <= W; x += W / 40) c.lineTo(x, y0 + Math.sin(x / (W / 7) + i) * u * .7); c.stroke(); }
   }
 }
+// v295 : une feuille de houx (bord piquant) et ses baies, dans le coin du cadre de Noël
+function houx(c, x, y, s, a) {
+  c.save(); c.translate(x, y); c.rotate(a); c.lineJoin = "round";
+  for (const [r, k] of [[-.62, 1], [.62, 1], [0, .86]]) {
+    c.save(); c.rotate(r); c.scale(s * k, s * k); c.beginPath(); c.moveTo(0, 0);
+    for (const q of [[.18, -.3, .3, -.2], [.46, -.42, .6, -.22], [.76, -.34, .86, -.14], [1, -.06, 1.18, 0], [1, .06, .86, .14], [.76, .34, .6, .22], [.46, .42, .3, .2], [.18, .3, 0, 0]]) c.quadraticCurveTo(q[0], q[1] * .9, q[2], q[3]);
+    const g = c.createLinearGradient(0, -.3, 0, .3); g.addColorStop(0, "#4fae76"); g.addColorStop(.5, "#23714a"); g.addColorStop(1, "#124028"); c.fillStyle = g; c.fill(); c.lineWidth = .035; c.strokeStyle = "#0b2a1a"; c.stroke();
+    c.beginPath(); c.moveTo(.08, 0); c.lineTo(1.05, 0); c.lineWidth = .03; c.strokeStyle = "rgba(214,246,220,.6)"; c.stroke(); c.restore();
+  }
+  for (const [bx, by] of [[.06, -.16], [.14, .14], [-.12, .04]]) { const X = bx * s, Y = by * s, R = .15 * s, g = c.createRadialGradient(X - R * .35, Y - R * .4, 0, X, Y, R); g.addColorStop(0, "#ffb3ac"); g.addColorStop(.35, "#dd3f49"); g.addColorStop(1, "#7d1724"); c.beginPath(); c.arc(X, Y, R, 0, 7); c.fillStyle = g; c.fill(); }
+  c.restore();
+}
 function dessusCadre(c, cadre, W, H, m, u, w, h) {
+  if (cadre === "photo_cadre_houx") {
+    c.strokeStyle = "#0b2a1a"; c.lineWidth = Math.max(1, u * .45); c.strokeRect(m[3], m[0], w, h);
+    c.strokeStyle = "#e2b65a"; c.lineWidth = Math.max(1, u * .26); c.strokeRect(m[3] - u * .75, m[0] - u * .75, w + u * 1.5, h + u * 1.5); c.strokeRect(u * .8, u * .8, W - u * 1.6, H - u * 1.6);
+    const s = u * 9.5; houx(c, m[3] * .8, m[0] * .8, s, Math.PI / 4); houx(c, W - m[1] * .8, H - m[2] * .8, s, -Math.PI * 3 / 4); return;
+  }
   if (cadre === "photo_cadre_or") {
     c.strokeStyle = "#5a4210"; c.lineWidth = Math.max(1, u * .35); c.strokeRect(m[3] - u * .2, m[0] - u * .2, w + u * .4, h + u * .4);
     c.strokeStyle = "rgba(255,246,214,.75)"; c.lineWidth = Math.max(1, u * .2); c.strokeRect(u * 1.1, u * 1.1, W - u * 2.2, H - u * 2.2);
@@ -1882,7 +1981,7 @@ remplirPhotos = function () {
     b.onclick = () => ouvrirStudio(phListe[k], phUrls[k]);
   });
 };
-(function () { const p = document.querySelector("#phSheet .sub"); if (p) p.textContent = "Touche une photo pour lui choisir un cadre et un filtre, puis l'enregistrer sur ton téléphone. Dans Aether : Menu › Carte › Photo › Album, puis « Envoyer à l'appli »."; })();
+(function () { const p = document.querySelector("#phSheet .sub"); if (p) p.textContent = "Touche une photo pour lui choisir un cadre et un filtre, puis l'enregistrer sur ton téléphone. Dans Aether : Menu › Carte › Photo › Album, puis « Envoyer à l'appli »."; })();
 
 // ------------------------------------------------------------------------------------------------ passe royal : même paiement automatique
 (function () {
@@ -1901,7 +2000,7 @@ async function chargerAdmin() {
   majAdminCarte();
 }
 const NOMS_ART = () => {
-  const m = { aether_plus: "Aether+ (1 mois)", pack_beta: "Pack Bêta testeur", passe_royal: "Passe royal", pack_photo: "Pack photo", soutien_avant_premiere: "Soutien (avant-première)" };
+  const m = { pack_noel: "Pack de Noël", aether_plus: "Aether+ (1 mois)", pack_beta: "Pack Bêta testeur", passe_royal: "Passe royal", pack_photo: "Pack photo", soutien_avant_premiere: "Soutien (avant-première)" };
   for (const L of [CADRES, BULLES, SONNERIES, JEU]) for (const a of L) if (a.eur) m[a.obj] = a.nom;
   for (const t of THEMES) if (t.don) m[t.obj] = "Thème " + t.nom;
   return m;
@@ -1911,7 +2010,7 @@ function majAdminCarte() {
   const c = $("bqAdmin"); if (!c) return;
   c.hidden = !admin() || rayon === "passe"; if (c.hidden) return;
   const noms = NOMS_ART();
-  c.innerHTML = '<div><h3>Paiements Ko-fi</h3><p class="note">Visible seulement par toi. Les paiements arrivent ici tout seuls ; ceux « à relier » attendent un joueur.</p></div>';
+  c.innerHTML = '<div><h3>Paiements Ko-fi</h3><p class="note">Visible seulement par toi. Les paiements arrivent ici tout seuls ; ceux « à relier » attendent un joueur.</p></div>';
   const l = NE("div"); l.style.cssText = "display:flex;flex-direction:column;gap:8px";
   if (!adminListe.length) l.append(NE("p", "note", "Aucun paiement reçu pour l'instant."));
   for (const p of adminListe.slice(0, 30)) {
@@ -1948,6 +2047,13 @@ function formAdmin(p) {
   };
   c.append(f); setTimeout(() => { try { f.ps.focus(); } catch (x) {} }, 50);
 }
+
+// ------------------------------------------------------------------------------------------------ v295 : pour appli2.js
+window.bqApi = { NE, eur, SVG_OK, SVG_PLAY, SVG_STOP, prixDe, enVente, aMoi, achete, admin, etatArticle, scene, avDeco, badgesHtml, vitDe, monStyle, monVisage, monPortrait, avPose, teinte, lum, instrument, ecouter, reprendreEcoute, stopEcoute,
+  rendrePhoto, mettreStyle, mettreVisage, nomPhoto, icone, lienKofi, chargerBoutique, rafraichir, resteDe, copier, tel, listes: LISTES, themes: () => THEMES, plus: PLUS, royal: PASSE_ART, argent: PASSE_ARGENT, prets: () => ({ bqOk, serveurPret }),
+  // un petit tintement de cristal (ouverture d'un cadeau, objectif atteint) : [note, instant, force]
+  tinter(L) { try { const a = ac(); if (!a) return; const S = ouvrirSeance(a, .42, 1.5), t = a.currentTime + .03; for (const [n, d, v] of L) frappe(S, "cristal", t + d, hz(n), v || .13, 0); setTimeout(() => fermerSeance(S, false), 2600); } catch (e) {} },
+  srv: o => prixSrv[o] || null, badges: () => bq.badges || [], majUne() { cleUne = ""; renderUne(); } };
 
 // ------------------------------------------------------------------------------------------------ démarrage
 if (sess) chargerBoutique(true);

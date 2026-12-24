@@ -1,4 +1,6 @@
-// Fonction Edge « kofi » (v242) — reçoit les webhooks Ko-fi et donne automatiquement ce qui a été payé (boutique de l'appli).
+// Fonction Edge « kofi » (v242, v295) — reçoit les webhooks Ko-fi et donne automatiquement ce qui a été payé (boutique de l'appli).
+// v295 : quand le paiement est celui d'un CADEAU (code d'un cadeau dans le message), l'ami est prévenu tout de suite sur son téléphone, même si
+// celui qui offre a fermé l'appli (fonction « notifier » déjà en place). Le reste est inchangé ; mêmes réglages qu'avant (« Verify JWT » décoché).
 // Louis, 04/12 : « une vérification automatique : une fois qu'il a donné la bonne somme voire plus, son achat est accepté tout seul » ;
 // « Aether+ … s'il annule son abonnement sur Ko-fi, il n'a plus accès ».
 //
@@ -58,7 +60,12 @@ Deno.serve(async (req) => {
     const t = await r.text();
     // la base n'a pas répondu : 500, pour que Ko-fi renvoie le même message plus tard (traité une seule fois de toute façon)
     if (!r.ok) return json({ ok: false, raison: "base", statut: r.status }, 500);
-    try { return json(JSON.parse(t)); } catch { return json({ ok: true }); }
+    let rep: Record<string, unknown>; try { rep = JSON.parse(t); } catch { return json({ ok: true }); }
+    if (rep.message != null) {                                                               // v295 : un cadeau vient d'être livré
+      try { await fetch(URL_PROJET + "/functions/v1/notifier", { method: "POST", headers: { apikey: CLE_PUBLIQUE, "content-type": "application/json" }, body: JSON.stringify({ table: "messages", id: rep.message }), signal: AbortSignal.timeout(6000) }); }
+      catch { /* le cadeau est livré quand même : l'ami le verra dans l'appli */ }
+    }
+    return json(rep);
   } catch (e) {
     return json({ ok: false, raison: "exception", detail: String(e).slice(0, 200) });
   }
