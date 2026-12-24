@@ -745,7 +745,7 @@ function reglagesSemaine(f) {
 }
 // le dimanche soir et le début de semaine : une carte sur l'accueil, jusqu'à ce qu'elle soit ouverte
 function semaineEnUne() {
-  if (!ouvert("semaine")) return null; const s = E.semaine, vu = load("am_sm_vu") || "", j = new Date(window.a2Heure()).getDay();
+  if (!ouvert("semaine")) return null; const s = E.semaine, vu = load("am_sm_vu") || "", j = parisNow().getUTCDay();      // le jour de Paris, comme le serveur
   if (s.prete && s.cette && vu !== s.cette.lundi) return "cette";
   return !s.prete && s.avant && (j === 1 || j === 2) && vu !== s.avant.lundi && s.avant.minutes > 0 ? "avant" : null;
 }
@@ -997,7 +997,7 @@ async function retourPaiement(id, annule) {
     if (d.etat === "paye") {
       store("am_paiement", ""); vibre([20, 60, 30]); B.tinter([[76, 0], [80, .09], [83, .18], [88, .27, .18]]); await Promise.all([B.rafraichir(), charger(true)]); if (py !== moi) return; const a = artDe(o);
       if (d.cadeau) { dit("Ton cadeau est parti", "<b>" + vEsc(nom) + "</b>" + (p.ami ? " attend " + vEsc(p.ami) : " attend ton ami") + " dans son onglet Aujourd'hui, avec un message de ta part.", ok()); poll(); }
-      else { dit("Merci !", "<b>" + vEsc(nom) + "</b> est à toi. Le reçu est dans « Mes achats ».", btn("Fermer", false, () => fermer("pySheet")), a && METTRE[a.kind] ? btn(METTRE[a.kind], true, () => { fermer("pySheet"); utiliser(a); }) : ok()); if (a && a.kind !== "plus" && a.kind !== "theme") { const z = NE("div"); f.in.prepend(z); scenePrete(z, a); } } return;
+      else { dit("Merci !", "<b>" + vEsc(nom) + "</b> est à toi. Le reçu est dans « Mes achats ».", btn("Fermer", false, () => fermer("pySheet")), a && METTRE[a.kind] ? btn(METTRE[a.kind], true, () => { fermer("pySheet"); utiliser(a); }) : ok()); if (a && a.kind === "theme") f.in.prepend(B.duo(a.id)); else if (a && a.kind !== "plus") { const z = NE("div"); f.in.prepend(z); scenePrete(z, a); } } return;
     }
     if (d.etat === "attente") { dit("Presque fini", "Ta banque vérifie le paiement. <b>" + vEsc(nom) + "</b> arrivera tout seul dès qu'elle répond, tu peux fermer.", ok()); return; }
     if (d.etat === "double") { dit("Payé deux fois", "Tu avais déjà cet article. L'équipe d'Aether est prévenue et te rembourse ce paiement.", ok()); return; }

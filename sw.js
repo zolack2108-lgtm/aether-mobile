@@ -6,14 +6,14 @@
 //  · un fichier n'est resservi que s'il est exactement celui de cette version : chaque copie porte son empreinte, vérifiée avant d'être gardée ;
 //  · nouvelle version = nouvelle liste = ce fichier change : le téléphone l'installe tout seul, jette les copies périmées et garde les autres ;
 //  · le serveur du jeu, le paiement, la voix et les photos des joueurs ne passent jamais par ici.
-const VERSION = "v299-cc2d42f8";
+const VERSION = "v300-ec4757c3";
 const DOSSIERS = {"vroid/": "3", "lieux/": "8018f1be"};      // la version demandée par l'appli pour tout un dossier (?v=…)
 const FICHIERS = {
   "accueil.jpg": "0869d1ad20ba16c2",
-  "appli2.js": "d52fecd4caf55a9f",
+  "appli2.js": "f2f3ec3b7b4c8fe2",
   "avatar-parts.json": "eb27006dcc549243",
-  "boutique.js": "332e4c00e0119d9a",
-  "coiffeur295.js": "e9c7072cd45db4c2",
+  "boutique.js": "51d7eb899fad7c17",
+  "coiffeur295.js": "22ccf75346e1138d",
   "hm/blazeface.json": "7cd3f96dcbcb8d2e",
   "hm/blazeface.wasm": "dc9a97fdc50bc432",
   "hm/facemesh.json": "d1b3ce5bd15a6cd6",
@@ -26,7 +26,7 @@ const FICHIERS = {
   "hm/selfie.wasm": "8f57aaa72dc068a5",
   "icone-192.png": "29501d4960903a28",
   "icone-512.png": "f58e22de7a1c208f",
-  "index.html": "5a15009ba9da494c",
+  "index.html": "09041f8c24294435",
   "lieux/aube.webp": "5b28b70669d7f440",
   "lieux/bois.webp": "153e9dddb0be9af3",
   "lieux/epee.webp": "2bef7095961d384e",

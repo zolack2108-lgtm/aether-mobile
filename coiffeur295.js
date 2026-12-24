@@ -279,7 +279,7 @@ const K295_gen = (() => {
         }
         function Racine(sp) { return Mel(0.30, 1, Ss(0.50, 0.95, sp)); }   
         function Pointe(nette) { let r = Rnd(); if (r < nette) return 4; r = Rnd(); if (tex >= 2) return r < 0.62 ? 0 : 1; return r < 0.38 ? 0 : r < 0.76 ? 1 : 2; }
-        let rasH = 0, rasD = 0; let rasT;   
+        let rasH = 0, rasD = 0, mRas = 0.02, mEp = 0; let rasT;   
         function Limite(th) { let a = Math.abs(th) / DEG; if (rasT == 3) return rasH * DEG; return Mel(Ligne(th) / DEG - 2, rasH - (rasT == 1 ? 14 : 8) * Ss(100, 172, a), Ss(50, 68, a)) * DEG; }
         let masse = 0;   
         function Calotte(h, ras)
@@ -366,7 +366,7 @@ const K295_gen = (() => {
         {
             let ga = PI * (3 - Math.sqrt(5)); n = Math.trunc(Nb(n)); for (let k = n - 1; k >= 0; k--)
             {
-                let r1 = Rnd(), r2 = Rnd(), r3 = Rnd(), y = 1 - (k + 0.5) / n * 1.55, ph = Math.asin(Borne(y, -1, 1)), t0 = k * ga, th = Math.atan2(Math.sin(t0), Math.cos(t0)), li = Ligne(th); if (ph < li + (Math.abs(th) < 60 * DEG ? 4 : 9) * DEG) continue; if (rasT > 0 && ph < Limite(th) + 4 * DEG) continue; Dir(th, ph); let x = dx, z = dz, wt = Ss(0.35, 0.85, y), lat = Math.sin(x * 5.0 + z * 4.0 + id295) * 0.35;
+                let r1 = Rnd(), r2 = Rnd(), r3 = Rnd(), y = 1 - (k + 0.5) / n * 1.55, ph = Math.asin(Borne(y, -1, 1)), t0 = k * ga, th = Math.atan2(Math.sin(t0), Math.cos(t0)), li = Ligne(th); if (ph < li + (Math.abs(th) < 60 * DEG ? 4 : 9) * DEG) continue; if (rasT > 0 && ph < Limite(th) + (4 + mEp) * DEG) continue; Dir(th, ph); let x = dx, z = dz, wt = Ss(0.35, 0.85, y), lat = Math.sin(x * 5.0 + z * 4.0 + id295) * 0.35;
                 let fx = Mel(x - WX, x * 0.45 + (ap >= 0 ? -0.55 : 0.55) + lat, wt) + (r2 - 0.5) * irr * 0.8, fy = (y - WY) * (1 - wt) - 0.55 * (1 - wt), fz = Mel(z - WZ, sens + (z - WZ) * 0.4, wt) + (r3 - 0.5) * irr * 0.8, le = Mel(0.30, 1, Ss(0.25, 0.75, y)) * leve + (r1 - 0.5) * 12;
                 Epi2(x, y, z, 0.008, fx, fy, fz, le * DEG, L * Mel(0.80, 1, wt) * (0.78 + 0.44 * r2), S(K_we) * Lg_() * (0.82 + 0.36 * r3), (6 + 22 * r1) * DEG, 0.90 + 0.10 * r2, r1 < 0.6 ? 0 : r1 < 0.9 ? 1 : 2);
             }
@@ -489,7 +489,7 @@ const K295_gen = (() => {
                 {
                     let q = (i + 0.5 * (k % 2) + 0.35 + 0.3 * Rnd()) / n; q -= Math.floor(q); let a = a0 + (2 * PI - 2 * a0) * q; if (a > PI) a -= 2 * PI; let aa = Math.abs(a), ba = Ss(80, 150, aa / DEG), r1 = Rnd(), r2 = Rnd(), r3 = Rnd();
                     CheminT(a, hl * (0.90 + 0.22 * r1), false, S(K_av)); Lisser(); let SL = SdeLigne(0.02), s0 = SL * fr * (0.85 + 0.3 * r2); if (ligne == 2) { if (k == 3) continue; let sh_ = SdePhi(Haut(a) - (1 + 11 * r3 * r3) * DEG); s0 = sh_ + (SL - sh_) * (k == 0 ? 0.55 : k == 1 ? 0.26 : 0.0) * (0.85 + 0.3 * r2); } let L = (k >= 2 ? lt : Mel(ls, lb, ba)) * (1 - irr * 0.5 + irr * r3), s1 = Math.min(s0 + L, SL + (over + (ft == 2 || ft == 3 ? 0.036 * Ss(74, 52, aa / DEG) : 0)) * (0.35 + 0.9 * r1)); if ((ft == 2 || ft == 3) && k >= 1 && aa < 64 * DEG) s1 = Math.max(s1, SL + 0.026 + 0.012 * r1);
-                    if (rasT > 0) { let li = Limite(a), sR = SdePhi(li + 2 * DEG); if (s0 > sR - 0.02) continue; s1 = Math.min(s1, sR + 0.012 * r1); }
+                    if (rasT > 0) { let li = Limite(a), sR = SdePhi(li + 2 * DEG); if (s0 > sR - mRas) continue; s1 = Math.min(s1, sR + 0.012 * r1); }
                     if (s1 - s0 < 0.02) continue; phase = Onde(a); let w = (0.030 + 0.012 * r2) * S(K_lm) * Lg_() * (tex >= 2 ? 0.86 : 1), dr = (r3 - 0.5) * irr * (s1 - s0) * 0.9;
                     let ro = k == 3 ? Racine(raieP) : 1, lr = k == 3 ? Mel(0.42, 1, Ss(0, 0.22, raieP)) : 0.72; plonge = ro; Poser(s0, s1, pq ? w * 1.06 : w, pq ? 0 : Pointe(S(K_ne)), k == 0 ? (tex == 2 ? 0.82 : 0.80) : k == 1 ? 0.89 : 0.97, S(K_co) * (0.6 + 0.8 * r2) * (pq && k == 0 ? 0.45 : 1), dr, lr, pq ? 0.05 : 0.16, pq ? 0.34 : 0.42, 3, 0.0015, 0);
                     if (niveau == 0 && k > 0 && (++fille) % 3 != 0 && (!pq || fille % 3 == 1)) { plonge = 1; CheminT(a + (r1 - 0.5) * 0.16, hl * 1.06 + 0.10, false, S(K_av)); Lisser(); Poser(s0 + (0.15 + 0.25 * r3) * (s1 - s0), Math.min(Long_(), s1 + (r2 - 0.45) * 0.016), w * (0.34 + 0.2 * r3), r1 < 0.5 ? 5 : 3, 1.0, S(K_co) * 1.5 + 0.003 * r2, dr + (r1 - 0.5) * 0.014, 0.6, 0.12, 0.35, 2, 0.002, 0); } plonge = 1;
@@ -563,7 +563,7 @@ const K295_gen = (() => {
                 for (let i = 0; i < n; i++)
                 {
                     let r1 = Rnd(), r2 = Rnd(), r3 = Rnd(), l = -1 + 2 * (i + 0.5 * (k % 2) + 0.25 + 0.3 * r1) / n; if (Math.abs(l) > 1) continue; let aa = Math.abs(l); yBas = longs ? Mel(S(K_yc), S(K_yd), 1 - aa) + (r1 - 0.5) * irr * 0.1 : 0; devantEpaule = false; CheminA(l, hl * (0.92 + 0.16 * r2), longs); Lisser(); let s0 = Long_() * 0; let SL = longs ? SdePhi(-5 * DEG) : SdeLigne(0.02); s0 = SL * fr * (0.85 + 0.3 * r2); let s1 = longs ? SdeY(yBas) : Math.min(s0 + lt * (1 - irr * 0.5 + irr * r3), SL + S(K_ov) * (0.4 + r1));
-                    if (rasT > 0) { let sR = SdeRas(); if (s0 > sR - 0.02) continue; s1 = Math.min(s1, sR + 0.01 * r1); } if (s1 - s0 < 0.02) continue; phase = Onde(l * 2);
+                    if (rasT > 0) { let sR = SdeRas(); if (s0 > sR - mRas) continue; s1 = Math.min(s1, sR + 0.01 * r1); } if (s1 - s0 < 0.02) continue; phase = Onde(l * 2);
                     let w = (0.029 + 0.011 * r2) * S(K_lm) * Lg_() * (tex >= 2 ? 0.85 : 1), dr = (r3 - 0.5) * irr * (s1 - s0) * 0.7;
                     Poser(s0, s1, w, S(K_pi) > 0 ? 0 : Pointe(S(K_ne)), k == 3 ? 0.78 : k == 2 ? 0.86 : 0.97, S(K_co) * (0.6 + 0.8 * r2), dr, k == 0 ? 0.42 : 0.70, 0.18, 0.5, 3, 0.0015, 0);
                     if (niveau == 0 && k < 3 && (++fille) % 2 == 0) { CheminA(Borne(l + (r1 - 0.5) * 0.16, -1, 1), hl + 0.12, longs); Lisser(); Poser(s0 + (0.02 + 0.25 * r3) * (s1 - s0), longs ? SdeY(yBas + (r2 - 0.5) * 0.04) : Math.min(Long_(), s1 + (r2 - 0.4) * 0.016), w * (0.32 + 0.2 * r3), r1 < 0.5 ? 5 : 3, 1.0, S(K_co) * 1.4 + 0.003 * r2, dr + (r1 - 0.5) * 0.014, 0.5, 0.12, 0.4, 2, 0.002, 0); }
@@ -630,6 +630,7 @@ const K295_gen = (() => {
             P.length = 0; N.length = 0; U.length = 0; TG.length = 0; C.length = 0; I.length = 0; femme = estFemme; niveau = niv; plat = aplati; id295 = id; crane = femme ? CraneF : CraneM; cy = CentreY(femme); cz = CentreZ(femme);
             seed = Math.imul((g + 1) * 7919 + id * 104729 + (femme ? 31 : 0), 2654435761) >>> 0; if (seed == 0) seed = 1; for (let i = 0; i < 4; i++) Rnd();
             v = Lire(femme, id); let force = S(K_fx) > 0; tex = force || ovTex < 0 ? Math.trunc(S(K_tx)) : ovTex; let kL = ovLen > 0 ? ovLen : 1; kV = ovVol > 0 ? ovVol : 1; let kC = ovCotes > 0 ? ovCotes : 1; fin = ovFin;
+            if (kC < 0.5 && S(K_yc) >= 0) { kC = 0.62; v[K_lb] *= 0.55; v[K_vs] *= 0.70; v[K_vb] *= 0.66; v[K_ra] = 1; if (S(K_rt) == 0 && S(K_fx2) == 0) { v[K_rt] = 1; v[K_rh] = 15; v[K_rd] = 0.74; } mRas = 0.055; mEp = 24; } else { mRas = 0.02; mEp = 0; }   
             v[K_lt] *= kL; v[K_ls] *= kL * kC; v[K_lb] *= kL; if (v[K_yc] < 0) { v[K_yc] = 0.02 + (v[K_yc] - 0.02) * kL; v[K_yd] = 0.02 + (v[K_yd] - 0.02) * kL; } v[K_lq] *= kL;
             let kf = fin == 1 ? 0.82 : fin == 2 ? 1.14 : 1; vt = S(K_vt) * kV * kf; vs = S(K_vs) * kV * kf; vb = S(K_vb) * kV * kf; vf = S(K_vf) * kV * kf; vj = S(K_vj) * kV * kf; vl = S(K_vl) * kV * kf; if (tex >= 2) { vt *= 1.15; vs *= 1.2; vb *= 1.15; vj *= 1.3; vl *= 1.3; }
             if (plat) { v[K_co] = Math.min(0, v[K_co]); v[K_ir] = Math.min(v[K_ir], 0.3); vt = Math.min(vt, 0.004); vs = Math.min(vs, 0.004); vb = Math.min(vb, 0.005); vf = Math.min(vf, 0.004); }

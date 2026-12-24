@@ -88,7 +88,7 @@ const PACKS = [
       ["titre:beta_testeur", "Titre « Bêta testeur » au-dessus de ton nom, dans le jeu"], ["cape:beta", "Cape des pionniers, dans le jeu (sans effet sur le combat)"]],
     desc: "Pour celles et ceux qui ont cru en Aether dès la bêta. Vendu seulement pendant la bêta : il ne reviendra jamais." },
   { id: "noel", obj: "pack_noel", nom: "Pack de Noël", eur: 4.99, limite: true,
-    contenu: [["theme_veillee", "Thème « Veillée d'hiver »", "La neige tombe sur toute l'appli"], ["cadre_solstice", "Couronne du solstice", "Autour de ta photo"], ["bulle_neige", "Bulle Première neige", "Pour tes messages"],
+    contenu: [["theme_veillee", "Thème « Veillée d'hiver »", "La neige sur l'appli, ses couleurs sur ton lanceur PC"], ["cadre_solstice", "Couronne du solstice", "Autour de ta photo"], ["bulle_neige", "Bulle Première neige", "Pour tes messages"],
       ["sonnerie_grelots", "Sonnerie Grelots de la veillée", "Quand un ami t'appelle"], ["photo_cadre_houx", "Cadre de houx", "Pour tes photos du jeu"], ["badge_noel", "Badge « Noël 2026 »", "À côté de ton nom"]],
     desc: "Six objets d'hiver pour l'appli. Tout est montré ici, rien n'est tiré au hasard, et rien ne rend plus fort en jeu." }];
 const NOM_PACK = { pack_beta: ["Pack Bêta", "beta", "pack Bêta testeur"], pack_noel: ["Pack de Noël", "noel", "Pack de Noël"] };
@@ -855,7 +855,7 @@ function listeDe(r) {
 // les rayons, dans l'ordre de la page « Tout » : [rayon, titre]
 const SECTIONS = [["cadre", "Décorations d'avatar"], ["visage", "Expressions du visage"], ["bulle", "Bulles de discussion"], ["theme", "Thèmes de l'appli"], ["sonnerie", "Sonneries d'appel"],
   ["photo", "Atelier photo"], ["fond", "Fonds de photo"], ["emo", "Émojis du jeu"], ["jeu", "Bientôt dans le jeu"]];
-const AIDE = { theme: "Touche un thème pour l'essayer : toute l'appli change derrière la fiche.", fond: "Le fond se voit derrière ta photo, partout dans l'appli.",
+const AIDE = { theme: "Touche un thème pour l'essayer. Il habille l'application et ton lanceur sur PC.", fond: "Le fond se voit derrière ta photo, partout dans l'appli.",
   emo: "Dans le jeu : Menu › Social › Amis › Émojis.", cadre: "Ta décoration se voit autour de ta photo, chez tous tes amis.", bulle: "Ta bulle habille tes messages dans Général et en privé.",
   sonnerie: "Touche le rond doré pour écouter. C'est la sonnerie que tu entends quand un ami t'appelle.", photo: "Dans tes photos du jeu : touche une photo pour choisir un cadre et un filtre.",
   jeu: "Les apparences ne changent que l'allure, jamais les dégâts ni la protection.",
@@ -1023,6 +1023,91 @@ remplirSheet = function () {
   if (p != null) return remplirEuros(a, box, fermer, off, etat);
   if (a.prix) return remplirLumes(a, box, fermer, off, etat);
   box.append(fermer);
+};
+// ------------------------------------------------------------------------------------------------ v300 : un thème habille aussi le lanceur
+// Louis, 24/12 : « avec à gauche l'app et à droite la vue du lanceur ». Deux vignettes dessinées en CSS avec les couleurs du thème (data-theme), ton
+// pseudo, ton niveau et ta bourse. À droite, la colonne du lanceur : mêmes mélanges que Fenetre.cs (Themes.De) ; « nuit » = le lanceur sans thème.
+document.head.append(NE("style", "", `
+#mSVis:has(>.duo-b){margin:0}
+.duo-b{display:flex;flex-direction:column;gap:10px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,184px));justify-content:center;gap:12px}
+.duo-c{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.duo-v,.mock.duo-v{position:relative;width:100%;height:clamp(176px,35vh,312px);height:clamp(176px,35dvh,312px);aspect-ratio:auto;box-sizing:border-box;padding:0;border-radius:var(--r-m);overflow:hidden;isolation:isolate;container-type:size;color:var(--text);box-shadow:0 0 0 1px var(--line-2),0 10px 24px rgba(0,0,0,.26)}
+.duo-i{position:relative;z-index:1;height:100%;box-sizing:border-box;font-size:calc(100cqw / 15.6);line-height:1.25;display:flex;flex-direction:column}
+.duo-v b{font-weight:680}.duo-v .co{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.duo-m{font-family:var(--display);font-weight:700;line-height:1;background:linear-gradient(180deg,#fff0c2 0%,#f1cf7a 55%,#b98a35 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.duo-p{display:inline-flex;align-items:center;gap:5px;min-height:24px;padding:0 10px;border-radius:var(--r-pill);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);color:var(--text);font-size:12.5px;font-weight:600}
+.duo-p svg{width:13px;height:13px;color:var(--accent)}
+.duo-t{margin:0;text-align:center;color:var(--text);font-size:14px;line-height:1.4;text-wrap:balance}
+/* à gauche : l'accueil de l'appli */
+.duo-a .duo-i{padding:.85em .8em 0;gap:.75em}
+.duo-a .h{display:flex;align-items:center;gap:.35em}.duo-a .h svg.e{width:1.35em;height:1.55em;flex:none}.duo-a .duo-m{font-size:1.12em;letter-spacing:.05em}
+.duo-a[data-theme="ciel"] .duo-m{background-image:linear-gradient(180deg,#c99a3a 0%,#9a6b12 100%)}
+.duo-a .l{margin-left:auto;display:inline-flex;align-items:center;gap:.3em;height:1.75em;padding:0 .6em 0 .45em;border-radius:99px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--edge);font-size:.86em;font-weight:650;font-variant-numeric:tabular-nums}.duo-a .l svg{width:1em;height:1em}
+.duo-a .q{display:flex;align-items:flex-end;gap:.6em;padding:2.1em .7em .6em;border-radius:1.2em;background:radial-gradient(90% 120% at 74% 0%,var(--stage-a),transparent 72%),linear-gradient(180deg,var(--stage-b),transparent)}
+.duo-a .q .av{width:3.5em;height:3.5em;flex:none;box-shadow:0 0 0 1px var(--accent-line)}
+.duo-a .q>span:last-child{display:grid;min-width:0;padding-bottom:.15em}.duo-a .q b{font-size:1.3em;letter-spacing:-.02em;line-height:1.1}.duo-a .q small{font-size:.86em;font-weight:600;color:var(--accent)}
+.duo-a .k{display:grid;gap:.5em;padding:.85em .85em .95em;border-radius:1.2em;background:var(--surface);box-shadow:inset 0 0 0 1px var(--edge)}.duo-a .k b{font-size:.98em;letter-spacing:-.01em}
+.duo-a .k i{height:.42em;border-radius:9px;background:var(--muted);opacity:.55;width:86%}.duo-a .k i+i{width:58%}
+.duo-a .k span{justify-self:start;margin-top:.15em;padding:.42em 1em;border-radius:99px;background:var(--accent-grad);color:var(--on-accent);font-size:.86em;font-weight:680}
+.duo-a .g{display:flex;align-items:center;gap:.6em;padding:0 .3em}.duo-a .g i{width:1.9em;height:1.9em;flex:none;border-radius:99px;background:var(--surface-3)}.duo-a .g i+i{width:44%;height:.42em;background:var(--muted);opacity:.55}.duo-a .g.b i+i{width:58%}
+.duo-a .n{margin:auto -.8em 0;padding:.7em .9em .8em;display:flex;justify-content:space-between;align-items:center;background:var(--surface-2);box-shadow:inset 0 1px 0 var(--edge)}.duo-a .n i{width:.62em;height:.62em;border-radius:99px;background:var(--muted);opacity:.6}.duo-a .n i.o{width:1.9em;background:var(--accent);opacity:1}
+/* à droite : la colonne du lanceur, et un bout de sa vidéo */
+.duo-l{--f0:color-mix(in srgb,var(--bg-glow) 42%,var(--bg));--f1:color-mix(in srgb,var(--bg-glow) 15%,var(--bg));--f2:var(--bg);--c:var(--surface);--tr:var(--line);--t:var(--text);--d:var(--muted);--bt:var(--accent-grad);--sb:var(--on-accent);--al:var(--ok);
+  --ti:linear-gradient(180deg,color-mix(in srgb,var(--accent) 62%,#fff),var(--accent) 50%,var(--accent-2))}
+.duo-l[data-theme="nuit"]{--f0:#0d1630;--f1:#0a1226;--f2:#070c1a;--c:#121c38;--tr:#24325c;--t:#e9eefb;--d:#9aa8cc;--bt:linear-gradient(180deg,#fff0c2,#f1cf7a,#b98a35);--ti:var(--bt);--sb:#060a16;--al:#7fd8a0}
+.duo-l[data-theme="forge"]{--f2:color-mix(in srgb,#ff7a2a 12.16%,var(--bg))}.duo-l[data-theme="brasier"]{--f2:color-mix(in srgb,#ff6a1e 16.47%,var(--bg))}.duo-l[data-theme="veillee"]{--f2:color-mix(in srgb,#ff9d3f 12.16%,var(--bg))}
+.duo-l[data-theme="ciel"]{--ti:linear-gradient(180deg,#8b7030,#896117)}
+.duo-l{background:linear-gradient(90deg,#080e1e,#080e1e66 60%,#080e1e00),linear-gradient(180deg,#39355e,#b0718a 40%,#f0b088 58%,#2a1c2c 60%,#0c0a14)!important}
+.duo-l .duo-i{margin-right:1.9em;padding:.95em .95em .75em;color:var(--t);background:linear-gradient(180deg,var(--f0),var(--f1) 50%,var(--f2))}
+.duo-l .x{position:absolute;z-index:2;top:.65em;right:.5em;width:.7em;height:.7em;font-size:calc(100cqw / 15.6);color:#e9eefb}
+.duo-l .duo-m{font-size:1.05em;letter-spacing:.2em;background-image:var(--ti)}
+.duo-l .h{display:flex;align-items:center;gap:.4em}.duo-l .h svg{width:1.3em;height:1.5em;flex:none}
+.duo-l .k{margin-top:.9em;padding:.75em .8em .8em;border-radius:.9em;background:var(--c);box-shadow:inset 0 0 0 1px var(--tr);display:grid;grid-template-columns:1fr 1.25fr;gap:.45em .5em}
+.duo-l .k>*{display:grid;min-width:0}.duo-l .k .a{grid-column:1/-1}.duo-l .k .a b{font-family:var(--display);font-size:1.12em;line-height:1.15}
+.duo-l small{font-size:.78em;color:var(--d)}.duo-l .k b{font-size:1em;font-variant-numeric:tabular-nums}
+.duo-l .s{margin-top:auto;padding-top:.5em;display:grid}.duo-l .s b{font-size:.98em}.duo-l .s small{display:flex;align-items:center;gap:.4em}.duo-l .s i{width:.5em;height:.5em;border-radius:9px;background:var(--al)}
+.duo-l .j{margin:.6em 0 .55em;padding:.62em 0;border-radius:.7em;text-align:center;font-weight:680;font-size:1.02em;line-height:1.2;background:var(--bt);color:var(--sb)}
+.duo-l .f{margin-top:.6em;padding-top:.55em;border-top:1px solid var(--tr);display:flex;justify-content:space-between;gap:.6em}.duo-l .f small:last-child{flex:none}
+@container (max-height:285px){.duo-a .g.b{display:none}}
+@container (max-height:250px){.duo-a .g{display:none}}
+@container (max-height:236px){.duo-l .f,.duo-l .v,.duo-a .k i+i{display:none}.duo-l .k{margin-top:.7em}.duo-l .j{margin-bottom:.2em}.duo-a .q{padding-top:1.1em}.duo-a .duo-i{gap:.55em}}
+@container (max-height:200px){.duo-l .s small,.duo-a .k i{display:none}}
+@container (max-height:170px){.duo-a .k span,.duo-l .duo-i>small{display:none}}
+@container (max-height:140px){.duo-a .k,.duo-l .k{display:none}}
+/* la fiche a aussi une case à cocher ou un code à recopier : les vignettes laissent la place */
+#mSheet:has(.a2-coche,.bq-code,.bq-etapes) .duo-v{height:clamp(150px,25vh,240px);height:clamp(150px,25dvh,240px)}
+@media (max-height:700px){#mSheet:has(.a2-coche,.bq-code,.bq-etapes) .duo-v{height:112px}#mSheet:has(>#mSVis>.duo-b):has(.a2-coche,.bq-code,.bq-etapes) #mSDesc{display:none}}
+#mSheet.bq-ouvre .duo-v{animation:duo-pose .32s cubic-bezier(.2,.8,.2,1) both}#mSheet.bq-ouvre .duo-c+.duo-c .duo-v{animation-delay:.05s}
+@keyframes duo-pose{from{opacity:0;transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){#mSheet.bq-ouvre .duo-v{animation:none}}
+`));
+const DUO_T = "Ce thème habille l'application et ton lanceur sur PC.";
+let duoVu = null;
+function duo(id) {
+  const n = myName(), so = solde(), niv = myLevel || (sess && me() ? +me().niveau || 0 : 0), lu = so == null ? "—" : fmtL(so), ti = vie && typeof vie.titre === "string" && vie.titre.trim() ? vie.titre.trim().slice(0, 40) : "Aventurier", src = monPortrait();
+  const cle = [id, n, lu, niv, ti, (src || "").length].join("|"); if (duoVu && duoVu.cle === cle) return duoVu.z;      // la fiche se redessine souvent : les vignettes restent les mêmes
+  const emb = c => '<svg class="' + c + '" aria-hidden="true"><use href="#emblem"/></svg>', z = NE("div", "duo-b");
+  z.innerHTML = '<div class="duo" role="img" aria-label="À gauche l\'application, à droite ton lanceur sur PC, avec ce thème"><div class="duo-c"><span class="duo-p"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4.2" y="1.5" width="7.6" height="13" rx="1.8"/><path d="M7 12.2h2" stroke-linecap="round"/></svg>Application</span><div class="mock duo-v duo-a" data-theme="' + id + '"><div class="duo-i"><div class="h">' + emb("e") + '<span class="duo-m">AETHER</span><span class="l">' + LUME + lu + '</span></div>'
+    + '<div class="q">' + avDeco("", src) + '<span><b class="co">' + vEsc(n) + '</b><small>' + (niv ? "Niveau " + niv : "Aventurier") + '</small></span></div><div class="k"><b>Ce qui t\'attend</b><i></i><i></i><span>Ouvrir</span></div><div class="g"><i></i><i></i></div><div class="g b"><i></i><i></i></div><div class="n"><i class="o"></i><i></i><i></i><i></i><i></i></div></div></div>'
+    + '</div>'
+    + '<div class="duo-c"><span class="duo-p"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.6" rx="1.6"/><path d="M5.5 13.8h5" stroke-linecap="round"/></svg>Lanceur</span><div class="duo-v duo-l" data-theme="' + id + '"><div class="duo-i"><div class="h">' + emb("") + '<span class="duo-m">AETHER</span></div><div class="k"><span class="a"><b>Aether</b><small class="co">' + vEsc(n) + '</small></span><span><small>Niveau</small><b>' + (niv || "—") + '</b></span><span><small>Lumes</small><b>' + lu + '</b></span><span class="a v"><small class="co">' + vEsc(ti) + '</small></span></div>'
+    + '<div class="s"><b>Prêt à jouer</b><small><i></i>Le jeu est à jour</small></div><div class="j">Jouer</div><small>Vérifier les fichiers</small><div class="f"><small class="co">' + vEsc(n) + '</small><small>Se déconnecter</small></div></div><svg class="x" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1 1l8 8M9 1 1 9"/></svg></div>'
+    + '</div></div><p class="duo-t">' + DUO_T + '</p>';
+  duoVu = { cle, z }; return z;
+}
+const _remplirDuo = remplirSheet;
+remplirSheet = function () {
+  if (sheetEtape === 2 && sheetArt && !aAchete(sheetArt.obj)) sheetEtape = 0;      // l'achat n'est pas (encore) dans la liste relue : jamais « Confirmer » d'emblée
+  _remplirDuo(); const a = sheetArt; if (!a || a.kind !== "theme") return;
+  const vis = $("mSVis"), etat = $("mSEtat"), box = $("mSBtns"); vis.innerHTML = ""; vis.append(duo(a.id)); vis.hidden = false;
+  if (/^Aperçu : toute l'appli/.test(etat.textContent)) etat.textContent = "";      // la phrase est sous les vignettes
+  const rf = window.refusAchat; if (sheetEtape) window.refusAchat = null; else if (rf && rf.o === a.obj && Date.now() - rf.t < 15000 && !etat.textContent) etat.textContent = rf.m;      // la raison d'un refus reste lisible quand la fiche se redessine
+  if (themeActuel === a.id && etat.textContent === "C'est le thème de ton appli.") etat.textContent = "C'est ton thème, dans l'appli et dans ton lanceur.";
+  if (themeActuel === a.id && (sheetEtape === 2 || (flux && flux.fini && flux.obj === a.obj))) {      // il vient d'être acheté
+    etat.textContent = "Il est à toi. L'appli l'a déjà mis ; ton lanceur le prend tout seul, avec le même compte.";
+    box.innerHTML = ""; box.append(btn("Fermer", true, fermerArticle));
+  }
 };
 // une ligne de liste (contenu d'un pack, avantages d'Aether+) : à gauche, l'article lui-même en petit
 function icone(o) {
@@ -1196,7 +1281,7 @@ fermerArticle = function () { clearTimeout(suiviT); stopEcoute(); if (flux && fl
 
 // ------------------------------------------------------------------------------------------------ Aether+
 const AVANTAGES = [
-  ["theme_orage", "Les 4 thèmes animés", "Orage, Brasier, Aurore boréale et Voie astrale"],
+  ["theme_orage", "Les 4 thèmes animés", "Orage, Brasier, Aurore boréale et Voie astrale, sur l'appli et ton lanceur PC"],
   ["nom_or", "Ton pseudo qui brille", "En or, aurore, cristal ou braise, partout dans l'appli"],
   ["cadre_plus", "La Couronne d'Aether", "Un anneau de lumière autour de ta photo"],
   ["visage_rire", "L'expression Fou rire", "Ta photo qui éclate de rire"],
@@ -2056,7 +2141,7 @@ function formAdmin(p) {
 }
 
 // ------------------------------------------------------------------------------------------------ v295 : pour appli2.js
-window.bqApi = { NE, eur, SVG_OK, SVG_PLAY, SVG_STOP, prixDe, enVente, aMoi, achete, admin, etatArticle, scene, avDeco, badgesHtml, vitDe, monStyle, monVisage, monPortrait, avPose, photoAvec, decorerNom, poseAttendue, vueDe, idDe, teinte, lum, instrument, ecouter, reprendreEcoute, stopEcoute,
+window.bqApi = { NE, eur, duo, SVG_OK, SVG_PLAY, SVG_STOP, prixDe, enVente, aMoi, achete, admin, etatArticle, scene, avDeco, badgesHtml, vitDe, monStyle, monVisage, monPortrait, avPose, photoAvec, decorerNom, poseAttendue, vueDe, idDe, teinte, lum, instrument, ecouter, reprendreEcoute, stopEcoute,
   rendrePhoto, mettreStyle, mettreVisage, nomPhoto, icone, lienKofi, chargerBoutique, rafraichir, resteDe, copier, tel, listes: LISTES, themes: () => THEMES, plus: PLUS, royal: PASSE_ART, argent: PASSE_ARGENT, prets: () => ({ bqOk, serveurPret }),
   // un petit tintement de cristal (ouverture d'un cadeau, objectif atteint) : [note, instant, force]
   tinter(L) { try { const a = ac(); if (!a) return; const S = ouvrirSeance(a, .42, 1.5), t = a.currentTime + .03; for (const [n, d, v] of L) frappe(S, "cristal", t + d, hz(n), v || .13, 0); setTimeout(() => fermerSeance(S, false), 2600); } catch (e) {} },
