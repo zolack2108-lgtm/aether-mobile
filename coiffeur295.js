@@ -34,10 +34,13 @@ const K295_gen = (() => {
         const LX = [ 0, 12, 24, 34, 42, 48, 53, 58, 63, 67, 71, 75, 79, 83, 88, 95, 103, 111, 119, 130, 145, 160, 172, 180 ];
         const LM = [ 21, 21.5, 23.5, 25.5, 25, 20, 11, 2, -8, -19, -26, -24, -15, -8, -4, -4, -9, -19, -31, -42, -49, -52.5, -53, -51.5 ];
         const LF = [ 20, 20.5, 22, 23, 21.5, 16.5, 9, 0, -9, -17, -21, -19, -13, -8, -5, -5, -9, -18, -30, -41, -48, -51, -52, -51 ];
+        const LLM = [ 15, 15, 14.8, 13.5, 10.5, 6, 0.5, -6, -13, -19, -26, -27, -20, -14, -11.5, -11.5, -16, -26, -36, -44, -49.5, -52.5, -53, -51.5 ];
+        const LLF = [ 14.5, 14.5, 14, 12.5, 9.5, 5, -0.5, -6.5, -13, -18, -22.5, -23, -18, -13.5, -11.5, -11.5, -16, -25, -35, -43, -48.5, -51, -52, -51 ];
+        let longue = 0;
         let ligne = 0;
         function Ligne(th)
         {
-            let a = Math.abs(th); if (a > PI) a = 2 * PI - a; let d = a / DEG, l = Courbe(LX, femme ? LF : LM, d);
+            let a = Math.abs(th); if (a > PI) a = 2 * PI - a; let d = a / DEG, l = Courbe(LX, longue ? (femme ? LLF : LLM) : femme ? LF : LM, d);
             if (ligne == 1 || ligne == 3) { let e = (d - 30) / 15; l += (ligne == 1 ? 13 : 4) * Math.exp(-e * e); if (ligne == 1) l += 5 * Ss(26, 0, d); if (ligne == 3) { e = d / 7; l -= 3.5 * Math.exp(-e * e); } }
             return l * DEG;
         }
@@ -287,7 +290,7 @@ const K295_gen = (() => {
             let NT = niveau > 0 ? 28 : 40, NP = niveau > 0 ? 8 : ras || rasT > 0 ? 13 : 9, b0 = P.length / 3; gAl = 0.5;
             for (let j = 0; j <= NP; j++) for (let i = 0; i <= NT; i++)
                 {
-                    let th = i / NT * 2 * PI - PI, l0 = Ligne(th) - (tex == 2 && !ras ? 8 * DEG * Ss(6, 20, Math.abs(th) / DEG) * Ss(74, 62, Math.abs(th) / DEG) : 0), l1 = Math.max(l0 + 0.02, Haut(th)), w = j / NP, arc = (l1 - l0) * 0.1, d = j == 0 ? 0 : j == 1 ? 0.0065 : j == 2 ? 0.0145 : 0.0145 + (arc - 0.0145) * Math.pow((j - 2.0) / (NP - 2), 1.0); if (niveau > 0) d = arc * w; if (d > arc) d = arc;
+                    let th = i / NT * 2 * PI - PI, l0 = Ligne(th) - (tex == 2 && !ras ? (longue ? 3 : 8) * DEG * Ss(6, 20, Math.abs(th) / DEG) * Ss(74, 62, Math.abs(th) / DEG) : 0), l1 = Math.max(l0 + 0.02, Haut(th)), w = j / NP, arc = (l1 - l0) * 0.1, d = j == 0 ? 0 : j == 1 ? 0.0065 : j == 2 ? 0.0145 : 0.0145 + (arc - 0.0145) * Math.pow((j - 2.0) / (NP - 2), 1.0); if (niveau > 0) d = arc * w; if (d > arc) d = arc;
                     let ph = l0 + (l1 - l0) * (arc > 0 ? d / arc : 0), dens = Ss(-0.004, 0.0135, d) * 0.96 + 0.04, hh = Math.max(h, 0.0024) * Ss(-0.006, 0.010, d) + 0.0006 + (niveau > 0 ? 0.0024 : 0); if (masse > 0) { Dir(th, ph); hh += masse * Env(dx, dy, dz) * Ss(0.014, 0.055, d); } if (niveau > 0) dens = j == 0 ? 0.45 : 1; if (ligne == 2) dens *= Ss(0, 0.022, arc - d) * Ss(52 * DEG, 66 * DEG, Math.abs(th));
                     if (rasT > 0) { let li = Limite(th), q = li < l0 + 0.02 ? 1 : Ss(l0, li, ph); let de = li < l0 + 0.02 ? 1 : rasT == 1 ? Mel(rasD, 1, q * q) : Mel(rasD, 1, Ss(li - 0.03, li + 0.05, ph)); dens *= de; hh = 0.0024 * Ss(-0.006, 0.010, d) + 0.0006 + (niveau > 0 ? 0.0024 : 0) + Math.max(0, hh - 0.0030 - (niveau > 0 ? 0.0024 : 0)) * Ss(li - 0.05, li + 0.08, ph); }
                     let r = Rs(th, ph) + hh; Dir(th, ph); let x = dx * r, y = dy * r, z = dz * r; Normale(x, y, z); let ax = nx, ay = ny, az = nz, uu, vv;
@@ -476,6 +479,25 @@ const K295_gen = (() => {
                 Lisser(); phase = i * 1.3; Poser(0, SdeY(yBas), (0.015 + 0.012 * r2) * Lg_(), r1 < 0.5 ? 0 : 5, 1.0, 0.006 * (r3 - 0.3), 0, 0.34, 0.12, 0.40, niveau > 0 ? 2 : 3, 0.004, 0);
             }
         }
+        function Tempes(corde)
+        {
+            let yc = S(K_yc), yd = S(K_yd); let nf = niveau > 0 ? 2 : 3, n = nf + (niveau > 0 || corde > 0 || I.length > 25500 ? 0 : 3); for (let sg = -1; sg <= 1; sg += 2) for (let i = 0; i < n; i++)
+            {
+                let r1 = Rnd(), r2 = Rnd(), r3 = Rnd(); let av = i < nf; let e = av ? (i + 0.3 + 0.4 * r1) / nf : (i - nf + 0.3 + 0.4 * r1) / (n - nf), d = av ? 55 + 15 * e : 78 + 32 * e, a = d * DEG, li = Ligne(a); yBas = Math.max(Mel(yc, yd, Ss(S(K_y0), S(K_y1), d)), -0.150) * (0.88 + 0.14 * r2); if (av && yc < (S(K_ne) > 0.5 ? -0.080 : -0.055)) yBas = Math.min(yBas, (S(K_ne) > 0.5 ? -0.095 : -0.112) - 0.020 * r2); devantEpaule = true;
+                KN = 0; Ks(sg * a * 0.93, li + (18 + 6 * r2) * DEG, 0.004); Ks(sg * a * 0.97, li + 9 * DEG, 0.007 + 0.003 * r3);
+                if (av)
+                {   
+                    let x = 0.0870 + 0.0185 * e, z = 0.036 - 0.014 * e + 0.004 * r3; Kp(sg * (x - 0.001), -0.022, z + 0.003); Kp(sg * x, -0.050, z); Kp(sg * (x + 0.001), -0.080, z); Kp(sg * (x - 0.003), -0.115, z + 0.001); Kp(sg * (x - 0.007), -0.160, z + 0.004); normFixe = true; nfx = sg * 0.42; nfy = 0.08; nfz = 0.90;
+                }
+                else { Ks(sg * a, Math.min(li - 1 * DEG, -11 * DEG), 0.008 + 0.003 * r3); Suspendu(sg * a, 0.28 + 0.22 * r3, KY[KN - 1] - 0.014); }
+                Lisser(); let s1 = SdeY(yBas); if (s1 > 0.03)
+                {
+                    if (corde > 0) Corde1(corde, 0.002, s1, (corde == 1 ? 0.0125 : corde == 2 ? 0.0100 : 0.0120) * (0.9 + 0.2 * r1) * (niveau > 0 ? 1.9 : 1), 0.90);
+                    else { phase = Onde(a) + i; Poser(0.002, s1, (0.023 + 0.007 * r2) * (av && tex < 2 ? 1.30 : 1) * Lg_(), Pointe(S(K_ne)), 0.88 + 0.08 * r1, av ? -0.004 : S(K_co) * 0.5, (r3 - 0.5) * 0.010, 0.70, S(K_ne) > 0.5 ? 0.80 : 0.16, S(K_ne) > 0.5 ? 0.80 : 0.60, niveau > 0 ? 2 : 3, 0.003, 0); }
+                }
+                normFixe = false;
+            }
+        }
         let dens = 0; function Nb(n) { return Math.max(3, Arrondi(n * dens * (niveau > 0 ? 0.62 : 1))); }
         function Lg_() { return niveau > 0 ? 1.55 : 1; }   
         function Onde(a) { return 2.2 * Math.sin(a * 2.0 + 0.7) + 1.1 * Math.sin(a * 3.0 + 2.1); }
@@ -509,7 +531,7 @@ const K295_gen = (() => {
                     yBas = yb + (0.02 - yb) * dg * cour * (0.75 + 0.5 * r3) + (r1 - 0.5) * irr * 0.10; devantEpaule = aa < asp; CheminT(a, hl * (0.92 + 0.18 * r2), true, S(K_av)); Lisser(); let SL = SdePhi(-3 * DEG), s0 = SL * fr * (0.85 + 0.3 * r2) + (k == 3 ? 0.002 : 0), s1 = SdeY(yBas); if (s1 - s0 < 0.03) continue; phase = Onde(a);
                     let w = (0.037 + 0.013 * r2) * S(K_lm) * Lg_() * (k == 0 ? 1.25 : k == 3 && lp > 0.3 ? 1.08 : 1) * (tex >= 2 ? 0.86 : 1), dr = (r3 - 0.5) * irr * 0.05; let cell = Pointe(S(K_ne));
                     let ro = k == 3 ? Racine(raieP) : 1, lr = k == 3 ? Mel(0.42, 0.95, Ss(0, 0.22, raieP)) : 0.70; plonge = ro; Poser(s0, s1, w, cell, k == 0 ? 0.62 : k == 1 ? 0.80 : k == 2 ? 0.92 : 1.0, S(K_co) * (0.7 + 0.6 * r1), dr, lr, S(K_ne) > 0.5 ? 0.72 : 0.22, S(K_ne) > 0.5 ? 0.80 : 0.55, k == 0 ? 2 : 3, 0.002, 0);
-                    if (niveau == 0 && k > 0 && (++fille) % (tex >= 2 ? 4 : 2) == 0) { plonge = 1; CheminT(a + (r1 - 0.5) * 0.14, hl + 0.16, true, S(K_av)); Lisser(); Poser(s0 + (0.05 + 0.3 * r3) * (s1 - s0), SdeY(yBas + (r2 - 0.55) * 0.04), w * (0.30 + 0.18 * r3), r1 < 0.55 ? 5 : 3, 1.0, S(K_co) * 1.3 + 0.004 * r2, dr + (r1 - 0.5) * 0.02, 0.6, 0.14, 0.45, 2, 0.002, 0); } plonge = 1;
+                    if (niveau == 0 && k > 0 && (++fille) % (tex >= 2 ? 4 : 3) == 0) { plonge = 1; CheminT(a + (r1 - 0.5) * 0.14, hl + 0.16, true, S(K_av)); Lisser(); Poser(s0 + (0.05 + 0.3 * r3) * (s1 - s0), SdeY(yBas + (r2 - 0.55) * 0.04), w * (0.30 + 0.18 * r3), r1 < 0.55 ? 5 : 3, 1.0, S(K_co) * 1.3 + 0.004 * r2, dr + (r1 - 0.5) * 0.02, 0.6, 0.14, 0.45, 2, 0.002, 0); } plonge = 1;
                 }
             }
         }
@@ -637,7 +659,7 @@ const K295_gen = (() => {
             dens = S(K_dn) * (fin == 1 ? 1.12 : fin == 2 ? 0.92 : 1) * (tex == 2 ? (S(K_yc) < 0 ? 0.80 : 0.98) : tex == 3 ? 0.80 : 1); ap = S(K_ap) * (miroir ? 1 : -1);   
              lp = S(K_lp); a0 = S(K_a0) * DEG; asp = S(K_as) * DEG; irr = S(K_ir); ligne = Math.trunc(S(K_lg)); lAr = S(K_la) * DEG; balai = S(K_ba) * (miroir ? 1 : -1); fAsym = S(K_fa) * (miroir ? -1 : 1); fBal = S(K_fb) * (miroir ? -1 : 1); tailleB = S(K_rb); montee = S(K_mo);
             ft = Math.trunc(S(K_ft)); fl = S(K_fl); fLarg = S(K_fg); if (ovFr >= 0) { if (ovFr <= 0.02 && ft != 5) { if (ft == 2 || ft == 3) fl = 0; else if (ft != 0 && Math.trunc(S(K_fx2)) == 0) { if (S(K_yc) < 0) { ft = 0; lp = 1; } else ft = 5; } else ft = 0; } else { if (ft == 0) { ft = 6; if (Math.abs(ap) > 0.15) { fAsym = ap < 0 ? 0.30 : -0.30; fBal = ap < 0 ? 0.22 : -0.22; } } fl = Borne(ovFr, 0, 1); } }
-            rasT = Math.trunc(S(K_rt)); rasH = S(K_rh); rasD = S(K_rd);
+            longue = S(K_yc) < 0; rasT = Math.trunc(S(K_rt)); rasH = S(K_rh); rasD = S(K_rd);
             Dir(PI, 63 * DEG); WX = -0.35 * ap * 0.5; WY = dy; WZ = dz; { let l = Math.sqrt(WX * WX + WY * WY + WZ * WZ); WX /= l; WY /= l; WZ /= l; } Dir(ap, Ligne(ap) + 2 * DEG); RX = dx; RY = dy; RZ = dz;
             let flux = Math.trunc(S(K_fx2)), at = Math.trunc(S(K_qa)); devantEpaule = true; QT = S(K_qt) * DEG * (at == 9 && miroir ? -1 : 1); QP = S(K_qp) * DEG; if (plat && QP > -20 * DEG && at != 7 && at != 8) QP = -28 * DEG;   
             tourb = plat ? 0 : 0.22; plonge = 1; masse = plat || ligne == 2 ? 0 : flux == 0 || flux == 1 || flux == 6 ? 0.42 : 0; if (flux != 4) Calotte(plat ? 0.0015 : S(K_ch), S(K_ra) > 0); masse = 0;
@@ -660,6 +682,7 @@ const K295_gen = (() => {
             }
             Libres();
             Frange();
+            if (longue && flux != 1) Tempes(flux == 6 ? Math.trunc(S(K_fd)) : 0);
         }
         const Cles = [ "fl2", "fx", "tx", "lt", "ls", "lb", "ov", "lm", "ne", "co", "ir", "av", "ap", "lp", "a0", "as", "lg", "vt", "vs", "vb", "vf", "vj", "vl", "yc", "yd", "dg", "dn", "la", "ba", "mo", "ft", "fl", "fg", "fw", "rt", "rh", "rd", "ch", "ra", "qt", "qp", "lq", "gq", "eq", "qa", "rc", "cf", "lw", "fd", "np", "le", "we", "lr", "ep", "el", "es", "dc", "y0", "y1", "pi", "nf", "ml", "ly", "fa", "fb", "rb" ], Defaut = [ 0, 0, 0, 0.09, 0.07, 0.07, 0.012, 1, 0, 0, 0.25, 0.25, 0, 0, 50, 74, 0, 0.02, 0.012, 0.02, 0.012, 0.01, 0.008, 0, 0, 0, 1, 80, 0, 0, 0, 0.6, 0.88, 1, 0, 5, 0.35, 0.002, 0, 180, 20, 0, 0.026, 0, 0, 0.03, 0, 0.03, 0, 110, 60, 0.026, 1, 0, 0.05, 0.4, 1, 55, 150, 0, 300, 0, -0.11, 0, 0, 1 ];
         const TM = [
