@@ -199,22 +199,59 @@ const K295_gen = (() => {
         function Souple(x, y, z, s) { let a = x / 0.1, b = y / 0.0986, c = z / 0.1098, f = Math.sqrt(a * a + b * b + c * c), libre = Math.max(Ss(1.10, 1.60, f), Ss(-0.07, -0.17, y)); return Math.min(1, Math.pow(Math.max(0, s) / 0.32, 1.35)) * (0.25 + 0.75 * libre); }
         let helice = 0; const HC = new Float64Array(NMAX);   
         let poidsN = 0.38;   
+        let fin302 = 0; const DN302 = new Float64Array(NMAX);   
+        const QX = new Float64Array(NMAX), QY = new Float64Array(NMAX), QZ = new Float64Array(NMAX), QA = new Float64Array(NMAX), QB = new Float64Array(NMAX), QC = new Float64Array(NMAX), QS = new Float64Array(NMAX), QH = new Float64Array(NMAX), QW = new Float64Array(NMAX), QT_ = new Float64Array(NMAX), QL = new Float64Array(NMAX), EX = new Float64Array(NMAX), EY = new Float64Array(NMAX), EZ = new Float64Array(NMAX), FX = new Float64Array(NMAX), FY302 = new Float64Array(NMAX), FZ = new Float64Array(NMAX), EG = new Float64Array(NMAX), FG = new Float64Array(NMAX);   
+        function Tan302(p, q, r, l1, l2) { return ((q - p) / l1 * l2 + (r - q) / l2 * l1) / (l1 + l2); }   
+        function Affiner(n, seuil)
+        {
+            let m = 0, z = 0; let px_ = 0, py_ = 0, pz_ = 0;
+            for (let i = 0; i < n; i++)
+            {   
+                let a = i > 0 ? i - 1 : 0, b = i < n - 1 ? i + 1 : n - 1; let tx = TX[b] - TX[a], ty = TY[b] - TY[a], tz = TZ[b] - TZ[a]; { let l = Math.sqrt(tx * tx + ty * ty + tz * tz); if (l < 1e-9) l = 1; tx /= l; ty /= l; tz /= l; }
+                let bx = ty * NZ[i] - tz * NY[i], by = tz * NX[i] - tx * NZ[i], bz = tx * NY[i] - ty * NX[i]; { let l = Math.sqrt(bx * bx + by * by + bz * bz); if (l < 0.08) { bx = px_; by = py_; bz = pz_; l = Math.sqrt(bx * bx + by * by + bz * bz); if (l < 1e-6) { bx = 1; l = 1; } } bx /= l; by /= l; bz /= l; }
+                if (i > 0) { if (bx * px_ + by * py_ + bz * pz_ < 0) { bx = -bx; by = -by; bz = -bz; } bx = bx * 0.7 + px_ * 0.3; by = by * 0.7 + py_ * 0.3; bz = bz * 0.7 + pz_ * 0.3; let l = Math.sqrt(bx * bx + by * by + bz * bz); if (l < 1e-6) l = 1; bx /= l; by /= l; bz /= l; } px_ = bx; py_ = by; pz_ = bz; EX[i] = FX[i] = bx; EY[i] = FY302[i] = by; EZ[i] = FZ[i] = bz; EG[i] = FG[i] = (by * tz - bz * ty) * NX[i] + (bz * tx - bx * tz) * NY[i] + (bx * ty - by * tx) * NZ[i] < 0 ? -1 : 1;
+            }
+            if (n < 3 || n * 2 > NMAX) return n;
+            for (let i = 0; i < n; i++) { QX[i] = TX[i]; QY[i] = TY[i]; QZ[i] = TZ[i]; QA[i] = NX[i]; QB[i] = NY[i]; QC[i] = NZ[i]; QS[i] = SS[i]; QH[i] = HC[i]; QW[i] = RW[i]; QT_[i] = RT[i]; QL[i] = SH[i]; }
+            for (let i = 0; i < n - 1; i++)
+            {
+                let ux = QX[i + 1] - QX[i], uy = QY[i + 1] - QY[i], uz = QZ[i + 1] - QZ[i], l = Math.sqrt(ux * ux + uy * uy + uz * uz), q = 0; DN302[i] = 0; if (l < 0.0035 || l > 0.05) continue;
+                for (let c = -1; c <= 1; c += 2)
+                {
+                    let a = i + c; if (a < 0 || a > n - 2) continue; let vx = QX[a + 1] - QX[a], vy = QY[a + 1] - QY[a], vz = QZ[a + 1] - QZ[a], k = Math.sqrt(vx * vx + vy * vy + vz * vz); if (k < 0.001 || k > 0.05) continue; let ex = vx / k - ux / l, ey = vy / k - uy / l, ez = vz / k - uz / l; q = Math.max(q, Math.sqrt(ex * ex + ey * ey + ez * ez));
+                }
+                if (q > seuil) { DN302[i] = 1; m++; }
+            }
+            if (m == 0) return n;
+            for (let i = 0; i < n; i++)
+            {
+                TX[z] = QX[i]; TY[z] = QY[i]; TZ[z] = QZ[i]; NX[z] = QA[i]; NY[z] = QB[i]; NZ[z] = QC[i]; SS[z] = QS[i]; HC[z] = QH[i]; RW[z] = QW[i]; RT[z] = QT_[i]; SH[z] = QL[i]; FX[z] = EX[i]; FY302[z] = EY[i]; FZ[z] = EZ[i]; FG[z] = EG[i]; z++; if (i == n - 1 || DN302[i] == 0) continue;
+                let p = i > 0 ? i - 1 : 0, a = i + 1, b = i < n - 2 ? i + 2 : n - 1; let l2 = Ecart302(i, a), l1 = Ecart302(p, i), l3 = Ecart302(a, b), dx1 = QX[a] - QX[i], dy1 = QY[a] - QY[i], dz1 = QZ[a] - QZ[i], ax = dx1, ay = dy1, az = dz1, bx = dx1, by = dy1, bz = dz1;
+                if (l1 > 0.001 && l1 < 0.05) { ax = Tan302(QX[p], QX[i], QX[a], l1, l2) * l2; ay = Tan302(QY[p], QY[i], QY[a], l1, l2) * l2; az = Tan302(QZ[p], QZ[i], QZ[a], l1, l2) * l2; }
+                if (l3 > 0.001 && l3 < 0.05) { bx = Tan302(QX[i], QX[a], QX[b], l2, l3) * l2; by = Tan302(QY[i], QY[a], QY[b], l2, l3) * l2; bz = Tan302(QZ[i], QZ[a], QZ[b], l2, l3) * l2; }
+                TX[z] = (QX[i] + QX[a]) * 0.5 + (ax - bx) * 0.125; TY[z] = (QY[i] + QY[a]) * 0.5 + (ay - by) * 0.125; TZ[z] = (QZ[i] + QZ[a]) * 0.5 + (az - bz) * 0.125;
+                let nxm = QA[i] + QA[a], nym = QB[i] + QB[a], nzm = QC[i] + QC[a], l = Math.sqrt(nxm * nxm + nym * nym + nzm * nzm); if (l < 0.000001) { nxm = QA[i]; nym = QB[i]; nzm = QC[i]; l = 1; }
+                NX[z] = nxm / l; NY[z] = nym / l; NZ[z] = nzm / l; SS[z] = (QS[i] + QS[a]) * 0.5; HC[z] = (QH[i] + QH[a]) * 0.5; RW[z] = (QW[i] + QW[a]) * 0.5; RT[z] = (QT_[i] + QT_[a]) * 0.5; SH[z] = (QL[i] + QL[a]) * 0.5; { let ex = EX[i] + EX[a], ey = EY[i] + EY[a], ez = EZ[i] + EZ[a], k = Math.sqrt(ex * ex + ey * ey + ez * ez); if (k < 0.000001) { ex = EX[i]; ey = EY[i]; ez = EZ[i]; k = 1; } FX[z] = ex / k; FY302[z] = ey / k; FZ[z] = ez / k; FG[z] = EG[i]; } z++;
+            }
+            return z;
+        }
+        function Ecart302(i, j) { let a = QX[i] - QX[j], b = QY[i] - QY[j], c = QZ[i] - QZ[j]; return Math.sqrt(a * a + b * b + c * c); }
         function Ruban(n, w, wr, wp, deb, cell, sh, col, bombe, sr)
         {
-            if (n < 2) return; gAl = Rnd(); let u0 = (cell + 0.03) / 8.0, u1 = (cell + 0.97) / 8.0; if (Rnd() < 0.5) { let k = u0; u0 = u1; u1 = k; }
+            if (n < 2) return; if (fin302) { n = Affiner(n, 0.07); if (col == 3 && sh > 0.93) col = 5; } gAl = Rnd(); let u0 = (cell + 0.03) / 8.0, u1 = (cell + 0.97) / 8.0; if (Rnd() < 0.5) { let k = u0; u0 = u1; u1 = k; }
             let b0 = P.length / 3; let tot = 0; AX[0] = 0; for (let i = 1; i < n; i++) { let a = TX[i] - TX[i - 1], b = TY[i] - TY[i - 1], c = TZ[i] - TZ[i - 1]; tot += Math.sqrt(a * a + b * b + c * c); AX[i] = tot; } if (tot < 1e-5) return; let px = 0, py = 0, pz = 0; let boucle = cell == 3; let ra = cell == 4 ? 0.11 : 0.065, qr = Math.min(0.5, 0.006 / tot), v0 = Borne((ra - 0.994 * qr) / (1 - qr), 0.004, ra), vb0 = Rnd(), vbk = (0.86 + 0.30 * Rnd()) / (8 * w);
             for (let i = 0; i < n; i++)
             {
                 let a = i > 0 ? i - 1 : 0, b = i < n - 1 ? i + 1 : n - 1; let tx = TX[b] - TX[a], ty = TY[b] - TY[a], tz = TZ[b] - TZ[a]; { let l = Math.sqrt(tx * tx + ty * ty + tz * tz); if (l < 1e-9) l = 1; tx /= l; ty /= l; tz /= l; }
                 let bx = ty * NZ[i] - tz * NY[i], by = tz * NX[i] - tx * NZ[i], bz = tx * NY[i] - ty * NX[i]; { let l = Math.sqrt(bx * bx + by * by + bz * bz); if (l < 0.08) { bx = px; by = py; bz = pz; l = Math.sqrt(bx * bx + by * by + bz * bz); if (l < 1e-6) { bx = 1; l = 1; } } bx /= l; by /= l; bz /= l; }
-                if (i > 0) { if (bx * px + by * py + bz * pz < 0) { bx = -bx; by = -by; bz = -bz; } bx = bx * 0.7 + px * 0.3; by = by * 0.7 + py * 0.3; bz = bz * 0.7 + pz * 0.3; let l = Math.sqrt(bx * bx + by * by + bz * bz); if (l < 1e-6) l = 1; bx /= l; by /= l; bz /= l; } px = bx; py = by; pz = bz;
-                let mx = by * tz - bz * ty, my = bz * tx - bx * tz, mz = bx * ty - by * tx; if (mx * NX[i] + my * NY[i] + mz * NZ[i] < 0) { mx = -mx; my = -my; mz = -mz; }
+                if (i > 0) { if (bx * px + by * py + bz * pz < 0) { bx = -bx; by = -by; bz = -bz; } bx = bx * 0.7 + px * 0.3; by = by * 0.7 + py * 0.3; bz = bz * 0.7 + pz * 0.3; let l = Math.sqrt(bx * bx + by * by + bz * bz); if (l < 1e-6) l = 1; bx /= l; by /= l; bz /= l; } if (fin302) { bx = FX[i]; by = FY302[i]; bz = FZ[i]; } px = bx; py = by; pz = bz;
+                let mx = by * tz - bz * ty, my = bz * tx - bx * tz, mz = bx * ty - by * tx; if (fin302 ? FG[i] < 0 : mx * NX[i] + my * NY[i] + mz * NZ[i] < 0) { mx = -mx; my = -my; mz = -mz; }
                 let t = AX[i] / tot, hw = w * 0.5 * (wr + (1 - wr) * Ss(0, 0.28, t)) * (1 - (1 - wp) * Math.pow(Ss(deb, 1, t), 1.15)), bo = hw * bombe * (0.30 + 0.70 * Ss(0.08, 0.60, t)), cl = sh * (0.52 + 0.36 * Ss(-0.004, 0.042, AX[i] + sr * 0.1) + 0.12 * Ss(0, 0.8, t)) * (helice ? HC[i] : 1), fx = Souple(TX[i], TY[i], TZ[i], SS[i]), vv = boucle ? vb0 + AX[i] * vbk : v0 + (0.994 - v0) * t;
                 for (let j = 0; j < col; j++)
                 {
-                    let e = col == 2 ? j * 2 - 1 : j - 1, hb = e == 0 ? bo * 0.62 : -bo * 0.38, pe = boucle ? 1.05 * e : 0.55 * e, ax = mx + bx * pe, ay = my + by * pe, az = mz + bz * pe, l = Math.sqrt(ax * ax + ay * ay + az * az); if (l < 1e-9) l = 1;
+                    let e = col == 2 ? j * 2 - 1 : 2.0 * j / (col - 1) - 1, hb = col == 2 ? -bo * 0.38 : bo * (0.62 - e * e), pe = boucle ? 1.05 * e : 0.55 * e, ax = mx + bx * pe, ay = my + by * pe, az = mz + bz * pe, l = Math.sqrt(ax * ax + ay * ay + az * az); if (l < 1e-9) l = 1;
                     let wn = 1 - poidsN, qx = ax / l * wn + NX[i] * poidsN, qy = ay / l * wn + NY[i] * poidsN, qz = az / l * wn + NZ[i] * poidsN; l = Math.sqrt(qx * qx + qy * qy + qz * qz); if (l < 1e-9) l = 1;
-                    Sommet(TX[i] + bx * hw * e + mx * hb, TY[i] + by * hw * e + my * hb, TZ[i] + bz * hw * e + mz * hb, qx / l, qy / l, qz / l, e < 0 ? u0 : e == 0 ? (u0 + u1) * 0.5 : u1, vv, tx, ty, tz, cl * (e == 0 ? 1 : boucle ? (col == 2 ? 0.80 : 0.58) : 0.90), fx, 0);
+                    Sommet(TX[i] + bx * hw * e + mx * hb, TY[i] + by * hw * e + my * hb, TZ[i] + bz * hw * e + mz * hb, qx / l, qy / l, qz / l, u0 + (u1 - u0) * (e + 1) * 0.5, vv, tx, ty, tz, cl * (1 - (boucle ? (col == 2 ? 0.20 : 0.42) : 0.10) * Math.abs(e)), fx, 0);
                 }
             }
             for (let i = 0; i < n - 1; i++) for (let j = 0; j < col - 1; j++) { let a = b0 + i * col + j, b = a + 1, c = a + col, d = c + 1; I.push(a); I.push(c); I.push(b); I.push(b); I.push(c); I.push(d); }
@@ -222,7 +259,7 @@ const K295_gen = (() => {
         const RW = new Float64Array(NMAX), RT = new Float64Array(NMAX), SH = new Float64Array(NMAX);
         function Tuyau(n, k, natte, motif, bout)
         {
-            if (n < 2) return; gAl = Rnd(); let b0 = P.length / 3; let s = 0, px = 0, py = 0, pz = 0;
+            if (n < 2) return; if (fin302) { n = Affiner(n, 0.07); k = Math.trunc((k * 1.5)); } gAl = Rnd(); let b0 = P.length / 3; let s = 0, px = 0, py = 0, pz = 0;
             for (let i = 0; i < n; i++)
             {
                 let a = i > 0 ? i - 1 : 0, b = i < n - 1 ? i + 1 : n - 1; let tx = TX[b] - TX[a], ty = TY[b] - TY[a], tz = TZ[b] - TZ[a]; { let l = Math.sqrt(tx * tx + ty * ty + tz * tz); if (l < 1e-9) l = 1; tx /= l; ty /= l; tz /= l; }
@@ -287,14 +324,14 @@ const K295_gen = (() => {
         let masse = 0;   
         function Calotte(h, ras)
         {
-            let NT = niveau > 0 ? 28 : 40, NP = niveau > 0 ? 8 : ras || rasT > 0 ? 13 : 9, b0 = P.length / 3; gAl = 0.5;
+            let fi = fin302 && (ras || rasT > 0) ? 2 : 1, NT = (niveau > 0 ? 28 : 40) * fi, NP = niveau > 0 ? 8 : ras || rasT > 0 ? 13 : 9, b0 = P.length / 3; gAl = 0.5;
             for (let j = 0; j <= NP; j++) for (let i = 0; i <= NT; i++)
                 {
                     let th = i / NT * 2 * PI - PI, l0 = Ligne(th) - (tex == 2 && !ras ? (longue ? 3 : 8) * DEG * Ss(6, 20, Math.abs(th) / DEG) * Ss(74, 62, Math.abs(th) / DEG) : 0), l1 = Math.max(l0 + 0.02, Haut(th)), w = j / NP, arc = (l1 - l0) * 0.1, d = j == 0 ? 0 : j == 1 ? 0.0065 : j == 2 ? 0.0145 : 0.0145 + (arc - 0.0145) * Math.pow((j - 2.0) / (NP - 2), 1.0); if (niveau > 0) d = arc * w; if (d > arc) d = arc;
                     let ph = l0 + (l1 - l0) * (arc > 0 ? d / arc : 0), dens = Ss(-0.004, 0.0135, d) * 0.96 + 0.04, hh = Math.max(h, 0.0024) * Ss(-0.006, 0.010, d) + 0.0006 + (niveau > 0 ? 0.0024 : 0); if (masse > 0) { Dir(th, ph); hh += masse * Env(dx, dy, dz) * Ss(0.014, 0.055, d); } if (niveau > 0) dens = j == 0 ? 0.45 : 1; if (ligne == 2) dens *= Ss(0, 0.022, arc - d) * Ss(52 * DEG, 66 * DEG, Math.abs(th));
                     if (rasT > 0) { let li = Limite(th), q = li < l0 + 0.02 ? 1 : Ss(l0, li, ph); let de = li < l0 + 0.02 ? 1 : rasT == 1 ? Mel(rasD, 1, q * q) : Mel(rasD, 1, Ss(li - 0.03, li + 0.05, ph)); dens *= de; hh = 0.0024 * Ss(-0.006, 0.010, d) + 0.0006 + (niveau > 0 ? 0.0024 : 0) + Math.max(0, hh - 0.0030 - (niveau > 0 ? 0.0024 : 0)) * Ss(li - 0.05, li + 0.08, ph); }
                     let r = Rs(th, ph) + hh; Dir(th, ph); let x = dx * r, y = dy * r, z = dz * r; Normale(x, y, z); let ax = nx, ay = ny, az = nz, uu, vv;
-                    if (ras) { uu = 0.875 + 0.125 * (0.03 + 0.94 * Math.abs(i % 2)); vv = 0.25 * (0.02 + 0.96 * Tri(d / 0.036)); } else { uu = 0.75 + 0.125 * (0.03 + 0.94 * Tri(i * 0.5)); vv = 0.02 + 0.96 * Tri(d / 0.2); }
+                    if (ras) { uu = 0.875 + 0.125 * (0.03 + 0.94 * Tri(i / fi)); vv = 0.25 * (0.02 + 0.96 * Tri(d / 0.036)); } else { uu = 0.75 + 0.125 * (0.03 + 0.94 * Tri(i * 0.5 / fi)); vv = 0.02 + 0.96 * Tri(d / 0.2); }
                     Sommet(x, y, z, ax, ay, az, uu, vv, -Math.sin(th) * Math.sin(ph), Math.cos(ph), -Math.cos(th) * Math.sin(ph), ras ? Borne(dens * S(K_dc), 0.02, 1) : masse > 0 ? 0.50 + 0.20 * Ss(0.02, 0.06, d) : 0.50, 0, ras ? Math.max(0.02, Ss(-0.002, 0.0125, d)) : Math.max(0.02, dens * S(K_dc)));
                 }
             for (let j = 0; j < NP; j++) for (let i = 0; i < NT; i++) { let a = b0 + j * (NT + 1) + i, b = a + 1, c = a + NT + 1, d = c + 1; I.push(a); I.push(b); I.push(c); I.push(b); I.push(d); I.push(c); }
@@ -398,11 +435,11 @@ const K295_gen = (() => {
         }
         function Frise()
         {
-            let NT = niveau > 0 ? 18 : 34, NP = niveau > 0 ? 6 : 12, b0 = P.length / 3; gAl = 0.5;
+            let fi = fin302 ? 2 : 1, NT = (niveau > 0 ? 18 : 34) * fi, NP = niveau > 0 ? 6 : 12, b0 = P.length / 3; gAl = 0.5;
             for (let j = 0; j <= NP; j++) for (let i = 0; i <= NT; i++)
                 {
                     let th = i / NT * 2 * PI - PI, l0 = rasT > 0 ? Math.max(Ligne(th), Limite(th)) : Ligne(th), w = Math.pow(j / NP, 1.15), ph = l0 + (PI / 2 - l0) * w, r = Rs(th, ph) + Masse(th, ph); Dir(th, ph); let x = dx * r, y = dy * r, z = dz * r, ax = dx, ay = dy * (0.6 + 0.4 * w) - (1 - w) * 0.35, az = dz, l = Math.sqrt(ax * ax + ay * ay + az * az);
-                    Sommet(x, y, z, ax / l, ay / l, az / l, 0.875 + 0.125 * (0.02 + 0.96 * Math.abs(i % 2)), 0.75 + 0.25 * (0.02 + 0.96 * Math.abs(j % 2)), -Math.sin(th) * Math.sin(ph), Math.cos(ph), -Math.cos(th) * Math.sin(ph), 0.62, 0.02, 1);
+                    Sommet(x, y, z, ax / l, ay / l, az / l, 0.875 + 0.125 * (0.02 + 0.96 * Tri(i / fi)), 0.75 + 0.25 * (0.02 + 0.96 * Math.abs(j % 2)), -Math.sin(th) * Math.sin(ph), Math.cos(ph), -Math.cos(th) * Math.sin(ph), 0.62, 0.02, 1);
                 }
             for (let j = 0; j < NP; j++) for (let i = 0; i < NT; i++) { let a = b0 + j * (NT + 1) + i, b = a + 1, c = a + NT + 1, d = c + 1; I.push(a); I.push(b); I.push(c); I.push(b); I.push(d); I.push(c); }
             let N0 = Math.trunc(Nb(S(K_nf))); let ga = PI * (3 - Math.sqrt(5)), gr = plat ? 0.017 : 0.026 + 0.16 * vt;
@@ -479,9 +516,10 @@ const K295_gen = (() => {
                 Lisser(); phase = i * 1.3; Poser(0, SdeY(yBas), (0.015 + 0.012 * r2) * Lg_(), r1 < 0.5 ? 0 : 5, 1.0, 0.006 * (r3 - 0.3), 0, 0.34, 0.12, 0.40, niveau > 0 ? 2 : 3, 0.004, 0);
             }
         }
+        let charge302 = 0;   
         function Tempes(corde)
         {
-            let yc = S(K_yc), yd = S(K_yd); let nf = niveau > 0 ? 2 : 3, n = nf + (niveau > 0 || corde > 0 || I.length > 25500 ? 0 : 3); for (let sg = -1; sg <= 1; sg += 2) for (let i = 0; i < n; i++)
+            if (!fin302) charge302 = I.length; let yc = S(K_yc), yd = S(K_yd); let nf = niveau > 0 ? 2 : 3, n = nf + (niveau > 0 || corde > 0 || charge302 > 25500 ? 0 : 3); for (let sg = -1; sg <= 1; sg += 2) for (let i = 0; i < n; i++)
             {
                 let r1 = Rnd(), r2 = Rnd(), r3 = Rnd(); let av = i < nf; let e = av ? (i + 0.3 + 0.4 * r1) / nf : (i - nf + 0.3 + 0.4 * r1) / (n - nf), d = av ? 55 + 15 * e : 78 + 32 * e, a = d * DEG, li = Ligne(a); yBas = Math.max(Mel(yc, yd, Ss(S(K_y0), S(K_y1), d)), -0.150) * (0.88 + 0.14 * r2); if (av && yc < (S(K_ne) > 0.5 ? -0.080 : -0.055)) yBas = Math.min(yBas, (S(K_ne) > 0.5 ? -0.095 : -0.112) - 0.020 * r2); devantEpaule = true;
                 KN = 0; Ks(sg * a * 0.93, li + (18 + 6 * r2) * DEG, 0.004); Ks(sg * a * 0.97, li + 9 * DEG, 0.007 + 0.003 * r3);
@@ -644,8 +682,9 @@ const K295_gen = (() => {
         }
         function Generer(estFemme, id, ovTex, ovLen, ovVol, ovFr, ovCotes, miroir, g, ovFin, niv, aplati)
         {   
-            eco = 1; Couper(estFemme, id, ovTex, ovLen, ovVol, ovFr, ovCotes, miroir, g, ovFin, niv, aplati); if (tex != 2) return; let lim = niv > 0 ? 1880 : 8700;
-            for (let k = 0; k < 3 && I.length / 3.0 > lim; k++) { eco *= Math.max(0.55, 0.96 * lim / (I.length / 3.0)); Couper(estFemme, id, ovTex, ovLen, ovVol, ovFr, ovCotes, miroir, g, ovFin, niv, aplati); }
+            let pres = niv < 0; if (pres) niv = 0; fin302 = false; eco = 1; Couper(estFemme, id, ovTex, ovLen, ovVol, ovFr, ovCotes, miroir, g, ovFin, niv, aplati); if (tex != 2 && !pres) return; let lim = niv > 0 ? 1880 : 8700;
+            if (tex == 2) for (let k = 0; k < 3 && I.length / 3.0 > lim; k++) { eco *= Math.max(0.55, 0.96 * lim / (I.length / 3.0)); Couper(estFemme, id, ovTex, ovLen, ovVol, ovFr, ovCotes, miroir, g, ovFin, niv, aplati); }
+            if (pres) { fin302 = true; Couper(estFemme, id, ovTex, ovLen, ovVol, ovFr, ovCotes, miroir, g, ovFin, niv, aplati); fin302 = false; }
         }
         function Couper(estFemme, id, ovTex, ovLen, ovVol, ovFr, ovCotes, miroir, g, ovFin, niv, aplati)
         {
@@ -836,7 +875,7 @@ function c295Mats() {
   return C295.mats;
 }
 coiffeMesh = function (S, co) {
-  const key = S + coiffeCle(co); let m = COIFFE.mesh.get(key); if (m) return m; m = K295_gen(S, co.id | 0, coiffeOv(co), 0, false); if (COIFFE.mesh.size > 6) COIFFE.mesh.clear(); COIFFE.mesh.set(key, m); return m;
+  const key = S + coiffeCle(co); let m = COIFFE.mesh.get(key); if (m) return m; m = K295_gen(S, co.id | 0, coiffeOv(co), -1, false); if (COIFFE.mesh.size > 6) COIFFE.mesh.clear(); COIFFE.mesh.set(key, m); return m;
 };
 coiffeLayer = function (S, v, i, co, b) {
   const key = S + v + i + "|" + coiffeCle(co); let Lr = COIFFE.lay.get(key); if (Lr !== undefined) return Lr;

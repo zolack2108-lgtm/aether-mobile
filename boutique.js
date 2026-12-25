@@ -1399,7 +1399,7 @@ function photoEl(im, code, vue, id) {
   if (b) quandPrete(b, () => { if (im.dataset.vz === cle) im.src = b.url; }); else if (b !== 0) demanderPose(code, vue, id);
 }
 // v295 : les coiffures calculées ont été refaites ; seules les photos qui en montrent une changent de nom, donc se refont
-function coupeNeuve(code) { try { const l = A.decode(code), d = l && A.detailDecode(l.detail); return d && d.co && d.co.on ? "|6" : "|4"; } catch (e) { return "|4"; } }      // v301 : la tenue de départ, donc toutes les photos se refont une fois
+function coupeNeuve(code) { try { const l = A.decode(code), d = l && A.detailDecode(l.detail); return d && d.co && d.co.on ? "|7" : "|4"; } catch (e) { return "|4"; } }      // v301 : la tenue de départ, donc toutes les photos se refont une fois
 function hashPhoto(code, vue, id) { let h = 0x811c9dc5; const t = cleDe(code, vue, id) + coupeNeuve(code); for (let k = 0; k < t.length; k++) { h ^= t.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
 const urlPhoto = (id, h) => SB_URL + "/storage/v1/object/public/profils/" + id + "/" + h + ".webp";
 function photoDe(w, id, v, code) {
