@@ -1,5 +1,8 @@
-// Fonction Edge « payer » (v295) — ouvre la page de paiement de Stripe (carte, Apple Pay, Google Pay) pour UN article ou UN cadeau de la boutique.
+// Fonction Edge « payer » (v304) — ouvre la page de paiement de Stripe (carte, Apple Pay, Google Pay) pour UN article ou UN cadeau de la boutique.
 //
+// - v304 : avec « integre: true », la même page de paiement est préparée pour le bouton Google Pay / Apple Pay DANS l'appli (ui_mode elements) : on rend
+//   son « secret » d'affichage au lieu d'une adresse. Sans ce champ (anciennes versions de l'appli), rien ne change. Même clé, même webhook.
+//   « mode » (essai ou reel) dit quelle clé a servi : l'appli prend la clé publiable du même mode, ou cache le bouton.
 // - Aucune carte ne passe par nous : le joueur paie sur la page de Stripe.
 // - Le prix, le nom et le droit d'acheter viennent de la base (fonction SQL paiement_preparer, appelée AU NOM DU JOUEUR avec son jeton) ;
 //   ce que le téléphone envoie se limite à « quel article », « quel cadeau » et « j'ai coché la case ».
@@ -39,11 +42,19 @@ Deno.serve(async (req) => {
   try {
     const jeton = req.headers.get("authorization") || "";
     if (!/^Bearer\s+\S{20,}$/i.test(jeton)) return json({ message: "Connecte-toi d'abord." }, 401);
-    const cle = (Deno.env.get("STRIPE_SECRET_KEY") || "").trim();
+    let cle = (Deno.env.get("STRIPE_SECRET_KEY") || "").trim();
+    // v304 : interrupteur « Payer par carte » sur « Essai » (l'administrateur seul) et clé de test posée (STRIPE_SECRET_KEY_ESSAI) : fausse carte, rien n'est débité. Sur « Ouvert », toujours la vraie clé.
+    const essai = (Deno.env.get("STRIPE_SECRET_KEY_ESSAI") || "").trim();
+    if (/^(sk|rk)_test_/.test(essai)) {
+      const q = await fetch(PROJET + "/rest/v1/reglages?select=valeur&cle=eq.paiement_carte", { headers: { apikey: CLE_PUBLIQUE } }).then((r) => r.ok ? r.json() : []).catch(() => []);
+      if (Array.isArray(q) && q[0]?.valeur === "essai") cle = essai;
+    }
     if (!/^(sk|rk)_(test|live)_/.test(cle)) return json({ message: "Le paiement par carte n'est pas encore branché." }, 503);
+    const mode = /^(sk|rk)_test_/.test(cle) ? "essai" : "reel";
     let c: any; try { c = await req.json(); } catch { return json({ message: "Demande illisible." }, 400); }
     const objet = typeof c?.objet === "string" && /^[a-z0-9_]{3,40}$/.test(c.objet) ? c.objet : null;
     const cadeau = Number.isSafeInteger(c?.cadeau) && c.cadeau > 0 ? c.cadeau : null;
+    const integre = c?.integre === true;
     if (!objet && !cadeau) return json({ message: "Article inconnu." }, 400);
 
     // 1. la base dit si c'est possible, à quel prix, et ouvre une ligne de paiement
@@ -54,8 +65,8 @@ Deno.serve(async (req) => {
     // 2. la page de Stripe (elle se ferme toute seule au bout de 35 minutes ; carte seulement : payé ou refusé tout de suite)
     const retour = APPLI + "?paiement=" + encodeURIComponent(v.id);
     const f = new URLSearchParams({
-      mode: "payment", locale: "fr", submit_type: "pay", client_reference_id: v.id,
-      "payment_method_types[0]": "card",
+      mode: "payment", client_reference_id: v.id,
+      "allowed_payment_method_types[0]": "card",
       "line_items[0][quantity]": "1",
       "line_items[0][price_data][currency]": v.devise,
       "line_items[0][price_data][unit_amount]": String(v.centimes),
@@ -64,19 +75,22 @@ Deno.serve(async (req) => {
       "metadata[paiement]": v.id,
       "payment_intent_data[metadata][paiement]": v.id,
       "payment_intent_data[description]": "Aether — " + v.nom,
-      "custom_text[submit][message]": v.cadeau ? "Ton ami sera prévenu dès que le paiement est confirmé." : "Ton article arrive sur ton compte Aether dès que le paiement est confirmé.",
       expires_at: String(Math.floor(Date.now() / 1000) + 35 * 60),
-      success_url: retour, cancel_url: retour + "&annule=1",
+      ...(integre ? { ui_mode: "elements", return_url: retour } : {      // Stripe refuse les champs ci-dessous quand le paiement est intégré à l'appli
+        locale: "fr", submit_type: "pay", success_url: retour, cancel_url: retour + "&annule=1",
+        "custom_text[submit][message]": v.cadeau ? "Ton ami sera prévenu dès que le paiement est confirmé." : "Ton article arrive sur ton compte Aether dès que le paiement est confirmé.",
+      }),
     });
-    const r = await fetch(STRIPE, { method: "POST", headers: { authorization: "Bearer " + cle, "content-type": "application/x-www-form-urlencoded", "idempotency-key": "aether_" + v.id }, body: f });
+    const r = await fetch(STRIPE, { method: "POST", headers: { authorization: "Bearer " + cle, "stripe-version": "2026-12-16.endive", "content-type": "application/x-www-form-urlencoded", "idempotency-key": "aether_" + v.id }, body: f });
     const s: any = await r.json().catch(() => null);
-    if (!r.ok || typeof s?.url !== "string" || !s.url.startsWith("https://")) {
+    const pret = integre ? /^cs_(test|live)_/.test(s?.client_secret || "") : typeof s?.url === "string" && s.url.startsWith("https://");
+    if (!r.ok || !pret) {
       console.error("stripe", r.status, s?.error?.type || "", s?.error?.code || "", s?.error?.param || "");     // jamais le message complet ni la clé
       return json({ message: "La page de paiement ne s'ouvre pas pour le moment. Rien n'a été payé." }, 502);
     }
     // 3. le numéro de la page est gardé (le webhook sait aussi retrouver le paiement sans lui)
     const h = service(); if (h) await base("paiement_session", { p_id: v.id, p_session: s.id }, h).catch(() => null);
-    return json({ ok: true, url: s.url, paiement: v.id });
+    return json(integre ? { ok: true, secret: s.client_secret, paiement: v.id, mode } : { ok: true, url: s.url, paiement: v.id, mode });
   } catch (e) {
     console.error("payer", String(e).slice(0, 160));
     return json({ message: "La page de paiement ne s'ouvre pas pour le moment. Rien n'a été payé." }, 500);

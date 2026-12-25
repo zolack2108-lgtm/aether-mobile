@@ -2,7 +2,7 @@
 // Aether Mobile — v295 : SIX NOUVEAUTÉS (Louis, 23/12 : « oui pour le 1, le 2, le 3, le 4, le 5 et le 6 »)
 //   1. inviter un ami (code, lien, carte à partager, page d'accueil de l'invité, paliers) ; 2. « Ma semaine à Aether » (image à partager) ;
 //   3. offrir un article à un ami, et le Pack de Noël ; 4. « Essayer sur moi » (avant / après) ; 5. payer par carte, Apple Pay ou Google Pay
-//   (page de Stripe) et « Mes achats » ; 6. la cagnotte de guilde.
+//   (v304 : Google Pay ou Apple Pay dans la fiche, page de Stripe pour la carte) et « Mes achats » ; 6. la cagnotte de guilde.
 // Tout vient d'une seule question au serveur (appli2_etat). Serveur pas encore à jour, ou nouveauté fermée par son interrupteur : rien ne s'affiche
 // et l'appli reste exactement celle d'avant. Chargé après boutique.js, dont il reprend les articles (window.bqApi).
 // Les images à partager sont dessinées dans le téléphone (canvas) ; les fonds (lieux/) ne se téléchargent qu'à l'ouverture.
@@ -172,6 +172,19 @@ st.textContent = `
 .cd-emb[aria-checked=true]{box-shadow:inset 0 0 0 2.500px var(--accent)}
 .cd-mot{position:relative}
 .cd-mot em{position:absolute;right:12px;bottom:9px;font-style:normal;font-size:12px;color:var(--muted);pointer-events:none;font-variant-numeric:tabular-nums}
+.a2-gp{display:flex;flex-direction:column;gap:10px;flex:none}
+.a2-gp[hidden]{display:none}
+.a2-gp .a2-att{min-height:50px;justify-content:center}
+.a2-gp-t,.a2-gp-b{visibility:hidden}
+.a2-gp-b{height:0;overflow:hidden;color-scheme:light}
+.a2-gp.pret .a2-att{display:none}
+.a2-gp:not(.pret) .a2-gp-t{display:none}
+.a2-gp.pret .a2-gp-t,.a2-gp.pret .a2-gp-b{visibility:visible}
+.a2-gp.pret .a2-gp-b{height:auto;min-height:50px;overflow:visible}
+.a2-gp.pris .a2-gp-b{opacity:.45;pointer-events:none}
+.sheet .s-row .btn.a2-carte.a2-carte,#mSBtns .btn.btn.a2-carte{flex:1 1 auto}
+@media (max-height:760px){#mSheet:has(.a2-gp:not([hidden])) .bq-scene{min-height:0;height:104px;padding:6px 14px}#mSheet:has(.a2-gp:not([hidden])) .bq-scene .av{width:64px;height:64px}#mSheet:has(.a2-gp:not([hidden])) .bq-scene .bq-sceau{width:34px;height:34px;font-size:17px;right:-10px;bottom:-5px}#mSheet:has(.a2-gp:not([hidden])) .bq-scene .bq-af-b{display:none}}
+@media (max-height:600px){#mSheet:has(.a2-gp:not([hidden])) #mSVis,#mSheet:has(.a2-gp:not([hidden])) #mSDesc{display:none}}
 .a2-prix{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:15px;color:var(--muted)}
 .a2-prix b{color:var(--text);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* l'ouverture */
@@ -283,7 +296,7 @@ async function lireEtat(id) {
   if (r.ok && r.data && r.data.v) { const n = Date.parse(r.data.maintenant); if (n) decal = n - Date.now(); const avant = E; E = r.data; delete E.maintenant; if (JSON.stringify(avant) !== JSON.stringify(E)) maj(); }
   else if (r.status === 404 && E) { E = null; maj(); }      // serveur sans ces fonctions
 }
-function maj() { try { B.majUne(); renderMarche(); } catch (e) {} for (const f of [renderJour, placerGuilde, majAdmin]) try { f(); } catch (e) { console.warn("[appli2]", e); } for (const id of pile) { const f = F[id]; if (f && f.maj) try { f.maj(); } catch (e) { console.warn("[appli2]", e); } } }
+function maj() { try { B.majUne(); renderMarche(); } catch (e) {} gpInterrupteur(); for (const f of [renderJour, placerGuilde, majAdmin]) try { f(); } catch (e) { console.warn("[appli2]", e); } for (const id of pile) { const f = F[id]; if (f && f.maj) try { f.maj(); } catch (e) { console.warn("[appli2]", e); } } }
 
 // ------------------------------------------------------------------------------------------------ les tiroirs (mêmes gestes que ceux de l'appli)
 const F = {}, pile = [];
@@ -777,7 +790,7 @@ function ouvrirOffrir(a) {
   if (!sess) { showLogin(); return; } const m = moyenDe(a); if (!m) return;
   cd = { a, moyen: m, prix: m === "lumes" ? a.prix : B.prixDe(a), etape: "ami", amis: null, ami: null, mot: "", emb: a.obj === "pack_noel" ? 1 : 0, sur: false, accord: false, don: null };
   const c = cd; fermerArticle();
-  feuille("cdSheet", "", { ferme: () => { clearTimeout(cdT); if (cd === c) cd = null; } }); etapeCadeau();
+  feuille("cdSheet", "", { ferme: () => { gpFin("cadeau"); clearTimeout(cdT); if (cd === c) cd = null; } }); etapeCadeau();
   appel("cadeau_amis", { p_objet: a.obj }).then(async r => {
     if (cd !== c) return;
     if (!r.ok || !r.data) { c.amis = []; c.err = dire(r); }
@@ -790,7 +803,7 @@ function ouvrirOffrir(a) {
 window.a2Offrir = o => { const a = artDe(o); if (a) ouvrirOffrir(a); };
 let cdT = 0;
 function etapeCadeau() {
-  const f = F.cdSheet, c = cd; if (!f || !c) return; f.in.innerHTML = ""; f.e.textContent = c.err || ""; const nom = nomDe(c.a.obj);
+  const f = F.cdSheet, c = cd; if (!f || !c) return; gpFin("cadeau"); f.in.innerHTML = ""; f.e.textContent = c.err || ""; const nom = nomDe(c.a.obj);
   const retour = e => btn("Retour", false, () => { c.etape = e; c.sur = false; c.err = ""; etapeCadeau(); });
   if (c.etape === "ami") {
     f.t.textContent = "À qui l'offrir ?"; f.in.append(NE("p", "a2-p", "<b>" + vEsc(nom) + "</b>, " + prixTxt(c)));
@@ -812,8 +825,13 @@ function etapeCadeau() {
       if (c.sur) { f.e.textContent = fmtL(c.prix) + " Lumes quittent ta bourse ; il t'en restera " + fmtL(so - c.prix) + "."; boutons(f, btn("Annuler", false, () => { c.sur = false; etapeCadeau(); }), btn("Confirmer le cadeau", true, () => envoyerCadeau("lumes"))); }
       else boutons(f, retour("ami"), btn("Offrir", true, () => { c.sur = true; etapeCadeau(); }));
     } else if (ouvert("carte")) {
-      const k = coche(c, true); f.in.append(k); if (lienOk()) f.in.append(lien("Payer avec Ko-fi", () => envoyerCadeau("kofi")));
-      boutons(f, retour("ami"), btn("Payer " + eur(c.prix), true, () => { if (!c.accord) { manque(k, f.e, c); return; } envoyerCadeau("carte"); }));
+      const err = c.err || "", k = coche(c, true, on => { if (g) g.montre(on); }), payer = btn("Payer " + eur(c.prix), true, () => { if (!c.accord) { manque(k, f.e, c); return; } if (g) g.bloque(true); envoyerCadeau("carte"); }); f.in.append(k); if (lienOk()) f.in.append(lien("Payer avec Ko-fi", () => envoyerCadeau("kofi")));
+      boutons(f, retour("ami"), payer);
+      const g = gpZone("cadeau", f.b, { cle: "c:" + c.ami + ":" + c.a.obj, objet: c.a.obj, ami: qui, prix: c.prix, note: f.e, bouton: payer, dessous: () => "", repos: () => err, mois: "", coche: () => c.accord,
+        session: async () => { const r = await offrirCarte(c); if (!r.id) return r; const d = await demandePayer({ cadeau: r.id }, true); return d.d ? Object.assign(d, { cadeau: r.id }) : d; },
+        avant: async s => { if (c.envoi === ecritCadeau(c) && c.idCarte === s.cadeau) return ""; const r = await offrirCarte(c); return r.x || (r.id === s.cadeau ? "" : PLUS_TARD); },      // le mot ou le papier a changé depuis la case
+        occupe: on => { c.occupe = on; bloque(f, on); f.in.querySelectorAll("button,textarea,input").forEach(b => { b.disabled = on; }); }, ferme: () => { if (cd === c) fermer("cdSheet"); } });
+      if (g && c.accord) g.montre(true);
     } else if (lienOk()) boutons(f, retour("ami"), btn("Offrir avec Ko-fi", true, () => envoyerCadeau("kofi")));
     else { f.e.textContent = "Le paiement s'ouvre très bientôt."; boutons(f, retour("ami")); }
     return;
@@ -827,6 +845,11 @@ function etapeCadeau() {
   if (!reduit.matches) try { p.querySelector(".colis").animate([{ transform: "scale(.8) rotate(-5deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,.9,.25,1.150)" }); } catch (e) {}
 }
 const lienOk = () => B.prets().serveurPret && !!B.lienKofi(false);
+const ecritCadeau = c => c.emb + "|" + c.mot.trim();
+async function offrirCarte(c) {      // écrit (ou remet à jour) le cadeau qui attend son paiement : tant qu'il n'est pas payé, c'est toujours le même
+  const e = ecritCadeau(c), r = await appel("cadeau_offrir", { p_objet: c.a.obj, p_a: c.ami, p_mot: c.mot.trim() || null, p_emballage: c.emb, p_moyen: "carte", p_prix: c.prix });
+  if (!r.ok || !r.data || !r.data.id) return { x: dire(r) }; c.envoi = e; c.idCarte = r.data.id; return { id: r.data.id };
+}
 async function envoyerCadeau(moyen) {
   const c = cd, f = F.cdSheet; if (!c || c.occupe) return; c.occupe = true; bloque(f, true); f.e.textContent = moyen === "carte" ? "Ouverture de la page de paiement…" : "Préparation du cadeau…";
   const r = await appel("cadeau_offrir", { p_objet: c.a.obj, p_a: c.ami, p_mot: c.mot.trim() || null, p_emballage: c.emb, p_moyen: moyen, p_prix: c.prix }), d = r.ok ? r.data : null; c.occupe = false;
@@ -947,40 +970,139 @@ async function maPhoto() {      // ma dernière photo du jeu ; sinon un lieu d'A
 
 // ================================================================================================ 5. PAYER PAR CARTE, APPLE PAY OU GOOGLE PAY
 // La page de paiement est celle de Stripe : aucune carte n'est saisie ici. Le prix est celui du serveur. L'article arrive quand Stripe confirme.
+// ----- 5 bis. GOOGLE PAY OU APPLE PAY DANS LA FICHE (v304)
+// Le vrai bouton de Google ou d'Apple, dessiné par Stripe (Express Checkout Element) pour une page de paiement « intégrée » : même prix du serveur, même
+// webhook, même livraison, même remboursement que la page de Stripe, qui reste là pour la carte et en secours.
+// Clé PUBLIABLE de Stripe (pk_…, faite pour être vue). Vide : pas de bouton, l'appli fait exactement comme avant. Jamais de clé sk_, rk_ ou whsec_ ici.
+const STRIPE_PK = "pk_live_51UpvrnRHbT00Kwx0RPgtn2hiyGLJ21HCaBGGuIN4Lx4BAcXNCGNSzKnRrnTeJf6bJkIj0Z78giIolKrrwm8dmYN300YclofCXw";
+const STRIPE_PK_ESSAI = "";      // la clé publiable de TEST (pk_test_…), pour l'interrupteur sur « Essai ». Vide : pas de bouton rapide en essai, la page de Stripe seulement
+const gpCles = { reel: /^pk_live_\w{8,}$/.test(STRIPE_PK) ? STRIPE_PK : "", essai: /^pk_test_\w{8,}$/.test(STRIPE_PK_ESSAI) ? STRIPE_PK_ESSAI : "" };      // c'est le serveur qui dit de quel mode est un paiement
+const gpOuvert = () => !!(gpCles.reel || gpCles.essai) && Date.now() > gpSans;
+const APPLE = !!window.ApplePaySession;      // sur un appareil Apple : Apple Pay ; ailleurs : Google Pay
+const gpStripe = {};
+let gpSans = 0, gpSdk = null, gp = null;      // gpSans : pas de bouton possible ici, on ne redemande pas avant dix minutes ; gp : la zone affichée
+const gpPrets = {};      // les paiements déjà préparés (25 min) : décocher, recocher ou rouvrir la fiche n'en refait pas un
+function gpCharger() {      // Stripe.js, toujours pris chez Stripe (c'est exigé), et seulement quand une fiche en euros est ouverte
+  return gpSdk || (gpSdk = new Promise((oui, non) => {
+    const s = NE("script"), t = setTimeout(() => non(new Error("délai")), 15000); s.src = "https://js.stripe.com/endive/stripe.js"; s.async = true;
+    s.onload = () => { clearTimeout(t); window.Stripe ? oui(window.Stripe) : non(new Error("vide")); }; s.onerror = () => { clearTimeout(t); s.remove(); non(new Error("réseau")); }; document.head.append(s);
+  }).catch(e => { gpSdk = null; throw e; }));
+}
+const gpSombre = () => { const m = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim().match(/^#(..)(..)(..)/); return !m || parseInt(m[1], 16) * .3 + parseInt(m[2], 16) * .59 + parseInt(m[3], 16) * .11 < 128; };
+const gpTient = () => !!(gp && gp.lieu === "article" && gp.vit && ouvert("carte") && (etatAccord.test || !sheetArt || !B.etatArticle(sheetArt).own));      // tant que le bouton est là, la fiche ne se redessine pas dessous
+function gpFin(lieu) { const g = gp; if (!g || g.lieu !== lieu) return; gp = null; g.finir(); }
+function gpInterrupteur() {      // « Payer par carte » refermé par Louis pendant qu'une fiche est ouverte : le bouton s'en va
+  if (!gp || gp.pris || ouvert("carte")) return; const l = gp.lieu; gpFin(l); if (l === "article") { if (sheetArt) remplirSheet(); } else etapeCadeau();
+}
+// o : cle, objet, ami, prix, note (où écrire), bouton (« Payer… »), dessous() (la phrase habituelle), repos() (la même, ou le message d'erreur à garder), mois, coche(), session(), avant(), occupe(), ferme()
+function gpZone(lieu, devant, o) {
+  gpFin(lieu); if (!gpOuvert()) return null;
+  const z = NE("div", "a2-gp", '<div class="a2-att"><span class="bq-spin" aria-hidden="true"></span>Un instant…</div><div class="a2-prix a2-gp-t"><span>Total</span><b></b></div><div class="a2-gp-b"></div>'), b = z.querySelector(".a2-gp-b"), prixTexte = o.bouton.textContent;
+  z.hidden = true; z.setAttribute("role", "group"); z.setAttribute("aria-label", "Paiement rapide"); devant.before(z); z.addEventListener("pointerdown", e => e.stopPropagation());
+  let el = null, actions = null, S = null, tour = 0, fini = false, t1 = 0, t2 = 0, moyens = null;
+  const dit = t => { if (gp === g) o.note.textContent = t; else if (t) toast(t); };
+  const g = { lieu, vit: false, pris: false };
+  const jeter = () => { clearTimeout(t1); clearTimeout(t2); if (el) try { el.destroy(); } catch (e) {} el = actions = moyens = null; b.innerHTML = ""; z.classList.remove("pret"); };
+  const range = () => { tour++; jeter(); g.vit = false; z.hidden = true; o.bouton.textContent = prixTexte; o.bouton.classList.add("primary"); o.bouton.classList.remove("a2-carte"); };      // rien de vide à l'écran : « Payer » redevient le bouton d'avant
+  const montrer = () => {
+    if (!moyens || !actions || z.classList.contains("pret")) return; clearTimeout(t1); z.classList.add("pret"); o.bouton.textContent = "Payer par carte"; o.bouton.classList.remove("primary"); o.bouton.classList.add("a2-carte");
+    if (o.repos() === o.dessous()) dit(o.mois + moyens + " s'ouvre ici. La carte se tape sur la page sécurisée de Stripe."); try { z.scrollIntoView({ block: "nearest" }); } catch (e) {}
+  };
+  async function lancer(encore) {
+    const n = ++tour, moi = () => !fini && n === tour; g.vit = true; z.hidden = false; z.classList.remove("pret");
+    try {
+      const Stripe = await gpCharger(); if (!moi()) return;
+      const c = gpPrets[o.cle]; S = c && c.prix === o.prix && Date.now() - c.t < 15e5 ? c : null;
+      if (!S) {
+        const r = await o.session(); if (!r.d) { if (moi()) { range(); if (!r.silence) dit(r.x); } return; }
+        const k = /^cs_(test|live)_/.exec(r.d.secret || ""), mode = k && (k[1] === "live" ? "reel" : "essai"), cle = mode && mode === r.d.mode && gpCles[mode];
+        if (!cle) { console.warn("[paiement] " + (k ? "pas de clé publiable pour le mode « " + mode + " »" : "la fonction « payer » en ligne ne connaît pas encore ce bouton")); gpSans = Date.now() + 6e5; if (moi()) { range(); dit(o.repos()); } return; }
+        S = gpPrets[o.cle] = { id: r.d.paiement, secret: r.d.secret, cle, cadeau: r.cadeau, prix: o.prix, t: Date.now() }; if (!moi()) return;
+      }
+      t1 = setTimeout(() => { if (moi() && !z.classList.contains("pret")) { range(); dit(o.repos()); } }, 12000);
+      const stripe = gpStripe[S.cle] || (gpStripe[S.cle] = Stripe(S.cle, { locale: "fr" })), sombre = gpSombre(), co = stripe.initCheckoutElementsSdk({ clientSecret: S.secret, elementsOptions: { appearance: { theme: sombre ? "night" : "stripe", variables: { borderRadius: "25px" } } } });
+      el = co.createExpressCheckoutElement({ buttonHeight: 50, buttonTheme: { applePay: sombre ? "white" : "black", googlePay: sombre ? "white" : "black" }, buttonType: { applePay: "buy", googlePay: "buy" }, layout: { maxColumns: 1, overflow: "never" }, paymentMethods: APPLE ? { applePay: "always", googlePay: "auto" } : { applePay: "auto", googlePay: "always" } });
+      el.on("availablepaymentmethodschange", e => {
+        if (!moi()) return; const m = e && e.paymentMethods, la = k => !!(m && m[k] && m[k].available !== false), l = [["applePay", "Apple Pay"], ["googlePay", "Google Pay"]].filter(x => la(x[0])).map(x => x[1]);
+        if (l.length) { moyens = l.join(" ou "); montrer(); } else if (!g.pris) { gpSans = Date.now() + 6e5; range(); dit(o.repos()); }
+      });
+      el.on("loaderror", () => { if (moi() && !g.pris) { range(); dit(o.repos()); } });
+      el.on("cancel", () => { if (moi() && !g.pris) dit("Tu as fermé le paiement. Rien n'a été payé."); });      // Stripe peut aussi le dire juste après un paiement accepté : on ne l'écoute plus à ce moment-là
+      el.on("confirm", confirmer); el.mount(b);
+      const L = await co.loadActions(); if (!moi()) return;
+      if (L.type !== "success") { delete gpPrets[o.cle]; jeter(); if (!encore) return lancer(true); range(); dit(o.repos()); return; }
+      const total = L.actions.getSession().total.total;      // Stripe demande que SON total soit affiché ; s'il n'est pas celui de l'appli, on ne laisse pas payer
+      if (total.minorUnitsAmount !== Math.round(o.prix * 100)) { delete gpPrets[o.cle]; range(); dit("Le prix a changé : rouvre la fiche de l'article."); return; }
+      z.querySelector(".a2-gp-t b").textContent = total.amount; actions = L.actions;
+      t2 = setTimeout(() => { if (moi() && !g.pris) { jeter(); delete gpPrets[o.cle]; if (o.coche()) lancer(); else range(); } }, Math.max(1000, S.t + 18e5 - Date.now()));      // Stripe ferme ce paiement au bout de 35 min : on en prépare un neuf avant
+      montrer();
+    } catch (e) { console.warn("[paiement]", e && e.message); if (moi()) { range(); dit(o.repos()); } }
+  }
+  async function confirmer(ev) {
+    const echec = () => { try { ev.paymentFailed({ reason: "fail" }); } catch (e) {} };
+    if (g.pris) return; if (fini || !actions || !o.coche()) { echec(); return; }
+    if (navigator.onLine === false) { echec(); dit(RESEAU + " Rien n'a été payé."); return; }
+    g.pris = true; g.vit = true; g.bloque(true); o.occupe(true); dit("Paiement en cours…"); const s = S, avant = load("am_paiement") || "";
+    const rendre = t => { g.pris = false; g.bloque(false); o.occupe(false); dit(t); if (fini) jeter(), z.remove(); };
+    if (o.avant) { const x = await o.avant(s); if (x) { echec(); rendre(x); return; } }
+    store("am_paiement", JSON.stringify({ id: s.id, objet: o.objet, cadeau: s.cadeau || null, ami: o.ami || null, t: Date.now() }));      // si la banque emmène ailleurs, ou si l'appli se ferme, elle saura reprendre
+    let r = null; try { r = await actions.confirm({ expressCheckoutConfirmEvent: ev, redirect: "if_required" }); } catch (e) { console.warn("[paiement]", e && e.message); }
+    if (r && r.type === "error") {      // refusé… sauf si le serveur sait déjà qu'il est payé, ou si on ne peut pas lui demander
+      const q = await appel("paiement_etat", { p_id: s.id }), etat = q.ok && q.data ? q.data.etat : "";
+      if (etat === "cree" || etat === "echec" || etat === "expire") { if (etat !== "cree") delete gpPrets[o.cle]; store("am_paiement", avant); vibre(30); rendre("Paiement refusé. Rien n'a été payé. Essaie une autre carte, ou « Payer par carte »."); return; }
+    }
+    delete gpPrets[o.cle]; o.occupe(false); g.pris = false; if (gp === g) o.ferme(); else g.finir(); if (!(py && py.p.id === s.id)) retourPaiement(s.id, false);      // comme au retour de la page de Stripe : on attend la livraison
+  }
+  Object.assign(g, {
+    montre(on) { if (g.pris) return; if (on) { if (!g.vit) lancer(); else z.hidden = false; } else if (z.classList.contains("pret")) { z.hidden = true; o.bouton.textContent = prixTexte; o.bouton.classList.add("primary"); o.bouton.classList.remove("a2-carte"); dit(o.dessous()); } else range();
+      if (on && z.classList.contains("pret")) { z.classList.remove("pret"); montrer(); } },
+    bloque(on) { z.classList.toggle("pris", on); z.inert = on; },
+    finir() { fini = true; if (g.pris) { z.hidden = false; return; } tour++; jeter(); z.remove(); }      // en plein paiement, le bouton de Stripe doit rester en place jusqu'à la réponse
+  });
+  gpCharger().catch(() => {}); return gp = g;
+}
 let accordObj = null;
-function coche(etat, cadeau) {
+function coche(etat, cadeau, apres) {
   const l = NE("label", "a2-coche", '<input type="checkbox"><span>' + (cadeau ? "Je veux que le cadeau parte tout de suite." : "Je veux mon article tout de suite.") + " Une fois livré, je ne peux plus changer d'avis : je renonce au délai de 14 jours.<small>Moins de 18 ans ? Demande d'abord l'accord d'un parent.</small></span>");
-  const i = l.querySelector("input"); i.checked = !!etat.accord; i.onchange = () => { etat.accord = i.checked; etat.manque = false; etat.msg = ""; l.classList.remove("manque"); }; l.addEventListener("pointerdown", e => e.stopPropagation()); return l;      // la fiche d'article capture le geste : sans ça, un clic de souris n'atteint pas la case
+  const i = l.querySelector("input"); i.checked = !!etat.accord; i.onchange = () => { etat.accord = i.checked; etat.manque = false; etat.msg = ""; l.classList.remove("manque"); if (apres) apres(i.checked); }; l.addEventListener("pointerdown", e => e.stopPropagation()); return l;      // la fiche d'article capture le geste : sans ça, un clic de souris n'atteint pas la case
 }
 function manque(l, e, etat, redessin) { etat.manque = true; l.classList.add("manque"); e.textContent = "Coche la case avant de payer."; if (redessin) return; vibre(20); try { l.scrollIntoView({ block: "nearest" }); } catch (x) {} }
 const etatAccord = { accord: false, manque: false, occupe: false, msg: "", test: false }, neufAccord = () => Object.assign(etatAccord, { accord: false, manque: false, occupe: false, msg: "", test: false });      // la fiche se redessine toute seule (chaque minute) : ce qui s'y passe est gardé ici
-const _fermerArticle = fermerArticle; fermerArticle = function () { accordObj = null; neufAccord(); return _fermerArticle.apply(this, arguments); };      // la case se recoche à chaque achat
+const _fermerArticle = fermerArticle; fermerArticle = function () { gpFin("article"); accordObj = null; neufAccord(); return _fermerArticle.apply(this, arguments); };      // la case se recoche à chaque achat
 window.a2Carte = function (a, box, fermerB, etat, kofi) {      // appelée par la fiche d'un article en euros ; faux : la carte n'est pas ouverte, Ko-fi comme avant
   if (!ouvert("carte") || !B.srv(a.obj)) return false;
   if (accordObj !== a.obj) { const t = etatAccord.test; neufAccord(); etatAccord.test = t; accordObj = a.obj; }
-  const l = coche(etatAccord, false), r = $("bqRiche"); r.append(l); if (kofi && lienOk()) r.append(lien(a.mensuel ? "M'abonner chaque mois avec Ko-fi" : "Payer avec Ko-fi", kofi));
+  const l = coche(etatAccord, false, on => { if (g) g.montre(on); }), r = $("bqRiche"); r.append(l); if (kofi && lienOk()) r.append(lien(a.mensuel ? "M'abonner chaque mois avec Ko-fi" : "Payer avec Ko-fi", kofi));
   const p = btn("Payer " + eur(B.prixDe(a)), true, async () => {
     if (!etatAccord.accord) { manque(l, etat, etatAccord); return; }
-    box.querySelectorAll("button").forEach(b => { b.disabled = true; }); etat.textContent = "Ouverture de la page de paiement…"; etatAccord.occupe = true; etatAccord.msg = "";
+    box.querySelectorAll("button").forEach(b => { b.disabled = true; }); if (g) g.bloque(true); etat.textContent = "Ouverture de la page de paiement…"; etatAccord.occupe = true; etatAccord.msg = "";
     const x = await payerCarte({ objet: a.obj }); if (accordObj !== a.obj) return; if (!x) await attendre(5000);      // la page de Stripe s'ouvre ; si l'appli reste derrière elle, la fiche redevient utilisable
-    etatAccord.occupe = false; etatAccord.msg = x || ""; if (accordObj === a.obj && sheetArt) remplirSheet();
+    etatAccord.occupe = false; etatAccord.msg = x || ""; if (accordObj === a.obj && sheetArt) { gpFin("article"); remplirSheet(); }
   });
-  box.append(fermerB, p); etat.textContent = etatAccord.msg || (a.mensuel ? "Un mois, payé une fois : il ne se renouvelle pas tout seul. Carte, Apple Pay ou Google Pay." : "Carte, Apple Pay ou Google Pay, sur la page sécurisée de Stripe."); if (etatAccord.manque) manque(l, etat, etatAccord, true); return true;
+  box.append(fermerB, p); const mois = a.mensuel ? "Un mois, payé une fois : il ne se renouvelle pas tout seul. " : "", dessous = () => mois + (a.mensuel ? "Carte, Apple Pay ou Google Pay." : "Carte, Apple Pay ou Google Pay, sur la page sécurisée de Stripe.");
+  const g = gpZone("article", box, { cle: "a:" + a.obj, objet: a.obj, prix: B.prixDe(a), note: etat, bouton: p, dessous, repos: () => etatAccord.msg || dessous(), mois, coche: () => etatAccord.accord, session: () => demandePayer({ objet: a.obj }, true),
+    occupe: on => { etatAccord.occupe = on; box.querySelectorAll("button").forEach(b => { b.disabled = on; }); l.querySelector("input").disabled = on; }, ferme: () => { if (sheetArt && accordObj === a.obj) fermerArticle(); } });
+  etat.textContent = etatAccord.msg || dessous(); if (g && etatAccord.accord) g.montre(true); if (etatAccord.manque) manque(l, etat, etatAccord, true); return true;
 };
 // une fonction du serveur pas encore mise en ligne répond sans les en-têtes attendus : pour le téléphone, c'est la même erreur qu'une coupure. On demande donc
 // au serveur une petite chose qui marche toujours : s'il répond, le réseau va bien.
 const delai = ms => { const a = new AbortController(); setTimeout(() => a.abort(), ms); return a.signal; };
 async function reseauMarche() { if (navigator.onLine === false) return false; try { await fetch(SB_URL + "/rest/v1/reglages?select=cle&limit=1", { headers: { apikey: SB_KEY }, cache: "no-store", signal: delai(8000) }); return true; } catch (e) { return false; } }
 const pasBranche = () => "Le paiement par carte n'est pas encore branché. Rien n'a été payé" + (lienOk() ? "\u00a0: utilise Ko-fi." : ".");
-async function payerCarte(q) {      // ouvre la page de Stripe ; rend un message si ça n'a pas marché
+// la question à la fonction « payer » : { d } si c'est prêt, sinon { x : le message, silence : rien à dire pour le bouton rapide (la page de Stripe reste là) }
+async function demandePayer(q, integre) {
   let r, d;
   try {
-    if (Date.now() > sess.exp) await refreshSess(); if (!sess) return "Reconnecte-toi, puis réessaie. Rien n'a été payé.";
-    r = await fetch(SB_URL + "/functions/v1/payer", { method: "POST", signal: delai(25000), headers: { apikey: SB_KEY, authorization: "Bearer " + sess.access, "content-type": "application/json" }, body: JSON.stringify({ objet: q.cadeau ? null : q.objet, cadeau: q.cadeau || null, accord: true }) }); d = await r.json().catch(() => null);
-  } catch (e) { return await reseauMarche() ? pasBranche() : RESEAU + " Rien n'a été payé."; }
-  if (r.ok && d && /^https:\/\//.test(d.url || "")) { store("am_paiement", JSON.stringify({ id: d.paiement, objet: q.objet, cadeau: q.cadeau || null, ami: q.ami || null, t: Date.now() })); location.assign(d.url); return null; }
-  const m = d && typeof d.message === "string" ? d.message : ""; if (r.status === 404 || /pas encore branché/.test(m) || (d && /^BOOT_ERROR$/.test(d.code))) return pasBranche();
-  return m && d.code == null ? m : "La page de paiement ne s'ouvre pas pour le moment. Rien n'a été payé.";      // avec un « code », c'est Supabase qui parle (en anglais), pas nous
+    if (Date.now() > sess.exp) await refreshSess(); if (!sess) return { x: "Reconnecte-toi, puis réessaie. Rien n'a été payé." };
+    r = await fetch(SB_URL + "/functions/v1/payer", { method: "POST", signal: delai(25000), headers: { apikey: SB_KEY, authorization: "Bearer " + sess.access, "content-type": "application/json" }, body: JSON.stringify(Object.assign({ objet: q.cadeau ? null : q.objet, cadeau: q.cadeau || null, accord: true }, integre ? { integre: true } : null)) }); d = await r.json().catch(() => null);
+  } catch (e) { return await reseauMarche() ? { x: pasBranche(), silence: true } : { x: RESEAU + " Rien n'a été payé." }; }
+  if (r.ok && d && (integre ? d.secret || d.url : /^https:\/\//.test(d.url || ""))) return { d };
+  const m = d && typeof d.message === "string" ? d.message : "", silence = r.status >= 402; if (r.status === 404 || /pas encore branché/.test(m) || (d && /^BOOT_ERROR$/.test(d.code))) return { x: pasBranche(), silence: true };
+  return { x: m && d.code == null ? m : "La page de paiement ne s'ouvre pas pour le moment. Rien n'a été payé.", silence };      // avec un « code », c'est Supabase qui parle (en anglais), pas nous
+}
+async function payerCarte(q) {      // ouvre la page de Stripe ; rend un message si ça n'a pas marché
+  const { d, x } = await demandePayer(q, false); if (!d) return x;
+  store("am_paiement", JSON.stringify({ id: d.paiement, objet: q.objet, cadeau: q.cadeau || null, ami: q.ami || null, t: Date.now() })); location.assign(d.url); return null;
 }
 const paiementGarde = () => { try { const p = JSON.parse(load("am_paiement") || "null"); return p && p.id && Date.now() - p.t < 864e5 ? p : null; } catch (e) { return null; } };
 let py = null;
@@ -1091,8 +1213,8 @@ function dessinerAdmin() {
 // la fiche d'un article : « Essayer sur moi » et « Offrir »
 const _remplirSheet = remplirSheet;
 remplirSheet = function () {
-  if (etatAccord.occupe && sheetArt && sheetArt.obj === accordObj) return;      // une page de paiement s'ouvre : on ne redessine rien dessous
-  _remplirSheet.apply(this, arguments); const a = sheetArt, r = $("bqRiche"); if (!a || !r || !E) return; const v = a.limite && B.srv(a.obj), fin = v && v.fin_vente && B.enVente(a) && !B.etatArticle(a).own ? B.resteDe(v.fin_vente) : "";
+  if ((etatAccord.occupe || gpTient()) && sheetArt && sheetArt.obj === accordObj) return;      // une page de paiement s'ouvre : on ne redessine rien dessous
+  gpFin("article"); _remplirSheet.apply(this, arguments); const a = sheetArt, r = $("bqRiche"); if (!a || !r || !E) return; const v = a.limite && B.srv(a.obj), fin = v && v.fin_vente && B.enVente(a) && !B.etatArticle(a).own ? B.resteDe(v.fin_vente) : "";
   const e = sess && essayable(a), o = sess && moyenDe(a) && sheetEtape === 0, l = NE("div", "a2-outils");
   if (e) { const b = NE("button", "", I_MIROIR + "Essayer sur moi"); b.type = "button"; b.onclick = () => { ouvrirEssai(a).catch(x => { console.warn("[essai]", x); toast("L'aperçu n'a pas pu s'ouvrir"); fermer("esSheet"); }); }; l.append(b); }
   if (o) { const b = NE("button", "", I_CADEAU + "Offrir"); b.type = "button"; b.onclick = () => ouvrirOffrir(a); l.append(b); }

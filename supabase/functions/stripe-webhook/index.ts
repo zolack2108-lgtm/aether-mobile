@@ -52,7 +52,7 @@ const UTILES = new Set(["checkout.session.completed", "checkout.session.async_pa
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: false, raison: "methode" }, 405);
-  const secrets = (Deno.env.get("STRIPE_WEBHOOK_SECRET") || "").split(/[\s,]+/).filter((s) => s.startsWith("whsec_"));
+  const secrets = ((Deno.env.get("STRIPE_WEBHOOK_SECRET") || "") + "," + (Deno.env.get("STRIPE_WEBHOOK_SECRET_ESSAI") || "")).split(/[\s,]+/).filter((s) => s.startsWith("whsec_"));
   if (!secrets.length) return json({ ok: false, raison: "secret absent" }, 503);
   const corps = await req.text();
   if (corps.length > 500_000 || !(await signe(corps, req.headers.get("stripe-signature") || "", secrets))) return json({ ok: false, raison: "signature" }, 400);
