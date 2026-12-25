@@ -825,7 +825,7 @@ function etapeCadeau() {
       if (c.sur) { f.e.textContent = fmtL(c.prix) + " Lumes quittent ta bourse ; il t'en restera " + fmtL(so - c.prix) + "."; boutons(f, btn("Annuler", false, () => { c.sur = false; etapeCadeau(); }), btn("Confirmer le cadeau", true, () => envoyerCadeau("lumes"))); }
       else boutons(f, retour("ami"), btn("Offrir", true, () => { c.sur = true; etapeCadeau(); }));
     } else if (ouvert("carte")) {
-      const err = c.err || "", k = coche(c, true, on => { if (g) g.montre(on); }), payer = btn("Payer " + eur(c.prix), true, () => { if (!c.accord) { manque(k, f.e, c); return; } if (g) g.bloque(true); envoyerCadeau("carte"); }); f.in.append(k); if (lienOk()) f.in.append(lien("Payer avec Ko-fi", () => envoyerCadeau("kofi")));
+      const err = c.err || "", k = coche(c, true, on => { if (g) g.montre(on); }), payer = btn("Payer " + eur(c.prix), true, () => { if (!c.accord) { manque(k, f.e, c); return; } if (g) g.bloque(true); envoyerCadeau("carte"); }); f.in.append(k);
       boutons(f, retour("ami"), payer);
       const g = gpZone("cadeau", f.b, { cle: "c:" + c.ami + ":" + c.a.obj, objet: c.a.obj, ami: qui, prix: c.prix, note: f.e, bouton: payer, dessous: () => "", repos: () => err, mois: "", coche: () => c.accord,
         session: async () => { const r = await offrirCarte(c); if (!r.id) return r; const d = await demandePayer({ cadeau: r.id }, true); return d.d ? Object.assign(d, { cadeau: r.id }) : d; },
@@ -1072,7 +1072,7 @@ const _fermerArticle = fermerArticle; fermerArticle = function () { gpFin("artic
 window.a2Carte = function (a, box, fermerB, etat, kofi) {      // appelée par la fiche d'un article en euros ; faux : la carte n'est pas ouverte, Ko-fi comme avant
   if (!ouvert("carte") || !B.srv(a.obj)) return false;
   if (accordObj !== a.obj) { const t = etatAccord.test; neufAccord(); etatAccord.test = t; accordObj = a.obj; }
-  const l = coche(etatAccord, false, on => { if (g) g.montre(on); }), r = $("bqRiche"); r.append(l); if (kofi && lienOk()) r.append(lien(a.mensuel ? "M'abonner chaque mois avec Ko-fi" : "Payer avec Ko-fi", kofi));
+  const l = coche(etatAccord, false, on => { if (g) g.montre(on); }), r = $("bqRiche"); r.append(l);
   const p = btn("Payer " + eur(B.prixDe(a)), true, async () => {
     if (!etatAccord.accord) { manque(l, etat, etatAccord); return; }
     box.querySelectorAll("button").forEach(b => { b.disabled = true; }); if (g) g.bloque(true); etat.textContent = "Ouverture de la page de paiement…"; etatAccord.occupe = true; etatAccord.msg = "";
@@ -1088,7 +1088,7 @@ window.a2Carte = function (a, box, fermerB, etat, kofi) {      // appelée par l
 // au serveur une petite chose qui marche toujours : s'il répond, le réseau va bien.
 const delai = ms => { const a = new AbortController(); setTimeout(() => a.abort(), ms); return a.signal; };
 async function reseauMarche() { if (navigator.onLine === false) return false; try { await fetch(SB_URL + "/rest/v1/reglages?select=cle&limit=1", { headers: { apikey: SB_KEY }, cache: "no-store", signal: delai(8000) }); return true; } catch (e) { return false; } }
-const pasBranche = () => "Le paiement par carte n'est pas encore branché. Rien n'a été payé" + (lienOk() ? "\u00a0: utilise Ko-fi." : ".");
+const pasBranche = () => "Le paiement par carte n'est pas encore branché. Rien n'a été payé.";
 // la question à la fonction « payer » : { d } si c'est prêt, sinon { x : le message, silence : rien à dire pour le bouton rapide (la page de Stripe reste là) }
 async function demandePayer(q, integre) {
   let r, d;

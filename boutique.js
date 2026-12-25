@@ -1292,7 +1292,7 @@ const AVANTAGES = [
 function remplirPlus(riche) {
   $("mSVis").hidden = true;
   const h = NE("div", "bq-af af-plus bq-plus-h", '<span class="bq-af-t"><b class="bq-af-n">Aether+</b><span class="bq-af-d">' +
-    (bq.plus ? "Actif" + (bq.plus_jusqua ? " jusqu'au " + jourFr(bq.plus_jusqua) : "") + ". Il se renouvelle à chaque paiement Ko-fi." : eur(prixDe(PLUS)) + " par mois, sans engagement. Tout reste ouvert jusqu'à la fin du mois payé.") +
+    (bq.plus ? "Actif" + (bq.plus_jusqua ? " jusqu'au " + jourFr(bq.plus_jusqua) : "") + ". Chaque paiement ajoute un mois." : eur(prixDe(PLUS)) + " par mois, sans engagement. Tout reste ouvert jusqu'à la fin du mois payé.") +
     '</span></span><span class="bq-af-v" aria-hidden="true">' + avDeco("plus") + '<span class="bq-af-q"><span class="nm nm-or">' + vEsc(myName()) + '</span><span class="bdg bdg-plus">+</span></span></span>');
   const ul = NE("ul", "bq-liste");
   for (const [ic, t, s] of AVANTAGES) ul.append(ligne(ic, t, s));
