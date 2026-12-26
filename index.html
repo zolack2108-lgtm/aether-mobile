@@ -937,7 +937,9 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 <polygon points="512.0,92.0 516.9,113.1 538.0,118.0 516.9,122.9 512.0,144.0 507.1,122.9 486.0,118.0 507.1,113.1" fill="#fff6d6"/></symbol>
 <symbol id="lume" viewBox="0 0 24 24"><path d="M12 2.6 18.6 9.3 12 21.4 5.4 9.3Z" fill="var(--accent)"/><path d="M5.4 9.3h13.2M12 2.6 9.3 9.3 12 21.4 14.7 9.3Z" fill="none" stroke="var(--on-accent)" stroke-opacity=".38" stroke-width="1" stroke-linejoin="round"/><path d="M12 2.6 9.3 9.3H5.4Z" fill="#fff" opacity=".35"/></symbol></defs></svg>
 
-<script>window.__sp0=performance.now()</script>
+<script>window.__sp0=performance.now();
+// v306 : le code du QR du lanceur (#tel=…) est pris et effacé de l'adresse tout de suite, avant tout autre script
+(window.__telLire=function(){if(!/[#&]tel=/.test(location.hash))return false;const m=/[#&]tel=([\w-]{27})(?:&|$)/.exec(location.hash);window.__tel=m?m[1]:"?";history.replaceState(null,"",location.pathname+location.search);return true})()</script>
 <div id="splash" role="status" aria-live="polite">
   <div class="sp2-aube" aria-hidden="true"></div>
   <div class="sp">
@@ -7460,4 +7462,5 @@ window.fx241={etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2
 <script src="boutique.js?v=afcb2dec"></script>
 <script src="coiffeur295.js?v=f6f6789c"></script>
 <script src="appli2.js?v=d9f7a8b3"></script>
+<script src="connexion305.js?v=51dca2a0"></script>
 </body></html>
