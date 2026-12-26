@@ -900,4 +900,22 @@ coiffeLayer = function (S, v, i, co, b) {
   for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let r = 0, g = 0, c = 0; for (let yy = 0; yy < K; yy++) { let s = ((H2 - 1 - (y * K + yy)) * W2 + x * K) * 4; for (let xx = 0; xx < K; xx++, s += 4) { r += px[s]; g += px[s + 1]; c += px[s + 2] } } const q = (y * bw + x) * 4; d[q] = r / kk; d[q + 1] = g / kk; d[q + 2] = c / kk; d[q + 3] = 255 }
   Lr = { h: [0, 0, bx, by, bw, bh], d }; if (COIFFE.lay.size > 40) COIFFE.lay.clear(); COIFFE.lay.set(key, Lr); return Lr;
 };
+// v313 (Louis : « certains voient leur personnage bizarrement, ce n'est pas le même qu'en jeu ») : demandée avant que le dessin 3D soit prêt, ou quand le téléphone l'avait perdu (retour
+// d'une autre appli), la coiffure revenait VIDE : crâne rasé, gardé en mémoire. On attend, on réessaie, puis on prend la coupe dessinée la plus proche (celle du code) ; un vide n'est jamais gardé.
+Object.assign(C295, { vides: 0, mort: false, perdu: 0, sans: 0, redit: 0, ecoute: false, brut: coiffeLayer, pa: vrParams, fr: vrFrame });
+C295.oublier = () => { try { COIFFE.lay.clear(); for (const k in portraits) delete portraits[k]; if (COIFFE.rt) { COIFFE.rt.dispose(); COIFFE.rt = null } if (C295.tex) C295.tex.needsUpdate = true } catch (e) { } };
+C295.redire = () => { clearTimeout(C295.redit); C295.redit = setTimeout(() => { try { vrDirty && vrDirty() } catch (e) { } try { renderFriends(); renderMe() } catch (e) { } }, 450); return null };
+C295.finir = () => { C295.mort = true; C295.oublier(); return C295.redire() };
+C295.secours = P => { if (P && P.coiffe && C295.mort) { P.coiffe = null; if (!P.hair) P.hair = 1 } return P };
+vrParams = function (l) { return C295.secours(C295.pa(l)) };
+vrFrame = function (S, v, i, P) { return C295.fr(S, v, i, C295.secours(P)) };
+coiffeLayer = function (S, v, i, co, b) {
+  if (C295.mort) return null; let la = !!(window.THREE && renderer);
+  if (la) { try { la = !renderer.getContext().isContextLost() } catch (e) { la = false } }
+  if (!la) { if (!C295.sans) C295.sans = Date.now(); return Date.now() - C295.sans > 9000 ? C295.finir() : C295.redire() } C295.sans = 0;
+  if (!C295.ecoute) { C295.ecoute = true; renderer.domElement.addEventListener("webglcontextrestored", () => { C295.vides = 0; C295.mort = false; C295.oublier(); C295.redire() }) }
+  const L = C295.brut(S, v, i, co, b); if (!L || !L.d || L.sur) return L; let n = 0; for (let q = 2; q < L.d.length; q += 4) if (L.d[q] > 40) n++;
+  if (n < Math.max(40, L.d.length / 4 * .004)) { COIFFE.lay.delete(S + v + i + "|" + coiffeCle(co)); if (COIFFE.rt) { COIFFE.rt.dispose(); COIFFE.rt = null } if (C295.tex) C295.tex.needsUpdate = true; return ++C295.vides >= 4 ? C295.finir() : C295.redire() }
+  C295.vides = 0; L.sur = true; return L;
+};
 try { COIFFE.mesh.clear(); COIFFE.lay.clear(); vrDirty && vrDirty() } catch (e) { }
