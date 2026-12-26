@@ -5167,9 +5167,10 @@ function vieUI(){
   $("vieMoi").innerHTML='<span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9L9.5 8z"/></svg></span><div><b></b><small>Ton titre en jeu</small></div>';
   $("vieMoi").querySelector("b").textContent=vie.titre||"Aventurier";
   // une seule vie (✦), vies perdues, bête apprivoisée
+  const BETE_COUL=[0,["noir","noire"],["blanc","blanche"],["jaune","jaune"],["vert","verte"],["bleu","bleue"],["rouge","rouge"],["violet","violette"],["rose","rose"],["orange","orange"],["gris","grise"]];   // la couleur envoyée par le jeu (v307)
   const uv=vie.uv||{},bt=vie.bete||{};let uh="";
   if(uv.on)uh+='<p class="uv-on">✦ <b>Une seule vie</b> — vie n°'+(uv.vie|0)+(uv.j?" · "+uv.j+(uv.j>1?" jours":" jour")+" sans tomber":"")+'</p>';
-  if(bt.e>0&&bt.e<4)uh+='<p>Compagnon : <b>'+vEsc(bt.n||"")+"</b>, "+["","gelée","lapin des prés","dragonnet de brume"][bt.e]+"</p>";
+  if(bt.e>0&&bt.e<4)uh+='<p>Compagnon : <b>'+vEsc(bt.n||"")+"</b>, "+["","gelée","lapin des prés","dragonnet de brume"][bt.e]+(BETE_COUL[bt.c|0]?" "+BETE_COUL[bt.c|0][bt.e===1?1:0]:"")+"</p>";
   $("vieUv").innerHTML=uh;$("vieUv").hidden=!uh;
   feteUI();renderJour();renderMarche()}
 rdvUI();setInterval(rdvUI,30000);
