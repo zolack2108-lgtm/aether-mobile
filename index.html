@@ -537,7 +537,7 @@ html.vue-chat .send{flex:none}
 .p-dm:first-child{border-top:0}.p-dm b{font-size:15px}.p-dm small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35}
 .p-dm .s-row{display:flex;gap:8px}.p-dm .btn{min-height:40px;padding:0 14px}
 .p-form{display:flex;flex-direction:column;gap:12px;margin:6px 0 4px}
-.ad-sheet{max-height:92vh;overflow:auto}
+.sheet.ad-sheet{max-height:92vh;max-height:92dvh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}      /* v312 (Louis : « je ne peux pas descendre dans cette interface ») : la fiche défile au doigt */
 .ad-vues{margin:4px 0 12px}
 .seg.ad-vues{grid-template-columns:repeat(4,1fr)}.seg.ad-vues button{font-size:13.5px;padding:0 4px}
 /* v249 (Louis : « sur l'application je vois ce que font mes amis dans le jeu… avec plusieurs vues comme si j'utilisais la caméra pour
