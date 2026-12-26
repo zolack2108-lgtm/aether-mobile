@@ -1614,7 +1614,31 @@ function codeDe(id) {
 }
 function lookDe(code) { let l = null; if (/^AE/i.test(code)) l = A.decode(code); if (!l) { const [lk] = String(code).split(":"); l = A.unpack(parseInt(lk, 10) >>> 0); } return l; }
 (function () { const f = $("fSheet"); if (f) new MutationObserver(() => { if (f.hidden && T.id) libererTour(); }).observe(f, { attributes: true, attributeFilter: ["hidden"] }); })();   // fiche refermée : la mémoire est rendue
-function libererTour() { for (const b of T.img.values()) if (b && b.close) b.close(); T.img.clear(); T.file = []; T.id = T.code = null; cancelAnimationFrame(T.raf); }
+// v315 (Louis, 26/12 : « quand je regarde d'autres joueurs je ne les vois pas avec leurs armures, pets, charmes… ») : la même vue que sur son propre avatar, celle
+// que LEUR jeu a rendue (armure, cape, bête, parure), si elle correspond à leur apparence d'aujourd'hui et si le serveur la laisse voir. Sinon : le dessin d'avant.
+let vitTour = null;   // { id, code, n, H, W, vues: [{ b, x, y }] }
+function libererVit() { if (vitTour) for (const f of vitTour.vues || []) if (f && f.b.close) f.b.close(); vitTour = null; }
+async function chargerVitDe(id, code) {
+  const moi = { id, code, vues: null }; libererVit(); vitTour = moi; const la = () => vitTour === moi && T.id === id;
+  try {
+    const r = await sb("GET", "/rest/v1/profils?select=vit:vie->vit&id=eq." + id); const v = r.ok && Array.isArray(r.data) && r.data[0] && r.data[0].vit;
+    if (!la() || !v || !v.p || !v.k || (v.k !== code && sansDetail(v.k) !== sansDetail(code))) return;
+    const [uj, uc, ua] = await signer([v.p + ".json", v.p + "_c.jpg", v.p + "_a.png"]); if (!la() || !uj || !uc || !ua) return;
+    const pr = await fetch(uj); if (!pr.ok) return; const P = await pr.json(); if (!la() || !P || !Array.isArray(P.fr) || !P.n || P.fr.length < P.n || !P.H) return;
+    const img = u => new Promise((ok, ko) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ko(new Error("image")); i.src = u; });
+    const [ic, ia] = await Promise.all([img(uc), img(ua)]); if (!la()) return;
+    const cv = NE("canvas"), cx = cv.getContext("2d", { willReadFrequently: true }), k = Math.min(1, T.cv.getBoundingClientRect().height * Math.min(2, window.devicePixelRatio || 1) / P.H || 1), vues = [];
+    for (let i = 0; i < P.n; i++) {   // une vue par image : le doigt ne bute jamais
+      const [sx, sy, w, h, ox, oy] = P.fr[P.sens === -1 ? (P.n - i) % P.n : i]; cv.width = w; cv.height = h;
+      cx.drawImage(ia, sx, sy, w, h, 0, 0, w, h); const a = cx.getImageData(0, 0, w, h).data; cx.drawImage(ic, sx, sy, w, h, 0, 0, w, h); const id2 = cx.getImageData(0, 0, w, h), d = id2.data;
+      for (let o = 0; o < d.length; o += 4) { const al = a[o]; d[o + 3] = al; if (!al) continue; const q = 255 / al; d[o] = Math.min(255, d[o] * q); d[o + 1] = Math.min(255, d[o + 1] * q); d[o + 2] = Math.min(255, d[o + 2] * q); }
+      const b = await createImageBitmap(id2, { resizeWidth: Math.max(1, Math.round(w * k)), resizeHeight: Math.max(1, Math.round(h * k)), resizeQuality: "high" }); if (!la()) { b.close(); for (const f of vues) f.b.close(); return; }
+      vues.push({ b, x: ox, y: oy, w, h }); await new Promise(r => setTimeout(r, 0)); if (!la()) { for (const f of vues) f.b.close(); return; }
+    }
+    Object.assign(moi, { n: P.n, W: P.W, H: P.H, vues }); T.file = []; dessinerTour();
+  } catch (e) {}
+}
+function libererTour() { libererVit(); for (const b of T.img.values()) if (b && b.close) b.close(); T.img.clear(); T.file = []; T.id = T.code = null; cancelAnimationFrame(T.raf); }
 function tourFiche(id) {
   let z = $("fTour");
   if (!id) { if (z) z.hidden = true; if (T.id) libererTour(); return; }
@@ -1629,6 +1653,7 @@ function tourFiche(id) {
     libererTour(); const l = lookDe(code); T.id = id; T.code = code; T.S = vrSex(l); T.P = vrParams(l); T.a = 2; T.v = 0;
     $("fTourL").textContent = sess && id === sess.id ? "Ton avatar arrive…" : "Son avatar arrive…";
     T.file = []; for (let d = 0; d <= 36; d++) for (const s of d ? [1, -1] : [1]) { const j = (((2 + s * d) % 36) + 36) % 36; if (!T.file.includes(j)) T.file.push(j); }   // du plus proche au plus loin
+    chargerVitDe(id, code);
   }
   dessinerTour(); if (!T.tache) T.tache = auRepos(tourAvatar);
 }
@@ -1656,6 +1681,12 @@ function dessinerTour() {
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
   const cam = VR.man.cams.body, k = H / cam.H;
   if (Math.abs(k - T.k) > .01) { T.k = k; for (const b of T.img.values()) if (b && b.b) b.b.close(); T.img.clear(); T.file = [...Array(36).keys()]; if (!T.tache) T.tache = auRepos(tourAvatar); }
+  const vt = vitTour && vitTour.id === T.id && vitTour.vues ? vitTour : null;
+  if (vt) {
+    const m = vt.n, f = vt.vues[((Math.round(T.a / 36 * m) % m) + m) % m], q = H / vt.H, c2 = cv.getContext("2d"); c2.clearRect(0, 0, W, H);
+    c2.save(); c2.fillStyle = "rgba(0,0,0,.28)"; c2.beginPath(); c2.ellipse(W / 2, H * .955, W * .16, H * .025, 0, 0, 7); c2.fill(); c2.restore();
+    c2.drawImage(f.b, (W - vt.W * q) / 2 + f.x * q, f.y * q, f.w * q, f.h * q); $("fTourL").textContent = "Fais-le tourner du doigt"; return;
+  }
   const n = 36, a = ((Math.round(T.a) % n) + n) % n; let e = T.img.get(a);
   if (!e || !e.b) for (let d = 1; d < n && !(e && e.b); d++) { e = T.img.get((a + d) % n); if (!(e && e.b)) e = T.img.get((a - d + n) % n); }   // la plus proche déjà prête
   const cx = cv.getContext("2d"); cx.clearRect(0, 0, W, H);
