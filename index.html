@@ -6396,8 +6396,11 @@ function fermerArticle(){if(!sheetArt)return;const s=$("mSheet");s.classList.add
 const ouvrirTheme=id=>ouvrirArticle("theme",id),fermerTheme=fermerArticle;   // anciens noms
 async function mettreFond(id){const f=id==="aucun"?null:id;
   const r=await sb("PATCH","/rest/v1/profils?id=eq."+sess.id,{fond:f});
-  if(r.ok){const p=profils[sess.id];if(p)p.fond=f;renderFriends();return true}
+  fondRefus=/non achete/.test(String((r.data&&r.data.message)||""));if(r.ok){const p=profils[sess.id];if(p)p.fond=f;renderFriends();return true}
   return false}
+var fondRefus=false;   // le serveur dit que ce fond n'est pas à moi
+// v311 (Louis : « ça met impossible, il faudrait demander si on veut acheter ») : le vrai motif, jamais un « impossible » sans raison
+const fondMotif=()=>fondRefus?"Ce fond n'est pas encore débloqué sur ton compte. Ferme et rouvre l'appli, puis réessaie.":"Pas de réponse du serveur. Vérifie ta connexion et réessaie."
 function remplirSheet(){const a=sheetArt;if(!a)return;const own=aAchete(a.obj),on=actif(a),so=solde(),k=a.kind;
   const vis=$("mSVis");vis.hidden=k==="theme";vis.innerHTML=k==="theme"?"":apercu(a,true);
   $("mSNom").textContent=a.nom;$("mSPrix").textContent=a.eur?a.eur:a.prix?fmtL(a.prix)+" Lumes":"Offert";$("mSDesc").textContent=a.desc;
@@ -6410,7 +6413,7 @@ function remplirSheet(){const a=sheetArt;if(!a)return;const own=aAchete(a.obj),o
   else if(a.don){box.append(fermer,off("Bientôt · "+a.eur));etat="Ce thème animé arrive très vite. Il s'obtiendra pour "+a.eur+" (un don au jeu, via Ko-fi) et se débloquera tout seul une fois le don reçu. Tu peux déjà le voir en entier, derrière cette fiche."}
   else if(own&&k==="fond"){if(!sess){box.append(fermer,btn("Se connecter",true,()=>{fermerArticle();showLogin()}))}
     else box.append(fermer,btn(a.id==="aucun"?"Retirer mon fond":"Mettre ce fond",true,async()=>{box.querySelectorAll("button").forEach(b=>b.disabled=true);
-      if(await mettreFond(a.id)){toast(a.id==="aucun"?"Fond retiré":"Fond « "+a.nom+" » sur ta photo");fermerArticle()}else{$("mSEtat").textContent="Impossible pour le moment, réessaie dans un instant.";remplirSheet()}}))}
+      if(await mettreFond(a.id)){toast(a.id==="aucun"?"Fond retiré":"Fond « "+a.nom+" » sur ta photo");fermerArticle()}else{remplirSheet();$("mSEtat").textContent=fondMotif()}}))}
   else if(!sess){box.append(fermer,btn("Se connecter",true,()=>{fermerArticle();showLogin()}));etat="Connecte-toi avec ton compte Aether pour l'acheter avec tes Lumes."}
   else if(!achatsOk){box.append(fermer);etat="Le marché ne répond pas pour le moment. Réessaie dans un instant."}
   else if(so==null){box.append(fermer);etat="Lance Aether une fois avec ce compte : l'appli verra ta bourse de Lumes."}
@@ -7678,6 +7681,6 @@ window.fx241={vue,vues:()=>vues.map(v=>({id:v.id,vis:v.vis,W:Math.round(v.W),H:M
 </script>
 <script src="boutique.js?v=3a376f3d"></script>
 <script src="coiffeur295.js?v=f6f6789c"></script>
-<script src="appli2.js?v=37b25a59"></script>
+<script src="appli2.js?v=0869dca0"></script>
 <script src="connexion305.js?v=51dca2a0"></script>
 </body></html>

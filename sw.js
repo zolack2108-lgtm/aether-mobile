@@ -6,11 +6,11 @@
 //  · un fichier n'est resservi que s'il est exactement celui de cette version : chaque copie porte son empreinte, vérifiée avant d'être gardée ;
 //  · nouvelle version = nouvelle liste = ce fichier change : le téléphone l'installe tout seul, jette les copies périmées et garde les autres ;
 //  · le serveur du jeu, le paiement, la voix et les photos des joueurs ne passent jamais par ici.
-const VERSION = "v310-4b920683";
+const VERSION = "v311-0869dca0";
 const DOSSIERS = {"vroid/": "3", "lieux/": "8018f1be"};      // la version demandée par l'appli pour tout un dossier (?v=…)
 const FICHIERS = {
   "accueil.jpg": "0869d1ad20ba16c2",
-  "appli2.js": "37b25a59ec1a6e6a",
+  "appli2.js": "0869dca0eb00afd3",
   "avatar-parts.json": "eb27006dcc549243",
   "boutique.js": "3a376f3df6e6dd32",
   "coiffeur295.js": "f6f6789c6c422587",

@@ -912,7 +912,7 @@ const METTRE = { cadre: "Le mettre", bulle: "L'utiliser", sonnerie: "L'utiliser"
 async function utiliser(a) {
   if (a.kind === "photo") { ouvrirPhotos(); return; } if (a.kind === "passe") { show("marche"); choisirRayon("passe"); return; }
   if (a.kind === "theme") { appliquerTheme(a.id, true); toast("Thème « " + a.nom + " »"); return; }
-  if (a.kind === "fond") { toast(await mettreFond(a.id) ? "« " + a.nom + " » est sur ta photo" : "Impossible pour le moment"); renderJour(); return; }
+  if (a.kind === "fond") { toast(await mettreFond(a.id) ? "« " + a.nom + " » est sur ta photo" : fondMotif()); renderJour(); return; }
   if (a.kind === "visage") { await B.mettreVisage(a.obj); return; }
   if (a.kind === "pack") { show("marche"); ouvrirArticle("pack", a.id); return; }
   await B.mettreStyle(a.kind, a.obj, a);
@@ -972,7 +972,12 @@ async function ouvrirEssai(a) {
     if (monProfil.banniere && !bannierePhoto) signer([monProfil.banniere]).then(([u]) => { if (u) { bannierePhoto = u; z.querySelectorAll(".es-ba").forEach(b => { b.style.backgroundImage = "url('" + u + "')"; }); } }).catch(() => {}); }
   poignee(z, REPOS[kind] || 50); f.e.textContent = note;
   const retour = p => btn(p ? "Revenir à l'article" : "Retour", p, () => { fermer("esSheet"); ouvrirArticle(kind, id); });
-  if (B.etatArticle(a).own && METTRE[kind] && kind !== "pack" && kind !== "photo") boutons(f, retour(false), btn(METTRE[kind], true, () => { fermer("esSheet"); utiliser(a); })); else boutons(f, retour(true));
+  if (B.etatArticle(a).own && METTRE[kind] && kind !== "pack" && kind !== "photo") boutons(f, retour(false), btn(METTRE[kind], true, () => { fermer("esSheet"); utiliser(a); }));
+  else if (sess && achatsOk && a.obj && a.prix && !a.eur && !a.don && !a.passe && !a.soon && solde() != null) {      // v311 : l'acheter depuis l'essai, avec une vraie question avant de payer
+    const so = solde(), q = "Acheter « " + a.nom + " » pour " + fmtL(a.prix) + " Lumes ?";
+    if (so < a.prix) { f.e.textContent = "Il coûte " + fmtL(a.prix) + " Lumes, il t'en manque " + fmtL(a.prix - so) + "."; boutons(f, retour(true)); }
+    else { f.e.textContent = "Il te plaît ? " + fmtL(a.prix) + " Lumes."; boutons(f, retour(false), btn("L'acheter", true, () => { fermer("esSheet"); ouvrirArticle(kind, id); sheetEtape = 1; remplirSheet(); $("mSNom").textContent = q; })); }
+  } else boutons(f, retour(true));
 }
 async function maPhoto() {      // ma dernière photo du jeu ; sinon un lieu d'Aether
   try { const r = await sb("POST", "/storage/v1/object/list/photos", { prefix: sess.id + "/", limit: 1, offset: 0, sortBy: { column: "name", order: "desc" } }), l = r.ok && Array.isArray(r.data) ? r.data.filter(x => x && x.name && /\.jpg$/i.test(x.name)) : []; if (l.length) { const [u] = await signer([sess.id + "/" + l[0].name]); if (u) { const q = await fetch(u); if (q.ok) return { im: await createImageBitmap(await q.blob()), mienne: true }; } } } catch (e) {}
