@@ -679,6 +679,42 @@ a.btn{text-decoration:none}
 .p-case.ferme{opacity:.55}
 .p-case .lock{position:absolute;top:6px;right:7px;width:13px;height:13px;color:#e8b54a}
 .p-vis{display:grid;place-items:center;height:110px;font-size:56px}
+/* v307 : le passe à 50 paliers */
+.st305{display:block;width:100%;height:100%;border-radius:inherit;background:url(passe305.webp) 0 0/800% 700% no-repeat}.st305.petit{width:34px;height:34px;border-radius:9px}
+.p-case .pv:has(.st305){background:none}
+.v-vit{display:block;border-radius:var(--r-l);background:var(--surface);box-shadow:inset 0 0 0 1px #8fa0bd66;position:relative;overflow:hidden}
+.v-vit.royal{color:#fff4dc;background:#171a2e;box-shadow:0 10px 30px rgba(0,0,0,.28)}.v-vit::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #8fa0bd66;pointer-events:none}.v-vit.royal::after{box-shadow:inset 0 0 0 1.5px #d9ae4f}
+.v-img{position:relative;height:196px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(90% 120% at 50% 45%,rgba(120,160,230,.30),transparent 70%),var(--surface-2)}.v-vit.royal .v-img{background:radial-gradient(60% 90% at 50% 45%,#a8702e 0,#4a2f3a 48%,#1c1830 100%)}.v-vit.royal.grand .v-img{background:radial-gradient(60% 90% at 50% 45%,#9450b8 0,#43295e 48%,#1c1830 100%)}
+.v-img>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 6%}
+.v-pv{position:relative;width:180px;height:180px;display:grid;place-items:center;font-size:92px;border-radius:24px;overflow:hidden}.v-pv svg{width:92px;height:92px}.v-pv .e{font-size:92px!important}.v-pv.deux{position:absolute;right:16px;bottom:14px;width:78px;height:78px;font-size:36px;border-radius:18px;background:#2a2036;box-shadow:0 0 0 2px #d9ae4f}
+.v-pv .st305{background-image:url(passe305v.webp)}
+.v-t{padding:12px 16px 0;min-height:112px;box-sizing:border-box}.v-t small{display:block;font-size:12.5px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-vit.royal .v-t small{color:#f1cf7a}.v-t h3{margin:2px 0 3px;font-size:19px;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}.v-t p{margin:0;font-size:14px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.v-vit.royal .v-t p{color:#d9d3ea}
+.v-b{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px 14px}.v-b span{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}.v-b .btn{min-height:44px;min-width:120px;padding:0 16px;margin-left:auto}.v-vit.royal .v-b .btn:not(.primary){color:#fff4dc;background:rgba(255,255,255,.1);border-color:rgba(255,220,140,.4)}
+.v-vit.fete .v-img::after{content:"";position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px;border-radius:50%;border:4px solid #ffd77a;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.v-vit.fete .v-img::after{animation:vOnde .9s cubic-bezier(.16,1,.3,1)}.v-vit.fete .v-pv,.v-vit.fete .v-img>img{animation:vPouls .5s cubic-bezier(.3,1.4,.5,1)}}
+@keyframes vOnde{0%{opacity:.9;transform:scale(.45)}100%{opacity:0;transform:scale(1.9)}}@keyframes vPouls{40%{transform:scale(1.05)}}
+.v-b .btn,.v-b span{white-space:nowrap}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:8px;margin:0 0 -2px}
+.fr-def{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 0;border-radius:18px;position:relative}.fr-def::-webkit-scrollbar{display:none}.fr-def:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fr-col{flex:0 0 108px;padding:0 4px;box-sizing:border-box;scroll-snap-align:center;display:grid;grid-template-rows:130px 36px 130px;align-items:stretch}.fr-col.grand{flex-basis:128px}
+.fr-num{position:relative;display:grid;place-items:center;margin:0 -4px}.fr-num i{position:absolute;left:0;right:0;top:calc(50% - 4px);height:8px;background:var(--surface-3)}.fr-num i span{display:block;height:100%;background:var(--accent-grad)}
+.fr-num b{position:relative;min-width:34px;height:28px;padding:0 6px;box-sizing:border-box;display:grid;place-items:center;border-radius:14px;font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted);background:var(--surface-2);box-shadow:0 0 0 1.5px var(--line-2,var(--line))}.fr-col.atteint .fr-num b{color:var(--on-accent);background:var(--accent-grad);box-shadow:none}.fr-col.suivant .fr-num b{color:var(--text);box-shadow:0 0 0 2px var(--accent)}
+.fr .p-case{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:100%;min-width:0;padding:9px 5px 6px;text-align:center;opacity:1}.fr .p-case .pv{flex:none;width:52px;height:52px;border-radius:14px;font-size:28px}.fr .p-case .pv svg{width:30px;height:30px}.fr .grand .p-case .pv{width:60px;height:60px}
+.fr .p-case b{width:100%;font-size:12px;line-height:1.18;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;hyphens:auto}.fr .p-case b::before{content:none!important}.fr .p-case small{font-size:11.5px;font-weight:600;margin-top:auto;color:var(--accent)}.fr .p-case.pris small{color:var(--ok)}
+.fr .p-case.royal{color:#fff4dc;background:linear-gradient(165deg,#4a371a,#231d33 55%,#171a2e);box-shadow:inset 0 0 0 1px #d9ae4f99}.fr .p-case.royal small{color:#ffd77a}.fr .p-case.royal .pv{background:rgba(255,255,255,.08)}.fr .grand .p-case.royal{background:linear-gradient(165deg,#5a3182,#2a2044 55%,#171a2e);box-shadow:inset 0 0 0 1.5px #e8c878}.fr .grand .p-case:not(.royal){box-shadow:inset 0 0 0 1.5px #8fb0e6}
+.fr .p-case.pret{box-shadow:inset 0 0 0 2px var(--accent),0 0 12px rgba(255,210,120,.22)}.fr .p-case.vue{box-shadow:inset 0 0 0 2.5px var(--crystal)!important}.fr .p-case .pv.deux{position:absolute;right:10px;top:42px;width:26px;height:26px;border-radius:8px;box-shadow:0 0 0 1.5px #d9ae4f}.fr .p-case .pv:has(.st305){background:none}
+.fr .p-case.pris .pv{opacity:.75}.fr .p-case .pv>.mock-mini,.fr .p-case .pv>.av{width:100%!important;height:100%!important}
+.fr-pin{margin:4px 0;border:0;border-radius:18px;padding:8px 4px;display:grid;grid-template-rows:auto auto auto 1fr;gap:9px;justify-items:center;align-content:center;color:#fff4dc;background:linear-gradient(180deg,#352b52,#171a2e);box-shadow:inset 0 0 0 1.5px #d9ae4f,-8px 0 18px -8px rgba(0,0,0,.35);cursor:pointer;font:inherit;min-width:0}.fr-pin:active{transform:scale(.98)}.fr-pin .pv{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:26px;overflow:hidden;background:rgba(255,255,255,.08)}.fr-pin .pv svg{width:28px;height:28px}
+.fr-pin b{font-size:22px;line-height:1;color:#ffd77a}.fr-pin small{font-size:11px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}.fr-pin.fini{grid-template-rows:auto auto;opacity:.75;box-shadow:inset 0 0 0 1px var(--line);background:var(--surface-2);color:var(--muted);cursor:default}.fr-pin.fini b{color:var(--muted)}
+.p-reperes{display:flex;gap:6px;margin:0 0 2px}.p-reperes button{flex:1 1 0;min-width:0;min-height:44px;border:0;border-radius:12px;background:var(--surface-2);color:var(--muted);font:600 15px/1 var(--body);font-variant-numeric:tabular-nums;cursor:pointer}.p-reperes button.moi{flex:2.3 1 0;white-space:nowrap;font-size:14px;color:var(--on-accent);background:var(--accent-grad)}.p-reperes button.fait{color:var(--text);box-shadow:inset 0 0 0 1px var(--accent)}.p-reperes button:active{transform:scale(.96)}
+.passe-royal small span{display:block}.passe-royal small span+span{margin-top:7px}.passe-royal .r-l{font-weight:600}.passe-royal .r-d{font-weight:700;color:#2a1a04}
+@media (max-width:380px){.v-img{height:170px}.fr{grid-template-columns:minmax(0,1fr) 66px}.fr .p-case .pv{width:52px;height:52px}}
+#mPasse .q-bar.grand{flex-direction:column;align-items:stretch;gap:6px;display:flex}#mPasse .q-bar.grand i{flex:none;width:100%}#mPasse .q-bar.grand small{text-align:left;font-size:13.5px;color:var(--text);white-space:normal;min-width:0}
+.fr .p-case b{hyphens:none}@media (min-width:381px){.fr .p-case{padding-left:3px;padding-right:3px}}
+#mPasse .passe-royal{grid-template-columns:minmax(0,1fr);background:linear-gradient(150deg,#ffe9ae,#e8b54a 60%,#cf9430)}#mPasse .passe-royal .btn{min-height:50px;font-size:17px}
+#mPasse #pAide{order:2}#mPasse .p-admin{order:3}
+.q-plus summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 8px;cursor:pointer;list-style:none;border-radius:12px;-webkit-tap-highlight-color:transparent}.q-plus summary::-webkit-details-marker{display:none}.q-plus summary b{flex:1;font-size:15px}.q-plus summary small{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}.q-plus summary::after{content:"";width:8px;height:8px;margin:0 4px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}.q-plus[open] summary::after{transform:rotate(-135deg) translate(-2px,-2px)}.q-plus summary:active{background:var(--surface-2)}.q-plus summary:focus-visible{outline:2px solid var(--accent)}.q-li.q-ferme{opacity:.6}
+.p-vis:has(.pv-big+.pv-big){grid-auto-flow:column;justify-content:center;gap:14px}
 .p-vis .pv-big{width:92px;height:92px;border-radius:24px;display:grid;place-items:center;background:var(--surface-3)}
 .p-vis .pv-big svg{width:52px;height:52px}
 .p-pl{margin:0;color:var(--accent);font-size:14px}
@@ -1268,26 +1304,28 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
     </div>
     <div class="seg seg4" role="tablist" aria-label="Rayons du marché"><button type="button" role="tab" data-seg="passe" aria-selected="false">Passe</button><button type="button" role="tab" data-seg="themes" aria-selected="true">Thèmes</button><button type="button" role="tab" data-seg="fonds" aria-selected="false">Fonds</button><button type="button" role="tab" data-seg="emojis" aria-selected="false">Émojis</button></div>
     <div class="themes" id="mThemes"></div>
-    <!-- v229 : le passe de combat (saison 1, 20 paliers ; piste gratuite et piste royale) -->
+    <!-- v229 : le passe de combat (saison 1, 50 paliers ; piste d'argent et piste royale) -->
     <div class="passe" id="mPasse" hidden>
       <div class="passe-h">
         <div><small id="pSaison">Saison 1</small><h2>Passe de l'Aube</h2></div>
         <div class="passe-pal"><b id="pPal">0</b><small>palier</small></div>
       </div>
+      <div class="v-vit" id="pVit"></div>
       <div class="q-bar grand"><i><span id="pBar"></span></i><small id="pXp">0 / 250 XP</small></div>
+      <div class="fr" id="pFr"><div class="fr-def" id="pGrille" tabindex="0" role="group" aria-label="Les paliers, de gauche à droite"></div><button type="button" class="fr-pin" id="pPin" hidden></button></div>
+      <nav class="p-reperes" id="pReperes" aria-label="Aller à un palier"></nav>
       <p class="note" id="pAide">L'expérience du passe se gagne en jeu et avec le coffre du jour.</p>
       <div class="passe-argent">
-        <div><b>Piste d'argent</b><small>La piste de gauche : ses 20 récompenses, palier après palier. Le passe royal l'ouvre aussi.</small></div>
+        <div><b>Piste d'argent</b><small>La rangée du haut, du premier au dernier palier, jusqu'à ta statue de pierre. Le passe royal l'ouvre aussi.</small></div>
         <button type="button" class="btn primary" id="pArgent">2 500 Lumes</button>
       </div>
       <div class="passe-royal">
-        <div><b>Passe royal</b><small>La piste dorée : 3 fonds, un thème et 2 packs d'émojis introuvables au marché, 4 parures rares, 7 500 Lumes et 3 quêtes à vivre en jeu, dont celle d'un artefact légendaire.</small></div>
+        <div><b>Passe royal</b><small id="pRoyDit"></small></div>
         <button type="button" class="btn primary" id="pAcheter">9,99 €</button>
       </div>
       <p class="note" id="pDemande" hidden></p>
       <div class="p-admin" id="pAdmin" hidden><b>Demandes du passe royal</b><small>Vérifie la participation sur la cagnotte avant de valider.</small><div id="pAdminL"></div></div>
-      <div class="passe-tete"><span>Palier</span><span>Argent</span><span>Royal</span></div>
-      <div class="passe-grille" id="pGrille"></div>
+      <!-- v307 : les paliers sont dans la frise, plus haut -->
     </div>
     <p class="note" id="mInfo"></p>
   </section>
@@ -6454,6 +6492,97 @@ const PALIERS=[null,
   [{o:"fond_etoiles"},{o:"parure:ceinture_argent"}],[{l:250},{o:"theme_aurore"}],[{o:"parure:gants_cuir"},{l:800}],[{l:300},{o:"parure:collier_lune"}],[{o:"emo_nature"},{o:"quete:pecheur"}],
   [{l:350},{l:1000}],[{o:"parure:jambes_cuir"},{o:"fond_eclipse"}],[{l:400},{o:"parure:gants_maille"}],[{o:"emo_taverne"},{l:1200}],[{l:450},{o:"quete:couchant"}],
   [{o:"parure:collier_cuivre"},{o:"emo_cour"}],[{l:500},{l:1500}],[{o:"fond_fleurs"},{o:"fond_sceau"}],[{l:600},{l:2000}],[{o:"parure:casque_argent"},{o:"quete:aube"}]];
+// v307 (passe à 50) : généré depuis la table du jeu (outils/appliquer_appli.py) — [nom, description, rang dans passe305.webp]
+const STYLES305={"sticker305:59":["Lanterne de veille","Un sticker à poser sur ta tenue.",0],
+  "teinture305:1":["Velours de minuit","Un bleu presque noir ; seuls ses bords accrochent la lumière.",1],
+  "breloque305:1":["Breloque de fer","Un petit écu de fer au pommeau de ton épée.",2],
+  "titre305:1":["Flamme tenace","Un titre au-dessus de ton nom.",3],
+  "sticker305:60":["Griffes de cendre","Un sticker à poser sur ta tenue.",4],
+  "teinture305:2":["Soie d'orage","Bleue de face, violette de côté.",5],
+  "sticker305:61":["Masque sans nom","Un sticker à poser sur ta tenue.",6],
+  "fourreau305:1":["Fourreau du veilleur","Cuir sombre clouté, garnitures de fer. Il se fait à toutes tes épées.",7],
+  "sticker305:62":["Lièvre lunaire","Un sticker à poser sur ta tenue.",8],
+  "teinture305:3":["Velours de sang","Un rouge profond qui boit la lumière.",9],
+  "elan305:1":["Élan d'argent","Ton dash laisse un sillage d'argent.",10],
+  "cadre305:1":["Cadre d'acier","Deux lames d'acier autour de ton nom.",11],
+  "sticker305:63":["Cœur sous armure","Un sticker à poser sur ta tenue.",12],
+  "teinture305:4":["Soie des mousses","Verte de face, dorée de côté.",13],
+  "titre305:2":["Dernier debout","Un titre au-dessus de ton nom.",14],
+  "capeguilde305:1":["Cape de guilde","Aux couleurs, au motif et à l'emblème de ta guilde. Sans guilde : une cape unie.",15],
+  "sticker305:64":["Tour de l'Aube","Un sticker à poser sur ta tenue.",16],
+  "teinture305:5":["Velours de cendre","Un gris chaud, doux comme la suie.",17],
+  "breloque305:2":["Breloque de lune","Un croissant d'argent au pommeau de ton épée.",18],
+  "lame305:1":["Sillage d'acier","Ta lame laisse un trait d'acier net.",19],
+  "sticker305:65":["Gantelet levé","Un sticker à poser sur ta tenue.",20],
+  "teinture305:6":["Soie de l'Aube","Rose de face, dorée de côté.",21],
+  "titre305:3":["Porteur de l'Aube","Un titre au-dessus de ton nom.",22],
+  "sticker305:66":["Héron du gué","Un sticker à poser sur ta tenue.",23],
+  "statue305:pierre":["Ta statue de pierre","Toi, tel que tu es aujourd'hui, taillé dans la pierre. À poser chez toi.",24],
+  "sticker305:67":["Aigle des remparts","Un sticker doré.",25],
+  "teinture305:11":["Nacre des profondeurs","Pâle, elle change de couleur quand tu bouges.",26],
+  "fourreau305:2":["Fourreau de laque","Laque noire et cordelette nouée. Il se fait à toutes tes épées.",27],
+  "elan305:2":["Élan de braise","Ton dash laisse un sillage de braise.",28],
+  "cadre305:2":["Cadre de ronces","Des ronces d'or autour de ton nom.",29],
+  "sticker305:68":["Soleil couronné","Un sticker doré.",30],
+  "lame305:2":["Sillage de braise","Ta lame laisse une langue de feu.",31],
+  "breloque305:3":["Breloque de braise","Une goutte de braise dans sa griffe d'or.",32],
+  "teinture305:12":["Braise vive","Noire, parcourue de braises qui respirent.",33],
+  "armure305:1":["Armure de l'Aube : le plastron","Une cuirasse taillée en rayons sur une tunique bleu nuit. À forger au Marteau d'Aube.",34],
+  "sticker305:69":["Dragon des tombeaux","Un sticker gravé.",35],
+  "teinture305:13":["Givre éternel","Des cristaux de glace pris dans l'étoffe.",36],
+  "fourreau305:3":["Fourreau gravé","Acier gravé de rinceaux, bout à bout. Il se fait à toutes tes épées.",37],
+  "elan305:3":["Élan de givre","Ton dash laisse un sillage de givre.",38],
+  "armure305:2":["Armure de l'Aube : gantelets et jambières","L'acier descend jusqu'aux doigts et aux pieds. À forger au Marteau d'Aube.",39],
+  "cadre305:3":["Cadre de givre","Des cristaux gravés autour de ton nom.",40],
+  "lame305:3":["Sillage de givre","Ta lame laisse des éclats de glace.",41],
+  "capeguilde305:2":["Cape de guilde brodée","La même, brodée au fil d'or, galon et doublure de soie.",42],
+  "sticker305:70":["Rosace de la nef","Un sticker gravé.",43],
+  "armure305:3":["Armure de l'Aube : épaulières et col","Des lames de lumière se lèvent aux épaules. À forger au Marteau d'Aube.",44],
+  "breloque305:4":["Breloque de l'Aube","L'étoile du jour, à huit branches d'or.",45],
+  "sticker305:71":["Oiseau de braise","Un sticker lumineux.",46],
+  "fourreau305:4":["Fourreau de l'Aube","Écailles bleu nuit serties d'or. Il se fait à toutes tes épées.",47],
+  "elan305:4":["Élan de l'éclipse","Ton dash laisse un sillage d'ombre violette.",48],
+  "armure305:4":["Armure de l'Aube : cape et ceinture","Bleu nuit dehors, couleur d'aube dedans. À forger au Marteau d'Aube.",49],
+  "teinture305:14":["Acier brossé","Un vrai métal, brossé à la main.",50],
+  "lame305:4":["Sillage de l'éclipse","Ta lame laisse une ombre bordée de lumière.",51],
+  "cadre305:4":["Cadre de l'Aube","Deux ailes de lumière autour de ton nom.",52],
+  "sticker305:72":["Éclipse","Un sticker lumineux.",53],
+  "armure305:5":["Armure de l'Aube : plein jour","Les gravures s'éveillent, l'étoile s'ouvre. À forger au Marteau d'Aube.",54],
+  "statue305:marbre":["Ta statue de marbre et de bronze","Toi, en marbre, l'arme et l'armure en bronze. À poser chez toi.",55]};
+const SORTES305={"armure305": "Armure de l'Aube", "fourreau305": "Fourreau", "breloque305": "Breloque", "capeguilde305": "Cape", "statue305": "Statue", "lame305": "Sillage d'épée", "elan305": "Sillage du dash", "titre305": "Titre", "cadre305": "Cadre du nom", "sticker305": "Sticker", "teinture305": "Teinture rare"};
+PALIERS.push([{l:700},{o:"sticker305:67"}],
+  [{o:"sticker305:59"},{o:"teinture305:11"}],
+  [{o:"teinture305:1"},{o:"fourreau305:2"}],
+  [{o:"breloque305:1"},{o:"elan305:2"}],
+  [{o:"titre305:1"},{o:"cadre305:2"}],
+  [{o:"sticker305:60"},{o:"sticker305:68"}],
+  [{o:"teinture305:2"},{o:"lame305:2"}],
+  [{l:800},{o:"breloque305:3"}],
+  [{o:"sticker305:61"},{o:"teinture305:12"}],
+  [{o:"fourreau305:1"},{o:"armure305:1"}],
+  [{o:"sticker305:62"},{o:"sticker305:69"}],
+  [{o:"teinture305:3"},{o:"teinture305:13"}],
+  [{l:900},{o:"fourreau305:3"}],
+  [{o:"elan305:1"},{o:"elan305:3"}],
+  [{o:"cadre305:1"},{o:"armure305:2"}],
+  [{o:"sticker305:63"},{o:"cadre305:3"}],
+  [{o:"teinture305:4"},{o:"lame305:3"}],
+  [{o:"titre305:2"},{o:"capeguilde305:2"}],
+  [{l:1000},{o:"sticker305:70"}],
+  [{o:"capeguilde305:1"},{o:"armure305:3"}],
+  [{o:"sticker305:64"},{o:"breloque305:4"}],
+  [{o:"teinture305:5"},{o:"sticker305:71"}],
+  [{l:1200},{o:"fourreau305:4"}],
+  [{o:"breloque305:2"},{o:"elan305:4"}],
+  [{o:"lame305:1"},{o:"armure305:4"}],
+  [{o:"sticker305:65"},{o:"teinture305:14"}],
+  [{o:"teinture305:6"},{o:"lame305:4"}],
+  [{o:"titre305:3"},{o:"cadre305:4"}],
+  [{o:"sticker305:66"},{o:"sticker305:72"}],
+  [{o:"statue305:pierre"},{o:"armure305:5",o2:"statue305:marbre"}]);
+const imgStyle=(id,c)=>{const n=STYLES305[id][2];return'<span class="st305'+(c||"")+'" style="background-position:'+(n%8*100/7).toFixed(3)+'% '+((n>>3)*100/6).toFixed(3)+'%"></span>'};
+// combien de paliers : le serveur le dit (50) ; un serveur d'avant n'en connaît que 20
+const maxPal=()=>passe&&passe.paliers>20?Math.min(50,passe.paliers|0):20;
 const QUETES_PASSE={
   aube:{nom:"Le Parchemin de l'Aube",sous:"Quête légendaire",ic:"📜",rec:"Au bout : un artefact légendaire. Lequel ? Il faudra le découvrir.",
     desc:"Cinq énigmes à résoudre dans le royaume. Chaque réponse est un beau lieu : une rune d'or s'y allume pour toi."},
@@ -6461,10 +6590,12 @@ const QUETES_PASSE={
     desc:"Trois énigmes qui te mèneront loin des chemins habituels."},
   pecheur:{nom:"La boîte de Fulbert",sous:"Quête · habitant",ic:"🎣",rec:"Au bout : une pièce de parure rare, offerte par l'habitant.",
     desc:"Un vieux pêcheur a perdu quelque chose de précieux. Aide-le."}};
-const SAISON_FIN=new Date("2027-02-01T00:00:00+01:00");
+const SAISON_FIN=new Date("2027-03-01T00:00:00+01:00");   // 28 février inclus
 // ce qu'est une récompense : nom, sous-titre, aperçu (petit et grand), description, effet en jeu
 function infoRec(x){
   if(!x.o)return{nom:fmtL(x.l)+" Lumes",sous:"Pour le jeu",ic:'<svg viewBox="0 0 24 24" width="24" height="24"><use href="#lume"/></svg>',desc:"Ajoutées à ta bourse dans le jeu à ta prochaine partie."};
+  const s5=STYLES305[x.o];if(s5){const f5=x.o.split(":")[0],b5=x.o2&&STYLES305[x.o2];return{nom:s5[0],court:s5[0].replace(/^Armure de l.Aube : /,"").replace(/^./,c=>c.toUpperCase()),sous:SORTES305[f5]||"",ic:imgStyle(x.o),ic2:b5?imgStyle(x.o2):"",avec:b5?b5[0]:"",
+    desc:s5[1]+(b5?" Et avec elle : "+b5[0]+". "+b5[1]:"")+" Dans le jeu : Menu › Personnage › Styles. C'est pour le style : rien qui change un combat."}}
   if(x.o.startsWith("quete:")){const q=QUETES_PASSE[x.o.slice(6)];   // v229 (Louis : « pas de pay to win… une quête qui donne l'objet » ; « retire ce type d'info, pour le suspense »)
     if(q)return{nom:q.nom,sous:q.sous,ic:'<span class="e" style="font-size:22px">'+q.ic+'</span>',eff:q.rec,desc:q.desc+" Elle s'ouvre à ta prochaine partie, dans ton journal des quêtes."}}
   if(x.o.startsWith("parure:")){const id=x.o.slice(7),p=PARURE[id];if(!p)return{nom:id,sous:"",ic:svgP("Bague"),desc:""};
@@ -6481,7 +6612,7 @@ function verifPalier(){if(!sess||!passe)return;const p=palierDe(passe.xp|0),k="a
   if(isNaN(v)){store(k,String(p));return}
   if(p>v){store(k,String(p));scenePalier(p,p-v)}}
 function scenePalier(p,n){const o=$("palOv"),reduit=matchMedia("(prefers-reduced-motion: reduce)").matches,prem=!!(passe&&passe.premium);
-  $("palN").textContent=p;$("palT").textContent=n>1?n+" paliers débloqués !":"Palier débloqué !";$("palS").textContent="Passe de l'Aube · palier "+p+" sur 20";
+  $("palN").textContent=p;$("palT").textContent=n>1?n+" paliers débloqués !":"Palier débloqué !";$("palS").textContent="Passe de l'Aube · palier "+p+" sur "+maxPal();
   const R=$("palRecs");R.innerHTML="";
   [["g",argentOk()?"Piste d'argent":"Avec la piste d'argent"],["r",prem?"Passe royal":"Avec le passe royal"]].forEach(([piste,lib],j)=>{const inf=infoRec(PALIERS[p][j]),d=document.createElement("div");d.className=piste==="r"?"royal":"";
     d.innerHTML='<span class="pv">'+inf.ic+'</span><span style="min-width:0"><b></b><small></small></span>';d.querySelector("b").textContent=inf.nom;d.querySelector("small").textContent=lib;R.append(d)});
@@ -6528,8 +6659,8 @@ $("jCoffreB").onclick=async()=>{const c=$("jCoffre"),b=$("jCoffreB");b.disabled=
   setTimeout(()=>{c.classList.remove("ouvert");chargerPasse()},4200)};
 // ----- passe de combat
 const PAL_B=250,PAL_D=75;   // v288 : 250 XP pour le 1er palier, puis +75 XP à chaque palier (même formule que passe_seuil côté serveur)
-function seuilPal(i){return i<=0?0:PAL_B*i+PAL_D*i*(i-1)/2}
-function palierDe(xp){xp=xp|0;let p=0;while(p<20&&xp>=seuilPal(p+1))p++;return p}
+function seuilPal(i){return i<=0?0:i<=20?PAL_B*i+PAL_D*i*(i-1)/2:19250+1800*(i-20)+30*(i-20)*(i-21)}   // v307 : 1 800 XP pour le 21, puis 60 de plus à chaque palier
+function palierDe(xp){xp=xp|0;let p=0;const m=maxPal();while(p<m&&xp>=seuilPal(p+1))p++;return p}
 function palProg(xp,pal){const a=seuilPal(pal),b=seuilPal(pal+1);return[(xp|0)-a,b-a]}
 // v242e (Louis, 04/12 : « dans le passe, le côté gauche coûte 2 500 et à droite le royal à 9,99 € ») : la piste de gauche
 // (piste d'argent) s'ouvre pour 2 500 Lumes ; le passe royal l'ouvre aussi. Tant que le serveur ne connaît pas encore la
@@ -6537,23 +6668,53 @@ function palProg(xp,pal){const a=seuilPal(pal),b=seuilPal(pal+1);return[(xp|0)-a
 function argentOk(){return !passe||!("argent" in passe)||!!passe.argent||!!passe.premium||achats.some(a=>a.objet==="passe_argent")}
 function renderPasse(){const g=$("pGrille");if(!g)return;const xp=passe?passe.xp|0:0,pal=palierDe(xp),prem=!!(passe&&passe.premium);
   const jours=Math.max(0,Math.ceil((SAISON_FIN-Date.now())/864e5));$("pSaison").textContent="Saison 1 · encore "+jours+" jour"+(jours>1?"s":"");
-  $("pPal").textContent=pal;const prg=palProg(xp,pal);$("pBar").style.width=(pal>=20?100:prg[0]/prg[1]*100)+"%";$("pXp").textContent=pal>=20?"Passe terminé !":fmtL(prg[0])+" / "+fmtL(prg[1])+" XP";
-  $("pAide").textContent=!sess?"Connecte-toi pour avancer dans le passe.":passeOk===false?"Le passe ouvre très bientôt.":"Le gros de l'expérience vient des défis de la semaine (onglet Quêtes : 300 à 1 000 XP chacun). En plus : les monstres et missions en jeu (jusqu'à 300 XP par jour"+(passe&&passe.jeu?", "+fmtL(passe.jeu)+" aujourd'hui":"")+") et le coffre du jour."+(recompAttente()?" "+fmtL(recompAttente())+" Lumes t'attendent à ta prochaine partie.":"");
+  $("pPal").textContent=pal;const prg=palProg(xp,pal);const mx=maxPal();$("pBar").style.width=(pal>=mx?100:prg[0]/prg[1]*100)+"%";$("pXp").textContent=pal>=mx?"Passe terminé !":"Palier "+(pal+1)+" : encore "+fmtL(prg[1]-prg[0])+" XP pour « "+infoRec(PALIERS[pal+1][prem?1:0]).nom+" »";$("pRoyDit").innerHTML=ditRoyal(pal,prem);
+  $("pAide").textContent=!sess?"Connecte-toi pour avancer dans le passe.":passeOk===false?"Le passe ouvre très bientôt.":"Le gros de l'expérience vient des défis de la semaine (onglet Quêtes : 300 à 1 000 XP chacun). En plus : les monstres et missions en jeu (jusqu'à "+((passe&&passe.plafond)||300)+" XP par jour"+(passe&&passe.jeu?", "+fmtL(passe.jeu)+" aujourd'hui":"")+") et le coffre du jour."+(passe&&passe.ouverture?passe.elite?" Trois grands défis chaque semaine : jusqu'à 2 500 XP chacun.":" Au palier "+passe.ouverture+", trois grands défis s'ouvrent chaque semaine.":"")+(recompAttente()?" "+fmtL(recompAttente())+" Lumes t'attendent à ta prochaine partie.":"");
   const prix=typeof window.prixPasse==="function"?window.prixPasse():"9,99 €",dm=passe&&passe.demande,ar=argentOk();
   const pa=$("pAcheter");pa.textContent=prem?"Actif":dm==="attente"?"En vérification":prix;pa.disabled=prem;
   const pg=$("pArgent");pg.textContent=ar?"Ouverte":"2 500 Lumes";pg.disabled=ar;pg.closest(".passe-argent").hidden=prem||!passe||!("argent" in passe);
   const pd=$("pDemande");pd.hidden=prem||!dm||dm==="valide";
   pd.textContent=dm==="attente"?"Ta participation est en cours de vérification. La piste royale s'ouvre dès qu'elle est validée.":dm==="refuse"?"Ta dernière demande n'a pas été validée (participation introuvable sur la cagnotte). Tu peux en refaire une.":"";
   renderAdmin();majAdminBtn();
-  g.innerHTML="";
-  for(let i=1;i<=20;i++){const ligne=document.createElement("div");ligne.className="p-ligne"+(i<=pal?" atteint":"");
-    const n=document.createElement("div");n.className="p-num";n.textContent=i;ligne.append(n);
-    ["g","r"].forEach((piste,j)=>{const x=PALIERS[i][j],inf=infoRec(x),liste=(passe&&(piste==="g"?passe.gratuit:passe.royal))||[],pris=liste.includes(i);
-      const ouv=piste==="g"?ar:prem,ok=i<=pal&&ouv;const b=document.createElement("button");b.type="button";
-      b.className="p-case"+(piste==="r"?" royal":"")+(pris?" pris":ok?" pret":i>pal?" ferme":"")+(!ouv?" cadenas":"");
-      b.innerHTML='<span class="pv">'+inf.ic+'</span><span><b></b><small></small></span>'+(!ouv&&!pris?'<svg class="lock'+(piste==="g"?" ar":"")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>':'');b.querySelector("b").textContent=inf.nom;b.querySelector("small").textContent=pris?"Reçu":ok?"À prendre":inf.sous;
-      b.onclick=()=>ouvrirRec(i,piste);ligne.append(b)});
-    g.append(ligne)}}
+  majFrise(g,xp,pal,prem,ar)}
+// v307 (Louis : « faire défiler les passes de gauche à droite » ; « que ça donne envie, que ça donne de la valeur ») : la vitrine montre la récompense touchée (d'abord celle du palier 50) ;
+// la frise est un défilement natif, un palier par colonne ; le prochain grand palier reste au bord droit. Ni prix barré, ni compte à rebours, rien qui surgit : le prix, la date de fin, et ce que contient vraiment la piste.
+const AFFICHES={50:"affiche305.webp"};   // une grande image à elle, pour la plus belle récompense
+let vitP=null,vitChoix=false,friseVue=false,friseRaf=0,friseCle="",friseBut=0,friseT=0;
+const calmeFr=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const CADENAS=ar=>'<svg class="lock'+(ar?" ar":"")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function etatRec(i,piste){const pal=palierDe(passe?passe.xp|0:0),ouv=piste==="g"?argentOk():!!(passe&&passe.premium),pris=((passe&&(piste==="g"?passe.gratuit:passe.royal))||[]).includes(i);return{pal,ouv,pris,pret:!!passe&&i<=pal&&ouv&&!pris}}
+function majFrise(g,xp,pal,prem,ar){const mx=maxPal(),ou=g.scrollLeft;if(!vitChoix||vitP[0]>mx)vitP=[mx,"r"];const cle=JSON.stringify([xp,mx,prem,ar,passe&&passe.gratuit,passe&&passe.royal]);if(cle===friseCle&&g.childElementCount===mx){centrerFrise();majPin();majVitrine();return}friseCle=cle;   // rien de neuf : on ne coupe pas un défilement en cours
+  const prg=palProg(xp,pal),t=pal>=mx?mx+.5:pal===0?.5+prg[0]/prg[1]*.5:pal+prg[0]/prg[1];g.innerHTML="";
+  for(let i=1;i<=mx;i++){const c=document.createElement("div");c.className="fr-col"+(i<=pal?" atteint":"")+(i===pal+1?" suivant":"")+(i%10===0?" grand":"");c.dataset.pal=i;const n=document.createElement("div");n.className="fr-num";n.innerHTML="<i><span></span></i><b>"+i+"</b>";n.querySelector("span").style.width=Math.round(Math.max(0,Math.min(1,t-(i-.5)))*100)+"%";c.append(caseRec(i,"g"),n,caseRec(i,"r"));g.append(c)}
+  if(friseVue){if(Date.now()-friseT<1200)allerPal(friseBut,true);else g.scrollLeft=ou}centrerFrise();majReperes(pal,mx);majPin();majVitrine()}
+function caseRec(i,piste){const x=PALIERS[i][piste==="g"?0:1],inf=infoRec(x),e=etatRec(i,piste),b=document.createElement("button");b.type="button";b.className="p-case"+(piste==="r"?" royal":"")+(e.pris?" pris":e.pret?" pret":"")+(vitP[0]===i&&vitP[1]===piste?" vue":"");
+  b.innerHTML='<span class="pv">'+inf.ic+'</span>'+(inf.ic2?'<span class="pv deux">'+inf.ic2+'</span>':'')+'<b></b><small></small>'+(!e.ouv&&!e.pris?CADENAS(piste==="g"):'');b.querySelector("b").textContent=inf.court||inf.nom;b.querySelector("small").textContent=e.pris?"Reçu":e.pret?"À prendre":"";
+  b.setAttribute("aria-label","Palier "+i+", piste "+(piste==="g"?"d'argent":"royale")+" : "+inf.nom+(inf.avec?" et "+inf.avec:"")+(e.pris?", reçu":e.pret?", à prendre":""));b.onclick=()=>voirRec(i,piste);return b}
+function voirRec(i,piste){vitP=[i,piste];vitChoix=true;document.querySelectorAll("#pGrille .vue").forEach(e=>e.classList.remove("vue"));const c=document.querySelector('#pGrille [data-pal="'+i+'"]');if(c)c.querySelectorAll(".p-case")[piste==="g"?0:1].classList.add("vue");majVitrine();
+  const v=$("pVit"),h=v.getBoundingClientRect().top;if(h<8)window.scrollBy({top:h-8-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--haut"))||0),behavior:calmeFr()?"auto":"smooth"})}
+// la vitrine : en grand, ce que c'est, ce qu'il reste à faire
+function majVitrine(){const v=$("pVit");if(!v||!vitP)return;const[i,piste]=vitP,inf=infoRec(PALIERS[i][piste==="g"?0:1]),e=etatRec(i,piste),xp=passe?passe.xp|0:0;v.className="v-vit"+(piste==="r"?" royal":"")+(i%10===0?" grand":"");
+  const aff=piste==="r"&&AFFICHES[i];v.innerHTML='<div class="v-img">'+(aff?'<img src="'+aff+'" alt="" decoding="async">':'<span class="v-pv">'+inf.ic+'</span>')+(inf.ic2&&!aff?'<span class="v-pv deux">'+inf.ic2+'</span>':'')+'</div><div class="v-t"><small></small><h3></h3><p></p></div><div class="v-b"></div>';
+  v.querySelector("small").textContent="Palier "+i+" · piste "+(piste==="g"?"d'argent":"royale")+(inf.sous?" · "+inf.sous:"");v.querySelector("h3").textContent=(inf.court||inf.nom)+(inf.avec?" + "+inf.avec:"");v.querySelector("p").textContent=(inf.desc||"").replace(/ Dans le jeu : Menu.*$/,"");
+  const z=v.querySelector(".v-b"),s=document.createElement("span");s.textContent=e.pris?"Reçu":e.pret?"":i>e.pal?"Encore "+fmtL(seuilPal(i)-xp)+" XP":"Palier atteint";z.append(s,btn(e.pret?"Prendre":"Détail",e.pret,()=>ouvrirRec(i,piste)))}
+function feteRec(i,piste){vitP=[i,piste];majVitrine();const v=$("pVit");if(!v)return;v.classList.add("fete");setTimeout(()=>v.classList.remove("fete"),950)}
+// ce que contient la piste royale, compté dans la liste des paliers ; et ce qu'on y a déjà gagné
+function ditRoyal(pal,prem){const mx=maxPal(),n={},N=[["armure305","pièce d'armure","pièces d'armure"],["statue305","statue","statues"],["fourreau305","fourreau","fourreaux"],["breloque305","breloque","breloques"],["capeguilde305","cape de guilde","capes de guilde"],["lame305","sillage d'épée","sillages d'épée"],["elan305","sillage du dash","sillages du dash"],["cadre305","cadre du nom","cadres du nom"],["teinture305","teinture rare","teintures rares"],["sticker305","sticker rare","stickers rares"],["quete","quête","quêtes"],["parure","parure","parures"],["theme","thème","thèmes"],["fond","fond","fonds"],["emo","pack d'émojis","packs d'émojis"]];let l=0,d=0;
+  for(let i=1;i<=mx;i++){const x=PALIERS[i][1];l+=x.l|0;[x.o,x.o2].forEach(o=>{if(!o)return;const k=N.find(z=>o.startsWith(z[0]));if(k)n[k[0]]=(n[k[0]]||0)+1});if(i<=pal&&!etatRec(i,"r").pris)d++}
+  const L=N.filter(z=>n[z[0]]).map(z=>n[z[0]]+" "+(n[z[0]]>1?z[2]:z[1]));if(l)L.push(fmtL(l)+" Lumes");
+  return'<span class="r-l">'+L.join(", ")+'.</span>'+(prem||!passe?"":'<span class="r-d">'+(d?"Tu y as déjà gagné "+d+" récompense"+(d>1?"s\u00a0: elles sont":"\u00a0: elle est")+" à toi dès l'achat.":"Ce que tu gagnes en jouant y reste : tu peux l'ouvrir plus tard.")+'</span>')+'<span>'+(mx>20?"Après le palier 20, c'est seulement du style : aucun avantage au combat. Avant, 4 parures et les pièces au bout des 3 quêtes donnent un petit bonus.":"4 parures et les pièces au bout des 3 quêtes donnent un petit bonus en jeu ; le reste est du style.")+' Saison jusqu\'au 28 février 2027. Les paliers se gagnent en jouant.</span>'}
+// ----- défiler
+function allerPal(i,net){const g=$("pGrille"),c=g&&g.querySelector('[data-pal="'+i+'"]');if(!c)return;friseBut=i;friseT=Date.now();g.scrollTo({left:c.offsetLeft+c.offsetWidth/2-g.clientWidth/2,behavior:net||calmeFr()?"auto":"smooth"})}
+const palSuivant=()=>Math.max(1,Math.min(maxPal(),palierDe(passe?passe.xp|0:0)+1));
+function centrerFrise(){const g=$("pGrille");if(friseVue||!g||!g.clientWidth||!passe)return;friseVue=true;allerPal(palSuivant(),true)}
+function majPin(){const g=$("pGrille"),p=$("pPin");if(!g||!p||!g.clientWidth)return;const bord=g.scrollLeft+g.clientWidth,mx=maxPal();let n=0;for(let i=10;i<=mx&&!n;i+=10){const c=g.querySelector('[data-pal="'+i+'"]');if(c&&c.offsetLeft+c.offsetWidth>bord+6)n=i}
+  p.classList.toggle("fini",!n);p.hidden=false;if(+p.dataset.n===n&&n)return;p.dataset.n=n;if(!n){p.innerHTML="<b>"+mx+"</b><small>Dernier palier</small>";p.disabled=true;p.setAttribute("aria-label","Dernier palier");return}p.disabled=false;const a=infoRec(PALIERS[n][0]),r=infoRec(PALIERS[n][1]);
+  p.innerHTML='<span class="pv">'+a.ic+'</span><b>'+n+'</b><span class="pv royal">'+(r.ic2||r.ic)+'</span><small></small>';p.querySelector("small").textContent=r.avec||r.court||r.nom;p.setAttribute("aria-label","Aller au palier "+n+" : "+a.nom+" ; "+r.nom+(r.avec?" et "+r.avec:""));p.onclick=()=>{allerPal(n);voirRec(n,"r")}}
+$("pGrille").addEventListener("scroll",()=>{if(!friseRaf)friseRaf=requestAnimationFrame(()=>{friseRaf=0;majPin()})},{passive:true});
+if("ResizeObserver"in window)new ResizeObserver(()=>{centrerFrise();majPin()}).observe($("pGrille"));
+function majReperes(pal,mx){const r=$("pReperes");r.innerHTML="";const b0=document.createElement("button");b0.type="button";b0.className="moi";b0.textContent="Mon palier";b0.onclick=()=>allerPal(palSuivant());r.append(b0);
+  for(let i=10;i<=mx;i+=10){const b=document.createElement("button");b.type="button";b.textContent=i;b.className=i<=pal?"fait":"";b.setAttribute("aria-label","Aller au palier "+i);b.onclick=()=>{allerPal(i);voirRec(i,"r")};r.append(b)}}
 function renderAdmin(){const a=$("pAdmin");a.hidden=!(passe&&passe.admin);if(a.hidden)return;const L=$("pAdminL");L.innerHTML="";
   if(!demandes.length){L.innerHTML='<small>Aucune demande pour le moment.</small>';return}
   demandes.forEach(d=>{const row=document.createElement("div");row.className="p-dm";
@@ -6821,11 +6982,12 @@ $("adForm").onsubmit=async e=>{e.preventDefault();const q=$("adPseudo").value.tr
     const ch=btn("Choisir",true,()=>{adJoueur=p;R.querySelectorAll(".friend").forEach(f=>f.classList.toggle("choisi",f===ligne));ch.textContent="Choisi";$("adDon").hidden=false;renderAdDon();renderAdAcces()});
     const ligne=row(i,[ch],vu);const id=document.createElement("div");id.className="ad-id";id.textContent="compte "+p.id.slice(0,8);ligne.querySelector(".meta").after(id);R.append(ligne)});
   if(L.length===1)R.querySelector(".friend .btn.primary").click()};
-const AD_KINDS=[["lumes","Lumes"],["theme","Thèmes"],["fond","Fonds"],["emo","Émojis"],["parure","Parures"],["passe","Passe"]];
+const AD_KINDS=[["lumes","Lumes"],["theme","Thèmes"],["fond","Fonds"],["emo","Émojis"],["parure","Parures"],["passe","Passe"],["style","Styles"]];
 function adItems(k){if(k==="theme")return THEMES.filter(t=>t.obj).map(t=>({obj:t.obj,nom:t.nom,ic:'<span class="mock-mini" data-theme="'+t.id+'" style="display:block;width:26px;height:26px;border-radius:8px;background:var(--accent-grad)"></span>'}));
   if(k==="fond")return FONDS.filter(f=>f.obj).map(f=>({obj:f.obj,nom:f.nom,ic:'<span class="av fd-'+f.id+'" style="width:26px;height:26px;border-radius:8px;display:block"></span>'}));
   if(k==="emo")return EMOS.filter(x=>x.obj).map(x=>({obj:x.obj,nom:x.nom,ic:'<span class="e">'+x.e[0]+'</span>'}));
   if(k==="parure")return Object.keys(PARURE).map(id=>({obj:"parure:"+id,nom:PARURE[id][0],sous:RANG[PARURE[id][2]],ic:'<span style="color:'+RANGC[PARURE[id][2]]+'">'+svgP(PARURE[id][1])+'</span>'}));
+  if(k==="style")return Object.keys(STYLES305).map(id=>({obj:id,nom:STYLES305[id][0],sous:SORTES305[id.split(":")[0]],ic:imgStyle(id," petit")}));
   if(k==="passe")return[{obj:"passe_royal",nom:"Ouvrir le passe royal",ic:'<span class="e">👑</span>'},{obj:"passe_xp",nom:"XP de passe",ic:'<span class="e">⭐</span>'},{obj:"quete:aube",nom:"Parchemin de l'Aube",ic:'<span class="e">📜</span>'},{obj:"quete:couchant",nom:"Énigme du Couchant",ic:'<span class="e">🌅</span>'},{obj:"quete:pecheur",nom:"Boîte de Fulbert",ic:'<span class="e">🎣</span>'}];
   return[]}
 function renderAdDon(){const S=$("adSeg");if(!S.childElementCount){AD_KINDS.forEach(([k,l])=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.dataset.k=k;b.textContent=l;b.onclick=()=>{adKind=k;adObj=null;renderAdDon()};S.append(b)})}
@@ -6849,7 +7011,7 @@ function ouvrirRec(i,piste){recOuverte={i,piste};remplirRec();montrerSheet("pShe
 function fermerRec(){recOuverte=null;cacherSheet("pSheet","pVoile");setTimeout(()=>{const f=document.querySelector("#pSheet .p-form");if(f&&!recOuverte)f.remove()},350)}
 function remplirRec(){if(!recOuverte)return;document.querySelectorAll("#pSheet .p-form").forEach(f=>f.remove());if(recOuverte.achat)return remplirAchat();const{i,piste}=recOuverte,x=PALIERS[i][piste==="g"?0:1],inf=infoRec(x);
   const xp=passe?passe.xp|0:0,pal=palierDe(xp),prem=!!(passe&&passe.premium),liste=(passe&&(piste==="g"?passe.gratuit:passe.royal))||[],pris=liste.includes(i);
-  $("pSVis").innerHTML='<div class="pv-big">'+inf.ic+'</div>';$("pSNom").textContent=inf.nom;
+  $("pSVis").innerHTML='<div class="pv-big">'+inf.ic+'</div>'+(inf.ic2?'<div class="pv-big">'+inf.ic2+'</div>':"");$("pSNom").textContent=inf.nom;
   $("pSPl").textContent="Palier "+i+" · piste "+(piste==="g"?"d'argent":"royale")+(inf.sous?" · "+inf.sous:"");$("pSDesc").textContent=inf.desc||"";
   const ef=$("pSEff");ef.hidden=!inf.eff;if(inf.eff)ef.innerHTML="<b>"+(x.o&&x.o.startsWith("quete:")?"La récompense":"Ce qu'elle donne en jeu")+"</b>"+vEsc(inf.eff);
   const box=$("pSBtns");box.innerHTML="";const fer=btn("Fermer",false,fermerRec);
@@ -6860,7 +7022,7 @@ function remplirRec(){if(!recOuverte)return;document.querySelectorAll("#pSheet .
   else if(piste==="r"&&!prem)box.append(fer,passe&&passe.demande==="attente"?Object.assign(btn("Passe royal en vérification",false,()=>{}),{disabled:true}):btn("Avoir le passe royal",true,()=>{recOuverte={achat:true};remplirRec()}));
   else box.append(fer,btn("Prendre",true,async()=>{box.querySelectorAll("button").forEach(b=>b.disabled=true);
     const r=await sb("POST","/rest/v1/rpc/passe_reclamer",{p_palier:i,p_piste:piste});
-    if(r.ok){try{if(navigator.vibrate)navigator.vibrate(22)}catch(e){}toast(inf.nom+(x.o&&x.o.startsWith("parure:")?" : dans ton sac de parure à ta prochaine partie":x.o&&x.o.startsWith("quete:")?" : elle commence à ta prochaine partie":x.o?" est à toi":" : à ta prochaine partie"));fermerRec();await chargerPasse();renderMarche()}
+    if(r.ok){try{if(navigator.vibrate)navigator.vibrate(22)}catch(e){}toast(inf.nom+(x.o&&x.o.startsWith("parure:")?" : dans ton sac de parure à ta prochaine partie":x.o&&x.o.startsWith("quete:")?" : elle commence à ta prochaine partie":x.o&&STYLES305[x.o]?" : dans le jeu, Menu › Personnage › Styles":x.o?" est à toi":" : à ta prochaine partie"));fermerRec();await chargerPasse();renderMarche();feteRec(i,piste)}
     else{toast((r.data&&r.data.message)||"Impossible pour le moment");remplirRec()}}))}
 $("pVoile").onclick=fermerRec;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&recOuverte)fermerRec()});
@@ -6870,7 +7032,7 @@ function remplirAchat(){const prix=typeof window.prixPasse==="function"?window.p
   $("pSVis").innerHTML='<div class="pv-big">👑</div>';$("pSNom").textContent="Passe royal · saison "+(reglages.passe_saison||"1");
   $("pSPl").textContent=prix+" · par la cagnotte d'Aether";$("pSEff").hidden=false;
   $("pSEff").innerHTML='<b>Comment ça marche</b><ol class="p-etapes"><li>Participe à la cagnotte d\'Aether : '+vEsc(prix)+'. Dans le message, écris ton pseudo du jeu.</li><li>Reviens ici et donne le nom que tu as mis sur la cagnotte.</li><li>Ta participation est vérifiée à la main, puis la piste royale s\'ouvre sur ton compte.</li></ol>';
-  $("pSDesc").textContent="Tout ce qui est sur la piste royale (fonds, thème, émojis) est introuvable au marché.";
+  $("pSDesc").textContent="Tout ce qui est sur la piste royale est introuvable au marché. Les paliers se gagnent en jouant : on ne peut pas en acheter.";
   const box=$("pSBtns");box.innerHTML="";const fer=btn("Fermer",false,fermerRec);
   if(dm==="attente"){$("pSDesc").textContent="Ta demande est en cours de vérification. Tu n'as rien d'autre à faire.";box.append(fer);return}
   const f=document.createElement("div");f.className="p-form";
@@ -6924,14 +7086,19 @@ function renderDefis(){const B=$("qDef");if(!B)return;const df=vie&&vie.df;B.hid
   if(!df||df.s!==lundiParis()||!Array.isArray(df.l)){$("qDefD").textContent="Les défis de cette semaine apparaîtront ici après ta prochaine partie. "+fin;return}
   const n=df.l.filter(x=>x.f).length,tot=df.l.reduce((a,x)=>a+(x.f?x.x|0:0),0);
   $("qDefD").textContent=n+" sur "+df.l.length+" accomplis"+(tot?" · "+fmtL(tot)+" XP de passe gagnés":"")+". "+fin;
-  df.l.forEach(x=>{qLigne(L,x.f?I_OK:I_ETOILE,x.f?"ok":"",x.t,x.f?"Accompli":"",(x.f?"":"+")+fmtL(x.x)+" XP",x.f||x.o<2?0:x.c,x.f||x.o<2?0:x.o)})}
+  df.l.forEach(x=>{qLigne(L,x.f?I_OK:I_ETOILE,x.f?"ok":"",x.t,x.f?"Accompli":"",(x.f?"":"+")+fmtL(x.x)+" XP",x.f||x.o<2?0:x.c,x.f||x.o<2?0:x.o)});
+  // v307 : les quatre défis bonus et les trois grands défis, chacun dans son volet ; un volet se replie seul quand tout est fait ou pas encore ouvert
+  [["bo","Défis bonus"],["el","Grands défis"]].forEach(([k,nom])=>{const g=vie&&vie[k];if(!g||g.s!==lundiParis()||!Array.isArray(g.l))return;const ouv=k==="bo"||!!g.o,n=g.l.filter(x=>x.f).length,d=document.createElement("details");d.className="q-plus";d.id="qPlus_"+k;
+    d.open=qPli[k]!==undefined?qPli[k]:ouv&&n<g.l.length;d.innerHTML="<summary><b>"+nom+"</b><small></small></summary>";d.querySelector("small").textContent=ouv?n+" sur "+g.l.length+" accomplis":"À partir du palier "+((passe&&passe.ouverture)||15);d.querySelector("summary").onclick=()=>{qPli[k]=!d.open};
+    g.l.forEach(x=>{const b=!x.f&&ouv&&x.o>1;qLigne(d,x.f?I_OK:I_ETOILE,x.f?"ok":ouv&&k==="el"?"c":"",x.t,x.f?"Accompli":"",(x.f?"":"+")+fmtL(x.x)+" XP",b?x.c:0,b?x.o:0);if(!ouv)d.lastChild.classList.add("q-ferme")});L.append(d)})}
+const qPli={};
 let qVue=(function(){const v=load("am_qv");return v==="jeu"?"jeu":"passe"})();
 function majQVue(){document.querySelectorAll("[data-qv]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.qv===qVue)));$("qVuePasse").hidden=qVue!=="passe";$("qVueJeu").hidden=qVue!=="jeu"}
 document.querySelectorAll("[data-qv]").forEach(b=>b.onclick=()=>{qVue=b.dataset.qv;store("am_qv",qVue);majQVue()});
 $("qPasseCarte").onclick=()=>{show("marche");const b=document.querySelector('[data-seg="passe"]');if(b)b.click()};
 // les quêtes du passe (profils.vie « pq ») : énigmes, habitants ; ce qui reste à faire, sans dévoiler la récompense
 function renderPq(){const L=$("qPqL");if(!L)return;L.innerHTML="";const pq=(vie&&Array.isArray(vie.pq))?vie.pq:[];
-  const xp=passe?passe.xp|0:0,pal=palierDe(xp);$("qPal").textContent=pal;const prg=palProg(xp,pal);$("qPBar").style.width=(pal>=20?100:prg[0]/prg[1]*100)+"%";$("qPXp").textContent=pal>=20?"Passe terminé":fmtL(prg[0])+" / "+fmtL(prg[1])+" XP";
+  const xp=passe?passe.xp|0:0,pal=palierDe(xp);$("qPal").textContent=pal;const prg=palProg(xp,pal);$("qPBar").style.width=(pal>=maxPal()?100:prg[0]/prg[1]*100)+"%";$("qPXp").textContent=pal>=maxPal()?"Passe terminé":fmtL(prg[0])+" / "+fmtL(prg[1])+" XP";
   $("qPasseCarte").hidden=!sess;
   // v242i (Louis : « retire Quêtes du passe avec sa description ») : le bloc n'apparaît que s'il y a vraiment des quêtes du passe
   $("qPq").hidden=!pq.length;if(!pq.length)return;
@@ -7459,7 +7626,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.fx241={etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2),msAmbiance:+coutF.toFixed(2)})};   // essais
 })();
 </script>
-<script src="boutique.js?v=afcb2dec"></script>
+<script src="boutique.js?v=dd130fec"></script>
 <script src="coiffeur295.js?v=f6f6789c"></script>
 <script src="appli2.js?v=d9f7a8b3"></script>
 <script src="connexion305.js?v=51dca2a0"></script>
