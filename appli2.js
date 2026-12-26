@@ -28,7 +28,6 @@ const I_CADEAU = IC('<rect x="4" y="10" width="16" height="10.500" rx="2"/><path
   I_X = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.500 3.500l9 9M12.500 3.500l-9 9"/></svg>';
 
 // ------------------------------------------------------------------------------------------------ styles
-const NEIGE = (() => { let r = 11, f = ""; const a = () => (r = r * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 30; i++) f += "%3Ccircle cx='" + Math.round(a() * 190) + "' cy='" + Math.round(a() * 240) + "' r='" + (.5 + a() * a() * 1.700).toFixed(1) + "' opacity='" + (.3 + a() * .55).toFixed(2) + "'/%3E"; return "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='240' fill='%23fff'%3E" + f + "%3C/svg%3E\")"; })();      // l'aperçu du thème Veillée : une neige immobile
 const st = NE("style"); st.id = "a2Css"; document.head.append(st);
 st.textContent = `
 .a2-f{max-height:min(92vh,860px);max-height:min(92dvh,860px);gap:12px}
@@ -210,13 +209,14 @@ st.textContent = `
 .es:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .es-c{position:relative;background:var(--bg);background-image:var(--sky);color:var(--text)}
 .es-c+.es-c{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.es-c{isolation:isolate}.es-co{position:relative;z-index:1}      /* v310 : l'animation du thème, sous la bannière et derrière le texte */
+.es-c>.fx-v{position:absolute;left:0;top:104px;width:100%;height:calc(100% - 104px);z-index:0;pointer-events:none}
 .es-ba{height:104px;background:#33507c url(accueil.jpg?v=0869d1ad) 50% 45%/cover}
 .es-co{display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 16px 20px}
 .es-co .av{width:116px;height:116px;margin-top:-46px;box-shadow:0 0 0 4px var(--bg)}
 .es-id{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
 .es-id .n{font-size:21px;font-weight:750;letter-spacing:-.015em;line-height:1.2;position:relative;display:flex;align-items:center;max-width:80%}
 .es-bd{position:absolute;left:100%;top:50%;transform:translateY(-50%);display:flex}
-.es-c[data-theme="veillee"]::after{content:"";position:absolute;inset:104px 0 0;pointer-events:none;background:${NEIGE} 0 0/190px 240px}
 .es-id .n>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .es-id small{color:var(--muted);font-size:13.500px}
 .es-gros .av{width:188px;height:188px;margin-top:-52px}
@@ -819,6 +819,10 @@ function etapeCadeau() {
     PAPIERS.forEach((x, i) => { const b = NE("button", "cd-emb", colis(i)); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-label", x[0]); b.setAttribute("aria-checked", String(i === c.emb)); b.onclick = () => { c.emb = i; r.querySelectorAll("button").forEach((z, j) => z.setAttribute("aria-checked", String(j === i))); p.querySelector(".colis").outerHTML = colis(i); }; r.append(b); }); f.in.append(r);
     const m = NE("div", "cd-mot", '<textarea class="a2-champ" maxlength="120" rows="2" placeholder="Un petit mot, si tu veux" aria-label="Un petit mot"></textarea><em></em>'), t = m.firstChild, cpt = m.lastChild, compte = () => { cpt.textContent = t.value.length > 80 ? t.value.length + " / 120" : ""; }; t.value = c.mot; t.oninput = () => { c.mot = t.value; compte(); }; compte(); f.in.append(m);
     f.in.append(NE("div", "a2-prix", "<span>" + (c.moyen === "lumes" ? "Payé avec tes Lumes" : "Prix") + "</span><b>" + prixTxt(c) + "</b>"));
+    if (sess && B.admin()) {      // Louis : envoyer sans payer. Deux appuis, et le serveur refuse tout autre compte
+      const z = NE("div", "a2-offert"), b = btn("Envoyer gratuitement", false, () => { if (b.dataset.sur) return offrirAdmin(c, b); b.dataset.sur = "1"; b.textContent = "Oui, l'envoyer sans payer"; setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.sur; b.textContent = "Envoyer gratuitement"; } }, 6000); });
+      b.style.width = "100%"; b.style.minHeight = "48px"; z.style.margin = "2px 0 12px"; z.append(b, NE("small", "", "Visible par toi seul, l'administrateur.")); z.lastChild.style.cssText = "display:block;margin-top:6px;text-align:center;color:var(--muted)"; f.in.append(z);
+    }
     if (c.moyen === "lumes") {
       const so = solde(); c.attend = so == null; if (so == null) { f.e.textContent = sansBourse(); boutons(f, retour("ami")); return; }
       if (so < c.prix) { const b = btn("Il te manque " + fmtL(c.prix - so) + " Lumes", true, () => {}); b.disabled = true; f.e.textContent = "Ta bourse : " + fmtL(so) + " Lumes. Elles se gagnent en jouant."; boutons(f, retour("ami"), b); return; }
@@ -857,6 +861,12 @@ async function envoyerCadeau(moyen) {
   if (d.etat === "envoye") { cadeauParti(c, d.message); return; }
   if (moyen === "carte") { const x = await payerCarte({ cadeau: d.id, objet: c.a.obj, ami: info(c.ami).pseudo }); if (x && cd === c) { c.err = x; etapeCadeau(); c.err = ""; } return; }
   c.don = d; c.etape = "kofi"; B.copier(d.joli, true); if (cd === c) { etapeCadeau(); suivreCadeau(c, Date.now()); }
+}
+async function offrirAdmin(c, b) {
+  const f = F.cdSheet; if (!c || c.occupe || cd !== c) return; c.occupe = true; bloque(f, true); b.disabled = true; f.e.textContent = "Envoi du cadeau…";
+  const r = await appel("admin_cadeau_offrir", { p_objet: c.a.obj, p_a: c.ami, p_mot: c.mot.trim() || null, p_emballage: c.emb }), d = r.ok ? r.data : null; c.occupe = false;
+  if (d && d.etat === "envoye") { cadeauParti(c, d.message); return; }
+  c.err = dire(r); if (cd === c) { etapeCadeau(); F.cdSheet.e.textContent = c.err; c.err = ""; }
 }
 function cadeauParti(c, message) {
   if (message != null) notify({ table: "messages", id: message }); vibre([16, 50, 24]); B.tinter([[76, 0], [83, .1], [88, .2]]);
@@ -958,6 +968,7 @@ async function ouvrirEssai(a) {
     a.e.forEach(x => { const b = NE("button", "", x); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-label", "Émoji " + x); b.onclick = () => choisir(x, b); r.append(b); }); f.in.append(r); choisir(a.e[0]); r.firstChild.setAttribute("aria-checked", "true");
     monCorps().then(c => { if (c) { const u = c.toDataURL(); z.querySelectorAll("img").forEach(i => { i.src = u; }); } }).catch(() => {});
   } else { const plus = change(a); calque(avant, eu, kind); calque(apres, Object.assign({}, eu, plus), kind); z.style.setProperty("--py", "31px"); f.in.append(z);
+    const ta = avant.dataset.theme, tp = apres.dataset.theme; if (window.fx241 && fx241.vue) { if (ta === tp) fx241.vue(apres, tp, { copie: avant }); else { fx241.vue(apres, tp); fx241.vue(avant, ta); } }
     if (monProfil.banniere && !bannierePhoto) signer([monProfil.banniere]).then(([u]) => { if (u) { bannierePhoto = u; z.querySelectorAll(".es-ba").forEach(b => { b.style.backgroundImage = "url('" + u + "')"; }); } }).catch(() => {}); }
   poignee(z, REPOS[kind] || 50); f.e.textContent = note;
   const retour = p => btn(p ? "Revenir à l'article" : "Retour", p, () => { fermer("esSheet"); ouvrirArticle(kind, id); });

@@ -699,7 +699,7 @@ a.btn{text-decoration:none}
 .pl-n b{position:relative;min-width:32px;height:28px;padding:0 5px;box-sizing:border-box;display:grid;place-items:center;border-radius:14px;font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted);background:var(--surface-2);box-shadow:0 0 0 1.5px var(--line-2,var(--line))}.atteint .pl-n b{color:var(--on-accent);background:var(--accent-grad);box-shadow:none}.suivant .pl-n b{color:var(--text);box-shadow:0 0 0 2.5px var(--accent)}
 .pl-c{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;align-items:center;min-height:66px;margin:3px 0;padding:7px 8px;box-sizing:border-box;border:0;border-radius:15px;text-align:left;font:inherit;color:var(--text);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}.pl-c:active{transform:scale(.98)}
 .pl-c .pv{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:23px;overflow:hidden;background:var(--surface-3)}.pl-c .pv svg{width:25px;height:25px}.pl-c .pv .e{font-size:23px!important}.pl-c .pv:has(.st305){background:none}.pl-c .pv>.mock-mini,.pl-c .pv>.av{width:100%!important;height:100%!important}
-.pl-t{min-width:0}.pl-c b{display:block;font-size:13px;line-height:1.2;overflow-wrap:break-word}.pl-c small{display:block;font-size:12px;line-height:1.25;font-weight:600;color:var(--accent)}.pl-c small:empty{display:none}.pl-c.pris small{color:var(--ok)}.pl-c.pris .pv{opacity:.75}
+.pl-t{min-width:0}.pl-c b{display:block;font-size:13px;line-height:1.2;overflow-wrap:break-word}.pl-c small{display:block;font-size:12px;line-height:1.25;font-weight:600;color:var(--accent)}.pl-c small:empty,.pl-c em:empty{display:none}.pl-c em{display:block;font-style:normal;font-size:11.5px;line-height:1.2;color:var(--muted)}.pl-c.royal em,.pl-grand .pl-c em{color:#cfc6e0}.pl-grand .pl-c em{font-size:12.5px;margin-bottom:2px}.pl-c.pris small{color:var(--ok)}.pl-c.pris .pv{opacity:.75}
 .pl-c.royal{color:#fff4dc;background:linear-gradient(165deg,#43331c,#231d33 60%,#1a1c30);box-shadow:inset 0 0 0 1px #d9ae4f88}.pl-c.royal .pv{background-color:rgba(255,255,255,.08)}.pl-c.royal small{color:#ffd77a}.pl-c.royal.pris small{color:#7fe0a6}
 .pl-c.pret{box-shadow:inset 0 0 0 2px var(--accent)}.pl-c .lock{position:absolute;top:auto;right:auto;left:37px;bottom:6px;width:12px;height:12px;padding:2px;border-radius:6px;background:#1a1c30;color:#e8b54a}.pl-c .lock.ar{color:#b9c4d6}
 /* tous les dix : le grand panneau, violet et or */
@@ -711,7 +711,7 @@ a.btn{text-decoration:none}
 .pl-aff{grid-column:1/-1;margin:-12px -8px 0;padding:0;border:0;height:196px;position:relative;overflow:hidden;background:none;cursor:pointer}.pl-aff img{width:100%;height:100%;object-fit:cover;object-position:50% 6%;display:block;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}.pl-aff~.pl-n{margin-top:0}
 /* le rappel du prochain grand palier */
 .pl-rap{position:sticky;bottom:calc(var(--tabs-h) + env(safe-area-inset-bottom,0px) + 10px);z-index:6;display:grid;grid-template-columns:36px minmax(0,1fr) 22px;gap:10px;align-items:center;width:100%;min-height:54px;margin-top:8px;padding:8px 12px;box-sizing:border-box;border:0;border-radius:18px;text-align:left;font:inherit;color:#fff4dc;background:linear-gradient(170deg,#4b2e70,#221c3a);box-shadow:inset 0 0 0 1.5px #d9ae4f,0 8px 22px rgba(0,0,0,.4);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}.pl-rap.la{opacity:1;visibility:visible}
-.pl-rap .pv{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:21px;overflow:hidden}.pl-rap .pv svg{width:22px;height:22px}.pl-rap .pv .e{font-size:21px!important}.pl-rap b{display:block;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-rap small{font-size:12.5px;color:#ffd77a;font-variant-numeric:tabular-nums}.pl-rap>svg{width:22px;height:22px;color:#ffd77a}.pl-rap.haut>svg{transform:rotate(180deg)}
+.pl-rap .pv{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:21px;overflow:hidden}.pl-rap .pv svg{width:22px;height:22px}.pl-rap .pv .e{font-size:21px!important}.pl-rap b{display:block;font-size:14px;line-height:1.2;text-wrap:balance}.pl-rap small{font-size:12.5px;color:#ffd77a;font-variant-numeric:tabular-nums}.pl-rap>svg{width:22px;height:22px;color:#ffd77a}.pl-rap.haut>svg{transform:rotate(180deg)}
 /* une récompense prise : un anneau, une fois */
 .pl-c.fete::after{content:"";position:absolute;left:29px;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;border:3px solid #ffd77a;opacity:0;pointer-events:none}.pl-grand .pl-c.fete::after{left:50%;top:52px;width:100px;height:100px;margin:-50px}
 @media (prefers-reduced-motion:no-preference){.pl-c.fete::after{animation:vOnde .9s cubic-bezier(.16,1,.3,1)}.pl-c.fete .pv{animation:vPouls .5s cubic-bezier(.3,1.4,.5,1)}}@keyframes vOnde{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(1.9)}}@keyframes vPouls{40%{transform:scale(1.1)}}
@@ -6501,63 +6501,63 @@ const PALIERS=[null,
   [{l:350},{l:1000}],[{o:"parure:jambes_cuir"},{o:"fond_eclipse"}],[{l:400},{o:"parure:gants_maille"}],[{o:"emo_taverne"},{l:1200}],[{l:450},{o:"quete:couchant"}],
   [{o:"parure:collier_cuivre"},{o:"emo_cour"}],[{l:500},{l:1500}],[{o:"fond_fleurs"},{o:"fond_sceau"}],[{l:600},{l:2000}],[{o:"parure:casque_argent"},{o:"quete:aube"}]];
 // v307 (passe à 50) : généré depuis la table du jeu (outils/appliquer_appli.py) — [nom, description, rang dans passe305.webp]
-const STYLES305={"sticker305:59":["Lanterne de veille","Un sticker à poser sur ta tenue.",0],
-  "teinture305:1":["Velours de minuit","Un bleu presque noir ; seuls ses bords accrochent la lumière.",1],
-  "breloque305:1":["Breloque de fer","Un petit écu de fer au pommeau de ton épée.",2],
-  "titre305:1":["Flamme tenace","Un titre au-dessus de ton nom.",3],
-  "sticker305:60":["Griffes de cendre","Un sticker à poser sur ta tenue.",4],
-  "teinture305:2":["Soie d'orage","Bleue de face, violette de côté.",5],
-  "sticker305:61":["Masque sans nom","Un sticker à poser sur ta tenue.",6],
-  "fourreau305:1":["Fourreau du veilleur","Cuir sombre clouté, garnitures de fer. Il se fait à toutes tes épées.",7],
-  "sticker305:62":["Lièvre lunaire","Un sticker à poser sur ta tenue.",8],
-  "teinture305:3":["Velours de sang","Un rouge profond qui boit la lumière.",9],
-  "elan305:1":["Élan d'argent","Ton dash laisse un sillage d'argent.",10],
-  "cadre305:1":["Cadre d'acier","Deux lames d'acier autour de ton nom.",11],
-  "sticker305:63":["Cœur sous armure","Un sticker à poser sur ta tenue.",12],
-  "teinture305:4":["Soie des mousses","Verte de face, dorée de côté.",13],
-  "titre305:2":["Dernier debout","Un titre au-dessus de ton nom.",14],
+const STYLES305={"sticker305:59":["Sticker : lanterne","Un sticker à poser sur ta tenue.",0],
+  "teinture305:1":["Teinture : velours bleu nuit","Un bleu presque noir ; seuls ses bords accrochent la lumière.",1],
+  "breloque305:1":["Breloque d'épée : écu de fer","Un petit écu de fer au pommeau de ton épée.",2],
+  "titre305:1":["Titre : Flamme tenace","Un titre au-dessus de ton nom.",3],
+  "sticker305:60":["Sticker : griffes","Un sticker à poser sur ta tenue.",4],
+  "teinture305:2":["Teinture : soie bleue et violette","Bleue de face, violette de côté.",5],
+  "sticker305:61":["Sticker : masque","Un sticker à poser sur ta tenue.",6],
+  "fourreau305:1":["Fourreau : cuir clouté","Cuir sombre clouté, garnitures de fer. Il se fait à toutes tes épées.",7],
+  "sticker305:62":["Sticker : lièvre","Un sticker à poser sur ta tenue.",8],
+  "teinture305:3":["Teinture : velours rouge","Un rouge profond qui boit la lumière.",9],
+  "elan305:1":["Traînée de dash : argent","Une traînée d'argent te suit quand tu fonces.",10],
+  "cadre305:1":["Cadre du nom : acier","Deux lames d'acier autour de ton nom.",11],
+  "sticker305:63":["Sticker : cœur","Un sticker à poser sur ta tenue.",12],
+  "teinture305:4":["Teinture : soie verte et or","Verte de face, dorée de côté.",13],
+  "titre305:2":["Titre : Dernier debout","Un titre au-dessus de ton nom.",14],
   "capeguilde305:1":["Cape de guilde","Aux couleurs, au motif et à l'emblème de ta guilde. Sans guilde : une cape unie.",15],
-  "sticker305:64":["Tour de l'Aube","Un sticker à poser sur ta tenue.",16],
-  "teinture305:5":["Velours de cendre","Un gris chaud, doux comme la suie.",17],
-  "breloque305:2":["Breloque de lune","Un croissant d'argent au pommeau de ton épée.",18],
-  "lame305:1":["Sillage d'acier","Ta lame laisse un trait d'acier net.",19],
-  "sticker305:65":["Gantelet levé","Un sticker à poser sur ta tenue.",20],
-  "teinture305:6":["Soie de l'Aube","Rose de face, dorée de côté.",21],
-  "titre305:3":["Porteur de l'Aube","Un titre au-dessus de ton nom.",22],
-  "sticker305:66":["Héron du gué","Un sticker à poser sur ta tenue.",23],
-  "statue305:pierre":["Ta statue de pierre","Toi, tel que tu es aujourd'hui, taillé dans la pierre. À poser chez toi.",24],
-  "sticker305:67":["Aigle des remparts","Un sticker doré.",25],
-  "teinture305:11":["Nacre des profondeurs","Pâle, elle change de couleur quand tu bouges.",26],
-  "fourreau305:2":["Fourreau de laque","Laque noire et cordelette nouée. Il se fait à toutes tes épées.",27],
-  "elan305:2":["Élan de braise","Ton dash laisse un sillage de braise.",28],
-  "cadre305:2":["Cadre de ronces","Des ronces d'or autour de ton nom.",29],
-  "sticker305:68":["Soleil couronné","Un sticker doré.",30],
-  "lame305:2":["Sillage de braise","Ta lame laisse une langue de feu.",31],
-  "breloque305:3":["Breloque de braise","Une goutte de braise dans sa griffe d'or.",32],
-  "teinture305:12":["Braise vive","Noire, parcourue de braises qui respirent.",33],
-  "armure305:1":["Armure de l'Aube : le plastron","Une cuirasse taillée en rayons sur une tunique bleu nuit. À forger au Marteau d'Aube.",34],
-  "sticker305:69":["Dragon des tombeaux","Un sticker gravé.",35],
-  "teinture305:13":["Givre éternel","Des cristaux de glace pris dans l'étoffe.",36],
-  "fourreau305:3":["Fourreau gravé","Acier gravé de rinceaux, bout à bout. Il se fait à toutes tes épées.",37],
-  "elan305:3":["Élan de givre","Ton dash laisse un sillage de givre.",38],
+  "sticker305:64":["Sticker : tour","Un sticker à poser sur ta tenue.",16],
+  "teinture305:5":["Teinture : velours gris","Un gris chaud, doux comme la suie.",17],
+  "breloque305:2":["Breloque d'épée : lune","Un croissant d'argent au pommeau de ton épée.",18],
+  "lame305:1":["Traînée d'épée : acier","Ta lame laisse un trait d'acier net.",19],
+  "sticker305:65":["Sticker : gantelet","Un sticker à poser sur ta tenue.",20],
+  "teinture305:6":["Teinture : soie rose et or","Rose de face, dorée de côté.",21],
+  "titre305:3":["Titre : Porteur de l'Aube","Un titre au-dessus de ton nom.",22],
+  "sticker305:66":["Sticker : héron","Un sticker à poser sur ta tenue.",23],
+  "statue305:pierre":["Ta statue en pierre","Toi, tel que tu es aujourd'hui, taillé dans la pierre. À poser chez toi.",24],
+  "sticker305:67":["Sticker doré : aigle","Un sticker doré.",25],
+  "teinture305:11":["Teinture : nacre","Pâle, elle change de couleur quand tu bouges.",26],
+  "fourreau305:2":["Fourreau : laque noire","Laque noire et cordelette nouée. Il se fait à toutes tes épées.",27],
+  "elan305:2":["Traînée de dash : braise","Une traînée de braise te suit quand tu fonces.",28],
+  "cadre305:2":["Cadre du nom : ronces d'or","Des ronces d'or autour de ton nom.",29],
+  "sticker305:68":["Sticker doré : soleil","Un sticker doré.",30],
+  "lame305:2":["Traînée d'épée : braise","Ta lame laisse une langue de feu.",31],
+  "breloque305:3":["Breloque d'épée : braise","Une goutte de braise dans sa griffe d'or.",32],
+  "teinture305:12":["Teinture : braises","Noire, parcourue de braises qui respirent.",33],
+  "armure305:1":["Armure de l'Aube : plastron","Une cuirasse taillée en rayons sur une tunique bleu nuit. À forger au Marteau d'Aube.",34],
+  "sticker305:69":["Sticker gravé : dragon","Un sticker gravé.",35],
+  "teinture305:13":["Teinture : glace","Des cristaux de glace pris dans l'étoffe.",36],
+  "fourreau305:3":["Fourreau : acier gravé","Acier gravé de rinceaux, bout à bout. Il se fait à toutes tes épées.",37],
+  "elan305:3":["Traînée de dash : givre","Une traînée de givre te suit quand tu fonces.",38],
   "armure305:2":["Armure de l'Aube : gantelets et jambières","L'acier descend jusqu'aux doigts et aux pieds. À forger au Marteau d'Aube.",39],
-  "cadre305:3":["Cadre de givre","Des cristaux gravés autour de ton nom.",40],
-  "lame305:3":["Sillage de givre","Ta lame laisse des éclats de glace.",41],
-  "capeguilde305:2":["Cape de guilde brodée","La même, brodée au fil d'or, galon et doublure de soie.",42],
-  "sticker305:70":["Rosace de la nef","Un sticker gravé.",43],
+  "cadre305:3":["Cadre du nom : givre","Des cristaux gravés autour de ton nom.",40],
+  "lame305:3":["Traînée d'épée : givre","Ta lame laisse des éclats de glace.",41],
+  "capeguilde305:2":["Cape de guilde brodée","Aux couleurs et à l'emblème de ta guilde, brodée au fil d'or. Sans guilde : une cape unie.",42],
+  "sticker305:70":["Sticker gravé : rosace","Un sticker gravé.",43],
   "armure305:3":["Armure de l'Aube : épaulières et col","Des lames de lumière se lèvent aux épaules. À forger au Marteau d'Aube.",44],
-  "breloque305:4":["Breloque de l'Aube","L'étoile du jour, à huit branches d'or.",45],
-  "sticker305:71":["Oiseau de braise","Un sticker lumineux.",46],
-  "fourreau305:4":["Fourreau de l'Aube","Écailles bleu nuit serties d'or. Il se fait à toutes tes épées.",47],
-  "elan305:4":["Élan de l'éclipse","Ton dash laisse un sillage d'ombre violette.",48],
+  "breloque305:4":["Breloque d'épée : étoile","L'étoile du jour, à huit branches d'or.",45],
+  "sticker305:71":["Sticker lumineux : oiseau","Un sticker lumineux.",46],
+  "fourreau305:4":["Fourreau : écailles et or","Écailles bleu nuit serties d'or. Il se fait à toutes tes épées.",47],
+  "elan305:4":["Traînée de dash : éclipse","Une traînée d'ombre violette te suit quand tu fonces.",48],
   "armure305:4":["Armure de l'Aube : cape et ceinture","Bleu nuit dehors, couleur d'aube dedans. À forger au Marteau d'Aube.",49],
-  "teinture305:14":["Acier brossé","Un vrai métal, brossé à la main.",50],
-  "lame305:4":["Sillage de l'éclipse","Ta lame laisse une ombre bordée de lumière.",51],
-  "cadre305:4":["Cadre de l'Aube","Deux ailes de lumière autour de ton nom.",52],
-  "sticker305:72":["Éclipse","Un sticker lumineux.",53],
-  "armure305:5":["Armure de l'Aube : plein jour","Les gravures s'éveillent, l'étoile s'ouvre. À forger au Marteau d'Aube.",54],
-  "statue305:marbre":["Ta statue de marbre et de bronze","Toi, en marbre, l'arme et l'armure en bronze. À poser chez toi.",55]};
-const SORTES305={"armure305": "Armure de l'Aube", "fourreau305": "Fourreau", "breloque305": "Breloque", "capeguilde305": "Cape", "statue305": "Statue", "lame305": "Sillage d'épée", "elan305": "Sillage du dash", "titre305": "Titre", "cadre305": "Cadre du nom", "sticker305": "Sticker", "teinture305": "Teinture rare"};
+  "teinture305:14":["Teinture : acier brossé","Un vrai métal, brossé à la main.",50],
+  "lame305:4":["Traînée d'épée : éclipse","Ta lame laisse une ombre bordée de lumière.",51],
+  "cadre305:4":["Cadre du nom : ailes de lumière","Deux ailes de lumière autour de ton nom.",52],
+  "sticker305:72":["Sticker lumineux : éclipse","Un sticker lumineux.",53],
+  "armure305:5":["Armure de l'Aube complète","L'armure finie, avec ses gravures lumineuses. Cinq couleurs à choisir (plaques, dessous, liseré, métal, cape) et des stickers à poser, contre des Lumes. À forger au Marteau d'Aube.",54],
+  "statue305:marbre":["Ta statue en marbre et bronze","Toi, en marbre, l'arme et l'armure en bronze. À poser chez toi.",55]};
+const SORTES305={"armure305": "Armure de l'Aube", "fourreau305": "Fourreau", "breloque305": "Breloque", "capeguilde305": "Cape", "statue305": "Statue", "lame305": "Traînée d'épée", "elan305": "Traînée de dash", "titre305": "Titre", "cadre305": "Cadre du nom", "sticker305": "Sticker", "teinture305": "Teinture rare"};
 PALIERS.push([{l:700},{o:"sticker305:67"}],
   [{o:"sticker305:59"},{o:"teinture305:11"}],
   [{o:"teinture305:1"},{o:"fourreau305:2"}],
@@ -6600,18 +6600,20 @@ const QUETES_PASSE={
     desc:"Un vieux pêcheur a perdu quelque chose de précieux. Aide-le."}};
 const SAISON_FIN=new Date("2027-03-01T00:00:00+01:00");   // 28 février inclus
 // ce qu'est une récompense : nom, sous-titre, aperçu (petit et grand), description, effet en jeu
+// ce qu'on lit dans le passe : la sorte d'abord, puis le nom (« Émojis : Nature »)
+const DUO50="Ta statue + armure personnalisable",nomPasse={theme:"Thème de l'appli : ",fond:"Fond de photo : ",emo:"Émojis : "};
 function infoRec(x){
   if(!x.o)return{nom:fmtL(x.l)+" Lumes",sous:"Pour le jeu",ic:'<svg viewBox="0 0 24 24" width="24" height="24"><use href="#lume"/></svg>',desc:"Ajoutées à ta bourse dans le jeu à ta prochaine partie."};
-  const s5=STYLES305[x.o];if(s5){const f5=x.o.split(":")[0],b5=x.o2&&STYLES305[x.o2];return{nom:s5[0],court:s5[0].replace(/^Armure de l.Aube : /,"").replace(/^./,c=>c.toUpperCase()),sous:SORTES305[f5]||"",ic:imgStyle(x.o),ic2:b5?imgStyle(x.o2):"",avec:b5?b5[0]:"",
-    desc:s5[1]+(b5?" Et avec elle : "+b5[0]+". "+b5[1]:"")+" Dans le jeu : Menu › Personnage › Styles. C'est pour le style : rien qui change un combat."}}
+  const s5=STYLES305[x.o];if(s5){const f5=x.o.split(":")[0],b5=x.o2&&STYLES305[x.o2];return{nom:b5?DUO50:s5[0],court:b5?DUO50:s5[0].replace("Armure de l'Aube : ","Armure : "),sous:SORTES305[f5]||"",ic:imgStyle(x.o),ic2:b5?imgStyle(x.o2):"",avec:b5?b5[0]:"",
+    desc:s5[1]+(b5?" "+b5[0]+" : "+b5[1].replace(/^./,c=>c.toLowerCase()):"")+" Dans le jeu : Menu › Personnage › Styles. C'est pour le style : rien qui change un combat."}}
   if(x.o.startsWith("quete:")){const q=QUETES_PASSE[x.o.slice(6)];   // v229 (Louis : « pas de pay to win… une quête qui donne l'objet » ; « retire ce type d'info, pour le suspense »)
-    if(q)return{nom:q.nom,sous:q.sous,ic:'<span class="e" style="font-size:22px">'+q.ic+'</span>',eff:q.rec,desc:q.desc+" Elle s'ouvre à ta prochaine partie, dans ton journal des quêtes."}}
+    if(q)return{nom:q.nom,court:"Quête : "+q.nom,sous:q.sous,ic:'<span class="e" style="font-size:22px">'+q.ic+'</span>',eff:q.rec,desc:q.desc+" Elle s'ouvre à ta prochaine partie, dans ton journal des quêtes."}}
   if(x.o.startsWith("parure:")){const id=x.o.slice(7),p=PARURE[id];if(!p)return{nom:id,sous:"",ic:svgP("Bague"),desc:""};
     return{nom:p[0],sous:"Parure "+RANG[p[2]],ic:'<span style="color:'+RANGC[p[2]]+'">'+svgP(p[1])+'</span>',place:p[1],rang:p[2],eff:effetParure(p[3]),
       desc:"Une pièce de parure ("+p[1].toLowerCase()+") qui rejoint ton sac de parure dans le jeu. Tu l'équipes depuis ta fiche d'aventurier ; elle se voit sur ton personnage."}}
   const k=x.o.startsWith("theme_")?"theme":x.o.startsWith("fond_")?"fond":"emo",L=k==="theme"?THEMES:k==="fond"?FONDS:EMOS,a=L.find(z=>z.obj===x.o);
   if(!a)return{nom:x.o,sous:"",ic:"✨",desc:""};
-  return{nom:a.nom,sous:k==="theme"?"Thème de l'appli":k==="fond"?"Fond de photo":"Pack d'émojis",art:Object.assign({kind:k},a),
+  return{nom:a.nom,court:nomPasse[k]+a.nom,sous:k==="theme"?"Thème de l'appli":k==="fond"?"Fond de photo":"Pack d'émojis",art:Object.assign({kind:k},a),
     ic:k==="emo"?a.e[0]:k==="fond"?'<span class="av fd-'+a.id+'" style="width:38px;height:38px;border-radius:10px;display:block"></span>':'<span class="mock-mini" data-theme="'+a.id+'" style="display:block;width:38px;height:38px;background:var(--accent-grad);box-shadow:inset 0 0 0 7px var(--bg)"></span>',
     desc:a.desc+(k==="emo"?" Dans le jeu : Menu › Social › Amis › Émojis.":"")}}
 let reglages={},demandes=[];
@@ -6623,7 +6625,7 @@ function scenePalier(p,n){const o=$("palOv"),reduit=matchMedia("(prefers-reduced
   $("palN").textContent=p;$("palT").textContent=n>1?n+" paliers débloqués !":"Palier débloqué !";$("palS").textContent="Passe de l'Aube · palier "+p+" sur "+maxPal();
   const R=$("palRecs");R.innerHTML="";
   [["g",argentOk()?"Piste d'argent":"Avec la piste d'argent"],["r",prem?"Passe royal":"Avec le passe royal"]].forEach(([piste,lib],j)=>{const inf=infoRec(PALIERS[p][j]),d=document.createElement("div");d.className=piste==="r"?"royal":"";
-    d.innerHTML='<span class="pv">'+inf.ic+'</span><span style="min-width:0"><b></b><small></small></span>';d.querySelector("b").textContent=inf.nom;d.querySelector("small").textContent=lib;R.append(d)});
+    d.innerHTML='<span class="pv">'+inf.ic+'</span><span style="min-width:0"><b></b><small></small></span>';d.querySelector("b").textContent=inf.court||inf.nom;d.querySelector("small").textContent=lib;R.append(d)});
   const E=$("palEclats");E.innerHTML="";for(let i=0;i<18;i++){const a=(i/18)*Math.PI*2+(Math.random()-.5)*.3,r=80+Math.random()*70,e=document.createElement("i");
     e.style.setProperty("--x",Math.round(Math.cos(a)*r)+"px");e.style.setProperty("--y",Math.round(Math.sin(a)*r)+"px");e.style.setProperty("--r",Math.round((Math.random()-.5)*360)+"deg");e.style.animationDelay=(Math.random()*.12).toFixed(2)+"s";E.append(e)}
   o.className="cof-ov pal-ov";o.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add("on")));
@@ -6676,7 +6678,7 @@ function palProg(xp,pal){const a=seuilPal(pal),b=seuilPal(pal+1);return[(xp|0)-a
 function argentOk(){return !passe||!("argent" in passe)||!!passe.argent||!!passe.premium||achats.some(a=>a.objet==="passe_argent")}
 function renderPasse(){const g=$("pGrille");if(!g)return;const xp=passe?passe.xp|0:0,pal=palierDe(xp),prem=!!(passe&&passe.premium);
   const jours=Math.max(0,Math.ceil((SAISON_FIN-Date.now())/864e5));$("pSaison").textContent="Saison 1 · encore "+jours+" jour"+(jours>1?"s":"");
-  $("pPal").textContent=pal;const prg=palProg(xp,pal);const mx=maxPal();$("pBar").style.width=(pal>=mx?100:prg[0]/prg[1]*100)+"%";$("pXp").textContent=pal>=mx?"Passe terminé !":"Palier "+(pal+1)+" : encore "+fmtL(prg[1]-prg[0])+" XP pour « "+infoRec(PALIERS[pal+1][prem?1:0]).nom+" »";$("pRoyDit").innerHTML=ditRoyal(pal,prem);
+  $("pPal").textContent=pal;const prg=palProg(xp,pal);const mx=maxPal();$("pBar").style.width=(pal>=mx?100:prg[0]/prg[1]*100)+"%";$("pXp").textContent=pal>=mx?"Passe terminé !":"Palier "+(pal+1)+" : encore "+fmtL(prg[1]-prg[0])+" XP pour « "+(z=>z.court||z.nom)(infoRec(PALIERS[pal+1][prem?1:0]))+" »";$("pRoyDit").innerHTML=ditRoyal(pal,prem);
   $("pAide").textContent=!sess?"Connecte-toi pour avancer dans le passe.":passeOk===false?"Le passe ouvre très bientôt.":"Le gros de l'expérience vient des défis de la semaine (onglet Quêtes : 300 à 1 000 XP chacun). En plus : les monstres et missions en jeu (jusqu'à "+((passe&&passe.plafond)||300)+" XP par jour"+(passe&&passe.jeu?", "+fmtL(passe.jeu)+" aujourd'hui":"")+") et le coffre du jour."+(passe&&passe.ouverture?passe.elite?" Trois grands défis chaque semaine : jusqu'à 2 500 XP chacun.":" Au palier "+passe.ouverture+", trois grands défis s'ouvrent chaque semaine.":"")+(recompAttente()?" "+fmtL(recompAttente())+" Lumes t'attendent à ta prochaine partie.":"");
   const prix=typeof window.prixPasse==="function"?window.prixPasse():"9,99 €",dm=passe&&passe.demande,ar=argentOk();
   const pa=$("pAcheter");pa.textContent=prem?"Actif":dm==="attente"?"En vérification":prix;pa.disabled=prem;
@@ -6701,18 +6703,18 @@ function majListe(g,xp,pal,prem,ar){const mx=maxPal();majVitrine(pal,xp);majAcha
     g.replaceChildren(F)}   // tout d'un coup : la page ne perd pas sa place
   majRappel(pal,mx,xp);recentrer()}
 function caseRec(i,piste,gd){const inf=infoRec(PALIERS[i][piste==="g"?0:1]),e=etatRec(i,piste),b=document.createElement("button");b.type="button";b.className="pl-c"+(piste==="r"?" royal":"")+(e.pris?" pris":e.pret?" pret":"");
-  b.innerHTML='<span class="pv">'+inf.ic+'</span>'+(inf.ic2?'<span class="pv deux">'+inf.ic2+'</span>':'')+'<span class="pl-t"><b></b><small></small></span>'+(!e.ouv&&!e.pris?CADENAS(piste==="g"):'');b.querySelector("b").textContent=(inf.court||inf.nom)+(gd&&inf.avec?" + "+inf.avec:"");b.querySelector("small").textContent=e.pris?"Reçu":e.pret?"À prendre":"";
-  b.setAttribute("aria-label","Palier "+i+", piste "+(piste==="g"?"d'argent":"royale")+" : "+inf.nom+(inf.avec?" et "+inf.avec:"")+(e.pris?", reçu":e.pret?", à prendre":""));b.onclick=()=>ouvrirRec(i,piste);return b}
+  b.innerHTML='<span class="pv">'+inf.ic+'</span>'+(inf.ic2?'<span class="pv deux">'+inf.ic2+'</span>':'')+'<span class="pl-t"><em></em><b></b><small></small></span>'+(!e.ouv&&!e.pris?CADENAS(piste==="g"):'');const nm=(inf.court||inf.nom).split(" : ");if(nm[1]){b.querySelector("em").textContent=nm[0];nm[0]=nm.slice(1).join(" : ").replace(/^./,c=>c.toUpperCase())}b.querySelector("b").textContent=nm[0];b.querySelector("small").textContent=e.pris?"Reçu":e.pret?"À prendre":"";
+  b.setAttribute("aria-label","Palier "+i+", piste "+(piste==="g"?"d'argent":"royale")+" : "+(inf.court||inf.nom)+(e.pris?", reçu":e.pret?", à prendre":""));b.onclick=()=>ouvrirRec(i,piste);return b}
 // la vitrine, basse : la plus belle récompense, et ce qu'il reste pour elle
 function majVitrine(pal,xp){const v=$("pVit"),i=maxPal(),inf=infoRec(PALIERS[i][1]),e=etatRec(i,"r"),aff=AFFICHES[i],cle=[i,e.pris,e.pret,xp].join();if(!v||v.dataset.cle===cle)return;v.dataset.cle=cle;
   v.innerHTML='<span class="v-t"><small></small><b></b><span></span></span><span class="v-img">'+(aff?'<img src="'+aff+'" alt="" decoding="async">':'<span class="v-pv">'+inf.ic+'</span>')+'</span>';
-  v.querySelector("small").textContent="Palier "+i+" · piste royale";v.querySelector("b").textContent=(inf.court||inf.nom)+(inf.avec?" + "+inf.avec:"");v.querySelector(".v-t>span").textContent=e.pris?"Reçu":e.pret?"À prendre":i<=pal?"Palier atteint":"Encore "+fmtL(seuilPal(i)-xp)+" XP";v.onclick=()=>ouvrirRec(i,"r")}
+  v.querySelector("small").textContent="Palier "+i+" · piste royale";v.querySelector("b").textContent=inf.court||inf.nom;v.querySelector(".v-t>span").textContent=e.pris?"Reçu":e.pret?"À prendre":i<=pal?"Palier atteint":"Encore "+fmtL(seuilPal(i)-xp)+" XP";v.onclick=()=>ouvrirRec(i,"r")}
 // les deux ouvertures, en une ligne au-dessus de la liste ; le détail exact est plus bas
 function majAchat(prem,ar){const z=$("pVite");if(!z)return;z.hidden=prem||!passe;if(z.hidden)return;const n=[];for(let i=1,p=palierDe(passe.xp|0);i<=p;i++)if(!etatRec(i,"r").pris)n.push(i);z.innerHTML="<span></span>";z.firstChild.textContent=n.length?"Piste royale : "+n.length+" récompense"+(n.length>1?"s":"")+" déjà gagnée"+(n.length>1?"s":"")+", à toi dès l'achat.":"Ce que tu gagnes sur la piste royale y reste.";
   const bt=(src,t)=>{const o=$(src),b=btn(t+" · "+o.textContent,src==="pAcheter",()=>o.click());b.disabled=o.disabled;return b},d=document.createElement("div");if(!ar)d.append(bt("pArgent","Argent"));d.append(bt("pAcheter","Royal"));z.append(d)}
 function feteRec(i,piste){const c=document.querySelector('#pGrille [data-pal="'+i+'"] .pl-c'+(piste==="r"?".royal":":not(.royal)"));if(!c)return;c.classList.add("fete");setTimeout(()=>c.classList.remove("fete"),950)}
 // ce que contient la piste royale, compté dans la liste des paliers ; et ce qu'on y a déjà gagné
-function ditRoyal(pal,prem){const mx=maxPal(),n={},N=[["armure305","pièce d'armure","pièces d'armure"],["statue305","statue","statues"],["fourreau305","fourreau","fourreaux"],["breloque305","breloque","breloques"],["capeguilde305","cape de guilde","capes de guilde"],["lame305","sillage d'épée","sillages d'épée"],["elan305","sillage du dash","sillages du dash"],["cadre305","cadre du nom","cadres du nom"],["teinture305","teinture rare","teintures rares"],["sticker305","sticker rare","stickers rares"],["quete","quête","quêtes"],["parure","parure","parures"],["theme","thème","thèmes"],["fond","fond","fonds"],["emo","pack d'émojis","packs d'émojis"]];let l=0,d=0;
+function ditRoyal(pal,prem){const mx=maxPal(),n={},N=[["armure305","pièce d'armure","pièces d'armure"],["statue305","statue","statues"],["fourreau305","fourreau","fourreaux"],["breloque305","breloque","breloques"],["capeguilde305","cape de guilde","capes de guilde"],["lame305","traînée d'épée","traînées d'épée"],["elan305","traînée de dash","traînées de dash"],["cadre305","cadre du nom","cadres du nom"],["teinture305","teinture rare","teintures rares"],["sticker305","sticker rare","stickers rares"],["quete","quête","quêtes"],["parure","parure","parures"],["theme","thème","thèmes"],["fond","fond","fonds"],["emo","pack d'émojis","packs d'émojis"]];let l=0,d=0;
   for(let i=1;i<=mx;i++){const x=PALIERS[i][1];l+=x.l|0;[x.o,x.o2].forEach(o=>{if(!o)return;const k=N.find(z=>o.startsWith(z[0]));if(k)n[k[0]]=(n[k[0]]||0)+1});if(i<=pal&&!etatRec(i,"r").pris)d++}
   const L=N.filter(z=>n[z[0]]).map(z=>n[z[0]]+" "+(n[z[0]]>1?z[2]:z[1]));if(l)L.push(fmtL(l)+" Lumes");
   return'<span class="r-l">'+L.join(", ")+'.</span>'+(prem||!passe?"":'<span class="r-d">'+(d?"Tu y as déjà gagné "+d+" récompense"+(d>1?"s\u00a0: elles sont":"\u00a0: elle est")+" à toi dès l'achat.":"Ce que tu gagnes en jouant y reste : tu peux l'ouvrir plus tard.")+'</span>')+'<span>'+(mx>20?"Après le palier 20, c'est seulement du style : aucun avantage au combat. Avant, 4 parures et les pièces au bout des 3 quêtes donnent un petit bonus.":"4 parures et les pièces au bout des 3 quêtes donnent un petit bonus en jeu ; le reste est du style.")+' Saison jusqu\'au 28 février 2027. Les paliers se gagnent en jouant.</span>'}
@@ -6729,7 +6731,7 @@ function majReperes(pal,mx){const r=$("pReperes"),n=r.firstElementChild;n.innerH
   for(let i=10;i<=mx;i+=10){const b=document.createElement("button");b.type="button";b.textContent=i;b.className=i<=pal?"fait":"";b.setAttribute("aria-label","Aller au palier "+i);b.onclick=()=>allerPal(i);n.append(b)}}
 // le rappel du prochain grand palier
 function majRappel(pal,mx,xp){const p=$("pRap"),n=pal>=mx?0:Math.min(mx,Math.floor(pal/10)*10+10);if(!n){p.classList.remove("la");plRappel=0;return}
-  const r=infoRec(PALIERS[n][1]);p.innerHTML='<span class="pv">'+(r.ic2||r.ic)+'</span><span><b></b><small></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';p.querySelector("b").textContent="Palier "+n+" : "+(r.avec||r.court||r.nom);p.querySelector("small").textContent="encore "+fmtL(seuilPal(n)-xp)+" XP";p.onclick=()=>allerPal(n);
+  const r=infoRec(PALIERS[n][1]);p.innerHTML='<span class="pv">'+(r.ic2||r.ic)+'</span><span><b></b><small></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';p.querySelector("b").textContent="Palier "+n+" · "+(r.court||r.nom);p.querySelector("small").textContent="encore "+fmtL(seuilPal(n)-xp)+" XP";p.onclick=()=>allerPal(n);
   plRappel=n;placerRappel()}
 // visible tant que le panneau ne l'est pas aux deux tiers ; sa flèche dit de quel côté il est
 function placerRappel(){const p=$("pRap"),l=plRappel&&lignePal(plRappel);if(!l||!l.offsetHeight)return;const q=l.getBoundingClientRect(),[a,b]=cadre(),vu=Math.min(q.bottom,b)-Math.max(q.top,a);p.classList.toggle("la",vu<q.height*.6);p.classList.toggle("haut",q.top<a);const r=$("pReperes");r.classList.toggle("colle",r.getBoundingClientRect().top<=(parseFloat(getComputedStyle(r).top)||0)+1)}
@@ -7030,7 +7032,7 @@ function ouvrirRec(i,piste){recOuverte={i,piste};remplirRec();montrerSheet("pShe
 function fermerRec(){recOuverte=null;cacherSheet("pSheet","pVoile");setTimeout(()=>{const f=document.querySelector("#pSheet .p-form");if(f&&!recOuverte)f.remove()},350)}
 function remplirRec(){if(!recOuverte)return;document.querySelectorAll("#pSheet .p-form").forEach(f=>f.remove());if(recOuverte.achat)return remplirAchat();const{i,piste}=recOuverte,x=PALIERS[i][piste==="g"?0:1],inf=infoRec(x);
   const xp=passe?passe.xp|0:0,pal=palierDe(xp),prem=!!(passe&&passe.premium),liste=(passe&&(piste==="g"?passe.gratuit:passe.royal))||[],pris=liste.includes(i);
-  $("pSVis").innerHTML=piste==="r"&&AFFICHES[i]?'<img class="p-aff" src="'+AFFICHES[i]+'" alt="">':'<div class="pv-big">'+inf.ic+'</div>'+(inf.ic2?'<div class="pv-big">'+inf.ic2+'</div>':"");$("pSNom").textContent=inf.nom;
+  $("pSVis").innerHTML=piste==="r"&&AFFICHES[i]?'<img class="p-aff" src="'+AFFICHES[i]+'" alt="">':'<div class="pv-big">'+inf.ic+'</div>'+(inf.ic2?'<div class="pv-big">'+inf.ic2+'</div>':"");$("pSNom").textContent=inf.court||inf.nom;
   $("pSPl").textContent="Palier "+i+" · piste "+(piste==="g"?"d'argent":"royale")+(inf.sous?" · "+inf.sous:"");$("pSDesc").textContent=inf.desc||"";
   const ef=$("pSEff");ef.hidden=!inf.eff;if(inf.eff)ef.innerHTML="<b>"+(x.o&&x.o.startsWith("quete:")?"La récompense":"Ce qu'elle donne en jeu")+"</b>"+vEsc(inf.eff);
   const box=$("pSBtns");box.innerHTML="";const fer=btn("Fermer",false,fermerRec);
@@ -7431,7 +7433,7 @@ const root=document.documentElement;
 const ECH=0.34;   // l'ambiance (douce) est dessinée au tiers de la taille puis agrandie : plus légère et plus fondue
 let fond=null,av=null,cf=null,ca=null,W=0,H=0,DPR=1,theme=null,raf=0,last=0,T=0,S=null,SP=null;
 const rnd=(a,b)=>a+Math.random()*(b-a),TAU=Math.PI*2;
-const densite=()=>Math.max(0.6,Math.min(2.2,(W*H)/(390*844)));
+let DMIN=0.6;const densite=()=>Math.max(DMIN,Math.min(2.2,(W*H)/(390*844)));
 
 // ------------------------------------------------------------------ sprites (dessinés une fois)
 function rond(r,stops){const c=document.createElement("canvas");c.width=c.height=r*2;const g=c.getContext("2d");
@@ -7619,19 +7621,48 @@ function taille(){W=Math.max(1,innerWidth);H=Math.max(1,innerHeight);DPR=Math.mi
 // v242h (Louis : « mettre les animations à 60 fps ») : les deux toiles à 60 images/s, plafonnées à 60 même sur un écran
 // 90/120 Hz (la batterie ne dessine pas d'images en trop) ; un écran 90 Hz garde une moyenne de 60
 let prochaine=0;const PAS=1000/60;
+// v310 (Louis, 26/12 : « quand je choisis un thème animé je ne le vois pas sur le après ni l'animation sur le lanceur ») : les vues.
+// Une vue joue un thème animé dans un aperçu, derrière son texte : le même effet, avec ses propres particules, à l'échelle k. Une seule
+// boucle pour l'écran et les vues ; une vue hors de l'écran ou dans une feuille fermée ne coûte rien ; tant qu'une vue est à l'écran,
+// le fond (assombri par la feuille) ne se redessine qu'une image sur deux.
+const vues=[],VMAX=4;let tic=0,dtFond=0,io=null,ro=null;
+const fondPret=()=>!!(S&&lancer.ok),vuesVues=()=>{for(const v of vues)if(v.vis&&v.W)return true;return false};
+function dansVue(v,f){const w=W,h=H,a=ca,c=cf,d=DMIN;W=v.W;H=v.H;ca=v.ca;cf=v.cf;DMIN=0.55;try{f(v.S)}finally{W=w;H=h;ca=a;cf=c;DMIN=d}}
+function peindre(v,dt){v.T+=dt;dansVue(v,s=>{s.avant(v.T,dt);s.fond(v.T,dt)});
+  if(v.cop)for(let i=0;i<2;i++){const c=v.cop[i],g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.drawImage(v.cv[i],0,0)}}
+function tailleVue(v){const l=v.cv[0].clientWidth,h=v.cv[0].clientHeight;if(!l||!h||(l===v.l&&h===v.h))return;v.l=l;v.h=h;v.W=l/v.k;v.H=h/v.k;
+  const e=v.S.ech=v.k*Math.min(1,(EFFETS[v.id].ech||ECH)*1.6),p=v.k*Math.min(window.devicePixelRatio||1,2),pose=(c,q)=>{c.width=Math.max(1,Math.round(v.W*q));c.height=Math.max(1,Math.round(v.H*q))};
+  for(const g of [v.cv,v.cop])if(g){pose(g[0],e);pose(g[1],p)}
+  v.cf.setTransform(e,0,0,e,0,0);v.ca.setTransform(p,0,0,p,0,0);dansVue(v,s=>s.init());peindre(v,0)}
+function oter(v){const i=vues.indexOf(v);if(i<0)return;vues.splice(i,1);io.unobserve(v.cv[0]);ro.unobserve(v.cv[0]);for(const g of [v.cv,v.cop])if(g)for(const c of g){c.remove();c.width=c.height=1}
+  for(const z of [v.z,v.z2])if(z)z.classList.remove("fx-ok")}
+function vue(z,id,o){      // z : l'aperçu ; o.k : l'échelle ; o.copie : un second aperçu du même thème, qui montre la même image
+  const d=vues.find(v=>v.z===z);if(d){if(d.id===id)return;oter(d)}if(!PRESTIGE[id]||!z)return;o=o||{};
+  if(!io){io=new IntersectionObserver(l=>{for(const e of l){const v=vues.find(q=>q.cv[0]===e.target);if(!v)continue;v.vis=e.isIntersecting;if(!v.vis&&!v.z.isConnected)oter(v)}tourner()});
+    ro=new ResizeObserver(l=>{for(const e of l){const v=vues.find(q=>q.cv[0]===e.target);if(v)tailleVue(v)}tourner()});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)arreter();else tourner()});if(mqReduit.addEventListener)mqReduit.addEventListener("change",()=>{if(mqReduit.matches)arreter();else tourner()})}
+  while(vues.length>=VMAX)oter(vues[0]);sprites();
+  const paire=h=>{const r=[0,1].map(()=>{const c=document.createElement("canvas");c.className="fx-v";c.setAttribute("aria-hidden","true");return c});h.prepend(...r);h.classList.add("fx-ok");return r};
+  const v={z,id,k:o.k||1,z2:o.copie||null,cv:paire(z),cop:o.copie?paire(o.copie):null,S:Object.create(EFFETS[id]),T:0,W:0,H:0,vis:false};v.S.ys=null;if(id==="orage")v.S.k=function(){const s=Math.sin(Math.PI*Math.min(1,this.flash/0.62));return 0.6*s*s};   // dans un aperçu : une seule lueur douce, jamais le double éclair
+  v.cf=v.cv[0].getContext("2d");v.ca=v.cv[1].getContext("2d");
+  vues.push(v);ro.observe(v.cv[0]);io.observe(v.cv[0])}
+function tourner(){if(raf||document.hidden||mqReduit.matches||!(fondPret()||vuesVues()))return;last=prochaine=performance.now();raf=requestAnimationFrame(image)}
 function image(now){raf=requestAnimationFrame(image);
   if(now<prochaine-2)return;prochaine=Math.max(prochaine+PAS,now);
   const dt=Math.min(0.05,Math.max(0,(now-last)/1000));last=now;T+=dt;
-  try{const t1=performance.now();S.avant(T,dt);const t2=performance.now();S.fond(T,dt);const t3=performance.now();coutA=coutA*0.95+(t2-t1)*0.05;coutF=coutF*0.95+(t3-t2)*0.05}catch(e){console.warn("[fx241]",e);arreter()}}
+  const nv=vuesVues();if(!nv&&!fondPret()){arreter();return}
+  if(nv)for(const v of vues.slice())if(v.vis&&v.W)try{peindre(v,dt)}catch(e){console.warn("[fx vue]",e);oter(v)}
+  dtFond=Math.min(0.05,dtFond+dt);if(!fondPret()||(nv&&(tic^=1)))return;const df=dtFond;dtFond=0;
+  try{const t1=performance.now();S.avant(T,df);const t2=performance.now();S.fond(T,df);const t3=performance.now();coutA=coutA*0.95+(t2-t1)*0.05;coutF=coutF*0.95+(t3-t2)*0.05}catch(e){console.warn("[fx241]",e);arreter()}}
 let coutA=0,coutF=0;
-function lancer(){if(!S||raf||document.hidden)return;
+function lancer(){if(!S||document.hidden||(raf&&lancer.ok))return;
   if(!lancer.ok){if(!lancer.att){lancer.att=1;const go=async()=>{
       // l'animation ne démarre que quand le téléphone affiche déjà des images régulières (au plus 6 s) : pas de saccades au lancement
       try{if(window.fluide)await window.fluide(30,6000)}catch(e){}
       lancer.ok=1;if(!theme)return;fond.style.display=av.style.display="none";void fond.offsetWidth;fond.style.display=av.style.display="block";window.__fxDepart=Math.round(performance.now());lancer()};
     if(window.__pret)go();else addEventListener("aether:pret",go,{once:true})}return}   // après l'écran de chargement
   if(mqReduit.matches){S.fond(T,0);S.avant(T,0);return}   // mouvement réduit : une image fixe
-  last=prochaine=performance.now();raf=requestAnimationFrame(image)}
+  tourner()}
 function arreter(){if(raf){cancelAnimationFrame(raf);raf=0}}
 function majTheme(){const id=root.dataset.theme;
   if(PRESTIGE[id]&&document.body){
@@ -7639,14 +7670,14 @@ function majTheme(){const id=root.dataset.theme;
     creer();arreter();theme=id;S=EFFETS[id];sprites();taille();T=0;S.init();
     fond.style.display=av.style.display="block";lancer()}
   else if(theme){arreter();theme=null;S=null;
-    if(fond){ca.clearRect(0,0,W,H);cf.clearRect(0,0,W,H);fond.style.display=av.style.display="none"}}}
+    if(fond){ca.clearRect(0,0,W,H);cf.clearRect(0,0,W,H);fond.style.display=av.style.display="none"}tourner()}}
 new MutationObserver(majTheme).observe(root,{attributes:true,attributeFilter:["data-theme"]});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",majTheme);else majTheme();
-window.fx241={etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2),msAmbiance:+coutF.toFixed(2)})};   // essais
+window.fx241={vue,vues:()=>vues.map(v=>({id:v.id,vis:v.vis,W:Math.round(v.W),H:Math.round(v.H),T:+v.T.toFixed(2),z:v.z.className})),etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2),msAmbiance:+coutF.toFixed(2)})};   // essais
 })();
 </script>
-<script src="boutique.js?v=2e4e6362"></script>
+<script src="boutique.js?v=3a376f3d"></script>
 <script src="coiffeur295.js?v=f6f6789c"></script>
-<script src="appli2.js?v=d9f7a8b3"></script>
+<script src="appli2.js?v=37b25a59"></script>
 <script src="connexion305.js?v=51dca2a0"></script>
 </body></html>

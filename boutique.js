@@ -110,7 +110,7 @@ const PLUS = { kind: "plus", id: "plus", obj: "aether_plus", nom: "Aether+", eur
 const PASSE_ARGENT = { kind: "passe", id: "argent", obj: "passe_argent", nom: "Piste d'argent", prix: 2500,
   desc: "La colonne de gauche du passe de l'Aube : du premier au dernier palier, pour toute la saison. Le passe royal l'ouvre aussi." };
 const PASSE_ART = { kind: "passe", id: "royal", obj: "passe_royal", nom: "Passe royal", eur: 9.99,
-  desc: "La piste dorée du passe : une armure à forger en cinq pièces, des teintures, des sillages et des stickers rares, ta statue de marbre, 3 fonds, un thème, 2 packs d'émojis, 4 parures, 7 500 Lumes et 3 quêtes à vivre en jeu. Le détail exact est sur la page du passe." };
+  desc: "La piste dorée du passe : une armure à forger en cinq pièces, des teintures, des traînées et des stickers rares, ta statue en marbre et bronze, 3 fonds, un thème, 2 packs d'émojis, 4 parures, 7 500 Lumes et 3 quêtes à vivre en jeu. Le détail exact est sur la page du passe." };
 const PLUS_INCLUS = new Set(["theme_orage", "theme_brasier", "theme_boreale", "theme_astral", "bulle_plus", "sonnerie_plus", "cadre_plus", "nom_or", "nom_aurore", "nom_cristal", "nom_braise",
   "photo_cadre_or", "photo_cadre_polaroid", "photo_cadre_vitrail", "photo_filtre_crepuscule", "photo_filtre_givre", "photo_filtre_nuit", "visage_rire"]);
 const LISTES = { cadre: CADRES, bulle: BULLES, sonnerie: SONNERIES, nom: NOMS, photo: PHOTOS, pack: PACKS, jeu: JEU, visage: VISAGES };
@@ -1075,6 +1075,10 @@ document.head.append(NE("style", "", `
 @container (max-height:200px){.duo-l .s small,.duo-a .k i{display:none}}
 @container (max-height:170px){.duo-a .k span,.duo-l .duo-i>small{display:none}}
 @container (max-height:140px){.duo-a .k,.duo-l .k{display:none}}
+/* v310 : l'animation du thème dans les deux aperçus, derrière le texte (moteur fx241 d'index.html) */
+.duo-i>.fx-v,.mock.duo-v>.fx-v{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.duo-i>.fx-v{z-index:-1}
+.mock.duo-a.fx-ok{background-image:var(--sky)}.mock.duo-a.fx-ok::before,.mock.duo-a.fx-ok::after{display:none}
 /* la fiche a aussi une case à cocher ou un code à recopier : les vignettes laissent la place */
 #mSheet:has(.a2-coche,.bq-code,.bq-etapes) .duo-v{height:clamp(150px,25vh,240px);height:clamp(150px,25dvh,240px)}
 @media (max-height:700px){#mSheet:has(.a2-coche,.bq-code,.bq-etapes) .duo-v{height:112px}#mSheet:has(>#mSVis>.duo-b):has(.a2-coche,.bq-code,.bq-etapes) #mSDesc{display:none}}
@@ -1100,7 +1104,7 @@ const _remplirDuo = remplirSheet;
 remplirSheet = function () {
   if (sheetEtape === 2 && sheetArt && !aAchete(sheetArt.obj)) sheetEtape = 0;      // l'achat n'est pas (encore) dans la liste relue : jamais « Confirmer » d'emblée
   _remplirDuo(); const a = sheetArt; if (!a || a.kind !== "theme") return;
-  const vis = $("mSVis"), etat = $("mSEtat"), box = $("mSBtns"); vis.innerHTML = ""; vis.append(duo(a.id)); vis.hidden = false;
+  const vis = $("mSVis"), etat = $("mSEtat"), box = $("mSBtns"); vis.innerHTML = ""; vis.append(duo(a.id)); vis.hidden = false; if (window.fx241 && fx241.vue) for (const q of [".duo-a", ".duo-l .duo-i"]) fx241.vue(vis.querySelector(q), a.id, { k: .8 });
   if (/^Aperçu : toute l'appli/.test(etat.textContent)) etat.textContent = "";      // la phrase est sous les vignettes
   const rf = window.refusAchat; if (sheetEtape) window.refusAchat = null; else if (rf && rf.o === a.obj && Date.now() - rf.t < 15000 && !etat.textContent) etat.textContent = rf.m;      // la raison d'un refus reste lisible quand la fiche se redessine
   if (themeActuel === a.id && etat.textContent === "C'est le thème de ton appli.") etat.textContent = "C'est ton thème, dans l'appli et dans ton lanceur.";
