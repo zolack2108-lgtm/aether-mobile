@@ -108,7 +108,7 @@ const PLUS = { kind: "plus", id: "plus", obj: "aether_plus", nom: "Aether+", eur
   desc: "L'abonnement qui soutient Aether, chaque mois. Tu arrêtes quand tu veux." };
 // v242e (Louis, 04/12 : « dans le passe, le côté gauche coûte 2 500 et à droite le royal à 9,99 € »)
 const PASSE_ARGENT = { kind: "passe", id: "argent", obj: "passe_argent", nom: "Piste d'argent", prix: 2500,
-  desc: "La rangée du haut du passe de l'Aube : du premier au dernier palier, pour toute la saison. Le passe royal l'ouvre aussi." };
+  desc: "La colonne de gauche du passe de l'Aube : du premier au dernier palier, pour toute la saison. Le passe royal l'ouvre aussi." };
 const PASSE_ART = { kind: "passe", id: "royal", obj: "passe_royal", nom: "Passe royal", eur: 9.99,
   desc: "La piste dorée du passe : une armure à forger en cinq pièces, des teintures, des sillages et des stickers rares, ta statue de marbre, 3 fonds, un thème, 2 packs d'émojis, 4 parures, 7 500 Lumes et 3 quêtes à vivre en jeu. Le détail exact est sur la page du passe." };
 const PLUS_INCLUS = new Set(["theme_orage", "theme_brasier", "theme_boreale", "theme_astral", "bulle_plus", "sonnerie_plus", "cadre_plus", "nom_or", "nom_aurore", "nom_cristal", "nom_braise",
