@@ -3296,10 +3296,10 @@ function vrNear(v,a,s,S,key){
 // lui est donnée telle quelle) ; la page ne fait que recevoir l'image finie. Téléphone sans fil à part (ou une erreur) : l'ancien chemin reprend.
 const AT={w:null,etat:0,n:0,att:new Map(),fait:0,mort(e){if(AT.etat<0)return;AT.etat=-1;AT.err=String(e&&e.message||e||"");console.warn("atelier",AT.err);try{AT.w&&AT.w.terminate()}catch(x){}AT.w=null;const l=[...AT.att.values()];AT.att.clear();for(const a of l)if(a.ko)a.ko()},
   source(){
-    const T=[...document.scripts].map(x=>x.textContent||""),av=T.find(x=>x.includes("window.AetherAvatar3D = A;")),t=T.find(x=>x.includes("function vrCompose(")&&x.includes("// ---------- scène "+"3D : socle"));if(!av||!t)throw new Error("source");
+    const T=[...document.scripts].map(x=>x.textContent||""),av=T.find(x=>x.includes("window.AetherAvatar3D = A;")),t=T.find(x=>x.includes("function vrCompose(")&&x.includes("// ---------- scène "+"3D : socle"));const co=([...document.scripts].find(x=>/coiffeur295\.js/.test(x.src))||{}).src;if(!av||!t||!co)throw new Error("source");
     const a=t.indexOf("// ---------- personnage VRoid : teinte "+"des calques"),b=t.indexOf("// ---------- scène "+"3D : socle"),J=JSON.stringify;if(a<0||b<a)throw new Error("bornes");
     return `self.window=self;const BASE=${J(new URL(".",location.href).href)},f0=self.fetch.bind(self);self.fetch=(u,o)=>f0(typeof u==="string"&&!/^[a-z]+:/i.test(u)?BASE+u:u,o);
-const document={createElement:()=>new OffscreenCanvas(1,1)},$=()=>({});let look={},renderer=null;function renderFriends(){}
+const portraits={};const document={createElement:()=>new OffscreenCanvas(1,1)},$=()=>({});let look={},renderer=null;function renderFriends(){}
 ${av}
 const A=self.AetherAvatar3D;
 const vus=new Map();let tic=0;
@@ -3316,7 +3316,9 @@ ${t.slice(a,b)}
 const pause=ms=>new Promise(r=>setTimeout(r,ms));let gl=0;
 function ranger(){const k=Object.keys(VR.img);if(k.length<=7)return;k.sort((x,y)=>(vus.get(x)||0)-(vus.get(y)||0));for(const x of k.slice(0,k.length-7)){const im=VR.img[x];delete VR.img[x];vus.delete(x);im.close&&im.close()}}
 async function vue(d){
-  look=d.l;const P=vrParams(d.l);if(P.coiffe&&!gl){gl=1;importScripts(${J("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js")});const cv=new OffscreenCanvas(8,8);cv.style={};renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,alpha:true})}
+  look=d.l;const P=vrParams(d.l);if(P.coiffe&&!gl){gl=1;importScripts(${J("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js")});const cv=new OffscreenCanvas(8,8);cv.style={};renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,alpha:true});
+    // v319 : les coiffures refaites (coiffeur295.js remplace le dessin de la v281) — sans elles, l'atelier ressortait les anciennes ; l'image des mèches est lue sans page
+    importScripts(${J(co)});c295Image=function(){if(C295.tex)return C295.tex;if(C295.p||C295.rate>2)return null;C295.p=fetch("vroid/cheveux295.webp?v=17938e81").then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>createImageBitmap(b,{imageOrientation:"flipY",premultiplyAlpha:"none",colorSpaceConversion:"none"})).then(i=>{const T=THREE,t=new T.Texture(i);t.flipY=false;t.wrapS=T.ClampToEdgeWrapping;t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.premultiplyAlpha=false;try{t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())}catch(e){}t.needsUpdate=true;C295.tex=t}).catch(()=>{C295.p=null;C295.rate++});return null}}
   for(let k=0;k<400;k++){const f=vrFrame(d.S,d.v,d.i,P);if(f){ranger();postMessage({n:d.n,x:f.x,y:f.y,w:f.w,h:f.h,b:f.data.buffer},[f.data.buffer]);return}
     const w=Object.values(VR.wait);if(w.length)await Promise.all(w.map(p=>p.catch(()=>{})));else await pause(40)}
   throw new Error("vue "+d.v+d.i)}
