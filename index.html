@@ -2285,6 +2285,7 @@ function refresh(){
    [...$("cBeardT").children].forEach(x=>x.setAttribute("aria-pressed",b.st>=0&&+x.dataset.t===b.tone));$("cBeardD").hidden=$("cBeardT").hidden=b.st<0;$("nBeard").textContent=b.st<0?"aucune":A.BEARD_NAMES[b.st].toLowerCase()+", "+DENS_NAMES[b.dens-1].toLowerCase()}
   $("tGlasses").setAttribute("aria-pressed",!!look.glasses);
   const code=A.encode(look);$("code").textContent=code;$("code").classList.toggle("long",code.length>10);majLien();
+  if(refresh.c&&refresh.c!==code&&!refresh.jeu)store("am_edit",String(Date.now()));refresh.c=code;   // v320 : la dernière retouche faite ICI (voir lookVu)
   store("am_look",JSON.stringify(look));
 }
 $("copy").onclick=async()=>{const t=$("code").textContent;try{await navigator.clipboard.writeText(t);toast("Code copié : "+t)}catch(e){const r=document.createRange();r.selectNodeContents($("code"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Code sélectionné : copie-le")}};
@@ -3343,7 +3344,7 @@ postMessage({pret:1});`},
     catch(e){AT.mort(e);return false}},
   // deux vues en route au plus : la suivante est toujours choisie d'après l'angle du moment
   vue(v,i,S,key){for(const a of AT.att.values())if(a.v===v&&a.i===i&&a.key===key)return;let c=0;for(const a of AT.att.values())if(a.v)c++;if(c>=2)return;const n=++AT.n;
-    AT.att.set(n,{v,i,key,ok:c=>{if(key===vrK&&S===vrSex())vrPoser(v,i,S,key,c)}});AT.w.postMessage({n,v,i,S,l:look})},
+    AT.att.set(n,{v,i,key,ok:c=>{if(key===vrK&&S===vrSex())vrPoser(v,i,S,key,c)}});AT.w.postMessage({n,v,i,S,l:lookVu()})},
   planche(o,pl,ko){const n=++AT.n;AT.att.set(n,{pl,ko});AT.w.postMessage({...o,t:"planche",n})}};
 const enRoute=(v,i,key)=>{for(const a of AT.att.values())if(a.v===v&&a.i===i&&a.key===key)return true;return false};
 // met à jour l'image i du cadrage v pour le look actuel (texture comprise) ; false si les planches ne sont pas encore là
@@ -3369,6 +3370,11 @@ let vrK="",vrP=null;
 // dessin de base (cadrage « Corps ») tant qu'elle correspond à l'apparence actuelle ; le cadrage « Visage » garde le dessin.
 const VG={cle:null,plan:null,c:null,a:null,fr:[],ok:false,err:"",charge:false,p:null,bc:null,ba:null,bfr:[],bOk:false,bCharge:false,bErr:""};let vgVu=false;
 const sansDetail=c=>String(c||"").replace(/-D[0-9A-Z]+(?=-T[0-9A-F]{6}$|$)/i,"");
+// v320 (Louis, 28/12 : « attention aussi avec le rendu qui n'est pas le même ») : dans le jeu, le coiffeur change la coupe et la barbe ; le compte gardait celles du scan, et le Visage de l'appli ne ressemblait plus
+// au Corps photographié par le jeu. Le code écrit avec cette photo dit ce que le joueur porte vraiment : c'est lui qu'on dessine, sauf si l'apparence a été retouchée ici depuis.
+let lvK="",lvL=null;
+function lookVu(){const v=vie&&vie.vit,c=A.encode(look);if(!v||!v.k||v.k===c||sansDetail(v.k)!==sansDetail(c)||!(Date.parse(v.t)>(+load("am_edit")||0)))return look;
+  const k=v.k+"|"+c+"|"+look.height+"|"+look.teinte;if(k!==lvK){const l=A.decode(v.k);lvK=k;lvL=l?{...look,...l,height:look.height,teinte:look.teinte}:look}return lvL}
 function vgVoulue(){const v=vie&&vie.vit;if(!v||!v.p||!v.k)return null;const c=A.encode(look);return v.k===c||sansDetail(v.k)===sansDetail(c)?v:null}
 // v295 : avant le jeu v295, la planche montrait le corps simplifié « de loin » ; on le dit tant qu'elle n'est pas refaite
 const vgAncienne=()=>{const v=vgVoulue();return !!v&&!(v.q>=295)};
@@ -3464,7 +3470,7 @@ function vgPoseBete(u,A,B,t,still){
 }
 function vrTick(t,still){
   if(!VR.ok||!VR.man)return;
-  const S=vrSex(),key=vrKey(look);if(key!==vrK){vrK=key;vrP=vrParams(look)}
+  const lk=lookVu(),S=vrSex(lk),key=vrKey(lk);if(key!==vrK){vrK=key;vrP=vrParams(lk)}
   const k=hK(),bob=still?0:Math.sin(t/900)*.004,fc=VR.man.sex[S].face;
   // fondu corps ↔ visage selon la position de la caméra (qui glisse de l'un à l'autre)
   const bc=bodyCam(),d=Math.hypot(bc[0]-fc.pos[0]*k,bc[1]-fc.pos[1]*k,bc[2]-fc.pos[2]*k),e=Math.hypot(camera.position.x-fc.pos[0]*k,camera.position.y-fc.pos[1]*k,camera.position.z-fc.pos[2]*k);
@@ -5262,7 +5268,7 @@ let pushing=false,forcePush=false;
 function syncLook(){
   if(!sess)return;const mp=me();if(!mp.id)return;
   const server=/^AE/.test(mp.styles||"")?mp.styles:null,local=A.encode(look),last=load("am_sync");
-  if(server&&server!==last&&server!==local&&!forcePush){const l=A.decode(server);if(l){look={...look,...l,teinte:l.teinte||look.teinte||null};store("am_sync",server);refresh();toast("Apparence reprise depuis le jeu");return}}
+  if(server&&server!==last&&server!==local&&!forcePush){const l=A.decode(server);if(l){look={...look,...l,teinte:l.teinte||look.teinte||null};store("am_sync",server);refresh.jeu=true;try{refresh()}finally{refresh.jeu=false}toast("Apparence reprise depuis le jeu");return}}
   if(local!==(server||"")&&!pushing){pushing=true;
     sb("PATCH","/rest/v1/profils?id=eq."+sess.id,{styles:local,look:A.pack(look),face:(look.face==null?A.FACE_NEUTRAL:look.face)>>>0})
       .then(r=>{if(r.ok){store("am_sync",local);mp.styles=local;forcePush=false}}).finally(()=>pushing=false)}
@@ -5282,7 +5288,7 @@ function pic(i){let src=null;if(i.code||i.look!=null)try{src=portrait(i.code||(S
 function myName(){return sess?(me().pseudo||sess.pseudo||pseudo||"Aventurier"):(pseudo||"Aventurier")}
 function renderMe(){const nm=myName();$("meName").textContent=nm;majLien();
   $("meLv").textContent=myLevel?"Niveau "+myLevel:"Ton niveau s'affiche dès que tu joues à Aether";
-  const mp=$("mePic");mp.innerHTML="";mp.append(pic({code:A.encode(look),fond:typeof monFond==="function"?monFond():null}));
+  const mp=$("mePic");mp.innerHTML="";mp.append(pic({code:A.encode(lookVu()),fond:typeof monFond==="function"?monFond():null}));
   $("who").hidden=false;$("whoName").textContent=nm;const wl=$("whoLv");wl.textContent=myLevel?"Nv "+myLevel:"";wl.hidden=!myLevel;renderJour()}
 $("lvForm").hidden=true;$("lvForm").nextElementSibling.textContent="Ton niveau suit tes parties.";
 
