@@ -3374,7 +3374,11 @@ function vgPrete(){const v=vgVoulue();return !!(v&&VG.ok&&VG.plan&&VG.cle===v.p+
 async function vgCharger(){
   const v=vgVoulue();if(!v||!sess||!window.THREE)return;const cle=v.p+"|"+v.t;if(VG.cle===cle&&VG.ok||VG.charge)return;VG.charge=true;
   try{
-    const [uj,uc,ua]=await signer([v.p+".json",v.p+"_c.jpg",v.p+"_a.png"]);if(!uj||!uc||!ua)throw new Error("adresses");
+    let vp=v.p,[uj,uc,ua]=await signer([vp+".json",vp+"_c.jpg",vp+"_a.png"]);
+    // v311 : le jeu a refait la planche mais s'est fermé avant d'en écrire l'adresse : la dernière de mon dossier
+    if(!uj||!uc||!ua){const l=await sb("POST","/storage/v1/object/list/photos",{prefix:sess.id+"/vitrine",limit:20,sortBy:{column:"created_at",order:"desc"}}),j=l.ok&&Array.isArray(l.data)?l.data.find(x=>/^\d+\.json$/.test(x.name)):null;
+      if(j){vp=sess.id+"/vitrine/"+j.name.slice(0,-5);[uj,uc,ua]=await signer([vp+".json",vp+"_c.jpg",vp+"_a.png"])}}
+    if(!uj||!uc||!ua)throw new Error("adresses");
     const pr=await fetch(uj);if(!pr.ok)throw new Error("plan "+pr.status);const plan=await pr.json();
     if(!plan||!Array.isArray(plan.fr)||!plan.n)throw new Error("plan illisible");
     // v311 : dans l'atelier (deux toiles de 20 Mo et 24 vues : plus rien sur le fil de la page) ; montrée dès la première vue
@@ -3382,7 +3386,7 @@ async function vgCharger(){
       await new Promise((ok,ko)=>{const fr=[];let pose=false;VG.plan=VG.plan||plan;const n=plan.n,c0=vgI0(plan,Math.round(((yaw/(2*Math.PI)*n)%n+n)%n));
         AT.planche({uc,ua,sw:plan.sw,sh:plan.sh,fr:plan.fr,ordre:Array.from({length:n},(_,k)=>(((c0+(k&1?(k+1)>>1:-(k>>1)))%n)+n)%n)},d=>{
           if(d.err){ko(new Error(d.err));return}if(d.fin){VG.toutes=VG.fr===fr;ok();return}if(d.vide)return;const q=plan.fr[d.i],t=vgTex(d.b,d.w,d.h);fr[d.i]={tex:t,r:[q[4]/plan.W,1-(q[5]+q[3])/plan.H,q[2]/plan.W,q[3]/plan.H]};
-          if(!pose){pose=true;for(const f of vieux)if(f&&f.tex)f.tex.dispose();Object.assign(VG,{cle,plan,c:null,a:null,fr,ok:true,toutes:false,err:"",p:v.p,bc:null,ba:null,bfr:[],bOk:false,bCharge:false,bErr:""})}},()=>ko(new Error("atelier")))});VG.charge=false;return}
+          if(!pose){pose=true;for(const f of vieux)if(f&&f.tex)f.tex.dispose();Object.assign(VG,{cle,plan,c:null,a:null,fr,ok:true,toutes:false,err:"",p:vp,bc:null,ba:null,bfr:[],bOk:false,bCharge:false,bErr:""})}},()=>ko(new Error("atelier")))});VG.charge=false;return}
     const img=u=>new Promise((ok,ko)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ko(new Error("image"));i.src=u});
     const [ic,ia]=await Promise.all([img(uc),img(ua)]);
     const cv=im=>{const c=document.createElement("canvas");c.width=plan.sw||im.naturalWidth;c.height=plan.sh||im.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);return x};
@@ -3390,7 +3394,7 @@ async function vgCharger(){
     for(const f of VG.bfr)if(f&&f.tex)f.tex.dispose();
     plan.cam={W:plan.W,H:plan.H,fov:plan.fov,pos:plan.pos,at:plan.at};
     const b=plan.b,bOk=!!(b&&b.m>0&&Array.isArray(b.fr)&&b.fr.length>=plan.n*b.m&&b.dt>0);if(!bOk)plan.b=null;
-    Object.assign(VG,{cle,plan,c:cv(ic),a:cv(ia),fr:[],ok:true,err:"",p:v.p,bc:null,ba:null,bfr:[],bOk:false,bCharge:false,bErr:""});
+    Object.assign(VG,{cle,plan,c:cv(ic),a:cv(ia),fr:[],ok:true,err:"",p:vp,bc:null,ba:null,bfr:[],bOk:false,bCharge:false,bErr:""});
   }catch(e){VG.err=String(e&&e.message||e);VG.ok=false;VG.cle=cle}
   VG.charge=false;
 }
