@@ -3290,11 +3290,68 @@ function vrNear(v,a,s,S,key){
     const e=st.fr[j];if(e&&e.key===key){let d=Math.abs((ring?(s>0?(j-a+n)%n:(a-j+n)%n):Math.abs(j-a)));return [j,d]}}
   return null;
 }
+// ---------- v311 (Louis, 28/12 : « je lance l'application, je vais voir l'avatar, toute la page lague, c'est seulement environ 30 secondes après… ») : L'ATELIER ----------
+// Les dessins du personnage (72 vues du corps, 25 du visage, les vues du jeu et de sa bête) se fabriquaient un par un sur le fil de la page, un par image affichée : 100 à 300 ms
+// chacun sur un téléphone, donc trente secondes de saccades. Ils se font maintenant dans un fil à part, avec exactement le même code (la partie « teinte des calques » de cette page
+// lui est donnée telle quelle) ; la page ne fait que recevoir l'image finie. Téléphone sans fil à part (ou une erreur) : l'ancien chemin reprend.
+const AT={w:null,etat:0,n:0,att:new Map(),fait:0,mort(e){if(AT.etat<0)return;AT.etat=-1;AT.err=String(e&&e.message||e||"");console.warn("atelier",AT.err);try{AT.w&&AT.w.terminate()}catch(x){}AT.w=null;const l=[...AT.att.values()];AT.att.clear();for(const a of l)if(a.ko)a.ko()},
+  source(){
+    const T=[...document.scripts].map(x=>x.textContent||""),av=T.find(x=>x.includes("window.AetherAvatar3D = A;")),t=T.find(x=>x.includes("function vrCompose(")&&x.includes("// ---------- scène "+"3D : socle"));if(!av||!t)throw new Error("source");
+    const a=t.indexOf("// ---------- personnage VRoid : teinte "+"des calques"),b=t.indexOf("// ---------- scène "+"3D : socle"),J=JSON.stringify;if(a<0||b<a)throw new Error("bornes");
+    return `self.window=self;const BASE=${J(new URL(".",location.href).href)},f0=self.fetch.bind(self);self.fetch=(u,o)=>f0(typeof u==="string"&&!/^[a-z]+:/i.test(u)?BASE+u:u,o);
+const document={createElement:()=>new OffscreenCanvas(1,1)},$=()=>({});let look={},renderer=null;function renderFriends(){}
+${av}
+const A=self.AetherAvatar3D;
+const vus=new Map();let tic=0;
+const VR={dir:"vroid/",ver:${J(VR.ver)},man:${J(VR.man)},img:new Proxy({},{get(o,k){const i=o[k];if(i)vus.set(k,++tic);return i}}),wait:{},fail:{},ok:true,err:""};
+function vrImg(name){if(VR.img[name])return Promise.resolve(VR.img[name]);if(VR.wait[name])return VR.wait[name];if(VR.fail[name]&&Date.now()-VR.fail[name]<8000)return Promise.reject(new Error(name));
+  return VR.wait[name]=(async()=>{const r=await fetch(name.includes("?")?name:VR.dir+name+"?v="+VR.ver);if(!r.ok)throw new Error(name+" : "+r.status);VR.img[name]=await createImageBitmap(await r.blob());vus.set(name,++tic);delete VR.wait[name];return VR.img[name]})().catch(e=>{delete VR.wait[name];VR.fail[name]=Date.now();throw e})}
+const vrImgs=${String(vrImgs)};const vrSex=${String(vrSex)};const vrHairFile=${String(vrHairFile)};
+${vrFiles}
+${teintes}
+${vrCam}
+const FACE_CAL=${J(FACE_CAL)},FACE_CAL2=${J(FACE_CAL2)},FACE_W=${J(FACE_W)};const zMap=${String(zMap)};
+${legacyM}
+${t.slice(a,b)}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));let gl=0;
+function ranger(){const k=Object.keys(VR.img);if(k.length<=7)return;k.sort((x,y)=>(vus.get(x)||0)-(vus.get(y)||0));for(const x of k.slice(0,k.length-7)){const im=VR.img[x];delete VR.img[x];vus.delete(x);im.close&&im.close()}}
+async function vue(d){
+  look=d.l;const P=vrParams(d.l);if(P.coiffe&&!gl){gl=1;importScripts(${J("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js")});const cv=new OffscreenCanvas(8,8);cv.style={};renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,alpha:true})}
+  for(let k=0;k<400;k++){const f=vrFrame(d.S,d.v,d.i,P);if(f){ranger();postMessage({n:d.n,x:f.x,y:f.y,w:f.w,h:f.h,b:f.data.buffer},[f.data.buffer]);return}
+    const w=Object.values(VR.wait);if(w.length)await Promise.all(w.map(p=>p.catch(()=>{})));else await pause(40)}
+  throw new Error("vue "+d.v+d.i)}
+// une planche du jeu (couleurs JPEG, transparence PNG) : ses vues, une par une ; m images côte à côte pour la bête
+async function planche(d){
+  const lire=async u=>{const r=await fetch(u);if(!r.ok)throw new Error("planche "+r.status);return createImageBitmap(await r.blob())},[C,A2]=await Promise.all([lire(d.uc),lire(d.ua)]),kx=C.width/(d.sw||C.width),ky=C.height/(d.sh||C.height),ax=A2.width/(d.sw||A2.width),ay=A2.height/(d.sh||A2.height);
+  const o1=new OffscreenCanvas(1,1),x1=o1.getContext("2d",{willReadFrequently:true}),m=d.m||1;
+  const bout=(im,q,sx,sy)=>{const [x,y,w,h]=q;if(o1.width<w)o1.width=w;if(o1.height<h)o1.height=h;x1.clearRect(0,0,w,h);x1.drawImage(im,x*sx,y*sy,w*sx,h*sy,0,0,w,h);return x1.getImageData(0,0,w,h).data};
+  for(const i of d.ordre){const q0=d.fr[i*m];if(!q0){postMessage({n:d.n,i,vide:1});continue}const w=q0[2],h=q0[3],W=w*m,out=new Uint8Array(W*h*4);let bon=true;
+    for(let k=0;k<m;k++){const q=d.fr[i*m+k];if(!q||q[2]!==w||q[3]!==h){bon=false;break}const c=bout(C,q,kx,ky),a=bout(A2,q,ax,ay);
+      for(let y=0;y<h;y++){let s=y*w*4,o=(y*W+k*w)*4;for(let x=0;x<w;x++,s+=4,o+=4){const al=a[s];out[o]=c[s]<al?c[s]:al;out[o+1]=c[s+1]<al?c[s+1]:al;out[o+2]=c[s+2]<al?c[s+2]:al;out[o+3]=al}}}
+    postMessage(bon?{n:d.n,i,w:W,h,b:out.buffer}:{n:d.n,i,vide:1},bon?[out.buffer]:[]);await pause(0)}
+  C.close();A2.close();postMessage({n:d.n,fin:1})}
+let file=Promise.resolve();
+onmessage=e=>{const d=e.data;if(d.t==="planche"){planche(d).catch(x=>postMessage({n:d.n,err:String(x&&x.message||x)}));return}file=file.then(()=>vue(d)).catch(x=>postMessage({n:d.n,err:String(x&&x.message||x)}))};
+postMessage({pret:1});`},
+  pret(){
+    if(AT.etat)return AT.etat>0;if(!VR.man||typeof Worker!=="function"||typeof OffscreenCanvas!=="function"||!window.createImageBitmap){AT.etat=-1;return false}
+    try{const u=URL.createObjectURL(new Blob([AT.source()],{type:"text/javascript"}));AT.w=new Worker(u);AT.etat=1;AT.w.onerror=e=>{e.preventDefault&&e.preventDefault();AT.mort(e.message||"fil")};
+      AT.w.onmessage=e=>{const d=e.data;if(d.pret){AT.la=true;URL.revokeObjectURL(u);return}const a=AT.att.get(d.n);if(!a)return;if(a.pl){a.pl(d);if(d.fin||d.err)AT.att.delete(d.n);return}AT.att.delete(d.n);if(d.err){AT.mort(d.err);return}AT.fait++;a.ok({data:new Uint8ClampedArray(d.b),x:d.x,y:d.y,w:d.w,h:d.h})};
+      setTimeout(()=>{if(!AT.la)AT.mort("pas de réponse")},12000);return true}
+    catch(e){AT.mort(e);return false}},
+  // deux vues en route au plus : la suivante est toujours choisie d'après l'angle du moment
+  vue(v,i,S,key){for(const a of AT.att.values())if(a.v===v&&a.i===i&&a.key===key)return;let c=0;for(const a of AT.att.values())if(a.v)c++;if(c>=2)return;const n=++AT.n;
+    AT.att.set(n,{v,i,key,ok:c=>{if(key===vrK&&S===vrSex())vrPoser(v,i,S,key,c)}});AT.w.postMessage({n,v,i,S,l:look})},
+  planche(o,pl,ko){const n=++AT.n;AT.att.set(n,{pl,ko});AT.w.postMessage({...o,t:"planche",n})}};
+const enRoute=(v,i,key)=>{for(const a of AT.att.values())if(a.v===v&&a.i===i&&a.key===key)return true;return false};
 // met à jour l'image i du cadrage v pour le look actuel (texture comprise) ; false si les planches ne sont pas encore là
 function vrUpdate(v,i,S,P,key){
   const st=VS[v];if(st.S!==S){for(const e of st.fr)if(e&&e.tex)e.tex.dispose();st.fr=[];st.S=S}
   const e=st.fr[i];if(e&&e.key===key)return true;
-  const c=vrFrame(S,v,i,P);if(!c)return false;
+  if(AT.pret()){AT.vue(v,i,S,key);return false}
+  const c=vrFrame(S,v,i,P);if(!c)return false;return vrPoser(v,i,S,key,c)}
+function vrPoser(v,i,S,key,c){
+  const st=VS[v],e=st.fr[i];if(st.S!==S)return false;
   const cam=vrCam(v,S),r=[c.x/cam.W,1-(c.y+c.h)/cam.H,c.w/cam.W,c.h/cam.H],data=new Uint8Array(c.data.buffer);
   if(e&&e.tex&&e.w===c.w&&e.h===c.h){e.tex.image.data=data;e.tex.needsUpdate=true;e.key=key;e.r=r;return true}
   if(e&&e.tex)e.tex.dispose();
@@ -3320,6 +3377,12 @@ async function vgCharger(){
     const [uj,uc,ua]=await signer([v.p+".json",v.p+"_c.jpg",v.p+"_a.png"]);if(!uj||!uc||!ua)throw new Error("adresses");
     const pr=await fetch(uj);if(!pr.ok)throw new Error("plan "+pr.status);const plan=await pr.json();
     if(!plan||!Array.isArray(plan.fr)||!plan.n)throw new Error("plan illisible");
+    // v311 : dans l'atelier (deux toiles de 20 Mo et 24 vues : plus rien sur le fil de la page) ; montrée dès la première vue
+    if(AT.pret()){plan.cam={W:plan.W,H:plan.H,fov:plan.fov,pos:plan.pos,at:plan.at};const b=plan.b;if(!(b&&b.m>0&&Array.isArray(b.fr)&&b.fr.length>=plan.n*b.m&&b.dt>0))plan.b=null;const vieux=[...VG.fr,...VG.bfr];
+      await new Promise((ok,ko)=>{const fr=[];let pose=false;VG.plan=VG.plan||plan;const n=plan.n,c0=vgI0(plan,Math.round(((yaw/(2*Math.PI)*n)%n+n)%n));
+        AT.planche({uc,ua,sw:plan.sw,sh:plan.sh,fr:plan.fr,ordre:Array.from({length:n},(_,k)=>(((c0+(k&1?(k+1)>>1:-(k>>1)))%n)+n)%n)},d=>{
+          if(d.err){ko(new Error(d.err));return}if(d.fin){VG.toutes=VG.fr===fr;ok();return}if(d.vide)return;const q=plan.fr[d.i],t=vgTex(d.b,d.w,d.h);fr[d.i]={tex:t,r:[q[4]/plan.W,1-(q[5]+q[3])/plan.H,q[2]/plan.W,q[3]/plan.H]};
+          if(!pose){pose=true;for(const f of vieux)if(f&&f.tex)f.tex.dispose();Object.assign(VG,{cle,plan,c:null,a:null,fr,ok:true,toutes:false,err:"",p:v.p,bc:null,ba:null,bfr:[],bOk:false,bCharge:false,bErr:""})}},()=>ko(new Error("atelier")))});VG.charge=false;return}
     const img=u=>new Promise((ok,ko)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ko(new Error("image"));i.src=u});
     const [ic,ia]=await Promise.all([img(uc),img(ua)]);
     const cv=im=>{const c=document.createElement("canvas");c.width=plan.sw||im.naturalWidth;c.height=plan.sh||im.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);return x};
@@ -3332,7 +3395,11 @@ async function vgCharger(){
   VG.charge=false;
 }
 // vue i de la planche → texture (couleurs prémultipliées + transparence), faite à la demande
-function vgI(i){const P=VG.plan,n=P.n;i=((i%n)+n)%n;return P.sens===-1?(n-i)%n:i}
+function vgI0(P,i){const n=P.n;i=((i%n)+n)%n;return P.sens===-1?(n-i)%n:i}
+function vgI(i){return vgI0(VG.plan,i)}
+function vgTex(b,w,h){const t=new THREE.DataTexture(new Uint8Array(b),w,h,THREE.RGBAFormat,THREE.UnsignedByteType);t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.flipY=false;t.premultiplyAlpha=false;t.needsUpdate=true;return t}
+// la vue du jeu la plus proche déjà prête (les autres arrivent)
+function vgProche(i){const n=VG.plan.n;for(let k=1;k<=n>>1;k++){const f=VG.fr[vgI(i+k)]||VG.fr[vgI(i-k)];if(f)return f}return null}
 function vgFrame(i){
   const P=VG.plan;i=vgI(i);
   let f=VG.fr[i];if(f)return f;const q=P.fr[i];if(!q||!VG.c||!VG.a)return null;const [sx,sy,w,h,ox,oy]=q;
@@ -3348,9 +3415,11 @@ function vgFrame(i){
 // pour chaque vue, quelques images de la bête dans un cadre fixe (planche à part _bc.jpg / _ba.png, plan « b ») ; on les joue
 // par-dessus la vue, dans ce cadre seulement. Chargée après les vues (leurs planches rendues d'abord) ; vues sans bête : rien.
 async function vgChargerBete(){
-  const P=VG.plan;if(!P||!P.b||VG.bOk||VG.bCharge||VG.bErr||VG.c||!VG.p)return;VG.bCharge=true;const cle=VG.cle;
+  const P=VG.plan;if(!P||!P.b||VG.bOk||VG.bCharge||VG.bErr||VG.c||!VG.p||VG.toutes===false)return;VG.bCharge=true;const cle=VG.cle;
   try{
     const [uc,ua]=await signer([VG.p+"_bc.jpg",VG.p+"_ba.png"]);if(!uc||!ua)throw new Error("adresses");
+    if(AT.pret()){const B=P.b,m=B.m;await new Promise((ok,ko)=>AT.planche({uc,ua,sw:B.sw,sh:B.sh,fr:B.fr,m,ordre:Array.from({length:P.n},(_,k)=>vgI(P250(k,P.n)))},d=>{if(d.err){ko(new Error(d.err));return}if(VG.cle!==cle){if(d.fin)ok();return}if(d.fin){ok();return}if(d.vide)return;
+        const q0=B.fr[d.i*m],w=q0[2],h=q0[3],vw=q0[6]||w,vh=q0[7]||h;VG.bfr[d.i]={tex:vgTex(d.b,d.w,d.h),q:[q0[4]/P.W,1-(q0[5]+vh)/P.H,vw/P.W,vh/P.H],h:.5/w};VG.bOk=true},()=>ko(new Error("atelier"))));return}
     const img=u=>new Promise((ok,ko)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ko(new Error("image"));i.src=u});
     const [ic,ia]=await Promise.all([img(uc),img(ua)]);if(VG.cle!==cle)return;
     const cv=im=>{const c=document.createElement("canvas");c.width=P.b.sw||im.naturalWidth;c.height=P.b.sh||im.naturalHeight;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);return x};
@@ -3400,7 +3469,7 @@ function vrTick(t,still){
     if(op<.01){pl.visible=false;continue}
     if(v==="body"&&vgPrete()){
       const P=VG.plan,n=P.n,a=((yaw/(2*Math.PI)*n)%n+n)%n,i0=Math.floor(a)%n,fa=a-Math.floor(a);
-      const A0=vgFrame(i0),B0=fa>.001?vgFrame(i0+1):null;
+      const V0=vgFrame(i0),B0=fa>.001?vgFrame(i0+1):null,A0=V0||(fa>.5&&B0)||vgProche(i0);
       if(A0){const u=pl.material.uniforms,b=B0||A0;u.tA.value=A0.tex;u.rA.value.set(A0.r[0],A0.r[1],A0.r[2],A0.r[3]);
         // v288 (Louis : « quand je tourne mon avatar ça fait une sorte de flou, comme si on le voyait deux fois ») : les 24 vues du jeu
         // sont à 15° l'une de l'autre ; les fondre tout du long montrait deux personnages superposés (cape, bras, bête). On montre
@@ -3425,15 +3494,16 @@ function vrTick(t,still){
     vrPlace(pl,vrCam(v,S),k,bob);pl.visible=true;shown=true;
   }
   // une image de plus par trame, en tâche de fond : d'abord le cadrage affiché (dans l'ordre de rotation), puis l'autre
-  if(!busy&&vgVu){const n=VG.plan.n;for(let i=0;i<n;i++){const j=P250(i,n);if(!VG.fr[vgI(j)]){vgFrame(j);busy++;break}}}
-  if(!busy&&vgVu&&!still&&VG.plan.b){if(!VG.bOk)vgChargerBete();else{const n=VG.plan.n;for(let i=0;i<n;i++){const j=P250(i,n);if(!VG.bfr[vgI(j)]){vgBete(j);busy++;break}}}}
+  if(!busy&&vgVu&&VG.c){const n=VG.plan.n;for(let i=0;i<n;i++){const j=P250(i,n);if(!VG.fr[vgI(j)]){vgFrame(j);busy++;break}}}
+  if(!busy&&vgVu&&!still&&VG.plan.b){if(!VG.bOk)vgChargerBete();else if(VG.bc){const n=VG.plan.n;for(let i=0;i<n;i++){const j=P250(i,n);if(!VG.bfr[vgI(j)]){vgBete(j);busy++;break}}}}
   if(!busy)for(const v of view==="body"?["body","face"]:["face","body"]){
+    if(v==="body"&&vgPrete())continue;   // v311 : son vrai personnage est à l'écran, le dessin de base du corps ne servirait à rien (72 images de moins)
     const st=VS[v],n=st.n,c=Math.round(vrPos(v));let done=false;
     for(const step of [3,1])for(let s=0;s<n*2&&!done;s++){
       let i=v==="body"?c+s:c+(s&1?(s+1)>>1:-(s>>1));
       if(v==="body")i=((i%n)+n)%n;else if(i<0||i>=n)continue;
       if(i%step)continue;const x=st.S===S?st.fr[i]:null;
-      if(!x||x.key!==key){vrUpdate(v,i,S,vrP,key);done=true}}
+      if((!x||x.key!==key)&&!enRoute(v,i,key)){vrUpdate(v,i,S,vrP,key);done=true}}
     if(done)break;
   }
   const ld=$("stageLoading");ld.hidden=shown;if(!shown)ld.textContent=VR.err?"Aperçu indisponible ("+VR.err+")":"Préparation de ton personnage…";
