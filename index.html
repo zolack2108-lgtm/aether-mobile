@@ -1644,6 +1644,9 @@ html.vue-chat section[data-tab="taverne"]{container:discussion/size}
   <div id="adVSignes" hidden>
     <p class="note">Ce que le jeu ou le serveur a repéré ces 30 derniers jours (outil de triche, accélérateur, valeur impossible). Un compte signalé ne gagne plus rien en ligne pendant 7 jours. Si c'est une erreur, « Remettre l'accès » efface l'avertissement et tout redevient normal pour lui.</p>
     <div id="adSignes" aria-live="polite"></div>
+    <h3 style="margin:22px 0 6px;font-size:17px">À vérifier</h3>
+    <p class="note">Des choses qui ne devraient pas arriver dans le jeu : souvent un bug dont quelqu'un profite, parfois juste un bug. Rien n'est bloqué pour le joueur. Lis la preuve, puis choisis.</p>
+    <div id="adConstats" aria-live="polite"></div>
   </div>
   <div class="s-row"><button type="button" class="btn" id="adFermer">Fermer</button></div>
 </div>
@@ -6853,7 +6856,7 @@ function ouvrirAdmin(){if(!(passe&&passe.admin))return;adJoueur=null;$("adRes").
 // v229 (Louis : « protège le jeu contre la triche, la revente et la copie ») : codes d'activation, signalements, accès au jeu
 function adVue(v){document.querySelectorAll("#adVues button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.av===v)));
   $("adVDon").hidden=v!=="don";$("adVCodes").hidden=v!=="codes";$("adVSignes").hidden=v!=="signes";$("adVRegarder").hidden=v!=="regarder";
-  if(v==="codes")adCodesListe();if(v==="signes")adSignes();if(v==="regarder")rgMachine()}
+  if(v==="codes")adCodesListe();if(v==="signes"){adSignes();adConstats()}if(v==="regarder")rgMachine()}
 // ===== v249 : REGARDER — la vidéo du caméraman invisible (PC de l'admin en mode spectateur), réservée aux admins (serveur : est_admin)
 // Même protocole que les appels : l'appli écrit une demande avec son offre (vidéo en réception seule + canal de commandes), le PC
 // répond ; par le canal : joueur suivi, plan, 1 ou 4 vues, drone ; le PC renvoie son état chaque seconde.
@@ -7016,6 +7019,23 @@ async function adSignes(){const L=$("adSignes");L.innerHTML='<div class="ad-vide
       ret.disabled=true;const r2=await sbA("POST","/rest/v1/rpc/admin_acces",{p_joueur:x.id,p_ok:false});ret.disabled=false;
       if(r2.ok){toast("Accès retiré");adSignes()}else toast((r2.data&&r2.data.message)||"Impossible pour le moment")});ret.classList.add("ad-annuler");acts.append(ret)}
     d.append(acts);L.append(d)})}
+// v313 (Louis : « que le système détecte vraiment qu'un joueur profite d'un bug, sans erreur ») : les constats du jeu, avec la preuve ; aucun ne bloque quoi que ce soit
+const CONSTATS={points:["Trop de points de Force et d'Agilité","Il a plus de points que le jeu ne peut en donner à ce niveau."],double:["Récompense reçue deux fois","La même grosse récompense est tombée deux fois en moins de trois secondes."],boss_fige:["Boss qui ne se défend plus","Le boss a perdu une grande partie de sa vie sans faire un seul geste : il était sûrement coincé."],horloge:["Horloge du PC avancée","Son horloge était juste la dernière fois et avance de plusieurs heures aujourd'hui. Les récompenses du jour suivent l'heure du serveur : il n'y gagne rien en ligne."],niveau:["Niveau monté d'un coup","Souvent honnête : partie jouée sans connexion, ou personnage rendu."],lumes:["Beaucoup de Lumes d'un coup","Souvent honnête : longue partie jouée sans connexion."],outil:["Logiciel de triche ouvert sur le PC","Il peut servir à un autre jeu."],fichier:["Fichier inhabituel à côté du jeu","Souvent un réglage d'image ou une surcouche de casque."]};
+const CLEFS={points:"points",possible:"maximum possible",niveau:"niveau",force:"Force",agilite:"Agilité",libres:"points libres",xp:"expérience",lumes:"Lumes",ecart_s:"écart (s)",origine:"origine",boss:"boss",niveau_boss:"niveau du boss",place_boss:"place du boss",coups:"coups",sans_geste_s:"sans un geste (s)",vie_perdue_pct:"vie perdue (%)",avance_h:"avance (h)",avant_h:"la fois d'avant (h)",etage:"étage",joueur:"place du joueur",heure:"heure (UTC)",avant:"avant",apres:"après",annonce:"annoncé",plafond:"plafond",secondes:"en (s)",detail:"détail"};
+async function adConstats(){const L=$("adConstats");L.innerHTML='<div class="ad-vide">Chargement…</div>';
+  const r=await sbA("POST","/rest/v1/rpc/admin_constats",{});L.innerHTML="";
+  if(!r.ok){L.innerHTML='<div class="ad-vide">'+(r.status===404?"Pas encore installé sur le serveur (v313)":"Liste indisponible pour le moment")+'</div>';return}
+  const a=Array.isArray(r.data)?r.data:[];if(!a.length){L.innerHTML='<div class="ad-vide">Rien à vérifier</div>';return}
+  a.forEach(x=>{const c=CONSTATS[x.regle]||[x.regle,""],qui=x.pseudo||"(compte "+String(x.id).slice(0,8)+")",d=document.createElement("div");d.className="ad-signe";
+    const ligne=(t,k)=>{const e=document.createElement(k||"small");e.textContent=t;d.append(e);return e};
+    const h=document.createElement("div");h.className="h";const b=document.createElement("b");b.textContent=qui;h.append(b);d.append(h);
+    ligne(c[0]+(x.sur?" · impossible autrement":""));ligne(x.n+" fois · dernière le "+adQuand(x.dernier)+(x.version?" · v"+x.version:""));
+    if(c[1])ligne(c[1]).className="ad-pq";
+    if(x.preuve&&typeof x.preuve==="object")ligne("Preuve : "+Object.keys(x.preuve).map(k=>(CLEFS[k]||k)+" "+(Array.isArray(x.preuve[k])?x.preuve[k].join(" / "):x.preuve[k])).join(" · "));
+    const acts=document.createElement("div");acts.className="ad-code-act";
+    const juger=(t,v,p)=>{const q=btn(t,p,async()=>{q.disabled=true;const r2=await sbA("POST","/rest/v1/rpc/admin_constat_juger",{p_joueur:x.id,p_regle:x.regle,p_verdict:v});q.disabled=false;
+      if(r2.ok){toast(v==="faux"?"Classé : fausse alerte":"Classé : à corriger");adConstats()}else toast((r2.data&&r2.data.message)||"Impossible pour le moment")});acts.append(q)};
+    juger("Fausse alerte","faux",false);juger("Vu, c'est vrai","vrai",true);d.append(acts);L.append(d)})}
 let adAccesN=0;
 async function renderAdAcces(){const A=$("adAcces"),n=++adAccesN;A.innerHTML="";renderAdVie();if(!adJoueur)return;
   const r=await sbA("GET","/rest/v1/profils?select=beta&id=eq."+adJoueur.id);if(n!==adAccesN)return;const ok=r.ok&&Array.isArray(r.data)&&r.data[0]?!!r.data[0].beta:null;
