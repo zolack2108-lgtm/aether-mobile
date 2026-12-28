@@ -2303,7 +2303,7 @@ function vrRead(im,x,y,w,h){
   if(vrCv.width<w||vrCv.height<h){vrCv.width=Math.max(vrCv.width,w);vrCv.height=Math.max(vrCv.height,h)}
   const bm=VR_BM.get(im)&&VR_BM.get(im).get(x+","+y+","+w+","+h);
   if(!bm&&VR_ASYNC&&!im.__lu&&im.__blob&&window.createImageBitmap){VR_ASYNC.push([im,x,y,w,h]);throw VR_ASYNC}
-  vrCx.imageSmoothingEnabled=false;vrCx.clearRect(0,0,w,h);if(bm)vrCx.drawImage(bm,0,0);else{vrCx.drawImage(im,x,y,w,h,0,0,w,h);im.__lu=true}
+  vrCx.imageSmoothingEnabled=false;vrCx.clearRect(0,0,w,h);if(bm)vrCx.drawImage(bm,0,0);else if(im.width){vrCx.drawImage(im,x,y,w,h,0,0,w,h);im.__lu=true}
   return vrCx.getImageData(0,0,w,h).data;
 }
 async function vrDecoder(L){
@@ -2468,8 +2468,12 @@ function vrWarp(S,v,i,P){
 // h = [x, y, fx, fy, w, h, (dx, dy)] (mèches + profondeur sur le cadre des lunettes) → RGBA prémultiplié sur le cadre réuni
 // K (facultatif, visages animés) : garde les lectures des planches d'une image à l'autre (K.B, K.G, K.Hh, K.D) et limite le
 // calcul à la zone K.clip = [x0, y0, x1, y1] ; WP.gsrc : pixel source des lunettes (elles ne suivent pas les paupières)
+// v331 (Louis, 28/12 : « certaines personnes ont le visage invisible ») : sur certains téléphones (iPhone surtout), une grande planche se décode VIDE quand la mémoire manque, sans la moindre erreur : le corps et le visage
+// disparaissaient, les cheveux et la tenue restaient. On le voit maintenant (aucun point couvert), et on recommence en ne décodant que le morceau utile.
+const VIDE={on:false,n:0};
+function vrVide(B,bs,bq,bh,bim,b){for(let y=0;y<bh;y+=5){let p=y*bs+bq*2;for(const f=p+bq;p<f;p+=20)if(B[p])return}VIDE.n++;const e=new Error("planche vide");e.vide=bim;e.b=b;throw e}
 function vrCompose(b,bim,g,gim,h,him,P,WP,K){
-  const bx=b[3],by=b[4],bw=b[5],bh=b[6],B=K&&K.B||vrRead(bim,b[1],b[2],bw*4,bh),bs=bw*16,bq=bw*4;
+  const bx=b[3],by=b[4],bw=b[5],bh=b[6],B=K&&K.B||vrRead(bim,b[1],b[2],bw*4,bh),bs=bw*16,bq=bw*4;if(VIDE.on&&!(K&&K.B))vrVide(B,bs,bq,bh,bim,b);
   let G=null,gx=0,gy=0,gw=0,gh=0,Hh=null,hx=0,hy=0,hw=0,hh=0,D=null;
   if(g&&gim&&P.gs>=0){gx=g[3];gy=g[4];gw=g[5];gh=g[6];G=K&&K.G||vrRead(gim,g[1]+P.gs*gw,g[2],gw,gh)}
   if(h&&him){hx=h[2];hy=h[3];hw=h[4];hh=h[5];Hh=K&&K.Hh||vrRead(him,h[0],h[1],hw,hh);if(G&&h.length>6)D=K&&K.D||vrRead(him,h[6],h[7],gw,gh)}
@@ -2550,7 +2554,8 @@ function tnCouche(b,P){const t=tnVue(b);if(!t)return null;const q=t.q,im=VR.img[
 function vrFrame(S,v,i,P){
   const M=VR.man,vw=M.views[S][v],fr=vw.fr[i],bim=VR.img[vw.files[fr.b[0]]];
   const co=P.coiffe,he=!co&&P.hair>0?M.hair[S][P.hair]:null,him=he?VR.img[vrHairFile(he,v)]:null,g=P.gs>=0&&fr.g?fr.g:null,gim=g?VR.img[vw.files[g[0]]]:null;
-  if(!bim||(g&&!gim)||(he&&!him)){vrImgs(vrFiles(S,v,co?0:P.hair)).catch(e=>{VR.err=String(e&&e.message||e)});return null}
+  // v331 : l'atelier ne demande que les planches de cette vue (les six du visage ensemble : 240 Mo)
+  if(!bim||(g&&!gim)||(he&&!him)){vrImgs(typeof SEUL==="undefined"?vrFiles(S,v,co?0:P.hair):[vw.files[fr.b[0]],...(g?[vw.files[g[0]]]:[]),...(he?[vrHairFile(he,v)]:[]),...(M.pos&&M.pos.views[S]&&M.pos.views[S][v]?M.pos.views[S][v].files:[])]).catch(e=>{VR.err=String(e&&e.message||e)});return null}
   if(!tnPrete(fr.b))return null;
   const WP=vrWarp(S,v,i,P);if(WP===null)return null;   // carte des positions pas encore là
   if(co){const CL=coiffeLayer(S,v,i,co,fr.b);if(CL===null)return null;if(CL)return vrCompose(fr.b,bim,g,gim,CL.h,1,P,WP||null,{Hh:CL.d})}   // v281 : coiffure générée
@@ -3314,13 +3319,17 @@ ${vrCam}
 const FACE_CAL=${J(FACE_CAL)},FACE_CAL2=${J(FACE_CAL2)},FACE_W=${J(FACE_W)};const zMap=${String(zMap)};
 ${legacyM}
 ${t.slice(a,b)}
-const pause=ms=>new Promise(r=>setTimeout(r,ms));let gl=0;
-function ranger(){const k=Object.keys(VR.img);if(k.length<=7)return;k.sort((x,y)=>(vus.get(x)||0)-(vus.get(y)||0));for(const x of k.slice(0,k.length-7)){const im=VR.img[x];delete VR.img[x];vus.delete(x);im.close&&im.close()}}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));let gl=0;const SEUL=1,GARDE=${navigator.maxTouchPoints>0?5:7};VIDE.on=true;
+function ranger(){const k=Object.keys(VR.img);if(k.length<=GARDE)return;k.sort((x,y)=>(vus.get(x)||0)-(vus.get(y)||0));for(const x of k.slice(0,k.length-GARDE)){const im=VR.img[x];delete VR.img[x];vus.delete(x);im.close&&im.close()}}
+// une planche vide : on rend toute la mémoire, puis elle est relue ; encore vide : seulement le morceau de cette vue
+async function morceau(e,n){const nom=Object.keys(VR.img).find(k=>VR.img[k]===e.vide);for(const k of Object.keys(VR.img)){const im=VR.img[k];if(im===e.vide||n>1){delete VR.img[k];vus.delete(k);im.close&&im.close()}}for(const m of VR_BM.values())for(const x of m.values())x.close&&x.close();VR_BM.clear();await pause(120*n);if(!nom||n<2)return;
+  const r=await fetch(VR.dir+nom+"?v="+VR.ver);if(!r.ok)return;const [,x,y,,,w,h]=e.b,bm=await createImageBitmap(await r.blob(),x,y,w*4,h),im={width:0,height:0};VR_BM.set(im,new Map([[x+","+y+","+w*4+","+h,bm]]));VR.img[nom]=im}
 async function vue(d){
   look=d.l;const P=vrParams(d.l);if(P.coiffe&&!gl){gl=1;importScripts(${J("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js")});const cv=new OffscreenCanvas(8,8);cv.style={};renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,alpha:true});
     // v319 : les coiffures refaites (coiffeur295.js remplace le dessin de la v281) — sans elles, l'atelier ressortait les anciennes ; l'image des mèches est lue sans page
     importScripts(${J(co)});c295Image=function(){if(C295.tex)return C295.tex;if(C295.p||C295.rate>2)return null;C295.p=fetch("vroid/cheveux295.webp?v=17938e81").then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>createImageBitmap(b,{imageOrientation:"flipY",premultiplyAlpha:"none",colorSpaceConversion:"none"})).then(i=>{const T=THREE,t=new T.Texture(i);t.flipY=false;t.wrapS=T.ClampToEdgeWrapping;t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.premultiplyAlpha=false;try{t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())}catch(e){}t.needsUpdate=true;C295.tex=t}).catch(()=>{C295.p=null;C295.rate++});return null}}
-  for(let k=0;k<400;k++){const f=vrFrame(d.S,d.v,d.i,P);if(f){ranger();postMessage({n:d.n,x:f.x,y:f.y,w:f.w,h:f.h,b:f.data.buffer},[f.data.buffer]);return}
+  let vides=0;for(let k=0;k<400;k++){let f=null;try{f=vrFrame(d.S,d.v,d.i,P)}catch(e){if(!e.vide||++vides>5)throw e;await morceau(e,vides);continue}
+    if(f){ranger();postMessage({n:d.n,x:f.x,y:f.y,w:f.w,h:f.h,b:f.data.buffer},[f.data.buffer]);return}
     const w=Object.values(VR.wait);if(w.length)await Promise.all(w.map(p=>p.catch(()=>{})));else await pause(40)}
   throw new Error("vue "+d.v+d.i)}
 // une planche du jeu (couleurs JPEG, transparence PNG) : ses vues, une par une ; m images côte à côte pour la bête
@@ -3352,7 +3361,7 @@ function vrUpdate(v,i,S,P,key){
   const st=VS[v];if(st.S!==S){for(const e of st.fr)if(e&&e.tex)e.tex.dispose();st.fr=[];st.S=S}
   const e=st.fr[i];if(e&&e.key===key)return true;
   if(AT.pret()){AT.vue(v,i,S,key);return false}
-  const c=vrFrame(S,v,i,P);if(!c)return false;return vrPoser(v,i,S,key,c)}
+  let c=null;VIDE.on=VIDE.n<4;try{c=vrFrame(S,v,i,P)}catch(e){if(!e.vide)throw e;for(const k in VR.img)if(VR.img[k]===e.vide)delete VR.img[k]}finally{VIDE.on=false}if(!c)return false;return vrPoser(v,i,S,key,c)}
 function vrPoser(v,i,S,key,c){
   const st=VS[v],e=st.fr[i];if(st.S!==S)return false;
   const cam=vrCam(v,S),r=[c.x/cam.W,1-(c.y+c.h)/cam.H,c.w/cam.W,c.h/cam.H],data=new Uint8Array(c.data.buffer);
@@ -7769,5 +7778,5 @@ window.fx241={vue,vues:()=>vues.map(v=>({id:v.id,vis:v.vis,W:Math.round(v.W),H:M
 <script src="coiffeur295.js?v=265054f8"></script>
 <script src="appli2.js?v=0869dca0"></script>
 <script src="connexion305.js?v=51dca2a0"></script>
-<script src="partage311.js?v=ffb7ab22"></script>
+<script src="partage311.js?v=f5af56cd"></script>
 </body></html>
