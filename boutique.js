@@ -890,7 +890,7 @@ function renderUne() {
   const qui = '<span class="bq-af-q"><span class="nm nm-or">' + vEsc(myName()) + '</span><span class="bdg bdg-plus">+</span></span>';
   if (nlOk) une.append(affiche("af-noel", nl, "Pack de Noël", "Neige sur l'appli, couronne, bulle, sonnerie, cadre et badge.", nlMoi ? "À toi" : eur(prixDe(nl)), nlMoi,
     avDeco("solstice") + '<span class="bq-af-q"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-noel">' + SVG_NOEL + '</span></span><span class="msg bul-neige bq-af-b">Belle veillée !</span>', () => ouvrirArticle("pack", "noel"), reste));
-  une.append(affiche("af-plus", PLUS, "Aether+", bq.plus ? "Ouvert" + (bq.plus_jusqua ? " jusqu'au " + jourFr(bq.plus_jusqua) : "") + " : thèmes animés, pseudo qui brille, Couronne d'Aether et pack photo." : "Thèmes animés, pseudo qui brille, Couronne d'Aether et pack photo.",
+  une.append(affiche("af-plus", PLUS, "Aether+", bq.plus ? "Ouvert" + (bq.plus_jusqua ? " jusqu'au " + jourFr(bq.plus_jusqua) : "") + " : thèmes animés, pseudo qui brille, Couronne d'Aether et ta vue en 1080p." : "Thèmes animés, pseudo qui brille, Couronne d'Aether et ta vue du jeu en 1080p.",
     bq.plus ? "Actif" : eur(prixDe(PLUS)) + " par mois", !!bq.plus,
     avDeco("plus") + qui + '<span class="msg bul-plus bq-af-b">Rendez-vous au hall !</span>', () => ouvrirArticle("plus", "plus")));
   if (pkOk) une.append(affiche("af-pack", pk, "Pack Bêta testeur", "Le badge, le sceau, la bulle, le titre et la cape des pionniers. Vendu seulement pendant la bêta.",
@@ -1129,6 +1129,7 @@ function icone(o) {
   if (o.startsWith("visage_")) return avPose(o.slice(7));
   if (o.startsWith("titre:")) return IC_TITRE;
   if (o.startsWith("cape:")) return IC_CAPE;
+  if (o === "direct_1080") return '<span style="font-weight:800;font-size:13px;letter-spacing:-.02em">1080</span>';
   return IC_COEUR;
 }
 function ligne(o, t, s) { const li = NE("li"); li.innerHTML = '<span class="ic" aria-hidden="true">' + icone(o) + '</span><span>' + vEsc(t) + (s ? "<small>" + vEsc(s) + "</small>" : "") + '</span>'; return li; }
@@ -1291,6 +1292,7 @@ const AVANTAGES = [
   ["visage_rire", "L'expression Fou rire", "Ta photo qui éclate de rire"],
   ["badge_plus", "Le badge Aether+", "À côté de ton nom, chez tous tes amis"],
   ["bulle_plus", "Bulle et sonnerie Aether+", "La bulle prismatique et la fanfare d'Aether"],
+  ["direct_1080", "Ta vue en 1080p", "Partage ta partie à tes amis en 1080p, 60 images par seconde (720p sans Aether+)"],
   ["photo_cadre_or", "Le pack photo", "3 cadres et 3 filtres pour tes photos du jeu"],
   ["soutien", "Tu soutiens Aether", "Chaque mois, pour que le royaume grandisse"]];
 function remplirPlus(riche) {
