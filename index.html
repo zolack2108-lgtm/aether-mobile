@@ -5098,6 +5098,8 @@ async function auth(create){
   const p=$("lgPseudo").value.trim(),pw=$("lgPass").value,m=$("lgMsg");
   if(p.length<2){m.textContent="Pseudo : 2 caractères minimum.";return}if(pw.length<6){m.textContent="Mot de passe : 6 caractères minimum.";return}
   m.textContent=create?"Création du compte…":"Connexion…";
+  if(create){const l=await sb("POST","/rest/v1/rpc/pseudo_libre",{p_pseudo:p},false).catch(()=>null),e=l&&l.ok&&l.data?l.data.etat:null;   // v335 : le pseudo d'un autre, ou un qui lui ressemble à s'y méprendre (jeu v318)
+    if(e==="pris"){m.textContent="Ce pseudo est déjà pris, ou ressemble trop à celui d'un autre joueur.";return}if(e==="taille"){m.textContent="Pseudo : 2 à 18 caractères.";return}}
   const r=await sb("POST",create?"/auth/v1/signup":"/auth/v1/token?grant_type=password",{email:mailOf(p),password:pw},false);
   if(!r.ok||!r.data||!r.data.access_token){m.textContent=create?(JSON.stringify(r.data||"").includes("already")?"Ce pseudo est déjà pris.":"Création impossible, réessaie."):"Pseudo ou mot de passe incorrect.";return}
   keep(r.data);sess.pseudo=p;store("am_sb",JSON.stringify(sess));
