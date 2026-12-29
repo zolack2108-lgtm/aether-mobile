@@ -684,8 +684,8 @@ function semaineTxt(lundi) {      // « 21 au 27 décembre »
 }
 // que des chiffres vrais : ce que le serveur ne sait pas n'est pas dessiné
 function chiffres(w, peche) {
-  const L = [], g = (w.niveau | 0) - (w.niveau_debut == null ? w.niveau | 0 : w.niveau_debut | 0);
-  if (g > 0) L.push(["+" + g, g > 1 ? "niveaux gagnés" : "niveau gagné"]); else if (w.niveau > 0) L.push([String(w.niveau), "mon niveau"]);
+  const L = [], g = nivVu(w.niveau) - nivVu(w.niveau_debut == null ? w.niveau : w.niveau_debut);   // v316 : en niveaux lus
+  if (g > 0) L.push(["+" + g, g > 1 ? "niveaux gagnés" : "niveau gagné"]); else if (w.niveau > 0) L.push([String(nivVu(w.niveau)), "mon niveau"]);
   if (w.boss > 0) L.push([String(w.boss), w.boss > 1 ? "boss vaincus" : "boss vaincu" + (w.boss_noms[0] ? " : " + w.boss_noms[0] : "")]);
   if (w.minutes > 0) L.push([duree(w.minutes), "en jeu" + (w.jours > 1 ? ", sur " + w.jours + " jours" : "")]);
   if (peche) L.push(peche);
@@ -714,12 +714,12 @@ async function dessinerSemaine(cv, w, fmt, lieu, code) {
   const L = chiffres(w, po), lieuNom = LIEUX.find(x => x[0] === lieu)[1];
   if (haut) {
     ecris(c, "Ma semaine", 72, 462, 106, { p: 800, es: -.03 }); ecris(c, "à Aether", 72, 566, 106, { p: 800, es: -.03 });
-    ecris(c, myName() + (w.niveau ? ", niveau " + w.niveau : ""), 74, 634, 39, { p: 600, c: "#f6d88a", max: 560 });
+    ecris(c, myName() + (w.niveau ? ", niveau " + nivVu(w.niveau) : ""), 74, 634, 39, { p: 600, c: "#f6d88a", max: 560 });
     const l = L.slice(0, 5), pas = l.length > 4 ? 158 : 184; l.forEach(([v, t], i) => { const y = 782 + i * pas; ecris(c, v, 72, y, 106, { p: 800, es: -.035, max: 470 }); ecris(c, t, 76, y + 45, 34, { p: 500, c: "rgba(255,255,255,.92)", max: 490 }); });
     if (code) panneauCode(c, 72, 1512, 936, 126, code, ["Viens avec moi", "Mon code d'invitation"]);
     ecris(c, lieuNom, 540, code ? 1692 : 1600, 28, { al: "center", c: "rgba(255,255,255,.78)", p: 500 });
   } else {
-    ecris(c, "Ma semaine à Aether", 72, 232, 68, { p: 800, es: -.03, max: 700 }); ecris(c, myName() + (w.niveau ? ", niveau " + w.niveau : ""), 74, 284, 33, { p: 600, c: "#f6d88a", max: 560 });
+    ecris(c, "Ma semaine à Aether", 72, 232, 68, { p: 800, es: -.03, max: 700 }); ecris(c, myName() + (w.niveau ? ", niveau " + nivVu(w.niveau) : ""), 74, 284, 33, { p: 600, c: "#f6d88a", max: 560 });
     const l = L.slice(0, 4), pas = code ? 146 : 168; l.forEach(([v, t], i) => { const y = 412 + i * pas; ecris(c, v, 72, y, 88, { p: 800, es: -.035, max: 500 }); ecris(c, t, 75, y + 38, 29, { p: 500, c: "rgba(255,255,255,.92)", max: 500 }); });
     if (code) { const m = ecris(c, "Mon code d'invitation", 74, 1008, 28, { p: 500, c: "rgba(255,255,255,.88)" }); ecris(c, code, 74 + m + 18, 1011, 44, { f: CHASSE, p: 600, es: .06, c: "#f6d88a" }); }
     else ecris(c, lieuNom, 74, 1008, 26, { c: "rgba(255,255,255,.78)", p: 500 });

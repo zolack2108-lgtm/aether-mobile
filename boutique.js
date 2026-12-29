@@ -1089,7 +1089,7 @@ document.head.append(NE("style", "", `
 const DUO_T = "Ce thème habille l'application et ton lanceur sur PC.";
 let duoVu = null;
 function duo(id) {
-  const n = myName(), so = solde(), niv = myLevel || (sess && me() ? +me().niveau || 0 : 0), lu = so == null ? "—" : fmtL(so), ti = vie && typeof vie.titre === "string" && vie.titre.trim() ? vie.titre.trim().slice(0, 40) : "Aventurier", src = monPortrait();
+  const n = myName(), so = solde(), niv = nivVu(myLevel || (sess && me() ? +me().niveau || 0 : 0)), lu = so == null ? "—" : fmtL(so), ti = vie && typeof vie.titre === "string" && vie.titre.trim() ? vie.titre.trim().slice(0, 40) : "Aventurier", src = monPortrait();
   const cle = [id, n, lu, niv, ti, (src || "").length].join("|"); if (duoVu && duoVu.cle === cle) return duoVu.z;      // la fiche se redessine souvent : les vignettes restent les mêmes
   const emb = c => '<svg class="' + c + '" aria-hidden="true"><use href="#emblem"/></svg>', z = NE("div", "duo-b");
   z.innerHTML = '<div class="duo" role="img" aria-label="À gauche l\'application, à droite ton lanceur sur PC, avec ce thème"><div class="duo-c"><span class="duo-p"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4.2" y="1.5" width="7.6" height="13" rx="1.8"/><path d="M7 12.2h2" stroke-linecap="round"/></svg>Application</span><div class="mock duo-v duo-a" data-theme="' + id + '"><div class="duo-i"><div class="h">' + emb("e") + '<span class="duo-m">AETHER</span><span class="l">' + LUME + lu + '</span></div>'
