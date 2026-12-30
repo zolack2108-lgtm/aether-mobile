@@ -4859,7 +4859,7 @@ function profilMesure(W,H,S,mk,ref){
   const bg=bord(-1),bd=bord(1),dc=bd[0]-bg[0]+(bd[2]-bg[2])*.7;if(Math.max(bg[1]+bg[2],bd[1]+bd[2])<.05)return{err:"visage"};if(Math.abs(dc)<.125){if(!(ref&&ref.ty0)){let g=0,jr=0;for(let i=Math.round(.1*w);i<.6*w;i++){const v=larg(i+Math.round(.06*w))-larg(i);if(v>g){g=v;jr=i}}if(g>.17*w)return profilMesure(W,H,S,mk,Object.assign({},ref,{ty0:Math.round(ty+jr-.03*w)}))}const mh=haut0.map(q=>q[0]).sort((a,b)=>a-b);if(q3(mh,.5)>45&&bg[1]>.5&&bd[1]>.5&&bg[0]<.3&&bd[0]<.3)return{err:"crane"};return{err:"face",dc}}const f=dc>0?1:-1,av=i=>f>0?R[i][1]:-R[i][0];
   // le nez (le plus en avant), puis le creux sous le menton
   let nez=-1e9,yn=0;for(let i=Math.round(.35*w);i<Math.min(R.length,1.02*w);i++)if(av(i)>nez){nez=av(i);yn=i}let yc=null;for(let i=yn+Math.round(.12*w);i<Math.min(R.length-3,1.75*w);i++)if(av(i)<nez-.2*w&&av(i+1)<nez-.2*w&&av(i+2)<nez-.2*w){yc=i;break}
-  const sur=yc!=null;if(!sur)yc=Math.round(1.14*w);if(yc<.72*w||yc>1.72*w)return{err:"menton"};const hT=yc,cm=24/hT,y0=.5*hT,arr=i=>R[i]?(f>0?R[i][0]:R[i][1]):null;
+  const sur=yc!=null;if(!sur)yc=Math.round(1.14*w);if(yc<.76*w||yc>1.72*w)return{err:"menton"};const hT=yc,cm=24/hT,y0=.5*hT,arr=i=>R[i]?(f>0?R[i][0]:R[i][1]):null;
   // la couleur des cheveux, puis tout ce qui les touche de proche en proche
   const band=[];for(let i=Math.round(.06*hT);i<.24*hT;i+=st){const a=R[i],m=(a[0]+a[1])/2-f*.12*w;for(let x=m-.28*w;x<=m+.26*w;x+=st){const c=S.at(x,ty+i);if(c)band.push(c)}}
   const joue=[];for(let i=Math.round(.5*hT);i<.82*hT;i+=st){if(!R[i])continue;for(let d=.06*w;d<.26*w;d+=st){const c=S.at(f>0?R[i][1]-d:R[i][0]+d,ty+i);if(c&&peauG(c)&&h0(tr(c))>2)joue.push(c)}}
@@ -4884,7 +4884,7 @@ function profilMesure(W,H,S,mk,ref){
     let g=0,d=0;for(let e=0;e<11;e++){const a=kb+2-e,b=kb+2+e;if(a>=2)g=Math.max(g,D[a]-D[a-2]);if(b+2<N)d=Math.max(d,D[b]-D[b+2])}net=Math.min(g,d)}      // une boule a deux bords nets ; un volume de cheveux monte et redescend doucement
   let attache=0,haut=null,hi=null;for(let i=Math.round(.1*hT);i<1.1*hT;i+=st){const q=ligne(i);if(q.x0==null)continue;if((f>0?mi-q.x0:q.x1-mi)>.65*w){hi=i/hT;break}}
   
-  if(couCh<.05||hi!=null&&couCh<.13){if(nuque>14.5||nuque>10&&(hi!=null||bosse>.15)){attache=1;haut=hi!=null?hi<.42:bosse>.15&&yb>25}else if(bosse>.105&&net>.06&&lb<46){attache=2;haut=yb>30}}
+  if(couCh<.05||hi!=null&&couCh<.13){if(nuque>14.5||nuque>10&&(hi!=null||bosse>.15)){attache=1;haut=hi!=null?hi<.42:bosse>.15&&yb>25}else if(bosse>.17&&lb<=18){attache=1;haut=yb>25}else if(bosse>.105&&net>.06&&lb<46){attache=2;haut=yb>30}}
   if(!sur&&!(attache===1&&nuque>18)){attache=0;haut=null}      // menton introuvable : la tête est mal mesurée, pas de coiffure attachée devinée
   return{f,w,hT,cm,ty,yc,sur,nuque:+nuque.toFixed(1),cou:+cou.toFixed(2),couCh:+couCh.toFixed(2),prof:+prof.toFixed(2),attache,haut:!!haut,bosse:+bosse.toFixed(3),yb:Math.round(yb),lb:Math.round(lb),net:+net.toFixed(3),hi:hi==null?null:+hi.toFixed(2),ambig,cheC,peau,bas,V,gw,gh,st,y0};
 }
