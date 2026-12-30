@@ -4902,7 +4902,8 @@ function profilMots(r){const n=r.nuque,l=n<9.5?"nuque courte":n<15?"cheveux jusq
   return r.attache===1?"Profil lu : une queue de cheval "+(r.haut?"haute":"basse")+".":r.attache===2?"Profil lu : un chignon "+(r.haut?"haut":"bas")+".":"Profil lu : "+l+"."}
 // ce que le profil change dans la lecture de face : la longueur (derrière) et l'attache
 function profilFondre(hr,female){
-  const r=PROFIL.r;if(!r||!hr||hr.bald)return;hr.nuque=r.nuque;hr.attache=r.attache;hr.attacheHaut=r.haut;hr.nuqueAmbig=!!r.ambig;if(r.attache)return;
+  const r=PROFIL.r;if(!r||!hr||hr.bald)return;if(hr.hairC&&r.cheC&&dE(r.cheC,hr.hairC)>30)return;      // le dessus de la tête n'a pas la couleur des cheveux lus de face (crâne dégarni, chapeau) : on garde la face
+  hr.nuque=r.nuque;hr.attache=r.attache;hr.attacheHaut=r.haut;hr.nuqueAmbig=!!r.ambig;if(r.attache)return;
   const n=r.nuque,L=n<9.5?1:n<13?2:n<17?3:n<24?4:n<38?5:6;if(L>=4&&hr.len<L){hr.lenFace=hr.len;hr.len=r.ambig?Math.max(hr.len,4):L}else if(L<=1&&hr.len>=4&&r.cou>.24&&r.couCh<.12){hr.lenFace=hr.len;hr.len=2}
 }
 async function onProfil(e){

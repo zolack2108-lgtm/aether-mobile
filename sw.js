@@ -6,7 +6,7 @@
 //  · un fichier n'est resservi que s'il est exactement celui de cette version : chaque copie porte son empreinte, vérifiée avant d'être gardée ;
 //  · nouvelle version = nouvelle liste = ce fichier change : le téléphone l'installe tout seul, jette les copies périmées et garde les autres ;
 //  · le serveur du jeu, le paiement, la voix et les photos des joueurs ne passent jamais par ici.
-const VERSION = "v337-0a518613";
+const VERSION = "v337-9b69fbe6";
 const DOSSIERS = {"vroid/": "3", "lieux/": "8018f1be"};      // la version demandée par l'appli pour tout un dossier (?v=…)
 const FICHIERS = {
   "accueil.jpg": "0869d1ad20ba16c2",
@@ -31,7 +31,7 @@ const FICHIERS = {
   "partage311.js": "f5af56cd6528f8a0",
   "passe305.webp": "3030a93ec70ad20e",
   "passe305v.webp": "91053554fefae964",
-  "index.html": "0a5186132130b8d5",
+  "index.html": "9b69fbe6eac5a2b0",
   "lieux/aube.webp": "5b28b70669d7f440",
   "lieux/bois.webp": "153e9dddb0be9af3",
   "lieux/epee.webp": "2bef7095961d384e",
