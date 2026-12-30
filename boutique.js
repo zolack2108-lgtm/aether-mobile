@@ -1619,6 +1619,7 @@ function lookDe(code) { let l = null; if (/^AE/i.test(code)) l = A.decode(code);
 // v315 (Louis, 26/12 : « quand je regarde d'autres joueurs je ne les vois pas avec leurs armures, pets, charmes… ») : la même vue que sur son propre avatar, celle
 // que LEUR jeu a rendue (armure, cape, bête, parure), si elle correspond à leur apparence d'aujourd'hui et si le serveur la laisse voir. Sinon : le dessin d'avant.
 let vitTour = null;   // { id, code, n, H, W, vues: [{ b, x, y }] }
+function ppmDe(P) { const p = P.pos || [0, 1.05, 3.9], a = P.at || [0, .95, 0]; return P.H / (2 * Math.hypot(p[0] - a[0], p[1] - a[1], p[2] - a[2]) * Math.tan((P.fov || 30) * Math.PI / 360)); }   // points par mètre sur l'image
 function libererVit() { if (vitTour) for (const f of vitTour.vues || []) if (f && f.b.close) f.b.close(); vitTour = null; }
 async function chargerVitDe(id, code) {
   const moi = { id, code, vues: null }; libererVit(); vitTour = moi; const la = () => vitTour === moi && T.id === id;
@@ -1627,6 +1628,17 @@ async function chargerVitDe(id, code) {
     if (!la() || !v || !v.p || !v.k || (v.k !== code && sansDetail(v.k) !== sansDetail(code))) return;
     const [uj, uc, ua] = await signer([v.p + ".json", v.p + "_c.jpg", v.p + "_a.png"]); if (!la() || !uj || !uc || !ua) return;
     const pr = await fetch(uj); if (!pr.ok) return; const P = await pr.json(); if (!la() || !P || !Array.isArray(P.fr) || !P.n || P.fr.length < P.n || !P.H) return;
+    if (AT.pret()) {   // v336 : les planches (20 Mo) se découpent dans l'atelier, hors du fil de la page : le doigt ne bute plus pendant qu'elles arrivent
+      const n = P.n, k = Math.min(1, T.cv.getBoundingClientRect().height * Math.min(2, window.devicePixelRatio || 1) / P.H || 1), vues = [], att = [], jeter = () => { for (const f of vues) if (f) f.b.close(); };
+      await new Promise((ok, ko) => AT.planche({ uc, ua, sw: P.sw, sh: P.sh, fr: P.fr, ordre: Array.from({ length: n }, (_, i) => i) }, d => {
+        if (d.err) { ko(new Error(d.err)); return; } if (d.fin) { ok(); return; } if (d.vide || !la()) return;
+        const o = new Uint8ClampedArray(d.b); for (let i = 0; i < o.length; i += 4) { const al = o[i + 3]; if (!al || al === 255) continue; const q = 255 / al; o[i] *= q; o[i + 1] *= q; o[i + 2] *= q; }
+        const [, , w, h, ox, oy] = P.fr[d.i], j = P.sens === -1 ? (n - d.i) % n : d.i;
+        att.push(createImageBitmap(new ImageData(o, d.w, d.h), { resizeWidth: Math.max(1, Math.round(w * k)), resizeHeight: Math.max(1, Math.round(h * k)), resizeQuality: "high" }).then(b => { vues[j] = { b, x: ox, y: oy, w, h }; }));
+      }, () => ko(new Error("atelier"))));
+      await Promise.all(att); if (!la()) { jeter(); return; } for (let i = 0; i < n; i++) if (!vues[i]) { jeter(); return; }
+      Object.assign(moi, { n, W: P.W, H: P.H, vues, ppm: ppmDe(P) }); T.file = []; dessinerTour(); return;
+    }
     const img = u => new Promise((ok, ko) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => ko(new Error("image")); i.src = u; });
     const [ic, ia] = await Promise.all([img(uc), img(ua)]); if (!la()) return;
     const cv = NE("canvas"), cx = cv.getContext("2d", { willReadFrequently: true }), k = Math.min(1, T.cv.getBoundingClientRect().height * Math.min(2, window.devicePixelRatio || 1) / P.H || 1), vues = [];
@@ -1637,7 +1649,7 @@ async function chargerVitDe(id, code) {
       const b = await createImageBitmap(id2, { resizeWidth: Math.max(1, Math.round(w * k)), resizeHeight: Math.max(1, Math.round(h * k)), resizeQuality: "high" }); if (!la()) { b.close(); for (const f of vues) f.b.close(); return; }
       vues.push({ b, x: ox, y: oy, w, h }); await new Promise(r => setTimeout(r, 0)); if (!la()) { for (const f of vues) f.b.close(); return; }
     }
-    Object.assign(moi, { n: P.n, W: P.W, H: P.H, vues }); T.file = []; dessinerTour();
+    Object.assign(moi, { n: P.n, W: P.W, H: P.H, vues, ppm: ppmDe(P) }); T.file = []; dessinerTour();
   } catch (e) {}
 }
 function libererTour() { libererVit(); for (const b of T.img.values()) if (b && b.close) b.close(); T.img.clear(); T.file = []; T.id = T.code = null; cancelAnimationFrame(T.raf); }
@@ -1676,6 +1688,15 @@ function tourAvatar(dl) {
   }
   if (T.file.length) T.tache = auRepos(tourAvatar);
 }
+// v336 (Louis, 30/12 : « moins de saccades quand je tourne l'avatar » d'un ami) : les vues sont à 15° (ou 10°) l'une de l'autre, on les voyait sauter. Entre deux, la vue la plus proche est
+// tournée du reste de l'angle : chaque point du devant du corps glisse comme sur un vrai volume (13 cm de creux, 30 de large). Jamais deux images fondues : on le voyait en double.
+function vueTournee(c, b, x, y, w, h, axe, ppm, d) {
+  if (Math.abs(d) < .004) { c.drawImage(b, x, y, w, h); return; }
+  const Z = .13 * ppm, R = .30 * ppm, sd = Math.sin(d), cd = Math.cos(d), f = u => { const t = u - axe, z = Math.abs(t) < R ? Z * Math.sqrt(1 - t * t / R / R) : 0; return axe + t * cd + z * sd; }, n = Math.max(1, Math.round(w / 4)), bw = b.width / n;
+  let a = f(x); for (let i = 0; i < n; i++) { const e = f(x + w * (i + 1) / n), l = e - a; if (l > .05) c.drawImage(b, i * bw, 0, bw, b.height, a, y, l + (i < n - 1 ? .7 : 0), h); a = Math.max(a, e); }
+}
+let tourPret = 0;
+function redessinerTour() { if (!tourPret) tourPret = requestAnimationFrame(() => { tourPret = 0; dessinerTour(); }); }
 function dessinerTour() {
   const cv = T.cv; if (!cv || !T.id) return;
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
@@ -1685,24 +1706,25 @@ function dessinerTour() {
   if (Math.abs(k - T.k) > .01) { T.k = k; for (const b of T.img.values()) if (b && b.b) b.b.close(); T.img.clear(); T.file = [...Array(36).keys()]; if (!T.tache) T.tache = auRepos(tourAvatar); }
   const vt = vitTour && vitTour.id === T.id && vitTour.vues ? vitTour : null;
   if (vt) {
-    const m = vt.n, f = vt.vues[((Math.round(T.a / 36 * m) % m) + m) % m], q = H / vt.H, c2 = cv.getContext("2d"); c2.clearRect(0, 0, W, H);
+    const m = vt.n, va = T.a / 36 * m, vi = Math.round(va), f = vt.vues[((vi % m) + m) % m], q = H / vt.H, c2 = cv.getContext("2d"); c2.clearRect(0, 0, W, H);
     c2.save(); c2.fillStyle = "rgba(0,0,0,.28)"; c2.beginPath(); c2.ellipse(W / 2, H * .955, W * .16, H * .025, 0, 0, 7); c2.fill(); c2.restore();
-    c2.drawImage(f.b, (W - vt.W * q) / 2 + f.x * q, f.y * q, f.w * q, f.h * q); $("fTourL").textContent = "Fais-le tourner du doigt"; return;
+    vueTournee(c2, f.b, (W - vt.W * q) / 2 + f.x * q, f.y * q, f.w * q, f.h * q, W / 2, vt.ppm * q, (va - vi) / m * 2 * Math.PI); $("fTourL").textContent = "Fais-le tourner du doigt"; return;
   }
   const n = 36, a = ((Math.round(T.a) % n) + n) % n; let e = T.img.get(a);
   if (!e || !e.b) for (let d = 1; d < n && !(e && e.b); d++) { e = T.img.get((a + d) % n); if (!(e && e.b)) e = T.img.get((a - d + n) % n); }   // la plus proche déjà prête
   const cx = cv.getContext("2d"); cx.clearRect(0, 0, W, H);
   const ox = (W - cam.W * k) / 2;
   cx.save(); cx.fillStyle = "rgba(0,0,0,.28)"; cx.beginPath(); cx.ellipse(W / 2, H * .955, W * .16, H * .025, 0, 0, 7); cx.fill(); cx.restore();   // l'ombre au sol
-  if (e && e.b) { cx.drawImage(e.b, ox + e.x, e.y); $("fTourL").textContent = "Fais-le tourner du doigt"; }
+  const juste = T.img.get(a) === e, cb = VR.man.cams.body, pp = cb && cb.pos ? H / (2 * Math.hypot(cb.pos[0] - cb.at[0], cb.pos[1] - cb.at[1], cb.pos[2] - cb.at[2]) * Math.tan(cb.fov * Math.PI / 360)) : H / 2.1;
+  if (e && e.b) { vueTournee(cx, e.b, ox + e.x, e.y, e.b.width, e.b.height, W / 2, pp, juste ? (T.a - Math.round(T.a)) / n * 2 * Math.PI : 0); $("fTourL").textContent = "Fais-le tourner du doigt"; }
 }
 function doigt(cv) {
-  let x0 = null, lx = 0, lt = 0;
-  const elan = () => { if (Math.abs(T.v) < .004 || reduit.matches) { T.v = 0; return; } T.a += T.v * 16; T.v *= .93; dessinerTour(); T.raf = requestAnimationFrame(elan); };
+  let x0 = null, lx = 0, lt = 0, te = 0;   // v336 : l'élan suit le temps, pas le nombre d'images (un écran à 120 Hz tournait deux fois trop vite)
+  const elan = t => { const dt = Math.min(50, Math.max(1, t - te)); te = t; if (Math.abs(T.v) < .004 || reduit.matches) { T.v = 0; return; } T.a += T.v * dt; T.v *= Math.pow(.93, dt / 16); dessinerTour(); T.raf = requestAnimationFrame(elan); };
   cv.addEventListener("pointerdown", e => { e.stopPropagation(); cancelAnimationFrame(T.raf); T.v = 0; x0 = lx = e.clientX; lt = e.timeStamp; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
   cv.addEventListener("pointermove", e => { if (x0 == null) return; e.stopPropagation(); const dx = e.clientX - lx, dt = Math.max(1, e.timeStamp - lt), pas = 36 / Math.max(240, cv.clientWidth * 1.3);
-    T.a += dx * pas; T.v = dx * pas / dt; lx = e.clientX; lt = e.timeStamp; dessinerTour(); });
-  const fin = e => { if (x0 == null) return; x0 = null; if (e.timeStamp - lt > 80) T.v = 0; T.raf = requestAnimationFrame(elan); };
+    T.a += dx * pas; T.v = dx * pas / dt; lx = e.clientX; lt = e.timeStamp; redessinerTour(); });
+  const fin = e => { if (x0 == null) return; x0 = null; if (e.timeStamp - lt > 80) T.v = 0; te = performance.now(); T.raf = requestAnimationFrame(elan); };
   cv.addEventListener("pointerup", fin); cv.addEventListener("pointercancel", fin);
   cv.tabIndex = 0; cv.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); T.a += e.key === "ArrowLeft" ? -1 : 1; dessinerTour(); } });
 }
