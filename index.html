@@ -6111,10 +6111,11 @@ async function patchCall(id,body,cond,rep){if(appelsSansDuree&&"duree" in body){
   const r=await sb("PATCH","/rest/v1/appels?id=eq."+id+(cond||""),{...body,maj_le:nowIso()},true,rep?"return=representation":"return=minimal");
   if(!r.ok&&r.status===400&&"duree" in body){appelsSansDuree=true;const b={...body};delete b.duree;return patchCall(id,b,cond,rep)}
   return r}
-function gathered(pc){return new Promise(res=>{if(pc.iceGatheringState==="complete")return res();let t=0;
-  const done=()=>{clearTimeout(t);pc.removeEventListener("icegatheringstatechange",chk);pc.removeEventListener("icecandidate",cand);res()};
-  const chk=()=>{if(pc.iceGatheringState==="complete")done()},cand=e=>{if(!e.candidate)done()};
-  t=setTimeout(done,5000);pc.addEventListener("icegatheringstatechange",chk);pc.addEventListener("icecandidate",cand)})}
+// v337 (Louis, 30/12 : « la connexion vidéo met plus de 20 secondes ») : dès que l'adresse vue d'internet est connue, une demi-seconde pour un relais, puis on part avec ce que l'on a (3 s au plus, 5 avant)
+function gathered(pc){return new Promise(res=>{if(pc.iceGatheringState==="complete")return res();let t=0,v=0;
+  const done=()=>{clearTimeout(t);clearTimeout(v);pc.removeEventListener("icegatheringstatechange",chk);pc.removeEventListener("icecandidate",cand);res()};
+  const chk=()=>{if(pc.iceGatheringState==="complete")done()},cand=e=>{const c=e.candidate;if(!c)return done();if(/ typ relay/.test(c.candidate))return done();if(!v&&/ typ srflx/.test(c.candidate))v=setTimeout(done,500)};
+  t=setTimeout(done,3000);pc.addEventListener("icegatheringstatechange",chk);pc.addEventListener("icecandidate",cand)})}
 function getMic(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return Promise.reject(Object.assign(new Error("micro"),{name:"NotSupportedError"}));
   return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
 function micErr(e){const n=e&&e.name;return n==="NotAllowedError"||n==="SecurityError"?"Micro refusé : autorise le micro pour ce site dans ton navigateur, puis réessaie."
@@ -7029,7 +7030,7 @@ async function rgOuvrir(){if(!(passe&&passe.admin)||rg)return;if(!window.RTCPeer
   if(!row||!row.id){rgMsg(r.status===404?"Le serveur n'a pas encore la mise à jour v249.":"Demande refusée par le serveur ("+r.status+").");return}
   c.id=row.id;
   const t0=Date.now();
-  while(rg===c&&Date.now()-t0<45000){await wait(1200);if(rg!==c)return;
+  while(rg===c&&Date.now()-t0<45000){await wait(Date.now()-t0<9000?450:1200);if(rg!==c)return;
     const q=await sb("GET","/rest/v1/spectateur_seances?select=etat,reponse&id=eq."+c.id);const l=q.ok&&Array.isArray(q.data)&&q.data[0];
     if(l&&l.etat==="reponse"&&l.reponse){try{await pc.setRemoteDescription(JSON.parse(l.reponse))}catch(e){rgMsg("Réponse illisible de ton PC.");return}
       $("rgEtat").textContent="Ton PC entre dans la partie…";$("rgMsg").textContent="Ton PC entre dans la partie…\n(30 s à 1 min la première fois)";return}
@@ -7932,5 +7933,5 @@ window.fx241={vue,vues:()=>vues.map(v=>({id:v.id,vis:v.vis,W:Math.round(v.W),H:M
 <script src="coiffeur295.js?v=abcc10d9"></script>
 <script src="appli2.js?v=e0bac82d"></script>
 <script src="connexion305.js?v=51dca2a0"></script>
-<script src="partage311.js?v=f5af56cd"></script>
+<script src="partage311.js?v=89c69836"></script>
 </body></html>

@@ -98,7 +98,7 @@ async function ouvrir(id) {
   c.id = l.id; if (!encore()) { fini(c); return; }
   const t0 = Date.now();
   while (encore() && Date.now() - t0 < 30000) {
-    await new Promise(k => setTimeout(k, 1000)); if (!encore()) return;
+    await new Promise(k => setTimeout(k, Date.now() - t0 < 9000 ? 400 : 1000)); if (!encore()) return;
     const q = await sb("GET", "/rest/v1/partage_seances?select=etat,reponse&id=eq." + c.id).catch(() => null), x = q && q.ok && Array.isArray(q.data) && q.data[0];
     if (x && x.etat === "reponse" && x.reponse) { try { await pc.setRemoteDescription(JSON.parse(x.reponse)); } catch (e) { rate("La vidéo n'a pas pu démarrer. Réessaie."); } return; }
     if (x && x.etat === "fini") { rate("Le jeu a refusé la vidéo. Réessaie."); return; }
@@ -182,7 +182,7 @@ async function montrer() {
   cmDire("En attente de sa réponse…");
   const t0 = Date.now();
   while (ici() && Date.now() - t0 < 45000) {
-    await new Promise(k => setTimeout(k, 1200)); if (!ici()) return;
+    await new Promise(k => setTimeout(k, Date.now() - t0 < 12000 ? 500 : 1200)); if (!ici()) return;
     const q = await sb("GET", "/rest/v1/cameras_vue?select=etat,reponse&id=eq." + c.id).catch(() => null), x = q && q.ok && Array.isArray(q.data) && q.data[0];
     if (x && x.etat === "reponse" && x.reponse) { cmDire("Accepté. L'image arrive…"); try { await pc.setRemoteDescription(JSON.parse(x.reponse)); } catch (e) { couper("L'image n'a pas pu démarrer. Réessaie."); } return; }
     if (x && x.etat === "refus") { couper(nom(c.a) + " ne peut pas regarder maintenant."); return; }
