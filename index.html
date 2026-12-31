@@ -322,6 +322,14 @@ section[data-tab]{display:flex;flex-direction:column;gap:14px}
 .chip{font-size:13px;padding:5px 11px;border-radius:var(--r-pill);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
 .chip b{color:var(--text);font-weight:600}
 .chip.warn{color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn-line)}
+.chip.chg{display:inline-flex;align-items:center}
+.chip.chg .mini{font:inherit;font-weight:600;min-height:32px;padding:4px 12px;border-radius:var(--r-pill);border:0;background:var(--hi);color:var(--text);cursor:pointer}
+.choix341{flex-basis:100%;width:100%;margin-top:6px}
+.choix341>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.choix341 button{font:inherit;font-weight:600;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border-radius:var(--r-pill);border:0;background:var(--hi);color:var(--text);cursor:pointer}
+.choix341 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+.choix341 button:active,.chip.chg .mini:active{transform:scale(.97)}
+.choix341 i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .chip.ask{color:var(--text);box-shadow:inset 0 0 0 1px var(--accent);display:inline-flex;align-items:center;gap:6px}
 .chip.ask .mini{font:inherit;font-weight:600;padding:4px 11px;border-radius:var(--r-pill);border:0;background:var(--hi);color:var(--text);cursor:pointer}
 .status{font-size:13.5px;color:var(--crystal);min-height:1.3em}
@@ -2236,6 +2244,15 @@ function swatches(el,list,key){el.innerHTML="";list.forEach((c,i)=>{if(!c)return
 // détails du scan : une retouche à la main remplace la mesure correspondante (couleur exacte → teinte choisie, style → réglages)
 function detailEdit(fn){const d=A.detailDecode(look.detail);if(!d)return;if(d.ver===1){d.m=legacyM(d.m,!!look.female);d.ver=2}fn(d);look.detail=A.detailEncode(d)}
 const COLOR_OF={skin:["skin",A.SKINS],eyes:["eye",A.EYES],hairColor:["hair",A.HAIR_COLORS]};
+// v341 (Louis, 31/12 : « je n'ai pas la bonne couleur des yeux ») — yeux et peau : un bouton « Changer » dans la lecture, le choix gardé sur ce téléphone pour les photos suivantes
+const CHOIX341={
+  lire(k){try{const v=JSON.parse(localStorage.getItem("aether_choix341")||"{}")[k];return Number.isInteger(v)&&(k==="eyes"?A.EYES:A.SKINS)[v]?v:null}catch(e){return null}},
+  garder(k,i){try{const o=JSON.parse(localStorage.getItem("aether_choix341")||"{}");o[k]=i;localStorage.setItem("aether_choix341",JSON.stringify(o))}catch(e){}},
+  bouton(s,k,apres){const b=document.createElement("button");b.type="button";b.className="mini";b.textContent="Changer";b.style.marginLeft="8px";b.onclick=()=>{const l=$("choix341");if(l&&l.dataset.k===k){l.remove();return}CHOIX341.liste(k,apres,k==="eyes"?"La couleur de tes yeux":"La couleur de ta peau")};s.classList.add("chg");s.append(b)},
+  liste(k,apres,titre){const v=$("choix341");if(v)v.remove();const L=k==="eyes"?A.EYES:A.SKINS,N=k==="eyes"?A.EYE_NAMES:A.SKIN_NAMES,d=document.createElement("div");d.id="choix341";d.className="choix341";d.dataset.k=k;const h=document.createElement("b");h.textContent=titre;d.append(h);const z=document.createElement("div");d.append(z);
+    L.forEach((c,i)=>{if(!c||k==="eyes"&&(i===4||i===5))return;const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",look[k]===i?"true":"false");const p=document.createElement("i");p.style.background=css(c);b.append(p,N[i]);b.onclick=()=>{CHOIX341.garder(k,i);detailEdit(q=>{q[COLOR_OF[k][0]]=COLOR_OF[k][1][i]});look[k]=i;d.remove();refresh();apres();toast("C'est noté, aussi pour tes prochaines photos")};z.append(b)});
+    $("found").append(d)}
+};
 function pills(el,names,key){el.innerHTML="";names.forEach((n,i)=>{const b=document.createElement("button");b.type="button";b.className="pill";b.textContent=n;b.dataset.i=i;b.onclick=()=>{
   if(["faceShape","nose","eyeShape","brows","mouth"].includes(key)){const o=A.styleDelta(key,look[key]),nw=A.styleDelta(key,i);detailEdit(d=>{d.m=d.m.map((v,k)=>Math.max(-1,Math.min(1,v+nw[k]-o[k])))})}
   look[key]=i;refresh()};el.appendChild(b)})}
@@ -4107,8 +4124,9 @@ async function analyse(img){
     const fd=faceDetail(M,S,res.skin,!!look.female,{browCover:window.__hair&&window.__hair.browCover}),rw=res.raw,bA=look.female||rw.beard.style<0?0:rw.beard.dens;window.__fd=fd;
     if(!look.female)res.look.beard=bA>0;
     const hairD=rw.bald?A.HAIR_COLORS[look.hairColor]:mixC(rw.hairV||rw.hairC,A.HAIR_COLORS[res.look.hairColor],.15),hairP=rw.bald?hairD:rw.hr&&rw.hr.hairLit||rw.hairC;   // hairP : couleur de la photo, pour comparer la barbe
-    res.look.detail=A.detailEncode({skin:mixC(rw.skinV||rw.skin,A.SKINS[res.look.skin],.25),hair:hairD,
-      eye:mixC(rw.iris,A.EYES[res.look.eyes],.3),m:fd.m,frame:rw.frame,beard:bA,bstyle:Math.max(0,rw.beard.style),btone:bA?beardTone(rw.beard.color,hairP,rw.skin):0,colors:true,co:rw.coiffe||undefined,bro:styles.bro|0});rw.curlAsk=hairCurlAsk(rw.hr,rw.coiffe);
+    const cy=CHOIX341.lire("eyes"),cp=CHOIX341.lire("skin");if(cy!=null)res.look.eyes=cy;if(cp!=null)res.look.skin=cp;      // v341 : ce que la personne a choisi vaut plus que la lumière d'une photo
+    res.look.detail=A.detailEncode({skin:cp!=null?A.SKINS[cp]:mixC(rw.skinV||rw.skin,A.SKINS[res.look.skin],.25),hair:hairD,
+      eye:cy!=null?A.EYES[cy]:mixC(rw.iris,A.EYES[res.look.eyes],.3),m:fd.m,frame:rw.frame,beard:bA,bstyle:Math.max(0,rw.beard.style),btone:bA?beardTone(rw.beard.color,hairP,rw.skin):0,colors:true,co:rw.coiffe||undefined,bro:styles.bro|0});rw.curlAsk=hairCurlAsk(rw.hr,rw.coiffe);
   }else{st.textContent="Lecture approximative (visage non repéré)…";res=readRough(px,W,H,S);res.look.detail=""}
   Object.assign(look,res.look);if(look.female)look.beard=false;   // pas de barbe pour une femme
   {const hr=res.raw&&res.raw.hr,bz=window.__bz,bd=res.raw&&res.raw.beard;PARTAGE.envoye=false;PARTAGE.photos={};partageGarder("visage",img);PARTAGE.info={yeux:window.__yeux?{e:window.__yeux.eyes,lab:window.__yeux.lab,n:window.__yeux.n}:null,hair:hr?{len:hr.len,bangsF:hr.bangsF,browCover:hr.browCover,centreF:hr.centreF,sideForeF:hr.sideForeF,templeF:hr.templeF,vol:hr.vol,volCoupe:!!hr.volCoupe,curl:hr.curl,coh:hr.coh,sombre:hr.sombre,masse:hr.masse,tombent:hr.tombent,texTop:hr.texTop,ear:hr.ear,jaw:hr.jaw,neck:hr.neck,Th:hr.Th,cotes:hr.sides?hr.sides.map(x=>({earL:x.earL,jawL:x.jawL,sil:x.sil,earW:x.earW,jawW:x.jawW,jaw:x.jaw,earHair:x.earHair})):null}:null,beard:bd?{style:bd.style,dens:bd.dens,zones:bd.zones,zoom:bz?bz.r:null,coupe:!!bd.coupe,diag:bd.diag||null}:null,front:hr&&hr.front||null,couleur:(lu=>lu?{blancs:window.__wb?window.__wb.map(v=>+v.toFixed(3)):null,scene:lu.scene?{c:lu.scene.c.map(v=>+v.toFixed(3)),part:+lu.scene.part.toFixed(3)}:null,oeil:lu.oeil?{r:+lu.oeil.r.toFixed(2),L:+lu.oeil.L.toFixed(1),C:+lu.oeil.C.toFixed(1)}:null,peau:lab(res.skin).map(v=>+v.toFixed(1)),peauV:lab(res.raw.skinV).map(v=>+v.toFixed(1)),cheveux:res.raw.hairV?lab(res.raw.hairV).map(v=>+v.toFixed(1)):null,rb:+lu.rb.toFixed(2)}:null)(res.raw&&res.raw.skinV?window.__lu:null),img:[img.width,img.height],styles:window.__styles||null}}
@@ -4118,7 +4136,7 @@ async function analyse(img){
     const SX=look.female?"F":"M",cg=dd&&dd.co&&dd.co.on&&K2_COUPES[SX][dd.co.id]?K2_COUPES[SX][dd.co.id][0].toLowerCase()+(K2_COUPES[SX][dd.co.id][1][17]>0||!dd.co.tex?"":", "+["lisses","ondulés","bouclés","frisés"][dd.co.tex]):null;   // v281
     const c=[["Peau",A.SKIN_NAMES[look.skin]],["Cheveux",(cg||A.HAIR_NAMES[look.hair].toLowerCase())+", "+A.HAIR_COLOR_NAMES[look.hairColor].toLowerCase()+(tint?" à reflets "+tint:"")],["Yeux",A.EYE_NAMES[look.eyes].toLowerCase()]];
     if(!look.female){const b=beardState();c.push(["Barbe",b.st<0?"non":A.BEARD_NAMES[b.st].toLowerCase()+(b.tone?", "+A.BEARD_TONE_NAMES[b.tone].toLowerCase():"")])}if(dd&&dd.bro>0)c.push(["Sourcils",BROW_NOMS[dd.bro].toLowerCase()]);if(res.raw&&res.raw.beard&&res.raw.beard.coupe)c.push(["Photo","coupée sous le menton : recule un peu pour que ta barbe soit lue"]);c.push(["Lunettes",look.glasses?A.GLASSES_NAMES[look.glassesStyle|0].toLowerCase():"non"]);
-    c.forEach(([k,v])=>{const s=document.createElement("span");s.className="chip";s.append(k+" : ");const b=document.createElement("b");b.textContent=v;s.append(b);$("found").append(s)});try{corrMaj()}catch(e){}try{partageBloc($("found"))}catch(e){}};
+    c.forEach(([k,v])=>{const s=document.createElement("span");s.className="chip";s.append(k+" : ");const b=document.createElement("b");b.textContent=v;s.append(b);if(k==="Yeux"||k==="Peau")CHOIX341.bouton(s,k==="Yeux"?"eyes":"skin",chips);$("found").append(s)});if(CHOIX341.lire("eyes")==null&&M&&window.__yeux&&window.__yeux.doute)CHOIX341.liste("eyes",chips,"Un reflet cache la couleur de tes yeux. Laquelle est la bonne ?");try{corrMaj()}catch(e){}try{partageBloc($("found"))}catch(e){}};
   chips();corrPuces=()=>{chips();$("found").querySelectorAll(".ask").forEach(x=>x.remove())};
 
   const warn=t=>{const s=document.createElement("span");s.className="chip warn";s.textContent=t;$("found").append(s)};
@@ -4739,12 +4757,13 @@ function irisVrai(at,M){
     const w=med(bl,.55,.9),Yw=Y(w);if(!(Yw>.004))continue;                                      // le blanc de cet œil, à la lumière de cet œil
     const bon=ir.filter(q=>Y(q)<Yw*.92),vus=bon.length>=10?bon:ir,m=med(vus,.18,.82),n0=pu.length>5?med(pu,0,.35):[0,0,0];
     const k=Math.min(.75,.55*Y(m)/Math.max(1e-6,Y(n0)));                                        // jamais plus de la moitié de l'iris : sur une petite photo la pupille est floue
-    const r=m.map((v,j)=>Math.max(.004,(v-k*n0[j])/Math.max(.002,w[j]-k*n0[j]*.5)*[.80,.76,.71][j]));out.push({r,Yw,n:vus.length,R,ec:Y(m)/Yw})}
+    const r=m.map((v,j)=>Math.max(.004,(v-k*n0[j])/Math.max(.002,w[j]-k*n0[j]*.5)*[.80,.76,.71][j]));out.push({r,Yw,n:vus.length,R,ec:Y(m)/Yw,vo:Y(n0)/Math.max(1e-6,Y(m)),fr:(n0[2]/Math.max(1e-6,n0[0]))/Math.max(.05,w[2]/Math.max(1e-6,w[0]))})}
   if(!out.length)return null;const T=out.reduce((s,e)=>s+e.Yw*e.R,0),r=[0,1,2].map(j=>out.reduce((s,e)=>s+e.r[j]*e.Yw*e.R/T,0)),c=r.map(v=>Math.max(0,Math.min(1,gam(v))));      // l'œil le mieux éclairé compte le plus
   const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,x=f((.4124*r[0]+.3576*r[1]+.1805*r[2])/.9505),y=f(Y(r)),z=f((.0193*r[0]+.1192*r[1]+.9505*r[2])/1.089),L=116*y-16,A=500*(x-y),B=200*(y-z),K=Math.hypot(A,B);
   // 0 marron, 1 bleus, 2 verts, 3 gris, 6 noisette, 7 bleu-gris
   let e;if(B<-3.5)e=K>13?1:7;else if(K<7&&L>30)e=B<1.5?7:3;else if(A<0&&B>=3.5&&L>28)e=2;else if(L<34||A>9&&L<44)e=0;else if(A<3.5&&L>38)e=B<11?3:2;else e=6;
-  return{eyes:e,c,lab:[L,A,B].map(v=>+v.toFixed(1)),n:out.reduce((s,e)=>s+e.n,0)}}
+  const doute=out.every(q=>q.vo>.42&&q.fr>1.3);      // v341 : le reflet de la fenêtre couvre l'iris, sa vraie couleur ne se voit plus : on demande
+  return{doute,eyes:e,c,lab:[L,A,B].map(v=>+v.toFixed(1)),n:out.reduce((s,e)=>s+e.n,0)}}
 // la photo en pleine définition, autour des deux yeux seulement (repères de l'image réduite)
 function yeuxNets(img,W,H,M,S){
   if(!M||M.length<478)return null;let at=(x,y)=>S.at(x,y);try{const k=Math.max(1,Math.min(6,img.width/W));if(k>1.3){const id=[33,133,263,362,159,145,386,374,468,473],xs=id.map(i=>M[i][0]),ys=id.map(i=>M[i][1]),x0=Math.max(0,Math.min(...xs)-8),y0=Math.max(0,Math.min(...ys)-8),x1=Math.min(W,Math.max(...xs)+8),y1=Math.min(H,Math.max(...ys)+8),cw=Math.round((x1-x0)*k),ch=Math.round((y1-y0)*k),c=document.createElement("canvas");c.width=cw;c.height=ch;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(img,x0*k,y0*k,(x1-x0)*k,(y1-y0)*k,0,0,cw,ch);const T=sampler(g.getImageData(0,0,cw,ch).data,cw,ch);at=(x,y)=>T.at((x-x0)*k,(y-y0)*k)}}catch(e){}
@@ -4979,7 +4998,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v340",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v341",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
