@@ -4743,7 +4743,8 @@ function irisVrai(at,M){
     for(let a=0;a<6.283;a+=.5)for(const f of [0,.1,.2]){const x=C[0]+Math.cos(a)*R*f,y=C[1]+Math.sin(a)*R*f;if(y<top+.1*R)continue;const q=P(x,y);if(q)pu.push(q)}
     for(const e of [o,i]){const E=M[e],dx=C[0]-E[0],dy=C[1]-E[1];for(let t=.22;t<=.85;t+=.03){const x=E[0]+dx*t,y=E[1]+dy*t;if(Math.hypot(x-C[0],y-C[1])<R*1.22)continue;for(const oy of [-.16,0,.16]){const q=P(x,y+oy*R);if(q)bl.push(q)}}}
     if(ir.length<14||bl.length<6)continue;
-    const w=med(bl,.55,.9),Yw=Y(w);if(!(Yw>.004))continue;                                      // le blanc de cet œil, à la lumière de cet œil
+    // v343 : le blanc de l'œil est le moins coloré de ce qui l'entoure ; paupière basse, la plupart des points tombaient sur la peau, et tout iris brun sortait gris
+    const rb=q=>q[0]/Math.max(1e-5,q[2]),Yb=bl.map(Y).sort((x,y)=>x-y),cl=bl.filter(q=>Y(q)>=.55*Yb[Math.floor(Yb.length*.75)]).sort((x,y)=>rb(x)-rb(y)),w=med(cl.length>=6?cl.slice(0,Math.max(5,Math.ceil(cl.length*.4))):bl,.3,.9),Yw=Y(w);if(!(Yw>.004))continue;                                      // le blanc de cet œil, à la lumière de cet œil
     const bon=ir.filter(q=>Y(q)<Yw*.92),vus=bon.length>=10?bon:ir,m=med(vus,.18,.82),n0=pu.length>5?med(pu,0,.35):[0,0,0];
     const k=Math.min(.75,.55*Y(m)/Math.max(1e-6,Y(n0)));                                        // jamais plus de la moitié de l'iris : sur une petite photo la pupille est floue
     const r=m.map((v,j)=>Math.max(.004,(v-k*n0[j])/Math.max(.002,w[j]-k*n0[j]*.5)*[.80,.76,.71][j]));out.push({r,Yw,n:vus.length,R,ec:Y(m)/Yw,vo:Y(n0)/Math.max(1e-6,Y(m)),fr:(n0[2]/Math.max(1e-6,n0[0]))/Math.max(.05,w[2]/Math.max(1e-6,w[0])),nu:m.map((v,j)=>Math.max(.004,(v-.95*n0[j])/Math.max(.002,w[j]-.5*n0[j])*.76))})}
@@ -4752,8 +4753,8 @@ function irisVrai(at,M){
   // 0 marron, 1 bleus, 2 verts, 3 gris, 6 noisette, 7 bleu-gris
   let e;if(B<-3.5)e=K>13?1:7;else if(K<7&&L>30)e=B<1.5?7:3;else if(A<0&&B>=3.5&&L>28)e=2;else if(L<34||A>9&&L<44)e=0;else if(A<3.5&&L>38)e=B<11?3:2;else e=6;
   const doute=out.every(q=>q.vo>.42&&q.fr>1.3);      // v342 : le reflet de la fenêtre couvre l'iris. La pupille, noire en vrai, donne ce reflet : retiré en entier, puis la moyenne des deux yeux. S'il reste du rouge, l'œil est chaud (marron, noisette) : un œil bleu, vert ou gris n'en a pas
-  let chaud=null;if(doute){const Tn=out.reduce((s,q)=>s+q.R,0),n=[0,1,2].map(j=>out.reduce((s,q)=>s+q.nu[j]*q.R,0)/Tn),f0=n[0]/Math.max(1e-4,n[1]);chaud=+f0.toFixed(2)}
-  if(chaud!=null&&chaud>1.12){e=chaud>2.1?0:6;const q=(e===0?[.25,.15,.08]:[.45,.35,.15]);for(let j=0;j<3;j++)c[j]=q[j]}
+  let chaud=null;if(doute||e===3||e===7){const Tn=out.reduce((s,q)=>s+q.R,0),n=[0,1,2].map(j=>out.reduce((s,q)=>s+q.nu[j]*q.R,0)/Tn),f0=n[0]/Math.max(1e-4,n[1]);chaud=+f0.toFixed(2)}
+  if(chaud!=null&&chaud>.99&&(doute||e===3||B>-8)){e=chaud>2.1?0:6;const q=(e===0?[.25,.15,.08]:[.45,.35,.15]);for(let j=0;j<3;j++)c[j]=q[j]}
   return{doute,chaud,eyes:e,c,lab:[L,A,B].map(v=>+v.toFixed(1)),n:out.reduce((s,e)=>s+e.n,0)}}
 // la photo en pleine définition, autour des deux yeux seulement (repères de l'image réduite)
 function yeuxNets(img,W,H,M,S){
@@ -4989,7 +4990,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v342",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v343",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
