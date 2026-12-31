@@ -4247,6 +4247,13 @@ function zscan(fr,S,W,H,u0,u1,v0,v1,st,ok,f){if(u0>u1)[u0,u1]=[u1,u0];if(v0>v1)[
 // cheveux s'ils tombent) ; épaules et poitrine ne comptent que si le vêtement se distingue des cheveux.
 // v281h : une photo assombrit les cheveux roux, cuivrés, auburn (couleur très saturée mais sombre : l'œil la voit cuivrée, l'avatar la
 // rendait presque noire, ses ombres s'ajoutant à celles de la photo) : même teinte et même saturation, éclat remonté
+// v340 : LE VOILE. Une fenêtre dans le dos ou sur le côté pose une brume bleutée sur toute la photo : les mèches les plus sombres, presque noires en vrai, la montrent telle quelle. On la mesure là et on la retire de chaque
+// zone. Rien ne bouge quand les ombres ont la couleur des cheveux (lumière normale), ni pour des cheveux gris ou noirs (aucune couleur à retrouver)
+function deVoile(Z,P){
+  window.__voile=null;if(!Z||Z.length<5||!P||P.length<200)return Z;const Y=c=>c[0]*.2126+c[1]*.7152+c[2]*.0722,l=P.map(c=>c.map(VRAIE_LIN)).sort((a,b)=>Y(a)-Y(b)),n=l.length,moy=(a,b)=>{const m=[0,0,0];let k=0;for(let i=Math.floor(a*n);i<b*n;i++,k++)for(let j=0;j<3;j++)m[j]+=l[i][j];return m.map(v=>v/k)},gam=v=>v<=.0031308?12.92*Math.max(0,v):1.055*Math.pow(Math.min(1,v),1/2.4)-.055;
+  const v=moy(0,.05),qv=lab(v.map(gam)),qm=lab(moy(.35,.65).map(gam));if(qv[0]<16||qv[2]>4||qm[2]<qv[2]+3||Y(v)>.6*Y(moy(.35,.65)))return Z;
+  const o=[];for(const c of Z){const x=c.map(VRAIE_LIN),y=x.map((u,k)=>Math.max(.001,u-.82*v[k]));if(Y(x)<1.5*Y(v))continue;const k=1+.45*(Y(x)/Y(y)-1);o.push(y.map(u=>gam(u*Math.min(1.9,k))))}
+  window.__voile=v.map(gam);return o.length>=5?o:Z}
 // v339 : la moyenne des zones. Lumière égale : toutes comptent, celles à l'ombre un peu moins. Un côté brûlé par la fenêtre, l'autre dans le noir (contre) : la clarté est la moyenne des zones que la lumière ne délave pas,
 // et la teinte celle des zones où la couleur se voit le mieux ; le voile gris que la fenêtre pose partout est retiré ensuite (cheveuxVrais)
 function cheveuxMoyenne(Z){
@@ -4345,8 +4352,8 @@ function hairRead(px,W,H,S,M,fr,mk,skin,bg,br,female){
   const moitie=[-1,1].map(sd=>{const m=[];zscan(fr,S,W,H,sd<0?uC-.32*Wf:uC,sd<0?uC:uC+.32*Wf,vTop-.55*faceH,vTop-.04*faceH,st,null,(c,x,y)=>{if(inP(x,y)&&notBg(c)&&dE(c,skin)>14)m.push(c)});return m.length>30?tmed(m,.55,.92):null});
   const cote=moitie[0]&&moitie[1]&&Math.abs(L(moitie[0])-L(moitie[1]))>8?(L(moitie[0])>L(moitie[1])?moitie[0]:moitie[1]):null;   // v297
   // v339 (Louis, 31/12 : « que ça en prenne plusieurs à mes cheveux et que ça fasse une moyenne de la couleur ») — vingt-quatre zones du dessus de la tête, une couleur chacune, puis leur moyenne
-  const zones=[];for(let i=0;i<8;i++)for(let j=0;j<3;j++){const m=[],u=uC+(-.36+.09*i)*Wf,v=vTop+(-.55+.17*j)*faceH;zscan(fr,S,W,H,u,u+.09*Wf,v,v+.17*faceH,st,null,(c,x,y)=>{if(inPe(x,y)&&notBg(c)&&dE(c,skin)>14)m.push(c)});if(m.length>=12)zones.push(tmed(m,.4,.9))}
-  const moyC=cheveuxMoyenne(zones);
+  const zones=[],tousP=[];for(let i=0;i<8;i++)for(let j=0;j<3;j++){const m=[],u=uC+(-.36+.09*i)*Wf,v=vTop+(-.55+.17*j)*faceH;zscan(fr,S,W,H,u,u+.09*Wf,v,v+.17*faceH,st,null,(c,x,y)=>{if(inPe(x,y)&&notBg(c)&&dE(c,skin)>14)m.push(c)});if(m.length>=12){zones.push(tmed(m,.4,.9));for(const c of m)tousP.push(c)}}
+  const moyC=cheveuxMoyenne(deVoile(zones,tousP));
   const litC=moyC||cote||(nonSkin.length>10?tmed(nonSkin,.55,.92):sideB.length>=15?tmed(sideB,.55,.92):null);
   const hat=!!(topC&&sideC&&dE(topC,sideC)>24);
   const hairC=(hat||bald||!topC?sideC:topC)||topC||tmed(band,.2,.85)||[.2,.15,.1];
@@ -4867,7 +4874,10 @@ function profilMesure(W,H,S,mk,ref){
   // de quel côté est le visage : la couleur du dessus du crâne manque près de ce bord-là, et l'on y trouve de la peau
   const haut0=[];for(let i=Math.round(.06*w);i<.2*w;i+=st){const a=R[i],m=(a[0]+a[1])/2;for(let x=m-.26*w;x<=m+.26*w;x+=st){const c=S.at(x,ty+i);if(c)haut0.push(tr(c))}}if(haut0.length<30)return{err:"tete"};const h0=loi(haut0,9);
   const bord=s=>{let n=0,k=0,p=0,n2=0,k2=0;for(let i=Math.round(.36*w);i<.95*w;i+=st){const a=R[i];if(!a)continue;for(let d=.02*w;d<.26*w;d+=st){const c=S.at(s<0?a[0]+d:a[1]-d,ty+i);if(!c)continue;const o=h0(tr(c))>2.7;if(d<.09*w){n2++;if(o)k2++}else{n++;if(o)k++;if(peauG(c))p++}}}return n&&n2?[k/n,p/n,k2/n2]:[0,0,0]};
-  const bg=bord(-1),bd=bord(1),dc=bd[0]-bg[0]+(bd[2]-bg[2])*.7;if(Math.max(bg[1]+bg[2],bd[1]+bd[2])<.05)return{err:"visage"};if(Math.abs(dc)<.125){if(!(ref&&ref.ty0)){let g=0,jr=0;for(let i=Math.round(.1*w);i<.6*w;i++){const v=larg(i+Math.round(.06*w))-larg(i);if(v>g){g=v;jr=i}}if(g>.17*w)return profilMesure(W,H,S,mk,Object.assign({},ref,{ty0:Math.round(ty+jr-.03*w)}))}const mh=haut0.map(q=>q[0]).sort((a,b)=>a-b);if(q3(mh,.5)>45&&bg[1]>.5&&bd[1]>.5&&bg[0]<.3&&bd[0]<.3)return{err:"crane"};return{err:"face",dc}}const f=dc>0?1:-1,av=i=>f>0?R[i][1]:-R[i][0];
+  // v340 : de quel côté le visage : la peau avance jusqu'au nez puis rentre sous le menton ; derrière, le cou descend tout droit. Ne dépend ni de la couleur des cheveux ni de la lumière
+  const bout=(s,i0,i1)=>{const l=[];for(let i=Math.round(i0*w);i<i1*w;i+=st){const a=R[i];if(!a)continue;let n=0;for(let d=0;d<=a[1]-a[0];d+=st){const x=s<0?a[0]+d:a[1]-d,c=S.at(x,ty+i);if(c&&peauG(c)){if(++n>=3){l.push(s*x);break}}else n=0}}return l.sort((x,y)=>x-y)},
+    rentre=s=>{const h=bout(s,.55,1.05),b=bout(s,1.22,1.5);return h.length>4&&b.length>3?(h[Math.floor(h.length*.9)]-b[Math.floor(b.length*.5)])/w:null},rg=rentre(-1),rd=rentre(1),cR=rg==null||rd==null?0:rd-rg;
+  const bg=bord(-1),bd=bord(1);const dH=bd[0]-bg[0]+(bd[2]-bg[2])*.7,dc=dH+(Math.abs(dH)<.6&&Math.abs(cR)>.3?1.2*Math.max(-.8,Math.min(.8,cR)):0);if(Math.max(bg[1]+bg[2],bd[1]+bd[2])<.05)return{err:"visage"};if(Math.abs(dc)<.125){if(!(ref&&ref.ty0)){let g=0,jr=0;for(let i=Math.round(.1*w);i<.6*w;i++){const v=larg(i+Math.round(.06*w))-larg(i);if(v>g){g=v;jr=i}}if(g>.17*w)return profilMesure(W,H,S,mk,Object.assign({},ref,{ty0:Math.round(ty+jr-.03*w)}))}const mh=haut0.map(q=>q[0]).sort((a,b)=>a-b);if(q3(mh,.5)>45&&bg[1]>.5&&bd[1]>.5&&bg[0]<.3&&bd[0]<.3)return{err:"crane"};return{err:"face",dc}}const f=dc>0?1:-1,av=i=>f>0?R[i][1]:-R[i][0];
   // le nez (le plus en avant), puis le creux sous le menton
   let nez=-1e9,yn=0;for(let i=Math.round(.35*w);i<Math.min(R.length,1.02*w);i++)if(av(i)>nez){nez=av(i);yn=i}let yc=null;for(let i=yn+Math.round(.12*w);i<Math.min(R.length-3,1.75*w);i++)if(av(i)<nez-.2*w&&av(i+1)<nez-.2*w&&av(i+2)<nez-.2*w){yc=i;break}
   const sur=yc!=null;if(!sur)yc=Math.round(1.14*w);if(yc<.76*w||yc>1.72*w)return{err:"menton"};const hT=yc,cm=24/hT,y0=.5*hT,arr=i=>R[i]?(f>0?R[i][0]:R[i][1]):null;
@@ -4890,9 +4900,9 @@ function profilMesure(W,H,S,mk,ref){
     let g=0,d=0;for(let e=0;e<11;e++){const a=kb+2-e,b=kb+2+e;if(a>=2)g=Math.max(g,D[a]-D[a-2]);if(b+2<N)d=Math.max(d,D[b]-D[b+2])}net=Math.min(g,d)}      // une boule a deux bords nets ; un volume de cheveux monte et redescend doucement
   // v338 (Louis, 31/12 : « sur le côté ça m'a mis des cheveux longs ») — un haut de la couleur des cheveux, sur une photo coupée aux épaules : des cheveux ne couvrent jamais tout le buste, un vêtement si. On s'arrête alors
   // au creux de la nuque (la silhouette rentre sous le crâne, puis ressort : le col, la capuche) ; pas de creux : on ne sait pas, et la longueur vue de face est gardée (flou)
-  let vet=false,flou=false;{let n=0,s=0,l=0;for(let i=Math.round(1.24*hT);i<Math.min(R.length,2.3*hT);i+=st){const j=Math.floor((ty+i)/st);if(!R[i]||j>=gh)continue;let a=0,b=0;for(let x=R[i][0];x<=R[i][1];x+=st){a++;if(V[j*gw+Math.floor(x/st)])b++}n++;s+=b/a;l+=larg(i)/w}if(n*st>=.05*hT&&s/n>.66&&l/n>.95)vet=true;
-    if(vet||devant>.3||ambig&&bosse<.085){const rec=i=>R[i]?(mi-arr(i))*f/w:null;let mx=0,mn=9,im=0;for(let i=Math.round(.35*hT);i<Math.min(R.length,.62*hT);i++)mx=Math.max(mx,rec(i));for(let i=Math.round(.62*hT);i<Math.min(R.length,1.3*hT);i++){const v=rec(i);if(v<mn){mn=v;im=i}else if(v>mn+.09)break}
-      if(devant>.3)flou=true;else if(mx-mn>.09){const j0=Math.floor((ty+im+.02*hT)/st);for(let k=j0*gw;k<V.length;k++)V[k]=0;vet=true}else{vet=false;flou=true}}}
+  let vet=false,flou=false,creux=false;{let n=0,s=0,l=0;for(let i=Math.round(1.24*hT);i<Math.min(R.length,2.3*hT);i+=st){const j=Math.floor((ty+i)/st);if(!R[i]||j>=gh)continue;let a=0,b=0;for(let x=R[i][0];x<=R[i][1];x+=st){a++;if(V[j*gw+Math.floor(x/st)])b++}n++;s+=b/a;l+=larg(i)/w}if(n*st>=.05*hT&&s/n>.66&&l/n>.95)vet=true;
+    {const dou=vet||devant>.3||ambig&&bosse<.085,rec=i=>R[i]?(mi-arr(i))*f/w:null;let mx=0,mn=9,im=0;for(let i=Math.round(.35*hT);i<Math.min(R.length,.62*hT);i++)mx=Math.max(mx,rec(i));for(let i=Math.round(.62*hT);i<Math.min(R.length,1.3*hT);i++){const v=rec(i);if(v<mn){mn=v;im=i}else if(v>mn+.09)break}
+      if(devant>.3)flou=true;else if(mx-mn>.09&&(dou||bosse<.085)){const j0=Math.floor((ty+im+.02*hT)/st);for(let k=j0*gw;k<V.length;k++)V[k]=0;creux=true;vet=vet||dou}else if(dou){vet=false;flou=true}}}
   // derrière : la moitié du crâne opposée au visage, et tout ce qui dépasse
   const ar=(x)=>(x-mi)*f<0;let bas=Math.round(y0),trou=0;const ligne=i=>{const j=Math.floor((ty+i)/st);let n=0,x0=null,x1=null;if(j>=gh)return{n:0};for(let a=0;a<gw;a++)if(V[j*gw+a]&&ar(a*st)){n++;const x=a*st;if(x0==null)x0=x;x1=x}return{n,x0,x1}};
   for(let i=Math.round(y0);i<R.length;i+=st){if(ligne(i).n*st>=.035*w){bas=i;trou=0}else if((trou+=st)>.07*hT)break}
@@ -4907,7 +4917,7 @@ function profilMesure(W,H,S,mk,ref){
   if(flou&&!ambig||devant>.3){attache=0;haut=null}
   if(!attache&&couCh<.05&&nuque>9)nuque=9;      // v339 : le cou est nu, rien ne tombe derrière : la nuque est courte
   if(!sur&&!(attache===1&&nuque>18)){attache=0;haut=null}      // menton introuvable : la tête est mal mesurée, pas de coiffure attachée devinée
-  return{f,w,hT,cm,ty,yc,sur,nuque:+nuque.toFixed(1),cou:+cou.toFixed(2),couCh:+couCh.toFixed(2),prof:+prof.toFixed(2),attache,haut:!!haut,bosse:+bosse.toFixed(3),yb:Math.round(yb),lb:Math.round(lb),net:+net.toFixed(3),hi:hi==null?null:+hi.toFixed(2),ambig:ambig&&!vet||flou,vet,flou,devant:+devant.toFixed(2),cheC,peau,bas,V,gw,gh,st,y0};
+  return{f,w,hT,cm,ty,yc,sur,nuque:+nuque.toFixed(1),cou:+cou.toFixed(2),couCh:+couCh.toFixed(2),prof:+prof.toFixed(2),attache,haut:!!haut,bosse:+bosse.toFixed(3),yb:Math.round(yb),lb:Math.round(lb),net:+net.toFixed(3),hi:hi==null?null:+hi.toFixed(2),ambig:ambig&&!vet||flou,vet,flou,devant:+devant.toFixed(2),creux,cheC,peau,bas,V,gw,gh,st,y0};
 }
 const PROFIL_ERR={haut:"Le haut de ta tête est coupé : recule un peu le téléphone, avec de l'espace au-dessus des cheveux. Je garde la photo de face.",silhouette:"Je ne te distingue pas du fond : essaie devant un mur clair, sans personne derrière.",tete:"Ta tête doit être entière dans l'image, avec un peu d'espace au-dessus.",visage:"Je ne vois pas ton visage de côté : un peu plus de lumière, tête droite.",face:"Tu es encore de face : tourne la tête d'un quart de tour, l'oreille vers l'appareil.",menton:"Je ne trouve pas ton menton : relève un peu la tête, sans écharpe ni main devant."};
 async function profilLire(img){
@@ -4969,7 +4979,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v339",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v340",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
