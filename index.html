@@ -909,6 +909,7 @@ details.start .in{display:flex;flex-direction:column;gap:14px;margin-top:4px}
 .sheet .s-p{font-weight:650;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
 .sheet .s-row{display:flex;gap:10px}
 .sheet .s-row .btn{flex:1}
+.pr2-vis{width:100%;max-width:240px;height:auto;align-self:center;color:var(--accent)}
 .sheet .note{font-size:13.5px}
 
 /* ---------- onglets (verre) ---------- */
@@ -1038,7 +1039,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
   <section data-tab="avatar" hidden>
     <div class="page-h">
       <h1>Avatar</h1>
-      <p class="sub">Une photo, et ton aventurier prend ton visage.</p>
+      <p class="sub">Deux photos, de face puis de profil, et ton aventurier prend ton visage.</p>
     </div>
     <div class="av-valider" id="avValider" hidden role="region" aria-label="Valider ton personnage">
       <div><b>Avant de jouer</b><span>Prends-toi en photo, puis valide ton personnage.</span></div>
@@ -1705,6 +1706,16 @@ html.vue-chat section[data-tab="taverne"]{container:discussion/size}
   <form id="actForm" autocomplete="off"><label class="field"><span>Code d'activation</span><input id="actCode" type="text" maxlength="20" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false" autocomplete="one-time-code"></label>
   <p class="note" id="actMsg" aria-live="polite"></p>
   <div class="s-row"><button type="button" class="btn" id="actAnnuler">Fermer</button><button type="submit" class="btn primary" id="actGo">Activer</button><a class="btn primary" id="actDiscord" href="https://discord.gg/3uHCRajGyN" target="_blank" rel="noopener" hidden>Ouvrir le Discord</a></div></form>
+</div>
+<div class="sheet-v dim" id="pr2Voile" hidden></div>
+<div class="sheet act-sheet" id="pr2Sheet" role="dialog" aria-modal="true" aria-labelledby="pr2T" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="s-h"><h2 id="pr2T">Photo 2 sur 2 : de profil</h2></div>
+  <svg class="pr2-vis" viewBox="0 0 200 96" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M28 84v-9c-9-5-14-14-14-27 0-18 11-30 25-30s25 12 25 30c0 13-5 22-14 27v9"/><path d="M30 46h.1M48 46h.1M33 62c4 3 8 3 12 0"/><path d="M84 50h28m-8-8 8 8-8 8"/><path d="M146 86V73c-3 0-9 1-10-3l-1-10-8-3 8-15c0-16 11-26 27-26s26 11 26 27c0 11-6 18-11 23v20"/><path d="M167 46c-5-2-9 1-8 6 1 3 3 5 5 4"/></svg>
+  <p class="sub">Tourne la tête d'un quart de tour, l'oreille vers l'appareil. Cette photo montre ce que la première cache : la longueur derrière, la nuque, une queue de cheval.</p>
+  <p class="note">Elle ne quitte jamais ton téléphone.</p>
+  <div class="s-row"><button type="button" class="btn" id="pr2Non">Passer</button><label class="btn primary" for="filePr">Prendre la photo</label></div>
+  <label class="btn ghost-lib" for="filePrL">Choisir dans la galerie</label>
 </div>
 <div class="sheet-v dim" id="mdpVoile" hidden></div>
 <div class="sheet act-sheet" id="mdpSheet" role="dialog" aria-modal="true" aria-labelledby="mdpT" hidden>
@@ -4436,7 +4447,7 @@ function hairRead(px,W,H,S,M,fr,mk,skin,bg,br,female){
   else if(!female){
     // homme : cheveux longs seulement s'ils couvrent les oreilles ET descendent le long de la mâchoire (un col, une barbe ou un
     // fond sombre ne suffisent pas)
-    const longs=(jaw>=.45&&ear.hair>=.45)||((curl0>1.3||masse)&&jaw>=.3&&ear.hair>=.35);
+    const longs=(jaw>=.45&&ear.hair>=.45)||((curl0>1.3||masse)&&jaw>=.3&&ear.hair>=.35)||(jaw>=.3&&neck>=.3&&ear.hair>=.4&&jawM>=.6);   // v351 (scan partagé, 01/01) : une mèche longue d'un côté, de la mâchoire jusque le long du cou
     if(longs&&!(br&&br.style===0&&ear.hair<.6)){len=neck>=.3?4:3;if(len===4&&sh>=.32)len=5;if(len===5&&chest>=.3)len=6}
     else if(ear.hair>=.5&&ear.skin>=0&&ear.skin<.2)len=2;
   }else{
@@ -4679,13 +4690,15 @@ function beardRead(px,W,H,S,M,fr,skin){
   const mentonLisse=GV&&gz.C!=null&&gz.C<1.3&&(gz.Cb==null||gz.Cb<2.2)&&(!BZ||BZ.r.C==null||BZ.r.C<1.2)&&!(bande!==-1&&bande.f>=.35);
   let mentonOmbre=mentonLisse;
   const mou0=Math.max(g(mus),BZ?.9*BZ.M:0),cr=croissantMenton(S,fr,W,H,uc,vCh,vLl,Wf,rM,GV);if(cr.oui&&mentonLisse&&mou0<.2&&cr.pg<1.07)cr.oui=false;      // v348 (scan partagé, 01/01 : flash de face, l'ombre du menton lue « bouc ») : un menton lisse, sans un poil de moustache, et un creux de la couleur d'une ombre
-  const bouc=cr.oui?Math.min(.6,.44+cr.prof):0;window.__cr=cr;   // v299 : bouc léger
+  // v351 (scan partagé, 01/01 : photo floue) : le dessous du menton couvert des deux côtés, un menton strié et un début de moustache : un bouc et sa moustache, même peu contrastés
+  const bouFlou=!mentonOmbre&&Math.min(g(meme(basG)),g(meme(basD)))>=.4&&g(chin)>=.13&&mou0>=.08&&!!GV&&gz.C!=null&&gz.C>=1.4;
+  const bouc=cr.oui?Math.min(.6,.44+cr.prof):bouFlou?.46:0;window.__cr=cr;   // v299 : bouc léger
   if(cr.ombre&&!bouc&&g(chinUp)<.3&&(!BZ||BZ.r.C==null||BZ.r.C<1.2))mentonOmbre=true;   // creux lisse et haut du menton nu : l'ombre du menton
   // barbe pleine vue au grain : strié des deux côtés, joues, mâchoire et coins de la bouche compris (un côté dans l'ombre perd sa couleur, pas ses poils)
   const gm=k=>gz[k+"g"]==null||gz[k+"d"]==null?0:Math.min(gz[k+"g"],gz[k+"d"]),plein=!!GV&&Math.min(gm("J"),gm("Ju"),gm("Li"),gm("Ck"))>=1.9&&BZ&&BZ.r.M>=1.6&&BZ.r.C>=1.6;
   // les deux côtés du dessous du menton couverts : un bouc large (il pend sous le menton de la peau)
   const Csb=Math.min(g(meme(basG)),g(meme(basD)));
-  const M_=Math.max(g(mus),BZ?.9*BZ.M:0),C=Math.max(mentonOmbre?Math.min(.2,g(chin)):g(chin),BZ?.9*BZ.C:0,bouc),Cs=Math.max(bouc,mentonOmbre?Math.min(.2,deux(chinL,chinR)):Math.max(deux(chinL,chinR),Csb),BZ?.8*BZ.Cs:0),pl=x=>plein?Math.max(.6,x):x,Ck=pl(deux(ckL,ckR,gz.Ckg,gz.Ckd)),J=pl(deux(jwL,jwR,gz.Jg,gz.Jd)),Ju=pl(deux(juL,juR,gz.Jug,gz.Jud)),JI=pl(deux(jiL,jiR,gz.Jg,gz.Jd)),Li=pl(Math.min(g(liL),g(liR))),mFine=g(musB)>=.4&&g(musH)<.28;
+  const M_=Math.max(g(mus),BZ?.9*BZ.M:0,bouFlou?.42:0),C=Math.max(mentonOmbre?Math.min(.2,g(chin)):g(chin),BZ?.9*BZ.C:0,bouc),Cs=Math.max(bouc,mentonOmbre?Math.min(.2,deux(chinL,chinR)):Math.max(deux(chinL,chinR),Csb),BZ?.8*BZ.Cs:0),pl=x=>plein?Math.max(.6,x):x,Ck=pl(deux(ckL,ckR,gz.Ckg,gz.Ckd)),J=pl(deux(jwL,jwR,gz.Jg,gz.Jd)),Ju=pl(deux(juL,juR,gz.Jug,gz.Jud)),JI=pl(deux(jiL,jiR,gz.Jg,gz.Jd)),Li=pl(Math.min(g(liL),g(liR))),mFine=g(musB)>=.4&&g(musH)<.28;
   const all=[mus,chin,chinL,chinR,ckL,ckR,jwL,jwR,juL,juR].filter(z=>z!==-1),dLm=all.length?all.reduce((s,z)=>s+z.dL,0)/all.length:0;
   const tex=lapEnergy(px,W,H,...(()=>{const a=fr.toI(uc-.9*mw,vLl+.1*hC),b=fr.toI(uc+.9*mw,vCh-.1*hC);return[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]})())/
     (lapEnergy(px,W,H,...(()=>{const eu=(F[33][0]+F[133][0])/2,a=fr.toI(eu-.07*Wf,.3*vSn),b=fr.toI(eu+.07*Wf,.8*vSn);return[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]})())+1);
@@ -4981,11 +4994,11 @@ function profilFondre(hr,female){
   const n=r.nuque,L=n<9.5?1:n<13?2:n<17?3:n<24?4:n<38?5:6;if(L>=4&&hr.len<L){hr.lenFace=hr.len;hr.len=r.ambig?Math.max(hr.len,4):L}else if(L<=1&&hr.len>=4&&r.cou>.24&&r.couCh<.12){hr.lenFace=hr.len;hr.len=2}
 }
 async function onProfil(e){
-  const file=e.target.files&&e.target.files[0];e.target.value="";if(!file||busy||PROFIL.lit)return;PROFIL.lit=true;const st=$("statusP"),url=URL.createObjectURL(file),fr=$("frameP");
+  const file=e.target.files&&e.target.files[0];e.target.value="";if(!file||busy||PROFIL.lit)return;PROFIL.lit=true;profilFermer();const st=$("statusP"),url=URL.createObjectURL(file),fr=$("frameP");
   try{
     const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});URL.revokeObjectURL(url);$("prof").classList.add("has");$("profCv").hidden=false;{const v=document.createElement("canvas"),q=Math.min(1,360/img.width);v.width=img.width*q;v.height=img.height*q;v.getContext("2d").drawImage(img,0,0,v.width,v.height);profilDessin({cv:v})}
     fr.classList.add("scanning");st.textContent="Lecture du profil…";const r=await profilLire(img);fr.classList.remove("scanning");profilDessin(r);
-    if(r.err&&r.err!=="crane"){PROFIL.r=null;st.textContent=PROFIL_ERR[r.err]||"Lecture du profil indisponible sur cet appareil.";return}
+    if(r.err&&r.err!=="crane"){PROFIL.r=null;st.textContent=PROFIL_ERR[r.err]||"Lecture du profil indisponible sur cet appareil.";toast(st.textContent);return}
     if(r.err==="crane"){PROFIL.r=null;st.textContent="Profil lu : crâne nu ou cheveux très clairs, je garde la lecture de face.";return}
     PROFIL.r=r;PROFIL.servi=false;st.textContent=profilMots(r)+(window.__hairLu?"":" Il servira avec ta photo de face.");profilAppliquer();
   }catch(err){console.warn(err);fr.classList.remove("scanning");st.textContent="Impossible de lire cette image."}finally{PROFIL.lit=false}
@@ -5022,7 +5035,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v348",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v351",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
@@ -5084,8 +5097,12 @@ function readRough(px,W,H,S){
   const shirt=median(S.rect(cx-fw*.4,cy+fh*.9,cx+fw*.4,cy+fh*1.3))||[.15,.15,.18];
   return{look:{skin:nearest(skin,A.SKINS),hair:dE(hairC,skin)<14?0:1,hairColor:nearest(hairC,A.HAIR_COLORS,[4,6,7]),top:nearest(shirt,A.OUTFITS)}};
 }
-function onFile(e){const file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{analyse(img).catch(()=>toast("Analyse impossible, réessaie"));URL.revokeObjectURL(url)};img.onerror=()=>toast("Impossible de lire cette image");img.src=url}
+function onFile(e){const file=e.target.files&&e.target.files[0];e.target.value="";if(!file)return;const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{analyse(img).then(profilSuite).catch(()=>toast("Analyse impossible, réessaie"));URL.revokeObjectURL(url)};img.onerror=()=>toast("Impossible de lire cette image");img.src=url}
 $("fileCam").onchange=onFile;$("fileLib").onchange=onFile;
+// v351 (Louis, 01/01 : « la deuxième photo, la mettre juste après la première ») : la face lue, on demande le profil tout de suite
+function profilSuite(){if(!window.__hairLu||PROFIL.r||!$("pr2Sheet").hidden)return;setTimeout(()=>{if(!PROFIL.r&&!PROFIL.lit&&!busy)montrerSheet("pr2Sheet","pr2Voile")},700)}
+function profilFermer(){if(!$("pr2Sheet").hidden)cacherSheet("pr2Sheet","pr2Voile")}
+$("pr2Non").onclick=profilFermer;$("pr2Voile").onclick=profilFermer;document.addEventListener("keydown",e=>{if(e.key==="Escape")profilFermer()});
 
 // ---------- scan du corps (option) : silhouette + 17 points du corps, calculés sur le téléphone ----------
 // Seules les mesures (des rapports de longueurs) sont gardées en mémoire, jamais les photos.
