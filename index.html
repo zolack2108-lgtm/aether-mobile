@@ -639,6 +639,7 @@ html.vue-chat .send{flex:none}
 .ad-code{transition:opacity .2s ease,transform .2s ease}
 .ad-code.parti{opacity:0;transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.ad-code{transition:opacity .15s ease}.ad-code.parti{transform:none}}
+.ad-venus-t{margin:20px 0 8px;font-size:16px}.ad-venus-t span{color:var(--muted);font-weight:500}.ad-venus-q{width:100%;min-height:44px;margin-bottom:8px;box-sizing:border-box}.ad-signe.banni b{text-decoration:line-through}.ad-signe .ad-etat{flex:none;color:var(--muted);font-size:12.5px}.ad-signe .ad-etat.oui{color:var(--ok,#4ade80)}.ad-signe .ad-etat.non{color:var(--warn)}
 .ad-signe{padding:10px 12px;margin-bottom:8px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}
 .ad-signe .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ad-signe small{color:var(--muted);font-size:12.5px;display:block;margin-top:3px}
@@ -1642,6 +1643,9 @@ html.vue-chat section[data-tab="taverne"]{container:discussion/size}
     <div class="ad-acces" id="adAcces"></div>
     <div class="ad-vie" id="adVie"></div>
   </div>
+  <h3 class="ad-venus-t">Venus en jeu <span id="adVenusN"></span></h3>
+  <input id="adVenusQ" class="ad-venus-q" type="search" placeholder="Filtrer par pseudo" aria-label="Filtrer par pseudo" autocapitalize="off" spellcheck="false" hidden>
+  <div id="adVenus" aria-live="polite"></div>
   </div>
   <div id="adVCodes" hidden>
     <p class="note">Un code ouvre le jeu à un seul compte, une seule fois. Donne-le à un acheteur ou à un testeur : il l'entre dans l'appli (Amis › Compte › Activer mon jeu).</p>
@@ -7045,7 +7049,7 @@ function ouvrirAdmin(){if(!(passe&&passe.admin))return;adJoueur=null;$("adRes").
 // v229 (Louis : « protège le jeu contre la triche, la revente et la copie ») : codes d'activation, signalements, accès au jeu
 function adVue(v){document.querySelectorAll("#adVues button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.av===v)));
   $("adVDon").hidden=v!=="don";$("adVCodes").hidden=v!=="codes";$("adVSignes").hidden=v!=="signes";$("adVRegarder").hidden=v!=="regarder";
-  if(v==="codes")adCodesListe();if(v==="signes"){adSignes();adConstats()}if(v==="regarder")rgMachine()}
+  if(v==="don")adVenus();if(v==="codes")adCodesListe();if(v==="signes"){adSignes();adConstats()}if(v==="regarder")rgMachine()}
 // ===== v249 : REGARDER — la vidéo du caméraman invisible (PC de l'admin en mode spectateur), réservée aux admins (serveur : est_admin)
 // Même protocole que les appels : l'appli écrit une demande avec son offre (vidéo en réception seule + canal de commandes), le PC
 // répond ; par le canal : joueur suivi, plan, 1 ou 4 vues, drone ; le PC renvoie son état chaque seconde.
@@ -7188,6 +7192,32 @@ $("adCodeForm").onsubmit=async e=>{e.preventDefault();const n=Math.max(1,Math.mi
   const c=(r.data&&r.data.codes)||[];toast(c.length>1?c.length+" codes créés":"Code créé");$("adCodeNote").value="";
   if(c.length===1){try{await navigator.clipboard.writeText(codeJoli(c[0]));toast("Code créé et copié")}catch(e){}}
   adCodesListe()};
+// v345 (Louis, 01/01 : « dans le menu administrateur, tous les joueurs qui se sont connectés au jeu ; si j'en vois un qui n'est pas bon, je peux le bannir »)
+let adVenusL=[],adVenusTot=0;
+async function adVenus(suite){const L=$("adVenus");if(!suite){adVenusL=[];L.innerHTML='<div class="ad-vide">Chargement…</div>'}
+  const r=await sbA("POST","/rest/v1/rpc/admin_joueurs",{p_debut:adVenusL.length});
+  if(!r.ok){if(suite){toast("Liste indisponible pour le moment");return}L.innerHTML='<div class="ad-vide"></div>';L.firstChild.textContent=r.status===404?"Le serveur attend encore sa mise à jour (v325).":"Liste indisponible pour le moment";$("adVenusQ").hidden=true;return}
+  const d=r.data||{};adVenusTot=d.total|0;adVenusL=adVenusL.concat(Array.isArray(d.joueurs)?d.joueurs:[]);$("adVenusN").textContent="("+adVenusTot+")";$("adVenusQ").hidden=adVenusL.length<8;adVenusDessin()}
+function adVenusDessin(){const L=$("adVenus"),q=$("adVenusQ").value.trim().toLowerCase();L.innerHTML="";
+  const l=adVenusL.filter(x=>!q||(x.pseudo||"").toLowerCase().includes(q));if(!l.length){L.innerHTML='<div class="ad-vide">Personne</div>';return}
+  const jour=x=>x?new Date(x).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"—";
+  l.forEach(x=>{const d=document.createElement("div");d.className="ad-signe"+(x.banni?" banni":"");d.innerHTML='<div class="h"><b></b><span class="ad-etat"></span></div><small></small><small></small>';
+    d.querySelector("b").textContent=x.pseudo||"(compte "+String(x.id).slice(0,8)+")";const e=d.querySelector(".ad-etat");
+    e.textContent=x.banni?"banni":x.en_jeu?"en jeu":x.acces?"accès ouvert":"sans accès";e.classList.add(x.banni||!x.acces?"non":x.en_jeu?"oui":"a");
+    const sm=d.querySelectorAll("small"),h=Math.floor((x.secondes||0)/3600),mn=Math.floor((x.secondes||0)%3600/60);
+    sm[0].textContent=lvTxt(x.niveau)+" · "+(h?h+" h ":"")+mn+" min de jeu · dernière partie le "+jour(x.dernier);
+    sm[1].textContent=x.admin?"administrateur":x.code?"code "+codeJoli(x.code.code)+(x.code.origine==="kofi"?" · acheté sur Ko-fi":x.code.note?" · "+x.code.note:"")+" · activé le "+jour(x.code.le):"⚠ aucun code valable sur ce compte";
+    if(!x.admin&&!x.code)sm[1].style.color="var(--warn)";
+    if(!x.admin){const acts=document.createElement("div");acts.className="ad-code-act";const qui=x.pseudo||"ce compte",ouvrir=x.banni||!x.acces;
+      const b=btn(ouvrir?"Rendre l'accès":"Bannir",ouvrir,async()=>{
+        if(!confirm(ouvrir?"Rendre l'accès au jeu à "+qui+" ?":"Bannir "+qui+" ?\nS'il est en jeu, il en sort dans la minute ou deux, et il ne pourra plus entrer. Tu pourras lui rendre l'accès ici."))return;
+        b.disabled=true;const r2=await sbA("POST","/rest/v1/rpc/admin_acces",{p_joueur:x.id,p_ok:ouvrir});b.disabled=false;
+        if(!r2.ok){toast((r2.data&&r2.data.message)||"Impossible pour le moment");return}
+        x.acces=ouvrir;x.banni=!ouvrir;if(!ouvrir)x.en_jeu=false;toast(ouvrir?"Accès rendu à "+qui:qui+" est banni");adVenusDessin()});
+      if(!ouvrir)b.classList.add("ad-annuler");acts.append(b);d.append(acts)}
+    L.append(d)});
+  if(!q&&adVenusL.length<adVenusTot)L.append(btn("Voir la suite",false,()=>adVenus(true)))}
+$("adVenusQ").oninput=adVenusDessin;
 async function adSignes(){const L=$("adSignes");L.innerHTML='<div class="ad-vide">Chargement…</div>';
   const r=await sb("POST","/rest/v1/rpc/triche_liste",{});L.innerHTML="";
   if(!r.ok){L.innerHTML='<div class="ad-vide">Liste indisponible pour le moment</div>';return}
