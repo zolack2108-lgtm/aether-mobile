@@ -5745,8 +5745,8 @@ const CHARTE=[
   "<strong>Partager ton scan (facultatif).</strong> Si ton avatar ne te ressemble pas et que tu choisis « Partager mon scan », tes photos (visage, et corps si tu en as pris), l'avatar généré et ce qui ne va pas sont envoyés dans le salon privé de l'équipe d'Aether sur Discord, pour améliorer la création des avatars. Seule l'administration peut les voir, et tu peux en demander la suppression à tout moment. Sans ce choix, tes photos ne quittent pas ton téléphone.",
   "Tu peux demander à consulter ou à supprimer tes données : écris à Zolack sur le Discord d'Aether."]],
  ["Soutien et avant-première",[
-  "<strong>Un soutien, pas l'achat d'un jeu fini.</strong> Soutenir Aether coûte 30 €, payés sur Ko-fi. Cet argent finance la création du jeu ; en contrepartie, tu reçois un accès en avant-première à la bêta, lié à ton compte, tant qu'elle est ouverte. Le contenu, les fonctions et la date de sortie peuvent encore changer.",
-  "<strong>Accès immédiat.</strong> Ton code de jeu arrive dès que Ko-fi confirme le paiement. Avant de payer, tu confirmes vouloir cet accès tout de suite, et tu renonces ainsi à ton droit de rétractation de 14 jours une fois l'accès ouvert.",
+  "<strong>Un soutien, pas l'achat d'un jeu fini.</strong> Soutenir Aether coûte 30 €, payés par carte sur la page sécurisée de Stripe. Cet argent finance la création du jeu ; en contrepartie, tu reçois un accès en avant-première à la bêta, lié à ton compte, tant qu'elle est ouverte. Le contenu, les fonctions et la date de sortie peuvent encore changer.",
+  "<strong>Accès immédiat.</strong> Ton code de jeu arrive dès que Stripe confirme le paiement. Avant de payer, tu confirmes vouloir cet accès tout de suite, et tu renonces ainsi à ton droit de rétractation de 14 jours une fois l'accès ouvert.",
   "<strong>Un code, un compte.</strong> Ton code de jeu ouvre un seul compte. Un code peut être annulé : il ne s'active plus, et le compte qui l'utilisait perd l'accès en cas de triche, de revente, de partage ou de non-respect de cette charte.",
   "Si tu as moins de 18 ans, demande l'accord d'un parent avant de payer.",
   "Un souci de paiement : écris sur le Discord d'Aether, <strong>discord.gg/3uHCRajGyN</strong>."]],
@@ -6701,7 +6701,7 @@ function remplirSheet(){const a=sheetArt;if(!a)return;const own=aAchete(a.obj),o
   if(own&&k==="emo"){box.append(fermer,off(a.prix?"Dans ton jeu":"Offert à tous"));etat="Dans le jeu : Menu › Social › Amis › Émojis, puis touche un émoji : il apparaît à côté de ta tête pendant 3 secondes."}
   else if(on){box.append(fermer,off(k==="theme"?"Thème utilisé":"Sur ta photo"));etat=k==="theme"?"C'est le thème de ton appli.":"C'est le fond de ta photo."}
   else if(own&&k==="theme")box.append(fermer,btn("Utiliser ce thème",true,()=>{appliquerTheme(a.id,true);toast("Thème « "+a.nom+" » appliqué");fermerArticle()}));
-  else if(a.don){box.append(fermer,off("Bientôt · "+a.eur));etat="Ce thème animé arrive très vite. Il s'obtiendra pour "+a.eur+" (un don au jeu, via Ko-fi) et se débloquera tout seul une fois le don reçu. Tu peux déjà le voir en entier, derrière cette fiche."}
+  else if(a.don){box.append(fermer,off("Bientôt · "+a.eur));etat="Ce thème animé arrive très vite. Il s'obtiendra pour "+a.eur+" (payés par carte) et se débloquera tout seul une fois le paiement reçu. Tu peux déjà le voir en entier, derrière cette fiche."}
   else if(own&&k==="fond"){if(!sess){box.append(fermer,btn("Se connecter",true,()=>{fermerArticle();showLogin()}))}
     else box.append(fermer,btn(a.id==="aucun"?"Retirer mon fond":"Mettre ce fond",true,async()=>{box.querySelectorAll("button").forEach(b=>b.disabled=true);
       if(await mettreFond(a.id)){toast(a.id==="aucun"?"Fond retiré":"Fond « "+a.nom+" » sur ta photo");fermerArticle()}else{remplirSheet();$("mSEtat").textContent=fondMotif()}}))}
@@ -7158,13 +7158,13 @@ function ligneCode(c){const d=document.createElement("div");d.className="ad-code
   const t=document.createElement("div");t.innerHTML="<b></b><small></small>";t.querySelector("b").textContent=codeJoli(c.code);
   const jour=x=>new Date(x).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
   t.querySelector("small").textContent=(c.annule?"annulé le "+jour(c.annule)+" · ":"")+(c.par?"activé par "+c.par:c.le?"activé":"libre")
-    +(c.origine==="kofi"?" · soutien Ko-fi"+(c.montant!=null?" "+Number(c.montant).toLocaleString("fr-FR",{style:"currency",currency:c.devise||"EUR"}):""):c.note?" · "+c.note:"");d.append(t);
+    +(c.origine==="kofi"||c.origine==="carte"?(c.origine==="carte"?" · acheté par carte":" · soutien Ko-fi")+(c.montant!=null?" "+Number(c.montant).toLocaleString("fr-FR",{style:"currency",currency:c.devise||"EUR"}):""):c.note?" · "+c.note:"");d.append(t);
   const basculer=async(b,annuler)=>{
     if(!confirm(annuler?"Annuler le code "+codeJoli(c.code)+" ?"+(c.par?"\n"+c.par+" perdra l'accès au jeu.":"\nIl ne pourra plus servir."):"Rétablir le code "+codeJoli(c.code)+" ?"+(c.par?"\n"+c.par+" retrouvera l'accès au jeu.":"")))return;
     b.disabled=true;const r=await sb("POST","/rest/v1/rpc/admin_code_annuler",{p_code:c.code,p_annuler:annuler});b.disabled=false;
     if(!r.ok){toast((r.data&&r.data.message)||"Impossible pour le moment");return}
     toast(annuler?"Code annulé":"Code rétabli");adCodesListe()};
-  if(c.annule||c.par||c.le||c.origine==="kofi"){const acts=document.createElement("div");acts.className="ad-code-act";
+  if(c.annule||c.par||c.le||c.origine==="kofi"||c.origine==="carte"){const acts=document.createElement("div");acts.className="ad-code-act";
     if(!c.par&&!c.le&&!c.annule)acts.append(btn("Copier",false,async()=>{try{await navigator.clipboard.writeText(codeJoli(c.code));toast("Code copié")}catch(e){toast(codeJoli(c.code))}}));
     const b=btn(c.annule?"Rétablir":"Annuler",false,()=>basculer(b,!c.annule));if(!c.annule)b.classList.add("ad-annuler");acts.append(b);d.append(acts);return d}
   if(!c.par&&!c.le){
@@ -7206,7 +7206,7 @@ function adVenusDessin(){const L=$("adVenus"),q=$("adVenusQ").value.trim().toLow
     e.textContent=x.banni?"banni":x.en_jeu?"en jeu":x.acces?"accès ouvert":"sans accès";e.classList.add(x.banni||!x.acces?"non":x.en_jeu?"oui":"a");
     const sm=d.querySelectorAll("small"),h=Math.floor((x.secondes||0)/3600),mn=Math.floor((x.secondes||0)%3600/60);
     sm[0].textContent=lvTxt(x.niveau)+" · "+(h?h+" h ":"")+mn+" min de jeu · dernière partie le "+jour(x.dernier);
-    sm[1].textContent=x.admin?"administrateur":x.code?"code "+codeJoli(x.code.code)+(x.code.origine==="kofi"?" · acheté sur Ko-fi":x.code.note?" · "+x.code.note:"")+" · activé le "+jour(x.code.le):"⚠ aucun code valable sur ce compte";
+    sm[1].textContent=x.admin?"administrateur":x.code?"code "+codeJoli(x.code.code)+(x.code.origine==="kofi"?" · acheté sur Ko-fi":x.code.origine==="carte"?" · acheté par carte":x.code.note?" · "+x.code.note:"")+" · activé le "+jour(x.code.le):"⚠ aucun code valable sur ce compte";
     if(!x.admin&&!x.code)sm[1].style.color="var(--warn)";
     if(!x.admin){const acts=document.createElement("div");acts.className="ad-code-act";const qui=x.pseudo||"ce compte",ouvrir=x.banni||!x.acces;
       const b=btn(ouvrir?"Rendre l'accès":"Bannir",ouvrir,async()=>{
