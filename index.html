@@ -459,6 +459,14 @@ html.vue-chat .send{flex:none}
 .hello .hello-pic{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent-line)}
 .hello .hello-id{padding-bottom:2px}
 .hello .hello-sal{display:none}
+/* v347 (Louis : « le nombre de joueurs en jeu à l'accueil ») */
+.hello{position:relative}
+.en-jeu{position:absolute;right:12px;top:46px;z-index:2;display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 12px 0 10px;border:0;border-radius:999px;background:rgba(7,12,26,.62);color:#fff;font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);-webkit-tap-highlight-color:transparent}
+.en-jeu::before{content:"";position:absolute;inset:-7px}
+.en-jeu:active{transform:scale(.97)}
+.en-jeu i{width:8px;height:8px;border-radius:50%;background:#6fe0a0;box-shadow:0 0 0 3px rgba(111,224,160,.25)}
+.en-jeu.vide i{background:#9aa3b8;box-shadow:none}
+.en-jeu[hidden]{display:none}
 .hello .hello-id h1{text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .hero-img::after{background:none}
 .card>.g-h:has(.lien){align-items:center;margin-bottom:-8px}
@@ -1204,6 +1212,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
   <section data-tab="jour">
     <div class="card hello">
       <div class="hero-img" id="jHero" role="img" aria-label="Le royaume d'Aether"><span class="hero-leg" id="jHeroLeg"></span></div>
+      <button type="button" class="en-jeu" id="jEnJeu" hidden><i aria-hidden="true"></i><span id="jEnJeuT"></span></button>
       <div class="hello-top">
         <div class="hello-pic" id="jPic"></div>
         <div class="hello-id"><p class="hello-sal" id="jSal">Bonjour</p><h1 id="jNom">Aventurier</h1><p class="hello-lv" id="jLv"></p></div>
@@ -7493,6 +7502,7 @@ function ouvrirPage(id){const c=$(id);if(!c)return;if(pageId&&pageId!==id)$("jRe
   pageId=id;$("jPage").append(c);c.hidden=false;if(c.tagName==="DETAILS")c.open=true;$("jPage").scrollTop=0;montrerSheet("jSheet","jVoile")}
 function fermerPage(){if(!pageId)return;const c=$(pageId);pageId=null;cacherSheet("jSheet","jVoile");setTimeout(()=>{if(!pageId&&c)$("jReserve").append(c)},380)}
 function versCarte(id){const c=$(id);if(c&&c.parentNode&&c.parentNode.id!=="jReserve"&&c.parentNode.id!=="jPage"){show("jour");setTimeout(()=>c.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"}),60);return}ouvrirPage(id)}
+$("jEnJeu").onclick=()=>show("amis");
 $("jFermer").onclick=fermerPage;$("jVoile").onclick=fermerPage;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pageId)fermerPage()});
 glisserPourFermer($("jSheet"),fermerPage,".j-page");
@@ -7503,6 +7513,8 @@ function renderJour(){if(!jourPret||!$("jFaire"))return;
   const jp=$("jPic");jp.innerHTML="";try{jp.append(pic({code:A.encode(look),fond:monFond()}))}catch(e){}
   const so=solde();$("jLumes").textContent=so==null?"—":fmtL(so);const hl=$("hLumesN");if(hl)hl.textContent=so==null?"—":fmtL(so);
   $("jEnLigne").textContent=sess?String(everyone.filter(id=>id!==sess.id&&relation(id)==="ami"&&online.has(id)).length):"—";
+  // v347 : combien sont dans le royaume, là, maintenant (les fiches relues toutes les quatre secondes ; vu il y a moins de deux minutes)
+  {const eb=$("jEnJeu"),n=sess?Object.values(profils).filter(p=>isOnline(p)&&p.en_jeu).length:0;eb.hidden=!sess||!everyone.length;eb.classList.toggle("vide",!n);$("jEnJeuT").textContent=n?n+" joueur"+(n>1?"s":"")+" en jeu":"Personne en jeu"}
   // v229 : la case « Thème » (peu utile : il se voit) laisse la place aux photos du jeu
   const L=[],it=(ic,cl,t,d,fn,n)=>L.push({ic,cl,t,d,fn,n});
   if(!sess)it(I_USER,"c","Connecte-toi","Le même compte que dans le jeu",()=>showLogin());
