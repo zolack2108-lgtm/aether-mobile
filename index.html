@@ -1389,6 +1389,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 .friend .act .btn{min-height:40px;padding:0 13px;font-size:14px}
 .friend .meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
 .tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.crea{display:inline-block;margin-left:7px;font-size:11px;font-weight:700;line-height:1.5;color:#33210a;background:#ffc04a;border-radius:999px;padding:1px 8px;vertical-align:2px}.f-meta .crea{margin-left:0;vertical-align:0}
 .online{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .online .o{display:inline-flex;align-items:center;gap:5px;border-radius:var(--r-pill);padding:4px 10px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}
 .online .o::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
@@ -5035,7 +5036,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v351",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v352",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
@@ -5356,7 +5357,7 @@ async function poll(full){
       if(manq.length){const q=await sb("GET","/rest/v1/profils?select=id,pseudo,look,face,styles,niveau,vu_le,en_jeu,fond&id=in.("+manq.join(",")+")");if(q.ok&&Array.isArray(q.data))for(const x of q.data)profils[x.id]=x}}
     if(m.ok&&Array.isArray(m.data)&&m.data.length){const arr=lastId?m.data:m.data.slice().reverse();for(const x of arr)if(x.id>lastId){msgs.push(x);lastId=x.id}if(msgs.length>600)msgs=msgs.slice(-600)}
     online.clear();for(const id in profils)if(isOnline(profils[id]))online.add(id);
-    {const ap=me().pseudo;if(ap&&sess&&sess.pseudo!==ap){sess.pseudo=ap;store("am_sb",JSON.stringify(sess))}if(ap&&pseudo!==ap){pseudo=ap;store("am_pseudo",ap)}}   // casse exacte du compte
+    lireCreateurs();{const ap=me().pseudo;if(ap&&sess&&sess.pseudo!==ap){sess.pseudo=ap;store("am_sb",JSON.stringify(sess))}if(ap&&pseudo!==ap){pseudo=ap;store("am_pseudo",ap)}}   // casse exacte du compte
     const mp=me();if(mp.niveau&&mp.niveau!==myLevel){myLevel=mp.niveau|0;store("am_lv",String(myLevel))}
     syncLook();
     await fetchReacts();
@@ -5525,6 +5526,10 @@ function pic(i){let src=null;if(i.code||i.look!=null)try{src=portrait(i.code||(S
   const w=document.createElement("span");const f=i.fond&&typeof FONDS!=="undefined"&&FONDS.some(x=>x.id===i.fond&&x.c)?i.fond:null;
   w.className="av"+(f?" fd-"+f:"")+(src?"":" ph");if(src){const im=document.createElement("img");im.src=src;im.alt="";w.append(im)}return w}
 // le nom affiché partout = pseudo du compte (profils.pseudo, non modifiable par l'appli)
+// v352 (Louis, 01/01 : « mets-moi aussi le statut créateur ») : la liste vient du serveur, la même que dans le jeu (monde_ordres_lire) ; une lecture par ouverture
+let createurs=new Set();try{createurs=new Set(JSON.parse(load("am_createurs")||"[]"))}catch(e){}let createursLus=false;
+async function lireCreateurs(){if(createursLus||!sess)return;createursLus=true;const q=await sb("POST","/rest/v1/rpc/monde_ordres_lire",{}).catch(()=>null);if(!q||!q.ok||!q.data||!Array.isArray(q.data.createurs))return;createurs=new Set(q.data.createurs.map(x=>x.id));store("am_createurs",JSON.stringify([...createurs]))}
+function puceCrea(el,id){if(!createurs.has(id))return;const s=document.createElement("span");s.className="crea";s.textContent="Créateur";el.append(s)}
 function myName(){return sess?(me().pseudo||sess.pseudo||pseudo||"Aventurier"):(pseudo||"Aventurier")}
 function renderMe(){const nm=myName();$("meName").textContent=nm;majLien();
   $("meLv").textContent=myLevel?"Niveau "+nivVu(myLevel):"Ton niveau s'affiche dès que tu joues à Aether";
@@ -5537,7 +5542,7 @@ function btn(label,primary,fn){const b=document.createElement("button");b.type="
 function quand(t){const m=Math.max(0,Math.round((Date.now()-(t||0))/60000));return m<2?"à l'instant":m<60?"il y a "+m+" min":m<1440?"il y a "+Math.round(m/60)+" h":"il y a "+Math.round(m/1440)+" j"}   // v288
 function row(i,actions,extra){
   const r=document.createElement("div");r.className="friend";r.append(pic(i));
-  const mid=document.createElement("div");mid.style.minWidth="0";const n=document.createElement("div");n.className="n";n.textContent=i.pseudo;
+  const mid=document.createElement("div");mid.style.minWidth="0";const n=document.createElement("div");n.className="n";n.textContent=i.pseudo;puceCrea(n,i.id);
   const m=document.createElement("div");m.className="meta";const b=document.createElement("span");b.className="lvb";b.style.marginLeft="0";b.textContent=lvTxt(i.niveau);m.append(b);
   const d=document.createElement("span");d.className="dot"+(i.enJeu?" on jeu":i.online?" on":"");d.textContent=i.enJeu?"en jeu":i.online?"en ligne":"absent";m.append(d);
   if(extra){const t=document.createElement("span");t.className="tag";t.textContent=extra;m.append(t)}
@@ -5654,7 +5659,7 @@ if(load("am_disc")==="guilde")gMode("guilde");
 document.querySelectorAll('[data-go="taverne"]').forEach(b=>b.addEventListener("click",()=>setTimeout(()=>{renderG();if(gVue){const c=$("gChat");c.scrollTop=c.scrollHeight}},40)));
 
 // ----- messages privés -----
-function openDM(id){vOnOpen(id);dmWith=id;const i=info(id);$("dmName").textContent=i.pseudo;$("dmLv").textContent=lvTxt(i.niveau)+(i.enJeu?" · en jeu":i.online?" · en ligne":"");
+function openDM(id){vOnOpen(id);dmWith=id;const i=info(id);$("dmName").textContent=i.pseudo;puceCrea($("dmName"),id);$("dmLv").textContent=lvTxt(i.niveau)+(i.enJeu?" · en jeu":i.online?" · en ligne":"");
   const dp=$("dmPic");dp.innerHTML="";dp.append(pic(i));$("dm").hidden=false;$("dmNote").hidden=true;document.querySelector("#dm .lock").textContent="🔒 privé";renderDM(true);fetchReacts().then(()=>{if(dmWith===id)renderDM()});chargerAppels(id,true);
   sb("PATCH","/rest/v1/messages?auteur=eq."+id+"&destinataire=eq."+sess.id+"&lu_le=is.null",{lu_le:new Date().toISOString()}).then(()=>{msgs.forEach(m=>{if(m.auteur===id&&m.destinataire===sess.id)m.lu_le=m.lu_le||"x"});renderFriends()})}
 $("dmBack").onclick=()=>{$("dm").hidden=true;dmWith=null;renderFriends()};
@@ -7664,7 +7669,7 @@ function remplirFiche(){const id=ficheId;if(!id)return;const s=$("fSheet"),i=inf
   const fp=$("fPic");fp.innerHTML="";fp.append(pic(moi?{code:A.encode(look),fond:monFond()}:Object.assign({},i,{fond:d.fond||i.fond})));
   const nom=moi?myName():(d.pseudo||i.pseudo);$("fNom").textContent=nom;
   const niv=moi?myLevel:(d.niveau|0||i.niveau);const en=moi||(d.vu_le?isOnline(d):i.online),jeu=moi?false:(d.vu_le?(isOnline(d)&&d.en_jeu):i.enJeu);
-  const mt=$("fMeta");mt.innerHTML="";const lb=document.createElement("span");lb.className="lvb";lb.textContent=lvTxt(niv);mt.append(lb);
+  const mt=$("fMeta");mt.innerHTML="";const lb=document.createElement("span");lb.className="lvb";lb.textContent=lvTxt(niv);mt.append(lb);puceCrea(mt,id);
   if(!moi){const dt=document.createElement("span");dt.className="dot"+(jeu?" on jeu":en?" on":"");dt.textContent=jeu?"en jeu":en?"en ligne":"absent";mt.append(dt);
     const rel=relation(id);if(rel==="ami"){const t=document.createElement("span");t.className="tag";t.textContent="ami";mt.append(t)}}
   else{const t=document.createElement("span");t.className="tag";t.textContent="ta fiche";mt.append(t)}
@@ -8049,7 +8054,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.fx241={vue,vues:()=>vues.map(v=>({id:v.id,vis:v.vis,W:Math.round(v.W),H:Math.round(v.H),T:+v.T.toFixed(2),z:v.z.className})),etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2),msAmbiance:+coutF.toFixed(2)})};   // essais
 })();
 </script>
-<script src="boutique.js?v=7cd24493"></script>
+<script src="boutique.js?v=d0183d83"></script>
 <script src="coiffeur295.js?v=abcc10d9"></script>
 <script src="appli2.js?v=e0bac82d"></script>
 <script src="connexion305.js?v=51dca2a0"></script>

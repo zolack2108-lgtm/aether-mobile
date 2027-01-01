@@ -1186,6 +1186,23 @@ function remplirLumes(a, box, fermer, off, etat) {
 }
 
 // ------------------------------------------------------------------------------------------------ achat en euros (Ko-fi)
+// v352 (Louis, 02/01 : « les gens qui prennent Aether+ n'ont pas accès automatiquement sur l'appli ; il faut tout automatiser ») : on peut s'abonner sur la page Ko-fi sans passer par l'appli, et sans y écrire de code. L'adresse e-mail du
+// paiement le retrouve ; une fois reliée au compte, chaque mois payé s'ajoute tout seul. Ce lien n'était visible que quand la carte était fermée
+function blocReclamer(titre) {
+  const rec = NE("div", "bq-rec");
+  const lr = NE("button", "lien"); lr.type = "button"; lr.textContent = titre;
+  lr.onclick = () => {
+    rec.innerHTML = "";
+    const lab = NE("label", "field"); lab.innerHTML = "<span>L'adresse e-mail de ton compte Ko-fi</span>";
+    const inp = NE("input"); inp.type = "email"; inp.autocomplete = "email"; inp.placeholder = "toi@exemple.fr"; inp.style.cssText = "min-height:44px;border-radius:var(--r-m);border:0;background:var(--surface-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line);padding:0 12px;font:inherit;font-size:15px";
+    lab.append(inp);
+    const go = btn("Retrouver mon paiement", true, () => reclamer(inp.value, go));
+    rec.append(lab, go, NE("p", "note", "L'adresse sert seulement à retrouver ton paiement ; elle n'est jamais gardée en clair."));
+    setTimeout(() => { try { inp.focus(); } catch (e) {} }, 50);
+  };
+  rec.append(lr);
+  return rec;
+}
 function remplirEuros(a, box, fermer, off, etat, alt) {
   const p = prixDe(a);
   if (!enVente(a)) { box.append(fermer, off(finVente(a) ? "Plus en vente" : "Bientôt, " + eur(p))); etat.textContent = finVente(a) ? "Cet article n'est plus en vente." : "Il arrive avec une prochaine version : il apparaîtra ici dès qu'il sera prêt."; return; }
@@ -1210,18 +1227,7 @@ function remplirEuros(a, box, fermer, off, etat, alt) {
     ? "<li>Touche « Payer sur Ko-fi » : choisis le palier <b>Aether+</b>.</li><li>Colle le code dans le message (il est déjà copié).</li><li>Reviens ici : Aether+ s'ouvre tout seul.</li>"
     : "<li>Touche « Payer sur Ko-fi » et donne au moins <b>" + eur(p) + "</b>.</li><li>Colle le code dans le message (il est déjà copié).</li><li>Reviens ici : ça se débloque tout seul.</li>");
   const at = NE("div", "bq-attente", '<span class="bq-spin" aria-hidden="true"></span><span>En attente du paiement…</span>');
-  const rec = NE("div", "bq-rec");
-  const lr = NE("button", "lien"); lr.type = "button"; lr.textContent = "Ko-fi ne m'a pas laissé écrire le code";
-  lr.onclick = () => {
-    rec.innerHTML = "";
-    const lab = NE("label", "field"); lab.innerHTML = "<span>L'adresse e-mail de ton compte Ko-fi</span>";
-    const inp = NE("input"); inp.type = "email"; inp.autocomplete = "email"; inp.placeholder = "toi@exemple.fr"; inp.style.cssText = "min-height:44px;border-radius:var(--r-m);border:0;background:var(--surface-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line);padding:0 12px;font:inherit;font-size:15px";
-    lab.append(inp);
-    const go = btn("Retrouver mon paiement", true, () => reclamer(inp.value, go));
-    rec.append(lab, go, NE("p", "note", "L'adresse sert seulement à retrouver ton paiement ; elle n'est jamais gardée en clair."));
-    setTimeout(() => { try { inp.focus(); } catch (e) {} }, 50);
-  };
-  rec.append(lr);
+  const rec = blocReclamer("Ko-fi ne m'a pas laissé écrire le code");
   r.append(c, ol, at, rec);
   box.append(btn("Fermer", false, fermerArticle), btn("Payer sur Ko-fi", true, () => { copier(f.joli, true); window.open(f.lien, "_blank", "noopener"); }));
   etat.textContent = "";
@@ -1256,8 +1262,8 @@ function suivre() {
   }, 4000);
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && flux && !flux.fini) { clearTimeout(suiviT); suiviT = setTimeout(suivre, 300); } });
-async function debloque() {
-  if (!flux) return; flux.fini = true;
+async function debloque(sansCode) {
+  if (!flux && !sansCode) return; if (flux) flux.fini = true;
   try { if (navigator.vibrate) navigator.vibrate([20, 60, 30]); } catch (e) {}
   const a = sheetArt;
   await rafraichir();
@@ -1271,7 +1277,7 @@ async function reclamer(email, b) {
   b.disabled = true; $("mSEtat").textContent = "Recherche de ton paiement…";
   const r = await sb("POST", "/rest/v1/rpc/don_reclamer", { p_email: String(email || "").trim() }, true, "return=representation");
   b.disabled = false;
-  if (r.ok && r.data && r.data.trouves > 0) { $("mSEtat").textContent = ""; await debloque(); return; }
+  if (r.ok && r.data && r.data.trouves > 0) { $("mSEtat").textContent = ""; await debloque(true); return; }
   const m = String((r.data && (r.data.message || r.data.hint)) || "");
   $("mSEtat").textContent = r.ok ? "Aucun paiement trouvé avec cette adresse pour l'instant. Ko-fi peut mettre une minute : réessaie un peu plus tard." : (m || "Impossible pour le moment, réessaie dans un instant.");
 }
@@ -1332,6 +1338,7 @@ function remplirPlus(riche) {
     const un = NE("button", "lien"); un.type = "button"; un.textContent = "Un seul mois, sans abonnement"; un.style.alignSelf = "center";
     un.onclick = () => demanderCode(a, true);
     if (lienKofi(false) && !ouvertA2("carte")) $("bqRiche").append(un);
+    if (!$("bqRiche").querySelector(".bq-rec")) $("bqRiche").append(blocReclamer("J'ai déjà payé Aether+ sur Ko-fi"));
   }
 }
 

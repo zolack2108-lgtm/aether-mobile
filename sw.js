@@ -6,13 +6,13 @@
 //  · un fichier n'est resservi que s'il est exactement celui de cette version : chaque copie porte son empreinte, vérifiée avant d'être gardée ;
 //  · nouvelle version = nouvelle liste = ce fichier change : le téléphone l'installe tout seul, jette les copies périmées et garde les autres ;
 //  · le serveur du jeu, le paiement, la voix et les photos des joueurs ne passent jamais par ici.
-const VERSION = "v351-2673f755";
+const VERSION = "v352-92a922ad";
 const DOSSIERS = {"vroid/": "3", "lieux/": "8018f1be"};      // la version demandée par l'appli pour tout un dossier (?v=…)
 const FICHIERS = {
   "accueil.jpg": "0869d1ad20ba16c2",
   "appli2.js": "e0bac82daad3c29f",
   "avatar-parts.json": "eb27006dcc549243",
-  "boutique.js": "7cd2449347ad611d",
+  "boutique.js": "d0183d839b49658d",
   "coiffeur295.js": "abcc10d9bd18786d",
   "connexion305.js": "51dca2a043a39c7c",
   "hm/blazeface.json": "7cd3f96dcbcb8d2e",
@@ -31,7 +31,7 @@ const FICHIERS = {
   "partage311.js": "89c6983695bd6d73",
   "passe305.webp": "3030a93ec70ad20e",
   "passe305v.webp": "91053554fefae964",
-  "index.html": "2673f755aca4cabc",
+  "index.html": "92a922ada6393f0f",
   "lieux/aube.webp": "5b28b70669d7f440",
   "lieux/bois.webp": "153e9dddb0be9af3",
   "lieux/epee.webp": "2bef7095961d384e",
