@@ -4745,7 +4745,8 @@ function lumiereVraie(S,W,H,M,peau,dejaBlanc){
   return{g,blancs,Lm,L:Lv,rb,eT,eO,oeil:o,scene:sc}}
 const teinteChair=L=>vraieTable(L,[[20,13],[34,22],[50,28],[62,30],[70,28],[78,24],[88,18]]);
 function peauVraie(peau,lu){   // même teinte de peau, clarté corrigée ; la saturation suit celle d'une vraie peau de cette clarté
-  if(!lu)return peau;const q=lab(lu.blancs(peau));if(lu.L<=q[0]+1.5)return lu.blancs(peau);
+  if(!lu)return peau;const q=lab(lu.blancs(peau));if(lu.L<=q[0]+1.5){const h=Math.atan2(q[2],q[1])*180/Math.PI,C=Math.hypot(q[1],q[2]);if(h>46||C<12)return lu.blancs(peau);const g=(h+.8*(47-h))*Math.PI/180,c=Math.min(C,Math.max(18,.86*C));return labRgb([q[0],c*Math.cos(g),c*Math.sin(g)])}      // v350 (scan partagé, 01/01 : flash de face, peau sortie saumon)
+  
   const h=Math.max(50,Math.min(70,Math.atan2(q[2],q[1])*180/Math.PI))*Math.PI/180,C=.35*Math.hypot(q[1],q[2])+.65*teinteChair(lu.L);return labRgb([lu.L,C*Math.cos(h),C*Math.sin(h)])}
 // cheveux : le reflet de la lampe ou de la fenêtre est blanc, il éclaircit et grise les cheveux bruns. Une couleur chaude mais terne est lavée de
 // ce reflet (on retire du blanc, en lumière) jusqu'à la saturation d'un vrai brun ; un gris, un blanc ou un cendré franc ne bouge pas.
