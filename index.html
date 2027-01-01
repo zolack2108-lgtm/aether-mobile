@@ -4878,7 +4878,6 @@ function coiffeDepuis(hr,female,repli,texForce){
     if(afro!==(p[0]===5&&p[13]===3))s+=afro?2:.6;
     if(p[12]>0)s+=1;if(p[0]===5&&p[1]<.02&&!rasT)s+=1.2;if(raie)s+=p[0]===4?-.6:.4;if(rasT)s+=Math.min(1.2,Math.abs(p[1]-haut0)*14);if(!raie&&p[0]===4)s+=couvert?.4:.15;
     if(tex<2){if(p[0]===6&&!rasT)s+=bataille?-.35:range?.25:-.3;if(p[5]===1)s+=bataille&&len<3?.45:couvert?-.1:0;if((p[0]===3||p[0]===2)&&bataille)s+=.2}
-    if(female&&bataille&&len>=3&&len<4)s+=p[6]>=.25&&p[8]>=.9&&tc<2?-.45:p[8]<.3?.25:0;      // v348 : des mèches qui partent dans tous les sens : dégradé, pas lisse
     if(!B){if(s<bs){bs=s;best=i;bq=7;bm=false}return}
     // la frange, bande par bande, dans les deux sens : un front couvert ne donne jamais une coupe au front ouvert
     for(let q=0;q<8;q++){
