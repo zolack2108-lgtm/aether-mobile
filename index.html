@@ -4443,6 +4443,7 @@ function hairRead(px,W,H,S,M,fr,mk,skin,bg,br,female){
     // femme : les cheveux longs passent souvent d'un seul côté ou derrière l'épaule ; courts seulement si les oreilles et le cou
     // sont bien dégagés des deux côtés
     if(ear.skin>=.25&&jawM<.15&&neckM<.15)len=1;
+    else if(jawM>=.3&&neckM>=0&&neckM<.2&&!(shM>=.32))len=3;   // v348 (scan partagé, 01/01) : des mèches jusqu'à la mâchoire, rien à côté du cou : au menton, pas aux épaules
     else if(jawM>=.3||neckM>=.3){len=4;if(shM>=.32)len=5;if(len===5&&chM>=.3)len=6}
     else len=ear.hair>=.4?3:2;
   }
@@ -4677,7 +4678,8 @@ function beardRead(px,W,H,S,M,fr,skin){
   if(GV){gz.C=GV(0,uc-.38*mw,uc+.38*mw,vLl+.2*hC,vCh-.12*hC);gz.Cb=GV(0,uc-.5*mw,uc+.5*mw,vCh-.05*hC,vCh-.005*Wf)}
   const mentonLisse=GV&&gz.C!=null&&gz.C<1.3&&(gz.Cb==null||gz.Cb<2.2)&&(!BZ||BZ.r.C==null||BZ.r.C<1.2)&&!(bande!==-1&&bande.f>=.35);
   let mentonOmbre=mentonLisse;
-  const cr=croissantMenton(S,fr,W,H,uc,vCh,vLl,Wf,rM,GV),bouc=cr.oui?Math.min(.6,.44+cr.prof):0;window.__cr=cr;   // v299 : bouc léger
+  const mou0=Math.max(g(mus),BZ?.9*BZ.M:0),cr=croissantMenton(S,fr,W,H,uc,vCh,vLl,Wf,rM,GV);if(cr.oui&&mentonLisse&&mou0<.2&&cr.pg<1.07)cr.oui=false;      // v348 (scan partagé, 01/01 : flash de face, l'ombre du menton lue « bouc ») : un menton lisse, sans un poil de moustache, et un creux de la couleur d'une ombre
+  const bouc=cr.oui?Math.min(.6,.44+cr.prof):0;window.__cr=cr;   // v299 : bouc léger
   if(cr.ombre&&!bouc&&g(chinUp)<.3&&(!BZ||BZ.r.C==null||BZ.r.C<1.2))mentonOmbre=true;   // creux lisse et haut du menton nu : l'ombre du menton
   // barbe pleine vue au grain : strié des deux côtés, joues, mâchoire et coins de la bouche compris (un côté dans l'ombre perd sa couleur, pas ses poils)
   const gm=k=>gz[k+"g"]==null||gz[k+"d"]==null?0:Math.min(gz[k+"g"],gz[k+"d"]),plein=!!GV&&Math.min(gm("J"),gm("Ju"),gm("Li"),gm("Ck"))>=1.9&&BZ&&BZ.r.M>=1.6&&BZ.r.C>=1.6;
@@ -4698,7 +4700,7 @@ function beardRead(px,W,H,S,M,fr,skin){
   const unsure=style<0&&Math.max(M_,chinB,Cs,J,Ck)>=.18;   // v281b : traces de poils mais pas assez nettes : l'appli demande
   // v281h : photo coupée sous le menton (le bouc pend sous le menton de la peau) : la barbe ne peut pas être lue
   const coupe=fr.toI(uc,vCh+.35*hC)[1]>H-2;
-  const diag={unie:!!bLab,Jbrut:+((g(jwL0)+g(jwR0))/2).toFixed(2),n:{mus:mus===-1?0:mus.n,chin:chin===-1?0:chin.n,J:jwL===-1?0:jwL.n},bande:bande===-1?null:+bande.f.toFixed(2),bouc:{n:cr.n,p:+cr.prof.toFixed(3),pg:+cr.pg.toFixed(2),l:+cr.larg.toFixed(3),f:+cr.fleche.toFixed(3),oui:cr.oui},ref:lab(rM).map(x=>+x.toFixed(1)),Wf:+Wf.toFixed(1),W,H,cotes:{Ck:[+g(ckL).toFixed(2),+g(ckR).toFixed(2)],J:[+g(jwL).toFixed(2),+g(jwR).toFixed(2)],Ju:[+g(juL).toFixed(2),+g(juR).toFixed(2)],Cs:[+g(chinL).toFixed(2),+g(chinR).toFixed(2)],bas:+Csb.toFixed(2)},grain:Object.fromEntries(Object.entries(gz).map(([k,v])=>[k,v==null?null:+v.toFixed(2)]))};
+  const diag={unie:!!bLab,Jbrut:+((g(jwL0)+g(jwR0))/2).toFixed(2),n:{mus:mus===-1?0:mus.n,chin:chin===-1?0:chin.n,J:jwL===-1?0:jwL.n},bande:bande===-1?null:+bande.f.toFixed(2),bouc:{n:cr.n,gr:cr.gr==null?null:+cr.gr.toFixed(2),p:+cr.prof.toFixed(3),pg:+cr.pg.toFixed(2),l:+cr.larg.toFixed(3),f:+cr.fleche.toFixed(3),oui:cr.oui},ref:lab(rM).map(x=>+x.toFixed(1)),Wf:+Wf.toFixed(1),W,H,cotes:{Ck:[+g(ckL).toFixed(2),+g(ckR).toFixed(2)],J:[+g(jwL).toFixed(2),+g(jwR).toFixed(2)],Ju:[+g(juL).toFixed(2),+g(juR).toFixed(2)],Cs:[+g(chinL).toFixed(2),+g(chinR).toFixed(2)],bas:+Csb.toFixed(2)},grain:Object.fromEntries(Object.entries(gz).map(([k,v])=>[k,v==null?null:+v.toFixed(2)]))};
   return{style,dens,unsure,coupe,diag,zones:{M:M_,C,Cs,Ck,J,Ju,JI,Li,mF:mFine?1:0},dLm,tex,color};
 }
 
@@ -4747,7 +4749,8 @@ function peauVraie(peau,lu){   // même teinte de peau, clarté corrigée ; la s
   const h=Math.max(50,Math.min(70,Math.atan2(q[2],q[1])*180/Math.PI))*Math.PI/180,C=.35*Math.hypot(q[1],q[2])+.65*teinteChair(lu.L);return labRgb([lu.L,C*Math.cos(h),C*Math.sin(h)])}
 // cheveux : le reflet de la lampe ou de la fenêtre est blanc, il éclaircit et grise les cheveux bruns. Une couleur chaude mais terne est lavée de
 // ce reflet (on retire du blanc, en lumière) jusqu'à la saturation d'un vrai brun ; un gris, un blanc ou un cendré franc ne bouge pas.
-function cheveuxVrais(c,lu){if(!c)return c;const b=lu?lu.blancs(c):c,Q=x=>{const q=lab(x);return[q[0],Math.hypot(q[1],q[2]),Math.atan2(q[2],q[1])*180/Math.PI]},gam=v=>v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055;
+function cheveuxVrais(c,lu){if(!c)return c;let b=lu?lu.blancs(c):c;if(lu&&lu.scene){const a=lab(c),e=lab(b),Ca=Math.hypot(a[1],a[2]),Ce=Math.hypot(e[1],e[2]),h=Math.atan2(a[2],a[1])*180/Math.PI;if(a[0]>46&&Ca>=11&&Ce<.78*Ca&&h>48&&h<100)b=labRgb([e[0],e[1]+.6*(a[1]-e[1]),e[2]+.6*(a[2]-e[2])])}      // v348 (scan partagé, 01/01 : blond cendré sorti gris) : un mur beige n'est pas une lampe jaune ; des cheveux clairs gardent plus de la moitié de la teinte vue
+  const Q=x=>{const q=lab(x);return[q[0],Math.hypot(q[1],q[2]),Math.atan2(q[2],q[1])*180/Math.PI]},gam=v=>v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055;
   const loc=L=>vraieTable(L,[[8,3],[18,11],[28,19],[38,24],[50,29],[66,32],[85,26],[95,12]]),q=Q(b);let r=b;
   const f=q[2]<30||q[2]>88?0:Math.max(0,Math.min(1,(q[1]/loc(q[0])-(window.__contreCheveux?.2:.36))/.16));
   if(f>0&&q[1]<loc(q[0])){const l=b.map(VRAIE_LIN),mn=Math.min(...l);for(let k=0;k<=(window.__contreCheveux?.8:.6)*f;k+=.02){const x=l.map(v=>gam(Math.max(0,v-k*mn))),e=Q(x);r=x;if(e[1]>=.92*loc(e[0]))break}}
@@ -4773,7 +4776,7 @@ function irisVrai(at,M){
   if(!out.length)return null;const T=out.reduce((s,e)=>s+e.Yw*e.R,0),r=[0,1,2].map(j=>out.reduce((s,e)=>s+e.r[j]*e.Yw*e.R/T,0)),c=r.map(v=>Math.max(0,Math.min(1,gam(v))));      // l'œil le mieux éclairé compte le plus
   const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,x=f((.4124*r[0]+.3576*r[1]+.1805*r[2])/.9505),y=f(Y(r)),z=f((.0193*r[0]+.1192*r[1]+.9505*r[2])/1.089),L=116*y-16,A=500*(x-y),B=200*(y-z),K=Math.hypot(A,B);
   // 0 marron, 1 bleus, 2 verts, 3 gris, 6 noisette, 7 bleu-gris
-  let e;if(B<-3.5)e=K>13?1:7;else if(K<7&&L>30)e=B<1.5?7:3;else if(A<0&&B>=3.5&&L>28)e=2;else if(L<34||A>9&&L<44)e=0;else if(A<3.5&&L>38)e=B<11?3:2;else e=6;
+  let e;if(B<-3.5)e=K>13?1:7;else if(K<7&&L>30)e=B<1.5?7:3;else if(A<0&&B>=3.5&&L>28)e=2;else if(L<34||A>9&&L<44)e=0;else if(A<-5&&L>24)e=B<4?7:2;else if(A<3.5&&L>38)e=B<11?3:2;else e=6;      // v348 : bien moins rouge que le blanc de l'œil : ni marron ni noisette
   const doute=out.every(q=>q.vo>.42&&q.fr>1.3);      // v342 : le reflet de la fenêtre couvre l'iris. La pupille, noire en vrai, donne ce reflet : retiré en entier, puis la moyenne des deux yeux. S'il reste du rouge, l'œil est chaud (marron, noisette) : un œil bleu, vert ou gris n'en a pas
   let chaud=null;if(e!==0&&e!==6){const Tn=out.reduce((s,q)=>s+q.R,0),n=[0,1,2].map(j=>out.reduce((s,q)=>s+q.nu[j]*q.R,0)/Tn),f0=n[0]/Math.max(1e-4,n[1]);chaud=+f0.toFixed(2)}
   if(e!==0&&e!==6&&K<5.5&&A>-1.5&&out.every(q=>q.vo>.42))chaud=Math.max(1.2,Math.min(1.9,chaud||0));      // l'œil entier est sous le voile et sa couleur presque nulle : on ne peut pas affirmer « gris », bien plus rare
@@ -4784,6 +4787,7 @@ function irisVrai(at,M){
 function yeuxNets(img,W,H,M,S){
   if(!M||M.length<478)return null;let at=(x,y)=>S.at(x,y);try{const k=Math.max(1,Math.min(6,img.width/W));if(k>1.3){const id=[33,133,263,362,159,145,386,374,468,473],xs=id.map(i=>M[i][0]),ys=id.map(i=>M[i][1]),x0=Math.max(0,Math.min(...xs)-8),y0=Math.max(0,Math.min(...ys)-8),x1=Math.min(W,Math.max(...xs)+8),y1=Math.min(H,Math.max(...ys)+8),cw=Math.round((x1-x0)*k),ch=Math.round((y1-y0)*k),c=document.createElement("canvas");c.width=cw;c.height=ch;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(img,x0*k,y0*k,(x1-x0)*k,(y1-y0)*k,0,0,cw,ch);const T=sampler(g.getImageData(0,0,cw,ch).data,cw,ch);at=(x,y)=>T.at((x-x0)*k,(y-y0)*k)}}catch(e){}
   try{return irisVrai(at,M)}catch(e){return null}}
+function sourcilsC(S,M){const c=[];for(const [h,b] of [[63,53],[105,52],[66,65],[70,46],[293,283],[334,282],[296,295],[300,276]])for(let t=.2;t<=.81;t+=.1){const q=S.at(M[h][0]+(M[b][0]-M[h][0])*t,M[h][1]+(M[b][1]-M[h][1])*t);if(q)c.push(q)}if(c.length<24)return null;c.sort((x,y)=>L(x)-L(y));return median(c.slice(Math.floor(c.length*.15),Math.ceil(c.length*.6)))}
 function readWithLandmarks(px,W,H,S,P,M,mk){
   const mid=(a,b)=>[(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2],avg=ids=>ids.reduce((s,i)=>[s[0]+P[i][0]/ids.length,s[1]+P[i][1]/ids.length],[0,0]);
   const faceW=Math.hypot(P[16][0]-P[0][0],P[16][1]-P[0][1]),browY=Math.min(P[19][1],P[24][1]),chinY=P[8][1],faceH=chinY-browY,cx=(P[0][0]+P[16][0])/2;
@@ -4827,10 +4831,11 @@ function readWithLandmarks(px,W,H,S,P,M,mk){
   const shirt=tmed(S.rect(cx-faceW*.5,chinY+faceH*.55,cx+faceW*.5,chinY+faceH*1.1).filter(c=>dE(c,bg)>10))||[.15,.15,.18];
   // dessin des repères
   // v299 : les lectures (barbe, front, lunettes) gardent les couleurs de la photo ; seules les couleurs POSÉES sur l'avatar sont corrigées
-  const teint=peauMoyenne(S,M,skin,faceW),lu=lumiereVraie(S,W,H,M,teint,!!window.__wb),skinV=peauVraie(teint,lu),hairV=cheveuxVrais(hr.hairLit||hairC,lu);window.__lu=lu;
+  const teint=peauMoyenne(S,M,skin,faceW),lu=lumiereVraie(S,W,H,M,teint,!!window.__wb),skinV=peauVraie(teint,lu),coupe348=coiffeDepuis(hr,!!look.female,hair),tondu=coupe348&&K2_COUPES[look.female?"F":"M"][coupe348.id][1][1]<.02&&M&&M.length>=468?sourcilsC(S,M):null,hairV=tondu?(r=>labRgb([Math.max(25,Math.min(r[0]+2,lab(hr.hairLit||hairC)[0])),r[1],r[2]]))(lab(cheveuxVrais(tondu,lu))):cheveuxVrais(hr.hairLit||hairC,lu);window.__lu=lu;      // v348 : à la tondeuse, la peau du crâne éclaircit les cheveux : leur teinte est celle des sourcils
   const cendre=hairV&&(q=>{const C=Math.hypot(q[1],q[2]);return q[2]>0&&C>=14.5||C<4.5&&q[0]>30})(lab(hairV))?[4,6,7,15]:[4,6,7];   // une couleur chaude, ou un gris franc, n'est pas « brun cendré »
+  if(hairV&&(q=>{const C=Math.hypot(q[1],q[2]),h=Math.atan2(q[2],q[1])*180/Math.PI;return q[0]>46&&C>=8.5&&h>45&&h<100})(lab(hairV)))cendre.push(5,12,14,15);   // v348 : clair et un peu doré : un blond cendré, pas un gris
   return{look:{skin:nearest(skinV,A.SKINS),hair,hairColor:bald?look.hairColor:nearest(hairV||hairC,A.HAIR_COLORS,cendre),eyes,beard,glasses,glassesStyle,top:nearest(shirt,A.OUTFITS)},skin,
-    raw:{skin,skinV,hairV,hairC,iris,bald,beard:br,glassesP:gp,frame:frameColor(gl.fp),glF:gl.f,hr,coiffe:coiffeDepuis(hr,!!look.female,hair)}};
+    raw:{skin,skinV,hairV,hairC,iris,bald,beard:br,glassesP:gp,frame:frameColor(gl.fp),glF:gl.f,hr,coiffe:coupe348}};
 }
 // v281 : coupe générée choisie d'après la photo — longueur (épaules, nuque, mâchoire, oreilles), boucles, frange, raie au milieu,
 // tempes et volume ; puis longueur, volume et épaisseur du cheveu ajustés. texForce : texture donnée par la personne (0..3).
@@ -4854,9 +4859,10 @@ function coiffeDepuis(hr,female,repli,texForce){
   // grosse masse de boucles qui couvre les oreilles mais ne descend ni le long de la mâchoire ni dans le cou : mi-long, pas long
   if(len===3&&k(hr.jaw)&&k(hr.neck)&&hr.jaw<.15&&hr.neck<.2)len=2.2;
   const ras=k(hr.templeF)&&hr.templeF<.12,afro=tex===3&&hr.len<=3&&k(hr.vol)&&hr.vol>.72;
-  const moy=B?B.reduce((t,x)=>t+x,0)/5:0,rasT=!hr.volCoupe&&k(hr.vol)&&!!B&&moy<.3&&(ras&&hr.vol<.56||hr.vol<.45),haut0=rasT?Math.max(.006,Math.min(.06,(hr.vol-.3)*.25)):0,couvert=B&&moy>=.55,degage=B&&Math.max(...B)<=.2,pente=B?(B[0]+B[1]-B[3]-B[4])/2:0,raie=!!B&&B[2]<.3&&(B[0]+B[4])/2>.45&&(B[0]+B[4])/2-B[2]>.35;
+  const moy=B?B.reduce((t,x)=>t+x,0)/5:0,rase=!female&&hr.len<=1&&!hr.volCoupe&&k(hr.vol)&&hr.vol<.57&&hr.coh==null&&!hr.sombre&&!!B&&moy<.12&&!!hr.sides&&hr.sides.every(x=>!x||!(x.sil>.08)&&!(x.earW>.04)),rasT=rase||!hr.volCoupe&&k(hr.vol)&&!!B&&moy<.3&&(ras&&hr.vol<.56||hr.vol<.45),haut0=rase?.008:rasT?Math.max(.006,Math.min(.06,(hr.vol-.3)*.25)):0,couvert=B&&moy>=.55,degage=B&&Math.max(...B)<=.2,pente=B?(B[0]+B[1]-B[3]-B[4])/2:0,raie=!!B&&B[2]<.3&&(B[0]+B[4])/2>.45&&(B[0]+B[4])/2-B[2]>.35;
   // cheveux en bataille : lisses ou ondulés, avec du relief et des mèches qui ne suivent pas toutes le même sens
   const lu=hr.texTop!=null||hr.coh!=null,bataille=lu&&tex<2&&(hr.texTop>3||(hr.coh!=null&&hr.coh<.66)),range=lu&&tex<2&&!bataille;
+  // v348 : « rase » (scan partagé, 01/01 : cheveux à la tondeuse, avatar coiffé en arrière) : rien ne dépasse des côtés ni du dessus, et aucune mèche ne se lit
   // longueur (1 court … 6 très long) d'après le bas des mèches sur les côtés
   const X=[0,3,7,12.5,20,30,42],classe=c=>{for(let i=1;i<6;i++)if(c<=X[i+1])return i+Math.max(0,(c-X[i])/(X[i+1]-X[i]));return 6};
   let best=-1,bs=1e9,bq=7,bm=false;
@@ -4872,6 +4878,7 @@ function coiffeDepuis(hr,female,repli,texForce){
     if(afro!==(p[0]===5&&p[13]===3))s+=afro?2:.6;
     if(p[12]>0)s+=1;if(p[0]===5&&p[1]<.02&&!rasT)s+=1.2;if(raie)s+=p[0]===4?-.6:.4;if(rasT)s+=Math.min(1.2,Math.abs(p[1]-haut0)*14);if(!raie&&p[0]===4)s+=couvert?.4:.15;
     if(tex<2){if(p[0]===6&&!rasT)s+=bataille?-.35:range?.25:-.3;if(p[5]===1)s+=bataille&&len<3?.45:couvert?-.1:0;if((p[0]===3||p[0]===2)&&bataille)s+=.2}
+    if(female&&bataille&&len>=3&&len<4)s+=p[6]>=.25&&p[8]>=.9&&tc<2?-.45:p[8]<.3?.25:0;      // v348 : des mèches qui partent dans tous les sens : dégradé, pas lisse
     if(!B){if(s<bs){bs=s;best=i;bq=7;bm=false}return}
     // la frange, bande par bande, dans les deux sens : un front couvert ne donne jamais une coupe au front ouvert
     for(let q=0;q<8;q++){
@@ -5015,7 +5022,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v344",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v348",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
