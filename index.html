@@ -5332,7 +5332,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v360",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v361",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
@@ -6859,12 +6859,12 @@ window.addEventListener("pagehide",()=>{recCancel();vStop()});
 // par la fonction du serveur acheter_appli (prix fixés là-bas, bourse vérifiée) ; le jeu retire les Lumes à ta prochaine partie.
 var THEMES=[
   {id:"nuit",obj:null,nom:"Nuit d'Aether",court:"Nuit",prix:0,desc:"Le ciel de minuit du royaume : bleu profond et or. Offert à tous."},
-  {id:"prairie",obj:"theme_prairie",nom:"Prairie d'été",court:"Prairie",prix:500,desc:"Le vert des hautes herbes et le jaune des boutons d'or, comme un après-midi dans les champs."},
-  {id:"lac",obj:"theme_lac",nom:"Lac miroir",court:"Lac",prix:1000,desc:"L'eau calme du lac sous la Tour : bleu-vert profond et reflets dorés."},
-  {id:"forge",obj:"theme_forge",nom:"Braises de la forge",court:"Forge",prix:1500,desc:"La chaleur de la forge : charbon, braises orange et éclats de métal chaud."},
-  {id:"crypte",obj:"theme_crypte",nom:"Crypte de l'Aube",court:"Crypte",prix:2000,desc:"La pierre froide de la crypte et la première lueur rose du matin."},
-  {id:"ciel",obj:"theme_ciel",nom:"Ciel d'Aether",court:"Ciel",prix:2500,desc:"Le seul thème clair : bleu ciel et blanc, pour lire en plein soleil."},
-  {id:"cristal",obj:"theme_cristal",nom:"Éclat de cristal",court:"Cristal",prix:3000,desc:"Le plus rare : noir profond, liserés irisés et boutons de cristal."},
+  {id:"prairie",obj:"theme_prairie",nom:"Prairie d'été",court:"Prairie",prix:1500,desc:"Le vert des hautes herbes et le jaune des boutons d'or, comme un après-midi dans les champs."},
+  {id:"lac",obj:"theme_lac",nom:"Lac miroir",court:"Lac",prix:3000,desc:"L'eau calme du lac sous la Tour : bleu-vert profond et reflets dorés."},
+  {id:"forge",obj:"theme_forge",nom:"Braises de la forge",court:"Forge",prix:5000,desc:"La chaleur de la forge : charbon, braises orange et éclats de métal chaud."},
+  {id:"crypte",obj:"theme_crypte",nom:"Crypte de l'Aube",court:"Crypte",prix:8000,desc:"La pierre froide de la crypte et la première lueur rose du matin."},
+  {id:"ciel",obj:"theme_ciel",nom:"Ciel d'Aether",court:"Ciel",prix:12000,desc:"Le seul thème clair : bleu ciel et blanc, pour lire en plein soleil."},
+  {id:"cristal",obj:"theme_cristal",nom:"Éclat de cristal",court:"Cristal",prix:25000,desc:"Le plus rare : noir profond, liserés irisés et boutons de cristal."},
   // v241 — thèmes PRESTIGE, animés : non pas des Lumes mais 1,99 € (un don au jeu), débloqués automatiquement
   {id:"orage",obj:"theme_orage",nom:"Orage d'Aether",court:"Orage",don:true,eur:"1,99 €",anim:true,desc:"Un ciel d'orage sur le royaume : la pluie tombe en biais sur tout l'écran et l'éclair déchire la nuit."},
   {id:"brasier",obj:"theme_brasier",nom:"Brasier",court:"Brasier",don:true,eur:"1,99 €",anim:true,desc:"La forge au cœur de la nuit : des braises s'envolent sans fin et une lueur rouge respire sous l'écran."},
@@ -6883,34 +6883,34 @@ var THEMES=[
 // v201 (Louis : « des fonds à acheter pour notre photo de profil, derrière nous, avec des émojis utilisables en jeu »)
 var FONDS=[
   {id:"aucun",obj:null,nom:"Sans fond",prix:0,desc:"Ta photo sur la couleur de l'appli.",c:null},
-  {id:"etoiles",obj:"fond_etoiles",nom:"Nuit étoilée",prix:500,desc:"Un ciel profond, une nébuleuse violette et turquoise et des éclats d'étoiles derrière toi.",c:1},
-  {id:"coeurs",obj:"fond_coeurs",nom:"Quartz rose",prix:1000,desc:"Une pierre rose taillée en facettes, qui accroche la lumière.",c:1},
-  {id:"flammes",obj:"fond_flammes",nom:"Brasier",prix:1500,desc:"Des flammes qui montent derrière toi et des braises qui s'envolent.",c:1},
-  {id:"fleurs",obj:"fond_fleurs",nom:"Jardin fleuri",prix:2000,desc:"Feuillage tendre, fleurs à cinq pétales et lumière de printemps.",c:1},
-  {id:"couronne",obj:"fond_couronne",nom:"Salle du trône",prix:2500,desc:"Velours pourpre, damas doré et cercle d'or autour de ta photo.",c:1},
-  {id:"dragon",obj:"fond_dragon",nom:"Antre du dragon",prix:3000,desc:"Le plus rare : des écailles d'émeraude veinées d'or, éclairées par la braise.",c:1},
+  {id:"etoiles",obj:"fond_etoiles",nom:"Nuit étoilée",prix:1500,desc:"Un ciel profond, une nébuleuse violette et turquoise et des éclats d'étoiles derrière toi.",c:1},
+  {id:"coeurs",obj:"fond_coeurs",nom:"Quartz rose",prix:2500,desc:"Une pierre rose taillée en facettes, qui accroche la lumière.",c:1},
+  {id:"flammes",obj:"fond_flammes",nom:"Brasier",prix:5000,desc:"Des flammes qui montent derrière toi et des braises qui s'envolent.",c:1},
+  {id:"fleurs",obj:"fond_fleurs",nom:"Jardin fleuri",prix:7500,desc:"Feuillage tendre, fleurs à cinq pétales et lumière de printemps.",c:1},
+  {id:"couronne",obj:"fond_couronne",nom:"Salle du trône",prix:12000,desc:"Velours pourpre, damas doré et cercle d'or autour de ta photo.",c:1},
+  {id:"dragon",obj:"fond_dragon",nom:"Antre du dragon",prix:20000,desc:"Le plus rare : des écailles d'émeraude veinées d'or, éclairées par la braise.",c:1},
   // v355 (Louis, 02/01 : « rajoute aussi des fonds qui donnent envie ») : quatre vues de notre monde, et cinq fonds animés (lot327/boutique/fonds.py)
   {id:"galaxie",obj:"fond_galaxie",nom:"Galaxie d'Aether",eur:1.49,part:2,img:1,anim:true,neuf:1,desc:"Une galaxie tourne lentement derrière toi, et toutes ses étoiles scintillent.",c:1},
   {id:"portail",obj:"fond_portail",nom:"Portail de cristal",eur:1.49,part:2,img:1,anim:true,neuf:1,desc:"Un tourbillon bleu s'ouvre derrière toi, bordé d'éclats de cristal.",c:1},
   {id:"lave",obj:"fond_lave",nom:"Fleuve de lave",eur:1.49,part:2,img:1,anim:true,neuf:1,desc:"La lave coule entre les plaques noires, et les braises montent.",c:1},
   {id:"petales",obj:"fond_petales",nom:"Pluie de pétales",eur:1.49,part:2,img:1,anim:true,neuf:1,desc:"Un ciel de printemps, des branches en fleurs, et les pétales qui tombent autour de toi.",c:1},
   {id:"abysses",obj:"fond_abysses",nom:"Abysses",eur:1.49,part:2,img:1,anim:true,neuf:1,desc:"Des méduses de lumière, des bulles, et le soleil qui descend jusqu'au fond.",c:1},
-  {id:"erables",obj:"fond_erables",nom:"Érables d'automne",prix:1400,img:1,neuf:1,desc:"La forêt rouge d'Aether, quand le soleil passe entre les feuilles.",c:1},
-  {id:"phare",obj:"fond_phare",nom:"Phare du lac",prix:1800,img:1,neuf:1,desc:"Le phare éclaire la nuit, et les maisons de la rive s'allument.",c:1},
-  {id:"nuages",obj:"fond_nuages",nom:"Mer de nuages",prix:2200,img:1,neuf:1,desc:"Le bord du monde au lever du soleil, avec les nuages à tes pieds.",c:1},
-  {id:"astres",obj:"fond_astres",nom:"Salle des astres",prix:2600,img:1,neuf:1,desc:"Le marbre et les arches du Palais noir, la nuit.",c:1},
+  {id:"erables",obj:"fond_erables",nom:"Érables d'automne",prix:4000,img:1,neuf:1,desc:"La forêt rouge d'Aether, quand le soleil passe entre les feuilles.",c:1},
+  {id:"phare",obj:"fond_phare",nom:"Phare du lac",prix:6000,img:1,neuf:1,desc:"Le phare éclaire la nuit, et les maisons de la rive s'allument.",c:1},
+  {id:"nuages",obj:"fond_nuages",nom:"Mer de nuages",prix:9000,img:1,neuf:1,desc:"Le bord du monde au lever du soleil, avec les nuages à tes pieds.",c:1},
+  {id:"astres",obj:"fond_astres",nom:"Salle des astres",prix:15000,img:1,neuf:1,desc:"Le marbre et les arches du Palais noir, la nuit.",c:1},
   {id:"pionniers",obj:"fond_pionniers",nom:"Étoile des pionniers",prix:0,pack:"pack_beta",img:1,anim:true,desc:"Une étoile d'or tourne derrière toi au-dessus de l'aube. Seulement dans le pack Alpha testeur.",c:1},
   {id:"aurore",obj:"fond_aurore",nom:"Aurore royale",prix:0,passe:true,part:0,desc:"Exclusif au passe royal : des voiles de lumière violette et dorée qui ondulent derrière toi.",c:1},
   {id:"sceau",obj:"fond_sceau",nom:"Sceau royal",prix:0,passe:true,part:0,desc:"Exclusif au passe royal : un sceau de cire pourpre frappé d'une couronne, sur un velours nuit et or.",c:1},
   {id:"eclipse",obj:"fond_eclipse",nom:"Éclipse d'argent",prix:0,passe:true,part:0,desc:"Exclusif au passe royal : une lune noire cerclée d'argent, et sa couronne de lumière, derrière toi.",c:1}];
 var EMOS=[
   {id:"base",obj:null,nom:"De base",prix:0,e:["👋","👍","❤️","😂"],desc:"Pour tout le monde, dès la première partie."},
-  {id:"joie",obj:"emo_joie",nom:"Bonne humeur",prix:500,e:["😄","😎","🥳","😉"],desc:"Pour saluer, frimer, fêter une victoire."},
-  {id:"combat",obj:"emo_combat",nom:"Combat",prix:1000,e:["⚔️","🛡️","💥","🏹"],desc:"Pour lancer l'assaut, appeler à la garde ou viser de loin."},
-  {id:"taverne",obj:"emo_taverne",nom:"Taverne",prix:1500,e:["🍻","🍖","🎶","🎲"],desc:"Pour trinquer, manger, chanter et jouer aux dés."},
-  {id:"nature",obj:"emo_nature",nom:"Nature",prix:2000,e:["🌸","🍀","🌙","☀️"],desc:"Pour les promenades, la chance, la nuit et le grand soleil."},
-  {id:"emotions",obj:"emo_emotions",nom:"Émotions fortes",prix:2500,e:["😭","😡","😱","🤔"],desc:"Pour pleurer, enrager, avoir peur ou réfléchir."},
-  {id:"legende",obj:"emo_legende",nom:"Légendes",prix:3000,e:["🐉","👑","💎","🔥"],desc:"Le plus rare : dragon, couronne, trésor et feu."},
+  {id:"joie",obj:"emo_joie",nom:"Bonne humeur",prix:1500,e:["😄","😎","🥳","😉"],desc:"Pour saluer, frimer, fêter une victoire."},
+  {id:"combat",obj:"emo_combat",nom:"Combat",prix:2500,e:["⚔️","🛡️","💥","🏹"],desc:"Pour lancer l'assaut, appeler à la garde ou viser de loin."},
+  {id:"taverne",obj:"emo_taverne",nom:"Taverne",prix:4000,e:["🍻","🍖","🎶","🎲"],desc:"Pour trinquer, manger, chanter et jouer aux dés."},
+  {id:"nature",obj:"emo_nature",nom:"Nature",prix:6000,e:["🌸","🍀","🌙","☀️"],desc:"Pour les promenades, la chance, la nuit et le grand soleil."},
+  {id:"emotions",obj:"emo_emotions",nom:"Émotions fortes",prix:9000,e:["😭","😡","😱","🤔"],desc:"Pour pleurer, enrager, avoir peur ou réfléchir."},
+  {id:"legende",obj:"emo_legende",nom:"Légendes",prix:15000,e:["🐉","👑","💎","🔥"],desc:"Le plus rare : dragon, couronne, trésor et feu."},
   {id:"passe",obj:"emo_passe",nom:"Royal",prix:0,passe:true,e:["🏆","🗡️","🌟","🦅"],desc:"Exclusif au passe royal : trophée, lame, étoile et aigle."},
   {id:"cour",obj:"emo_cour",nom:"Cour royale",prix:0,passe:true,e:["🦁","🏰","⚜️","🔱"],desc:"Exclusif au passe royal : lion, château, fleur de lys et trident."}];
 var TCOL={veillee:"#08121b",aurore:"#120a1c",nuit:"#070c1a",prairie:"#08130e",lac:"#061316",forge:"#120a07",crypte:"#0d0b14",ciel:"#eef3fa",cristal:"#05060c",orage:"#070a14",brasier:"#130a07",boreale:"#05110f",astral:"#09061a",petales:"#0e0a1c",carpes:"#04101a",systeme:"#050a16",lucioles:"#08100c",iles:"#150d24",pionniers:"#070b1a"};
@@ -7088,7 +7088,7 @@ function remplirSheet(){const a=sheetArt;if(!a)return;const own=aAchete(a.obj),o
     etat=fmtL(a.prix)+" Lumes seront retirées de ta bourse dans le jeu ; il t'en restera "+fmtL(so-a.prix)+". "+(k==="emo"?"Le pack reste à toi pour toujours.":"Il reste à toi pour toujours.")}
   $("mSEtat").textContent=etat}
 async function acheter(a){const box=$("mSBtns");box.querySelectorAll("button").forEach(b=>b.disabled=true);$("mSEtat").textContent="Achat en cours…";
-  const r=await sb("POST","/rest/v1/rpc/acheter_appli",{p_objet:a.obj},true,"return=representation");
+  const r=await sb("POST","/rest/v1/rpc/acheter_appli",{p_objet:a.obj+"@"+a.prix},true,"return=representation");
   const d=r.data&&!Array.isArray(r.data)?r.data:(Array.isArray(r.data)?r.data[0]:null);
   if(r.ok&&d&&d.id!=null){achats.push({id:d.id,objet:d.objet||a.obj,prix:d.prix||a.prix});
     try{if(navigator.vibrate)navigator.vibrate(18)}catch(e){}
@@ -7097,7 +7097,7 @@ async function acheter(a){const box=$("mSBtns");box.querySelectorAll("button").f
     else toast("Pack « "+a.nom+" » ajouté : dans le jeu, Menu › Social › Amis › Émojis");
     fermerArticle();return}
   const msg=String((r.data&&(r.data.message||r.data.hint))||"");sheetEtape=0;
-  remplirSheet();$("mSEtat").textContent=/pas assez/.test(msg)?"Pas assez de Lumes pour le moment.":/deja/.test(msg)?"Tu l'as déjà.":/inconnues/.test(msg)?"Lance Aether une fois avec ce compte : l'appli verra ta bourse.":"Achat impossible pour le moment, réessaie dans un instant.";
+  remplirSheet();$("mSEtat").textContent=/pas assez/.test(msg)?"Pas assez de Lumes pour le moment.":/deja/.test(msg)?"Tu l'as déjà.":/prix/.test(msg)?"Les prix viennent de changer : ferme et rouvre l'appli, puis réessaie.":/inconnues/.test(msg)?"Lance Aether une fois avec ce compte : l'appli verra ta bourse.":"Achat impossible pour le moment, réessaie dans un instant.";
   window.refusAchat={o:a.obj,m:$("mSEtat").textContent,t:Date.now()};chargerAchats()}
 $("mVoile").addEventListener("click",fermerArticle);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetArt)fermerArticle()});
@@ -8548,7 +8548,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.fx241={vue,vues:()=>vues.map(v=>({id:v.id,vis:v.vis,W:Math.round(v.W),H:Math.round(v.H),T:+v.T.toFixed(2),z:v.z.className})),etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2),msAmbiance:+coutF.toFixed(2)})};   // essais
 })();
 </script>
-<script src="boutique.js?v=b53c3b8e"></script>
+<script src="boutique.js?v=3979b1b2"></script>
 <script src="coiffeur295.js?v=bf7fe9d6"></script>
 <script src="appli2.js?v=133cf4de"></script>
 <script src="connexion305.js?v=51dca2a0"></script>

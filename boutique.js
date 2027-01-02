@@ -38,12 +38,12 @@ const CADRES = [
   { id: "orbite", obj: "cadre_orbite", nom: "Cristaux en orbite", eur: 1.99, neuf: 1, anim: true, desc: "Cinq cristaux de couleurs différentes tournent autour de toi, devant puis derrière ta photo." },
   { id: "foudre", obj: "cadre_foudre", nom: "Anneau de foudre", eur: 1.49, neuf: 1, anim: true, desc: "Un arc électrique qui ne se pose jamais, avec des éclairs qui s'échappent." },
   { id: "ailes", obj: "cadre_ailes", nom: "Ailes de cristal", eur: 1.99, neuf: 1, desc: "Deux ailes taillées dans le cristal, montées sur un anneau d'or. Un reflet les parcourt de temps en temps." },
-  { id: "lames", obj: "cadre_lames", nom: "Lames croisées", prix: 2000, neuf: 1, desc: "Deux épées croisées derrière ta photo, tenues par un anneau d'acier et de rubis." },
+  { id: "lames", obj: "cadre_lames", nom: "Lames croisées", prix: 25000, neuf: 1, desc: "Deux épées croisées derrière ta photo, tenues par un anneau d'acier et de rubis." },
   { id: "beta", obj: "cadre_beta", nom: "Sceau des pionniers", pack: "pack_beta", desc: "Émail bleu nuit et or gravé, une boussole au sommet. Dans le pack Alpha testeur." },
   { id: "lierre", obj: "cadre_lierre", nom: "Lierre enchanté", eur: 1.49, desc: "Deux lianes tressées et leurs feuilles, tout autour de ta photo." },
   { id: "flammes", obj: "cadre_flammes", nom: "Cercle de flammes", eur: 1.49, anim: true, desc: "De vraies flammes qui lèchent le bord de ta photo." },
   { id: "givre", obj: "cadre_givre", nom: "Couronne de givre", eur: 1.49, desc: "Des éclats de glace qui ont poussé tout autour de ta photo." },
-  { id: "runes", obj: "cadre_runes", nom: "Runes anciennes", prix: 1500, desc: "Un cercle de pierre gravé de runes qui luisent." },
+  { id: "runes", obj: "cadre_runes", nom: "Runes anciennes", prix: 12000, desc: "Un cercle de pierre gravé de runes qui luisent." },
   { id: "compagnons", obj: "cadre_compagnons", nom: "Anneau des compagnons", gagne: 1, desc: "Deux rubans tressés, l'un pour toi, l'autre pour ton ami. Vous le recevez tous les deux quand un ami rejoint Aether sur ton invitation." },
   { id: "heraut", obj: "cadre_heraut", nom: "Lauriers du héraut", gagne: 10, desc: "Deux branches de laurier et un cristal au sommet. Pour qui a fait venir dix amis à Aether." },
   { id: "solstice", obj: "cadre_solstice", nom: "Couronne du solstice", pack: "pack_noel", desc: "Une couronne de sapin où brillent de petites lanternes. Dans le Pack de Noël." }];
@@ -53,8 +53,17 @@ const BULLES = [
   { id: "cristal", obj: "bulle_cristal", nom: "Cristal", eur: 0.99, desc: "Une bulle de verre bleu qui accroche la lumière." },
   { id: "braise", obj: "bulle_braise", nom: "Braise", eur: 0.99, desc: "Une bulle chaude comme le cœur de la forge." },
   { id: "aurore", obj: "bulle_aurore", nom: "Aurore", eur: 0.99, desc: "Le vert et le violet d'une nuit polaire." },
-  { id: "parchemin", obj: "bulle_parchemin", nom: "Parchemin", prix: 800, desc: "Tes messages écrits sur un vieux parchemin." },
-  { id: "feuille", obj: "bulle_feuille", nom: "Feuille de chêne", prix: 1200, desc: "Le vert profond de la forêt des collines." },
+  { id: "systeme", obj: "bulle_systeme", nom: "Fenêtre du Système", eur: 1.99, neuf: 1, anime: 1, desc: "Une fenêtre de lumière suspendue, parcourue d'un trait qui balaie l'écran." },
+  { id: "ecailles", obj: "bulle_ecailles", nom: "Écailles de dragon", eur: 1.99, neuf: 1, anime: 1, desc: "Des écailles rouge sang bordées d'or, et un reflet qui glisse dessus." },
+  { id: "galaxie", obj: "bulle_galaxie", nom: "Galaxie", eur: 1.99, neuf: 1, anime: 1, desc: "Une nébuleuse dans ta bulle, avec ses étoiles qui scintillent." },
+  { id: "cerisier", obj: "bulle_cerisier", nom: "Branche de cerisier", eur: 0.99, neuf: 1, desc: "Un papier rose pâle et une branche en fleurs dans le coin." },
+  { id: "etincelles", obj: "bulle_etincelles", nom: "Étincelles", eur: 0.99, neuf: 1, anime: 1, desc: "La foudre court tout autour de tes messages." },
+  { id: "parchemin", obj: "bulle_parchemin", nom: "Parchemin", prix: 2000, desc: "Tes messages écrits sur un vieux parchemin." },
+  { id: "feuille", obj: "bulle_feuille", nom: "Feuille de chêne", prix: 3500, desc: "Le vert profond de la forêt des collines." },
+  { id: "taverne", obj: "bulle_taverne", nom: "Planche de taverne", prix: 5000, neuf: 1, desc: "Du vieux chêne et quatre clous : tes mots, comme sur le panneau d'une auberge." },
+  { id: "rune", obj: "bulle_rune", nom: "Pierre runique", prix: 8000, neuf: 1, desc: "Une pierre taillée, et des runes qui luisent sous ton message." },
+  { id: "vague", obj: "bulle_vague", nom: "Vague du Grand Lac", prix: 12000, neuf: 1, desc: "L'eau profonde, et l'écume qui roule au pied de ta bulle." },
+  { id: "nuit", obj: "bulle_nuit", nom: "Nuit d'étoiles", prix: 18000, neuf: 1, desc: "Un ciel d'encre, un croissant de lune, et des étoiles partout." },
   { id: "messager", obj: "bulle_messager", nom: "Pli du messager", gagne: 3, desc: "Un papier à lettres bordé d'or, fermé d'un petit sceau de cire. Pour trois amis venus sur ton invitation." },
   { id: "neige", obj: "bulle_neige", nom: "Première neige", pack: "pack_noel", desc: "Une bulle bleu nuit où la neige s'est posée. Dans le Pack de Noël." }];
 const SONNERIES = [   // base : la sonnerie de départ (rien à acheter, on la choisit comme les autres)
@@ -66,10 +75,10 @@ const SONNERIES = [   // base : la sonnerie de départ (rien à acheter, on la c
   { id: "harpe", obj: "sonnerie_harpe", nom: "Harpe du lac", eur: 0.99, desc: "Une main glisse sur les cordes, et deux notes restent sur l'eau." },
   { id: "beffroi", obj: "sonnerie_beffroi", nom: "Beffroi", eur: 0.99, desc: "Trois coups de cloche en haut de la Tour." },
   { id: "boite", obj: "sonnerie_boite", nom: "Boîte à musique", eur: 0.99, desc: "Un tour de manivelle, et les lames d'acier tintent." },
-  { id: "heros", obj: "sonnerie_heros", nom: "Marche des héros", prix: 1500, neuf: 1, desc: "Le roulement de la garde, et le cor qui appelle." },
-  { id: "flute", obj: "sonnerie_flute", nom: "Flûte des bergers", prix: 600, desc: "Un sifflement d'oiseau dans les collines, deux fois." },
-  { id: "signal", obj: "sonnerie_signal", nom: "Signal du Système", prix: 700, neuf: 1, desc: "Trois éclats nets, rien de plus. Discret, pour les cours et le travail." },
-  { id: "tambour", obj: "sonnerie_tambour", nom: "Tambour de guerre", prix: 900, desc: "Le tambour des gardes : impossible de le manquer." },
+  { id: "heros", obj: "sonnerie_heros", nom: "Marche des héros", prix: 9000, neuf: 1, desc: "Le roulement de la garde, et le cor qui appelle." },
+  { id: "flute", obj: "sonnerie_flute", nom: "Flûte des bergers", prix: 2000, desc: "Un sifflement d'oiseau dans les collines, deux fois." },
+  { id: "signal", obj: "sonnerie_signal", nom: "Signal du Système", prix: 3000, neuf: 1, desc: "Trois éclats nets, rien de plus. Discret, pour les cours et le travail." },
+  { id: "tambour", obj: "sonnerie_tambour", nom: "Tambour de guerre", prix: 5000, desc: "Le tambour des gardes : impossible de le manquer." },
   { id: "pionniers", obj: "sonnerie_pionniers", nom: "Veille des pionniers", pack: "pack_beta", desc: "Un cor dans la nuit, son écho au loin, une étoile. Dans le pack Alpha testeur." },
   { id: "grelots", obj: "sonnerie_grelots", nom: "Grelots de la veillée", pack: "pack_noel", desc: "Des grelots qui trottent et une mélodie claire comme le givre. Dans le Pack de Noël." }];
 const NOMS = [
@@ -82,17 +91,17 @@ const NOMS = [
 const VISAGES = [
   { id: "doux", obj: "visage_doux", nom: "Petit sourire", base: true, desc: "Un sourire léger, bouche fermée. Offerte à tous." },
   { id: "regard", obj: "visage_regard", nom: "Regard en coin", base: true, desc: "Tu regardes de côté, l'air de rien. Offerte à tous." },
-  { id: "serein", obj: "visage_serein", nom: "Serein", prix: 500, desc: "Les yeux fermés, apaisé, un léger sourire." },
-  { id: "sourcils", obj: "visage_sourcils", nom: "Sourcils levés", prix: 500, desc: "Les sourcils levés, l'air de dire « tu as vu ? »." },
-  { id: "clin", obj: "visage_clin", nom: "Clin d'œil", prix: 800, desc: "Un clin d'œil complice, avec un demi-sourire." },
-  { id: "sourire", obj: "visage_sourire", nom: "Grand sourire", prix: 1000, desc: "Un grand sourire, les yeux plissés." },
-  { id: "surprise", obj: "visage_surprise", nom: "Surprise", prix: 1200, desc: "Les yeux grands ouverts, la bouche en « o »." },
+  { id: "serein", obj: "visage_serein", nom: "Serein", prix: 1500, desc: "Les yeux fermés, apaisé, un léger sourire." },
+  { id: "sourcils", obj: "visage_sourcils", nom: "Sourcils levés", prix: 1500, desc: "Les sourcils levés, l'air de dire « tu as vu ? »." },
+  { id: "clin", obj: "visage_clin", nom: "Clin d'œil", prix: 2500, desc: "Un clin d'œil complice, avec un demi-sourire." },
+  { id: "sourire", obj: "visage_sourire", nom: "Grand sourire", prix: 3500, desc: "Un grand sourire, les yeux plissés." },
+  { id: "surprise", obj: "visage_surprise", nom: "Surprise", prix: 5000, desc: "Les yeux grands ouverts, la bouche en « o »." },
   { id: "rire", obj: "visage_rire", nom: "Fou rire", plus: true, desc: "Les yeux fermés, tu éclates de rire. Réservé à Aether+." }];
 const PHOTOS = [
   { id: "pack", obj: "pack_photo", nom: "Pack photo", eur: 1.99, plusLot: true, contenu: ["photo_cadre_or", "photo_cadre_polaroid", "photo_cadre_vitrail", "photo_filtre_crepuscule", "photo_filtre_givre", "photo_filtre_nuit"],
     desc: "Trois cadres (or, polaroïd, vitrail) et trois filtres (crépuscule, givre, nuit) pour tes photos du jeu. Inclus dans Aether+." },
-  { id: "bois", obj: "photo_cadre_bois", nom: "Cadre de bois", prix: 700, desc: "Un cadre de bois sculpté pour tes photos du jeu." },
-  { id: "sepia", obj: "photo_filtre_sepia", nom: "Filtre sépia", prix: 500, desc: "Les couleurs d'une vieille gravure." }];
+  { id: "bois", obj: "photo_cadre_bois", nom: "Cadre de bois", prix: 2500, desc: "Un cadre de bois sculpté pour tes photos du jeu." },
+  { id: "sepia", obj: "photo_filtre_sepia", nom: "Filtre sépia", prix: 1500, desc: "Les couleurs d'une vieille gravure." }];
 const PH_CADRES = [["", "Aucun"], ["photo_cadre_or", "Or"], ["photo_cadre_polaroid", "Polaroïd"], ["photo_cadre_vitrail", "Vitrail"], ["photo_cadre_bois", "Bois"], ["photo_cadre_houx", "Houx", "pack"]];   // « pack » : montré seulement à qui l'a
 const PH_FILTRES = [["", "Aucun"], ["photo_filtre_crepuscule", "Crépuscule"], ["photo_filtre_givre", "Givre"], ["photo_filtre_nuit", "Nuit"], ["photo_filtre_sepia", "Sépia"]];
 const PACKS = [
@@ -567,6 +576,59 @@ const CSS295 = `/* ---------- v295 : anneaux dessinés (invitations, Pack de No�
 .bq-af.af-noel .bq-af-c.fait{background:rgba(255,255,255,.16);color:#fff}
 .bq-af-f{font-size:12.5px;line-height:1.35;color:#ffe2b0;font-weight:600}
 `;
+// ------------------------------------------------------------------------------------------------ v361 : neuf bulles de discussion
+// Louis, 02/01 : « rajoute aussi des bulles de discussion ». Chaque bulle est une matière (bois, pierre, eau, nuit, papier, foudre, lumière, écailles, nébuleuse) : que des fonds, jamais d'image par-dessus le texte,
+// et un contraste d'au moins 4,5 partout. Ce qui bouge ne bouge que sur les trois derniers messages de la conversation : cinquante bulles animées videraient la batterie.
+const svgU = (w, h, d) => 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + d + '</svg>') + '")';
+const CLOU = (x, y) => "radial-gradient(circle at " + x + " " + y + ",#fbe6bd 0 .7px,#b58d57 1.3px 2.5px,#22120599 3.1px 3.5px,transparent 4.1px)";
+const COIN = (x, y) => "linear-gradient(#c8f6ff,#c8f6ff) " + x + " " + y + "/13px 2px no-repeat,linear-gradient(#c8f6ff,#c8f6ff) " + x + " " + y + "/2px 13px no-repeat";
+const BOIS = svgU(220, 44, '<g fill="none" stroke="#2c1807" stroke-width="1"><path stroke-opacity=".55" d="M0 21.500h220M0 43.500h220M74 0v21M168 22v21"/><path stroke="#ffdca6" stroke-opacity=".22" d="M0 .5h220M0 22.500h220"/><g stroke-opacity=".26"><path d="M0 5c30 3 44-2 73 1M0 10c20 4 50-3 73 0M0 16c26-3 52 3 73 0M76 6c34-3 60 4 144-1M76 11c26 4 34-4 62 0 24 3 50-3 82 0M76 17c40-4 84 3 144-1"/><path d="M0 27c50 3 96-3 167 1M0 33c36-4 70 3 104-1 22-2 40 2 63 0M0 39c60 3 100-3 167 0M170 28c20 2 30-2 50 0M170 34c16-3 34 3 50 0M170 39c20 2 30-1 50 0"/></g><g stroke-opacity=".4"><ellipse cx="138" cy="11" rx="7" ry="3.400"/><ellipse cx="138" cy="11" rx="3.600" ry="1.500"/><ellipse cx="42" cy="33" rx="6" ry="3"/><ellipse cx="42" cy="33" rx="2.800" ry="1.200"/></g></g>');
+const PIERRE = svgU(90, 60, '<g fill="#fff" fill-opacity=".09"><path d="M6 8h3v2H6zM31 4h2v2h-2zM58 12h4v2h-4zM80 7h2v3h-2zM17 27h2v2h-2zM44 33h3v2h-3zM71 29h2v2h-2zM8 47h3v2H8zM35 52h2v2h-2zM63 49h3v2h-3zM84 43h2v2h-2z"/></g><g fill="#000" fill-opacity=".2"><path d="M14 13h4v2h-4zM40 9h2v3h-2zM68 20h3v2h-3zM26 38h4v2h-4zM54 44h2v3h-2zM78 55h4v2h-4zM4 33h2v2H4zM50 22h3v2h-3z"/></g><path d="M0 24l11 5 6-3 14 9M90 50l-16 3-7-6-9 2" fill="none" stroke="#000" stroke-opacity=".22"/>');
+const RUNES = svgU(132, 12, '<g fill="none" stroke-linecap="square"><g stroke="#39c6ff" stroke-opacity=".38" stroke-width="3.400"><path d="M4 2v8M4 4l5 3M16 10V2l5 4-5 2M30 2v8M26 5l8 3M42 10l3-8 3 8M43 7h5M57 2v8l5-3M57 2l5 3M70 2l6 8M76 2l-6 8M73 1v10M86 10V2l6 8V2M100 2v8M100 2l5 3-5 2 5 3M115 2v8M112 5l3-3 3 3M112 8l3 2 3-2M126 2l-3 4 3 4M126 2v8"/></g><path stroke="#c9f6ff" stroke-width="1.100" d="M4 2v8M4 4l5 3M16 10V2l5 4-5 2M30 2v8M26 5l8 3M42 10l3-8 3 8M43 7h5M57 2v8l5-3M57 2l5 3M70 2l6 8M76 2l-6 8M73 1v10M86 10V2l6 8V2M100 2v8M100 2l5 3-5 2 5 3M115 2v8M112 5l3-3 3 3M112 8l3 2 3-2M126 2l-3 4 3 4M126 2v8"/></g>');
+const VAGUES = svgU(96, 22, '<path d="M0 9c12 0 12-6 24-6s12 6 24 6 12-6 24-6 12 6 24 6v13H0z" fill="#1c6c9e"/><path d="M0 15c9 0 13-7 22-8 8-1 11 5 6 6-3 .6-4-1.600-2.600-2.600 1 5 9 5.600 16.600 2.600 10-4 17-6 26-4 9 2 9 7 4 6.600-2.400-.2-2.600-2-1.400-2.800 2 4.200 12 4.200 25.400 2.200v7H0z" fill="#3fa9d3"/><path d="M0 15c9 0 13-7 22-8 8-1 11 5 6 6-3 .6-4-1.600-2.600-2.600 1 5 9 5.600 16.600 2.600 10-4 17-6 26-4 9 2 9 7 4 6.600-2.400-.2-2.600-2-1.400-2.800 2 4.200 12 4.200 25.400 2.200" fill="none" stroke="#ecfcff" stroke-width="1.500" stroke-linecap="round"/><g fill="#f3fdff"><circle cx="31" cy="6" r="1"/><circle cx="35" cy="8.500" r=".7"/><circle cx="74" cy="7" r="1"/><circle cx="78" cy="9.500" r=".7"/><circle cx="52" cy="17.500" r=".7"/></g>');
+const ETOILES = (c, n) => svgU(120, 74, [[9, 12, 1.1], [27, 31, .7], [41, 8, .8], [58, 22, 1.2], [73, 46, .7], [88, 13, .9], [103, 33, .7], [114, 58, 1], [18, 55, .9], [47, 62, .7], [66, 67, .8], [93, 64, .6], [33, 47, .5], [80, 29, .5], [6, 36, .5], [52, 40, .5]].filter((_, i) => i % 2 === n || n > 1).map(e => '<circle cx="' + e[0] + '" cy="' + e[1] + '" r="' + e[2] + '" fill="' + c + '"' + (e[2] < .8 ? ' fill-opacity=".5"' : "") + '/>').join("") + (n === 1 ? "" : '<path d="M58 17.500l.8 3.700 3.700.8-3.700.8-.8 3.700-.8-3.700-3.700-.8 3.700-.8z" fill="' + c + '"/>'));
+const LUNE = svgU(28, 28, '<defs><radialGradient id="h"><stop offset=".3" stop-color="#dfe6ff" stop-opacity=".5"/><stop offset="1" stop-color="#dfe6ff" stop-opacity="0"/></radialGradient></defs><circle cx="14" cy="14" r="14" fill="url(#h)"/><path d="M17.500 5.800a8.600 8.600 0 1 0 5 12.600A7.400 7.400 0 0 1 17.500 5.800z" fill="#f6f2dc"/><path d="M12 9.500a7 7 0 0 0-2.400 6.800" fill="none" stroke="#cfc59a" stroke-opacity=".7"/>');
+const FLEUR = (x, y, k, a) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + a + ') scale(' + k + ')">' + [0, 72, 144, 216, 288].map(r => '<path transform="rotate(' + r + ')" d="M0 0C-4.400-2.600-4.600-7.600-1.300-9.600L0-8.300l1.300-1.300C4.600-7.600 4.400-2.600 0 0z" fill="#ffb3cd" stroke="#e5799f" stroke-width=".7"/>').join("") + '<circle r="1.700" fill="#c93b6c"/><g stroke="#c93b6c" stroke-width=".6">' + [20, 92, 164, 236, 308].map(r => '<path transform="rotate(' + r + ')" d="M0-1.500v-3"/>').join("") + '</g></g>';
+const BRANCHE = svgU(64, 46, '<path d="M64 41c-10-1-16-6-24-7-7-1-12 2-19 1M47 36c-3-6-2-12-7-17M30 34c-3-4-8-5-10-9" fill="none" stroke="#7a4a3a" stroke-width="2" stroke-linecap="round"/>' + FLEUR(52, 31, 1.1, 12) + FLEUR(38, 20, .92, -18) + FLEUR(24, 33, .84, 30) + '<g fill="#ff9fc0" stroke="#e5799f" stroke-width=".5"><circle cx="19" cy="24" r="2.300"/><circle cx="31" cy="27" r="1.800"/><path d="M10 15c3-2 5 0 4 2-2 1-4 0-4-2zM6 38c2-2 5-1 5 1-2 2-5 1-5-1z"/></g>');
+const ECAILLES = (() => { const e = (x, y) => '<g transform="translate(' + x + ' ' + y + ')"><path d="M-9-6C-9 3-4 8 0 10 4 8 9 3 9-6z" fill="url(#e)"/><path d="M-9-6C-9 3-4 8 0 10 4 8 9 3 9-6" fill="none" stroke="#f6b068" stroke-opacity=".8" stroke-width="1"/><path d="M0-4v9" stroke="#ff9a6a" stroke-opacity=".3" stroke-width=".8"/></g>';
+  return svgU(36, 20, '<defs><linearGradient id="e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0409"/><stop offset=".58" stop-color="#7a1120"/><stop offset="1" stop-color="#cf3347"/></linearGradient></defs><rect width="36" height="20" fill="#3a0810"/>' + [[0, 20], [18, 20], [36, 20], [9, 10], [27, 10], [0, 0], [18, 0], [36, 0], [9, -10], [27, -10]].map(c => e(c[0], c[1])).join("")); })();
+const ECLAIR = svgU(40, 30, '<g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M39 2l-9 7 5 2-11 8 4 2-9 8" stroke="#7f8cff" stroke-opacity=".5" stroke-width="3.400"/><path d="M39 2l-9 7 5 2-11 8 4 2-9 8" stroke="#eef6ff" stroke-width="1.100"/><path d="M35 11l-3 6M24 19l-8 1" stroke="#b9c6ff" stroke-width=".8"/></g>');
+const CSS361 = `/* ---------- v361 : neuf bulles ---------- */
+@property --bt{syntax:"<angle>";inherits:false;initial-value:0deg}
+.msg:is(.me,*).bul-taverne{border-radius:7px;padding:11px 16px;color:#fff4de;text-shadow:0 1px 1px #2a1607;background:${CLOU("7px", "7px")},${CLOU("calc(100% - 7px)", "7px")},${CLOU("7px", "calc(100% - 7px)")},${CLOU("calc(100% - 7px)", "calc(100% - 7px)")},${BOIS} 0 0/220px 44px,linear-gradient(180deg,#85552d,#6b4221 55%,#5b3618);box-shadow:inset 0 1px 0 #ffe2b04d,inset 0 -2px 1px #0006,0 0 0 1px #35200e}
+.msg:is(.me,*).bul-taverne .a{color:#ffe2a8}.msg:is(.me,*).bul-taverne time{color:#fbe8c8}
+.msg:is(.me,*).bul-rune{border-radius:9px 12px 8px 13px;padding:10px 14px 20px;color:#f1f5fa;text-shadow:0 1px 1px #0009;background:${RUNES} 50% calc(100% - 5px)/132px 12px repeat-x,linear-gradient(transparent calc(100% - 19px),#0e131a73 calc(100% - 19px)),${PIERRE} 0 0/90px 60px,linear-gradient(160deg,#58616e,#414955 52%,#343b46);box-shadow:inset 1px 1px 0 #ffffff47,inset -1px -2px 2px #0008,0 0 0 1px #1d2229,0 0 14px #58d3ff2e}
+.msg:is(.me,*).bul-rune .a{color:#a5ecff}.msg:is(.me,*).bul-rune time{color:#c6d2de}
+.msg:is(.me,*).bul-vague{border-radius:17px;padding:10px 14px 25px;color:#eefbff;background:${VAGUES} 0 calc(100% + 1px)/96px 22px repeat-x,radial-gradient(70% 60% at 22% 0,#5fc8f03d,transparent 70%),linear-gradient(180deg,#0f4d7c,#0a345f 58%,#082a50);box-shadow:inset 0 0 0 1px #8fe0ff66}
+.msg:is(.me,*).bul-vague .a{color:#9fe6ff}.msg:is(.me,*).bul-vague time{color:#c2e6f6}
+.msg:is(.me,*).bul-nuit{border-radius:17px;padding:10px 38px 10px 14px;color:#f1f3ff;background:${LUNE} calc(100% - 6px) 5px/28px 28px no-repeat,${ETOILES("#dfe5ff", 2)} 0 0/120px 74px,radial-gradient(80% 90% at 90% 0,#4b57c452,transparent 70%),linear-gradient(165deg,#1c2260,#0d1138 58%,#190f45);box-shadow:inset 0 0 0 1px #c9d3ff70,0 0 14px #6d78ff2b;text-shadow:0 0 3px #0a0d2c,0 0 2px #0a0d2c}
+.msg:is(.me,*).bul-nuit .a{color:#f4e9b4}.msg:is(.me,*).bul-nuit time{color:#c3cbf2}
+.msg:is(.me,*).bul-cerisier{border-radius:17px;min-height:44px;box-sizing:border-box;padding:10px 47px 10px 14px;color:#511a33;background:${BRANCHE} calc(100% + 2px) 100%/54px 39px no-repeat,linear-gradient(168deg,#fff6f9,#ffdfea 62%,#ffcbdd);box-shadow:inset 0 0 0 1px #f19abb}
+.msg:is(.me,*).bul-cerisier .a{color:#a3215a}.msg:is(.me,*).bul-cerisier time{color:#84355a}
+.msg:is(.me,*).bul-etincelles{border:1.5px solid transparent;border-radius:13px;padding:9px 34px 9px 13px;color:#f0f2ff;background:${ECLAIR} calc(100% - 1px) 0/40px 30px no-repeat padding-box,linear-gradient(160deg,#1e1650,#120d31) padding-box,conic-gradient(from var(--bt),#5b6cff,#a6e6ff 8%,#fff 12%,#a6e6ff 16%,#5b6cff 26%,#33248c 44%,#5b6cff 56%,#a6e6ff 60%,#fff 62%,#a6e6ff 65%,#5b6cff 76%,#33248c 90%,#5b6cff) border-box;box-shadow:0 0 13px #6a78ff52}
+.msg:is(.me,*).bul-etincelles .a{color:#b6c8ff}.msg:is(.me,*).bul-etincelles time{color:#c3c8f0}
+.msg:is(.me,*).bul-systeme{position:relative;isolation:isolate;overflow:hidden;border-radius:3px;padding:12px 15px 11px;color:#e6faff;background:${COIN("0", "0")},${COIN("100%", "0")},${COIN("0", "100%")},${COIN("100%", "100%")},linear-gradient(90deg,#8feaff00,#8feaff8c 30%,#8feaff8c 70%,#8feaff00) 0 5px/100% 1px no-repeat,repeating-linear-gradient(0deg,#9eeaff0f 0 1px,transparent 1px 3px),linear-gradient(180deg,#14507f,#0b2c55 60%,#0a2348);box-shadow:inset 0 0 0 1px #7fe3ff73,0 0 16px #50beff47;text-shadow:0 0 6px #4fc3ff66}
+.msg:is(.me,*).bul-systeme .a{color:#9ff0ff;letter-spacing:.02em}.msg:is(.me,*).bul-systeme time{color:#b5dcee}
+.msg:is(.me,*).bul-ecailles{position:relative;isolation:isolate;overflow:hidden;border-radius:14px;padding:11px 16px;color:#fff1e4;text-shadow:0 1px 2px #1c0206,0 0 3px #1c0206;background:radial-gradient(104% 120% at 46% 50%,#24040ab8 26%,#24040a52 62%,#24040a00 88%),${ECAILLES} 50% 0/36px 20px;box-shadow:inset 0 0 0 1.5px #e9a351,inset 0 0 0 2.5px #2a050b,0 0 14px #d8433b33}
+.msg:is(.me,*).bul-ecailles .a{color:#ffc98c}.msg:is(.me,*).bul-ecailles time{color:#f5cdb4}
+.msg:is(.me,*).bul-galaxie{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;padding:11px 15px;color:#fff;text-shadow:0 0 4px #0b0626,0 1px 2px #0b0626;background:${ETOILES("#ffffff", 0)} 0 0/120px 74px,radial-gradient(60% 90% at 88% 8%,#ff6fd17a,transparent 68%),radial-gradient(64% 100% at 8% 96%,#3f8cff85,transparent 68%),radial-gradient(70% 60% at 52% 52%,#8b4dff52,transparent 72%),linear-gradient(150deg,#150c38,#0c0726 60%,#1a0b3a);box-shadow:inset 0 0 0 1px #d7bcff80,0 0 16px #9b6cff40}
+.msg:is(.me,*).bul-galaxie .a{color:#ffd0f2}.msg:is(.me,*).bul-galaxie time{color:#d9cdf7}
+.msg:is(.bul-systeme,.bul-ecailles,.bul-galaxie)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0}
+.msg.bul-systeme::before{background:linear-gradient(180deg,transparent,#a8f1ff3d 46%,#e9fdff8f 50%,#a8f1ff1f 54%,transparent)}
+.msg.bul-ecailles::before{background:linear-gradient(105deg,transparent 30%,#ffb36b00 38%,#ffcf94 50%,#ffb36b00 62%,transparent 70%);mix-blend-mode:soft-light}
+.msg.bul-galaxie::before{background:${ETOILES("#ffffff", 1)} 0 0/120px 74px;opacity:.75}
+@media (prefers-reduced-motion:no-preference){
+.msg.bul-etincelles:nth-last-child(-n+3){animation:bulTour 3.6s linear infinite}
+.msg.bul-systeme:nth-last-child(-n+3)::before{animation:bulBalai 4.6s ease-in-out infinite}
+.msg.bul-ecailles:nth-last-child(-n+3)::before{animation:bulReflet 4.8s ease-in-out infinite}
+.msg.bul-galaxie:nth-last-child(-n+3)::before{animation:bulScintille 3.4s ease-in-out infinite}}
+@keyframes bulTour{to{--bt:360deg}}
+@keyframes bulBalai{0%,12%{opacity:0;transform:translateY(-60%)}22%{opacity:1}62%{opacity:1}76%,100%{opacity:0;transform:translateY(60%)}}
+@keyframes bulReflet{0%,20%{opacity:0;transform:translateX(-70%)}34%{opacity:1}58%{opacity:1}72%,100%{opacity:0;transform:translateX(70%)}}
+@keyframes bulScintille{0%,100%{opacity:.95}50%{opacity:.15}}
+.bq-af-b.msg:is(.bul-rune){padding:6px 10px 17px}.bq-af-b.msg:is(.bul-cerisier){padding:8px 50px 8px 12px}.bq-af-b.msg:is(.bul-galaxie,.bul-systeme,.bul-ecailles){padding:8px 12px}
+.bq-liste .ic .msg[class*="bul-"]{padding:0;min-height:0}
+`;
 const st = document.createElement("style"); st.id = "bqCss"; document.head.append(st);
 
 // ------------------------------------------------------------------------------------------------ la page
@@ -669,7 +731,7 @@ for (const id in SCULPTES) {
       : q + "::before{display:block;z-index:1;inset:-30%;border-radius:0;opacity:.75;background:linear-gradient(112deg,transparent 43%,rgba(255,255,255,.95) 50%,transparent 57%) 130% 0/260% 100% no-repeat;-webkit-mask:" + m + ";mask:" + m + ";animation:bq-reflet 6.5s ease-in-out infinite}@media (prefers-reduced-motion:reduce){" + q + "::before{display:none}}");
 }
 CSS355 += ".bq-niche .av[data-cad]{width:66%}.bq-af.af-neuf{background:radial-gradient(70% 70% at 84% 34%,rgba(95,224,160,.34),transparent 70%),radial-gradient(90% 60% at 10% 110%,rgba(120,110,255,.34),transparent 70%),linear-gradient(160deg,#14404a,#0c1f38 60%,#0a1428);box-shadow:inset 0 0 0 1.5px rgba(140,240,200,.4),var(--shadow)}.bq-af.af-neuf .bq-af-c{background:linear-gradient(180deg,#d9fff0,#6fe0b0);color:#04231a}.bq-af.af-neuf .bq-af-v .av{width:112px;height:112px}";
-st.textContent = CSS + CSS295 + CSS355 + ".bq-ph{background-image:" + PAYSAGE + "}";
+st.textContent = CSS + CSS295 + CSS355 + CSS361 + ".bq-ph{background-image:" + PAYSAGE + "}";
 const SVG_GUIDE = '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M8 .8l1.7 5.500L15.200 8l-5.500 1.700L8 15.200l-1.700-5.500L.8 8l5.500-1.700z" fill="currentColor"/></svg>', SVG_NOEL = '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M8 1v14M1.900 4.500l12.200 7M14.100 4.500l-12.200 7M8 3.800L6.200 2.200M8 3.800l1.800-1.600M8 12.200l-1.800 1.600M8 12.200l1.800 1.600" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/></svg>';
 const SVG_COURONNE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 34 5.5 15l10 8L24 9l8.500 14 10-8L40 34z" fill="#3a1230" stroke="#3a1230" stroke-width="2" stroke-linejoin="round"/><path d="M9 38.500h30" stroke="#3a1230" stroke-width="3.500" stroke-linecap="round"/></svg>';
 const SVG_NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg>';
@@ -680,7 +742,7 @@ const IC_COEUR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const TEINTES = {
   cadre_plus: ["#8fa2ff", "#16224f"], cadre_beta: ["#e8c46a", "#1b2a5c"], cadre_lierre: ["#63c957", "#143a1c"], cadre_flammes: ["#ff8a3d", "#4a1206"], cadre_givre: ["#8fd0ff", "#123a66"], cadre_runes: ["#8fe8ff", "#1d2a33"],
   bulle_plus: ["#8fa2ff", "#16224f"], bulle_beta: ["#e8c46a", "#1b2a5c"], bulle_cristal: ["#7cc4ff", "#0f2f52"], bulle_braise: ["#ff8a3d", "#4a1708"], bulle_aurore: ["#5ff0b0", "#2a1d4a"],
-  bulle_parchemin: ["#e3cb95", "#4a3a1c"], bulle_feuille: ["#7fd06a", "#1d3f1c"],
+  bulle_parchemin: ["#e3cb95", "#4a3a1c"], bulle_systeme: ["#7fe3ff", "#0d2f54"], bulle_ecailles: ["#ff9a6a", "#4a0c16"], bulle_galaxie: ["#c9a0ff", "#1a1040"], bulle_cerisier: ["#ffa9c9", "#4a1c36"], bulle_etincelles: ["#a9b4ff", "#1c1450"], bulle_taverne: ["#d9a468", "#3a210e"], bulle_rune: ["#8fe8ff", "#252c36"], bulle_vague: ["#6fd0ee", "#07284a"], bulle_nuit: ["#c6d0ff", "#11153f"], bulle_feuille: ["#7fd06a", "#1d3f1c"],
   sonnerie_plus: ["#8fa2ff", "#16224f"], sonnerie_carillon: ["#dfe3ff", "#262c52"], sonnerie_harpe: ["#7fd3e6", "#0f3a44"], sonnerie_beffroi: ["#d9ae4f", "#3a2a0c"], sonnerie_boite: ["#f2a7c8", "#4a1f33"], sonnerie_flute: ["#9ccf7a", "#24401a"], sonnerie_tambour: ["#e0704f", "#4a160c"],
   nom_or: ["#f1cf7a", "#3a2a0c"], nom_aurore: ["#c59bff", "#2a1a40"], nom_cristal: ["#8fd0ff", "#123a66"], nom_braise: ["#ff8a3d", "#4a1206"],
   pack_photo: ["#f4c58a", "#2c3d5c"], photo_cadre_bois: ["#c98a4f", "#3a220e"], photo_filtre_sepia: ["#d6b48a", "#3a2a1a"],
@@ -904,7 +966,7 @@ function listeDe(r) {
 // v357 (Louis, 02/01 04:35 et 04:37 : « fais ça en trois phases… la première, tout ce qu'on peut acheter avec les Lumes ; la deuxième, moins cher, payant ; la troisième, plus cher.
 // Que ce soit propre, pas tout partout », puis « fais pareil avec tout ») : chaque rayon en trois parties. HAUT : à partir de ce prix, en euros, c'est la troisième ; ce qui est réservé à
 // Aether+ ou à un pack y est aussi ; « part » : la place que Louis a choisie (04:44 : le cerisier au prestige, le dragon aux petits prix). Une partie vide ne se montre pas ; un rayon qui n'en a qu'une n'a pas de titre.
-const HAUT = { cadre: 1.75 }, partieDe = (r, a) => a.part != null ? a.part : a.pack || a.passe || (a.plus && !a.eur) ? 2 : !a.eur && !a.don ? 0 : (prixDe(a) || 0) >= (HAUT[r] || 3) ? 2 : 1;
+const HAUT = { cadre: 1.75, bulle: 1.75 }, partieDe = (r, a) => a.part != null ? a.part : a.pack || a.passe || (a.plus && !a.eur) ? 2 : !a.eur && !a.don ? 0 : (prixDe(a) || 0) >= (HAUT[r] || 3) ? 2 : 1;
 function parties(r) {
   if (r === "jeu") return [{ l: listeDe(r) }];
   const P = [[], [], []], rang = a => a.eur || a.don ? 0 : a.plus ? 1 : 2; for (const a of listeDe(r)) P[partieDe(r, a)].push(a);
@@ -1241,7 +1303,7 @@ function remplirLumes(a, box, fermer, off, etat) {
   if (sheetEtape === 0) { box.append(fermer, btn("Acheter pour " + fmtL(a.prix) + " Lumes", true, () => { sheetEtape = 1; remplirSheet(); })); return; }
   box.append(btn("Annuler", false, () => { sheetEtape = 0; remplirSheet(); }), btn("Confirmer l'achat", true, async () => {
     box.querySelectorAll("button").forEach(b => b.disabled = true); etat.textContent = "Achat en cours…";
-    const r = await sb("POST", "/rest/v1/rpc/acheter_appli", { p_objet: a.obj }, true, "return=representation");
+    const r = await sb("POST", "/rest/v1/rpc/acheter_appli", { p_objet: a.obj + "@" + a.prix }, true, "return=representation");
     const d = r.data && !Array.isArray(r.data) ? r.data : (Array.isArray(r.data) ? r.data[0] : null);
     if (r.ok && d && d.id != null) {
       achats.push({ id: d.id, objet: d.objet || a.obj, prix: d.prix || a.prix });
@@ -1253,7 +1315,7 @@ function remplirLumes(a, box, fermer, off, etat) {
       return;
     }
     const m = String((r.data && (r.data.message || r.data.hint)) || ""); sheetEtape = 0; remplirSheet();
-    $("mSEtat").textContent = /pas assez/.test(m) ? "Pas assez de Lumes pour le moment." : /deja/.test(m) ? "Tu l'as déjà." : /inconnu/.test(m) ? "Cet article arrive bientôt." : "Achat impossible pour le moment, réessaie dans un instant.";
+    $("mSEtat").textContent = /pas assez/.test(m) ? "Pas assez de Lumes pour le moment." : /deja/.test(m) ? "Tu l'as déjà." : /prix/.test(m) ? "Les prix viennent de changer : ferme et rouvre l'appli, puis réessaie." : /inconnu/.test(m) ? "Cet article arrive bientôt." : "Achat impossible pour le moment, réessaie dans un instant.";
     chargerAchats();
   }));
   etat.textContent = fmtL(a.prix) + " Lumes seront retirées de ta bourse dans le jeu ; il t'en restera " + fmtL(so - a.prix) + (a.kind === "passe" ? ". La piste est à toi pour toute la saison." : ". Il reste à toi pour toujours.");
