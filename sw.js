@@ -6,8 +6,8 @@
 //  · un fichier n'est resservi que s'il est exactement celui de cette version : chaque copie porte son empreinte, vérifiée avant d'être gardée ;
 //  · nouvelle version = nouvelle liste = ce fichier change : le téléphone l'installe tout seul, jette les copies périmées et garde les autres ;
 //  · le serveur du jeu, le paiement, la voix et les photos des joueurs ne passent jamais par ici.
-const VERSION = "v359-3a8a9530";
-const DOSSIERS = {"vroid/": "3", "lieux/": "8018f1be", "cadres/": "1", "fonds/": "1", "sons/": "1", "themes/": "1"};      // la version demandée par l'appli pour tout un dossier (?v=…)
+const VERSION = "v360-bad29e10";
+const DOSSIERS = {"vroid/": "3", "lieux/": "8018f1be", "cadres/": "1", "fonds/": "1", "sons/": "2", "themes/": "1"};      // la version demandée par l'appli pour tout un dossier (?v=…)
 const FICHIERS = {
   "cadres/ailes.webp": "a93950652ff37f8e",
   "cadres/beta.webp": "ba4f2c0da96f56f7",
@@ -40,17 +40,17 @@ const FICHIERS = {
   "fonds/pionniers_fixe.webp": "af4362228c6c5386",
   "fonds/portail.webp": "09914ac33307160d",
   "fonds/portail_fixe.webp": "9b80afa82489b433",
-  "sons/beffroi.mp3": "ae83495df8623030",
-  "sons/boite.mp3": "e78ec9dd903e0d9a",
-  "sons/carillon.mp3": "74860549958043d3",
-  "sons/duel.mp3": "1bb73f958764bbb1",
-  "sons/flute.mp3": "810c5649e8cbf3ab",
-  "sons/harpe.mp3": "b8e5cb59d039d369",
-  "sons/heros.mp3": "03da4569e38941cf",
-  "sons/pionniers.mp3": "97ca3d3e6d51db76",
-  "sons/plongee.mp3": "1b8bfa4d8bc2063d",
-  "sons/plus.mp3": "06f1f86da31ef0c5",
-  "sons/signal.mp3": "4102ad709b54fae5",
+  "sons/beffroi.mp3": "ac705a4269083381",
+  "sons/boite.mp3": "81cb0e4ff97951b1",
+  "sons/carillon.mp3": "59c7a7727f5ba217",
+  "sons/duel.mp3": "75d3a416854a9b67",
+  "sons/flute.mp3": "2b6e7ca1d34018fa",
+  "sons/harpe.mp3": "9e9c950d5d81de28",
+  "sons/heros.mp3": "a882879f9e931928",
+  "sons/pionniers.mp3": "8c2d8989c93e6127",
+  "sons/plongee.mp3": "4c891c7c86435c71",
+  "sons/plus.mp3": "fb27e8084fba317d",
+  "sons/signal.mp3": "e4037ff3afbf95bd",
   "themes/carpes.webp": "3801c514d2ed0314",
   "themes/iles.webp": "e88a7a2b5baf0108",
   "themes/lucioles.webp": "54bd65020056fc69",
@@ -60,7 +60,7 @@ const FICHIERS = {
   "accueil.jpg": "0869d1ad20ba16c2",
   "appli2.js": "133cf4de6075e0e7",
   "avatar-parts.json": "eb27006dcc549243",
-  "boutique.js": "32549eeea646c225",
+  "boutique.js": "b53c3b8e934f235c",
   "coiffeur295.js": "bf7fe9d6eacb70da",
   "connexion305.js": "51dca2a043a39c7c",
   "hm/blazeface.json": "7cd3f96dcbcb8d2e",
@@ -79,7 +79,7 @@ const FICHIERS = {
   "partage311.js": "89c6983695bd6d73",
   "passe305.webp": "3030a93ec70ad20e",
   "passe305v.webp": "91053554fefae964",
-  "index.html": "3a8a95304cbee4b0",
+  "index.html": "bad29e1095512544",
   "lieux/aube.webp": "5b28b70669d7f440",
   "lieux/bois.webp": "153e9dddb0be9af3",
   "lieux/epee.webp": "2bef7095961d384e",

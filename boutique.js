@@ -59,18 +59,18 @@ const BULLES = [
   { id: "neige", obj: "bulle_neige", nom: "Première neige", pack: "pack_noel", desc: "Une bulle bleu nuit où la neige s'est posée. Dans le Pack de Noël." }];
 const SONNERIES = [   // base : la sonnerie de départ (rien à acheter, on la choisit comme les autres)
   // v355 (Louis, 02/01 : « refais bien les sonneries qui sont nulles, il y a juste le tambour qui est bien et le grelot ») : neuf musiques composées et jouées par notre orchestre
-  { id: "plus", obj: "sonnerie_plus", nom: "Fanfare d'Aether", plus: true, desc: "Trompettes, cors, timbales et chœur : tout le palais annonce ton appel. Réservée à Aether+." },
-  { id: "carillon", obj: null, base: true, nom: "Carillon d'Aether", desc: "La sonnerie de départ : le cristal appelle, la harpe répond, des voix au loin. Offerte à tous." },
-  { id: "duel", obj: "sonnerie_duel", nom: "Duel au sommet", eur: 0.99, neuf: 1, desc: "Cordes lancées, grands tambours, chœur et violon : l'instant où deux lames se croisent." },
-  { id: "plongee", obj: "sonnerie_plongee", nom: "Plongée", eur: 0.99, neuf: 1, desc: "La descente dans l'autre monde, le cœur qui bat, puis le ciel qui s'ouvre d'un coup." },
-  { id: "harpe", obj: "sonnerie_harpe", nom: "Harpe du lac", eur: 0.99, desc: "Une barque glisse sur le lac : la harpe coule, une flûte et un violon lui répondent." },
-  { id: "beffroi", obj: "sonnerie_beffroi", nom: "Beffroi", eur: 0.99, desc: "Les cloches de la Tour, un chœur d'hommes et des tambours : la porte du gardien s'ouvre." },
-  { id: "boite", obj: "sonnerie_boite", nom: "Boîte à musique", eur: 0.99, desc: "Une valse de boîte à musique, que l'orchestre rejoint sur la pointe des pieds." },
-  { id: "heros", obj: "sonnerie_heros", nom: "Marche des héros", prix: 1500, neuf: 1, desc: "Caisses claires, cors et trompettes : le retour des vainqueurs à la Cité." },
-  { id: "flute", obj: "sonnerie_flute", nom: "Flûte des bergers", prix: 600, desc: "Une gigue de route, flûte, luth, violon et tambour : on part à l'aventure." },
-  { id: "signal", obj: "sonnerie_signal", nom: "Signal du Système", prix: 700, neuf: 1, desc: "Trois éclats nets et une onde douce. Discret, pour les cours et le travail." },
+  { id: "plus", obj: "sonnerie_plus", nom: "Fanfare d'Aether", plus: true, desc: "Trois coups de trompette et une poignée d'étoiles : le palais t'appelle. Réservée à Aether+." },
+  { id: "carillon", obj: null, base: true, nom: "Carillon d'Aether", desc: "La sonnerie de départ : quatre cristaux qui montent, deux fois. Offerte à tous." },
+  { id: "duel", obj: "sonnerie_duel", nom: "Duel au sommet", eur: 0.99, neuf: 1, desc: "Une lame sort du fourreau, et deux fers se croisent." },
+  { id: "plongee", obj: "sonnerie_plongee", nom: "Plongée", eur: 0.99, neuf: 1, desc: "Trois notes du Système qui montent dans un souffle, et la porte s'ouvre." },
+  { id: "harpe", obj: "sonnerie_harpe", nom: "Harpe du lac", eur: 0.99, desc: "Une main glisse sur les cordes, et deux notes restent sur l'eau." },
+  { id: "beffroi", obj: "sonnerie_beffroi", nom: "Beffroi", eur: 0.99, desc: "Trois coups de cloche en haut de la Tour." },
+  { id: "boite", obj: "sonnerie_boite", nom: "Boîte à musique", eur: 0.99, desc: "Un tour de manivelle, et les lames d'acier tintent." },
+  { id: "heros", obj: "sonnerie_heros", nom: "Marche des héros", prix: 1500, neuf: 1, desc: "Le roulement de la garde, et le cor qui appelle." },
+  { id: "flute", obj: "sonnerie_flute", nom: "Flûte des bergers", prix: 600, desc: "Un sifflement d'oiseau dans les collines, deux fois." },
+  { id: "signal", obj: "sonnerie_signal", nom: "Signal du Système", prix: 700, neuf: 1, desc: "Trois éclats nets, rien de plus. Discret, pour les cours et le travail." },
   { id: "tambour", obj: "sonnerie_tambour", nom: "Tambour de guerre", prix: 900, desc: "Le tambour des gardes : impossible de le manquer." },
-  { id: "pionniers", obj: "sonnerie_pionniers", nom: "Veille des pionniers", pack: "pack_beta", desc: "Un cor seul dans la nuit, puis tous les autres le rejoignent. Dans le pack Alpha testeur." },
+  { id: "pionniers", obj: "sonnerie_pionniers", nom: "Veille des pionniers", pack: "pack_beta", desc: "Un cor dans la nuit, son écho au loin, une étoile. Dans le pack Alpha testeur." },
   { id: "grelots", obj: "sonnerie_grelots", nom: "Grelots de la veillée", pack: "pack_noel", desc: "Des grelots qui trottent et une mélodie claire comme le givre. Dans le Pack de Noël." }];
 const NOMS = [
   { id: "or", obj: "nom_or", nom: "Or royal", plus: true }, { id: "aurore", obj: "nom_aurore", nom: "Aurore", plus: true },
@@ -956,7 +956,7 @@ function renderUne() {
   une.append(affiche("af-plus", PLUS, "Aether+", bq.plus ? "Ouvert" + (bq.plus_jusqua ? " jusqu'au " + jourFr(bq.plus_jusqua) : "") + " : thèmes animés, pseudo qui brille, Couronne d'Aether et ta vue en 1080p." : "Thèmes animés, pseudo qui brille, Couronne d'Aether et ta vue du jeu en 1080p.",
     bq.plus ? "Actif" : eur(prixDe(PLUS)) + " par mois", !!bq.plus,
     avDeco("plus") + qui + '<span class="msg bul-plus bq-af-b">Rendez-vous au hall !</span>', () => ouvrirArticle("plus", "plus")));
-  if (neufs()) une.append(affiche("af-neuf", null, "Nouveautés", "Décorations sculptées, fonds et thèmes animés, et des sonneries jouées par tout un orchestre.", "Voir les nouveautés", false,
+  if (neufs()) une.append(affiche("af-neuf", null, "Nouveautés", "Décorations sculptées, fonds et thèmes animés, et de nouvelles sonneries.", "Voir les nouveautés", false,
     avDeco("dragon") + '<span class="bq-af-q"><span>' + vEsc(myName()) + '</span></span>', () => choisirRayon("cadre")));
   if (nlOk) une.append(affiche("af-noel", nl, "Pack de Noël", "Neige sur l'appli, couronne, bulle, sonnerie, cadre et badge.", nlMoi ? "À toi" : eur(prixDe(nl)), nlMoi,
     avDeco("solstice") + '<span class="bq-af-q"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-noel">' + SVG_NOEL + '</span></span><span class="msg bul-neige bq-af-b">Belle veillée !</span>', () => ouvrirArticle("pack", "noel"), reste));
@@ -2015,11 +2015,12 @@ const SONS = {
     frappe(S, "peau", t + .48, 116.5, .26, 0); frappe(S, "peau", t + 1.02, 174.6, .16, 0); frappe(S, "peau", t + 1.38, 116.5, .3, 0);
   } }
 };
+// v360 (Louis, 02/01 : « ça fait plus musique que son de notification… même si c'est un appel, ça fait trop musique ») : plus de morceaux d'orchestre, des APPELS de deux secondes puis du silence (lot327/sonneries/sonneries359.py).
 // v355 (Louis, 02/01 : « refais bien les sonneries qui sont nulles… le reste n'est pas dans le thème ») : de vraies musiques, composées pour Aether et jouées par notre orchestre
 // (lot327/sonneries/sonneries355.py), gardées dans « sons/ ». [période de la phrase, durée avec sa résonance] : la phrase est relancée sur la mesure, la fin de la précédente résonne dessous.
 // Le tambour et les grelots restent calculés ici. L'ancien timbre de chaque sonnerie sert de secours si la musique n'a pas pu être téléchargée.
-const MUSIQUES = { carillon: [8.2759, 10.68], plus: [11.4286, 13.83], harpe: [10.9091, 13.31], beffroi: [10.9091, 13.31], boite: [11.25, 13.65], flute: [12.8571, 15.26], duel: [12.6316, 15.03], plongee: [13.125, 15.53], heros: [12.8571, 15.26], signal: [4.8, 7.2], pionniers: [11.4286, 13.83] };
-{ const sec = Object.assign({}, SONS); for (const id in MUSIQUES) SONS[id] = { periode: MUSIQUES[id][0], queue: MUSIQUES[id][1] - MUSIQUES[id][0], niveau: 1, salle: 0, fichier: "sons/" + id + ".mp3?v=1", secours: sec[id] || sec.carillon, jouer(S, t) { lire(S, this.tampon, t, 1, 1, 0); } }; }
+const MUSIQUES = { carillon: [3.2, 4.1], plus: [3.2, 4.3], harpe: [3.4, 4.3], beffroi: [3.8, 4.5], boite: [3.1, 4.1], flute: [2.9, 3.9], duel: [3, 3.9], plongee: [3.5, 4.1], heros: [3.1, 4.2], signal: [2.6, 3.6], pionniers: [3.5, 4.5] };
+{ const sec = Object.assign({}, SONS); for (const id in MUSIQUES) SONS[id] = { periode: MUSIQUES[id][0], queue: MUSIQUES[id][1] - MUSIQUES[id][0], niveau: 1, salle: 0, fichier: "sons/" + id + ".mp3?v=2", secours: sec[id] || sec.carillon, jouer(S, t) { lire(S, this.tampon, t, 1, 1, 0); } }; }
 const octetsSon = R => R.oct || (R.oct = fetch(R.fichier).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error("son " + r.status))).catch(e => { R.oct = null; throw e; }));
 async function chargerSon(R) {      // le son décodé (environ 4 Mo) : gardé pour la dernière écoutée seulement
   if (!R.fichier || R.tampon) return true;

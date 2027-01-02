@@ -5332,7 +5332,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v359",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v360",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
@@ -6537,7 +6537,7 @@ function newPC(c){const pc=new RTCPeerConnection({iceServers:iceList()});
   pc.oniceconnectionstatechange=()=>{if(pc.iceConnectionState==="failed")onConn(c,"failed")};return pc}
 function onConn(c,s){if(call!==c||c.phase==="end")return;
   if(s==="connected"){clearTimeout(c.lost);if(c.phase!=="live"){c.phase="live";c.t0=Date.now();stopTones();callUI()}else{$("callSt").textContent="En communication"}}
-  else if(s==="failed")endCall("Connexion impossible (réseau)","fini");
+  else if(s==="failed"){const m=memeMaison(c.pc);endCall("Connexion impossible (réseau)","fini");if(m)toast("Ton téléphone bloque les appels sur le même Wi-Fi. "+AIDE_PROCHES())}
   else if(s==="closed")endCall("Appel terminé");
   else if(s==="disconnected"&&c.phase==="live"){$("callSt").textContent="Connexion instable…";clearTimeout(c.lost);
     c.lost=setTimeout(()=>{if(call===c&&c.pc&&c.pc.connectionState!=="connected")endCall("Connexion perdue (réseau)","fini")},12000)}}
@@ -7442,6 +7442,16 @@ async function rgMachine(){const r=await sb("GET","/rest/v1/spectateur_machine?s
   return ok}
 $("rgGo").onclick=()=>rgOuvrir();
 setInterval(()=>{if(!$("adSheet").hidden&&!$("adVRegarder").hidden&&!document.hidden)rgMachine()},10000);
+// v360 (Louis, 02/01 : « Connexion perdue avec ton PC (réseau) », alors que le PC répondait bien) : depuis Android 17, une appli n'a plus le droit de joindre les appareils de la maison sans « Appareils à proximité ».
+// Chrome ne le demande pas pendant un appel vidéo : tout part, rien n'arrive. Quand les deux bouts sont sur le même réseau et que rien ne passe, on dit au joueur où se trouve le réglage.
+function memeMaison(pc){try{const C=d=>((d&&d.sdp)||"").split(/\r?\n/).filter(l=>/^a=candidate:/.test(l)&&/ typ host/.test(l)).map(l=>l.split(" ")[4]);
+  const clef=a=>a.includes(":")?(/^f[cd]|^fe80/i.test(a)?null:a.split(":").slice(0,4).join(":")):/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a)?a.split(".").slice(0,3).join("."):null;
+  const L=new Set(C(pc.localDescription).map(clef).filter(Boolean));return /Android/i.test(navigator.userAgent)&&C(pc.remoteDescription).some(a=>L.has(clef(a)))}catch(e){return false}}
+const navigateur=()=>{const b=((navigator.userAgentData&&navigator.userAgentData.brands)||[]).map(x=>x.brand).join(" ");return/Edge/.test(b)?"Edge":/Brave/.test(b)?"Brave":/Opera/.test(b)?"Opera":/Google Chrome/.test(b)?"Chrome":"ton navigateur"};
+const AIDE_PROCHES=()=>"Paramètres du téléphone › Applis › "+navigateur()+" › Autorisations › Appareils à proximité › Autoriser.";
+async function rgConstat(pc){const d={constat:1,envoyes:0,reponses:0,recus:0};try{const h=await navigator.userAgentData.getHighEntropyValues(["platformVersion","fullVersionList"]);d.android=h.platformVersion;d.nav=(h.fullVersionList||[]).map(x=>x.brand+" "+x.version).join(", ").slice(0,120)}catch(e){}
+  try{(await pc.getStats()).forEach(x=>{if(x.type==="candidate-pair"){d.envoyes+=x.requestsSent||0;d.reponses+=x.responsesReceived||0;d.recus+=x.requestsReceived||0}})}catch(e){}
+  for(const n of ["local-network","local-network-access"])try{d[n]=(await navigator.permissions.query({name:n})).state}catch(e){}return d}
 async function rgOuvrir(){if(!(passe&&passe.admin)||rg)return;if(!window.RTCPeerConnection){toast("La vidéo en direct n'est pas prise en charge par ce navigateur");return}
   const o=$("regarde");o.hidden=false;o.dataset.live="non";$("rgEtat").textContent="Connexion à ton PC…";$("rgMsg").textContent="Connexion à ton PC…";
   const c=rg={vue:0,n:1,etat:null,id:null,fin:false};rgJoueurs([]);rgPlanUI("epaule");rgNUI(1);
@@ -7454,7 +7464,8 @@ async function rgOuvrir(){if(!(passe&&passe.admin)||rg)return;if(!window.RTCPeer
   pc.ontrack=e=>{const v=$("rgVideo");if(!c.ms){c.ms=new MediaStream();v.srcObject=c.ms}c.ms.addTrack(e.track);v.muted=!rgSonVoulu();rgSonUI();v.play().catch(()=>{v.muted=true;rgSonUI();v.play().catch(()=>{})})};
   pc.onconnectionstatechange=()=>{if(rg!==c)return;const s=pc.connectionState;
     if(s==="connected"){o.dataset.live="oui"}
-    else if(s==="failed"){rgMsg("Connexion perdue avec ton PC (réseau).");o.dataset.live="non"}
+    else if(s==="failed"){o.dataset.live="non";const m=memeMaison(pc);rgMsg(m?"Ton téléphone bloque la vidéo de ton PC.\n\n"+AIDE_PROCHES()+"\n\nPuis ferme "+navigateur()+", rouvre et réessaie.":"Connexion perdue avec ton PC (réseau).");if(m)$("rgEtat").textContent="Bloqué par le téléphone";
+      if(c.id)rgConstat(pc).then(d=>sb("PATCH","/rest/v1/spectateur_seances?id=eq."+c.id,{etat:"fini",offre:JSON.stringify(d),maj_le:nowIso()}))}
     else if(s==="disconnected"){$("rgEtat").textContent="Connexion instable…"}};
   try{await pc.setLocalDescription(await pc.createOffer());await gathered(pc)}catch(e){rgMsg("Vidéo impossible sur ce navigateur.");return}
   if(rg!==c)return;
@@ -8537,7 +8548,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.fx241={vue,vues:()=>vues.map(v=>({id:v.id,vis:v.vis,W:Math.round(v.W),H:Math.round(v.H),T:+v.T.toFixed(2),z:v.z.className})),etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2),msAmbiance:+coutF.toFixed(2)})};   // essais
 })();
 </script>
-<script src="boutique.js?v=32549eee"></script>
+<script src="boutique.js?v=b53c3b8e"></script>
 <script src="coiffeur295.js?v=bf7fe9d6"></script>
 <script src="appli2.js?v=133cf4de"></script>
 <script src="connexion305.js?v=51dca2a0"></script>
