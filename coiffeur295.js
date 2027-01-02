@@ -942,21 +942,33 @@ function c295Image() {
 }
 function c295Mats() {
   if (C295.mats) return C295.mats; const T = THREE;
-  const vs = "attribute vec3 nor,fil;attribute vec4 coul;varying vec3 vN,vF;varying vec2 vU;varying vec4 vC;void main(){vN=nor;vF=fil;vU=uv;vC=coul;gl_Position=vec4(position,1.0);}";
-  const fs = "uniform vec3 L,V;uniform sampler2D uT;varying vec3 vN,vF;varying vec2 vU;varying vec4 vC;void main(){vec4 m=texture2D(uT,vU);float ga=max(fwidth(m.a),.001),cl=vC.r,de=vC.a,ras=step(.8755,vU.x)*step(vU.y,.25),fri=step(.8755,vU.x)*step(.5,vU.y),bou=step(.375,vU.x)*step(vU.x,.5),fi=clamp(1.7-fwidth(vU.x)*819.2,0.,1.);" +
+  const vs = "attribute vec3 nor,fil;attribute vec4 coul;attribute float ton;varying vec3 vN,vF;varying vec2 vU;varying vec4 vC;varying float vTon;void main(){vTon=ton;vN=nor;vF=fil;vU=uv;vC=coul;gl_Position=vec4(position,1.0);}";
+  const fs = "uniform vec3 L,V;uniform sampler2D uT;varying vec3 vN,vF;varying vec2 vU;varying vec4 vC;varying float vTon;void main(){vec4 m=texture2D(uT,vU);float ga=max(fwidth(m.a),.001),cl=vC.r,de=vC.a,ras=step(.8755,vU.x)*step(vU.y,.25),fri=step(.8755,vU.x)*step(.5,vU.y),bou=step(.375,vU.x)*step(vU.x,.5),fi=clamp(1.7-fwidth(vU.x)*819.2,0.,1.);" +
     "float couvre=clamp((m.a-.40)/ga+.5,0.,1.),al,k,creux;if(ras>.5){float poil=couvre*clamp((cl*1.15-m.g)/.12+.5,0.,1.),pl=clamp(mix(cl,max(poil,(cl-.86)*7.),fi),0.,1.);al=clamp(de*1.25-.15,0.,1.)*pl*.94;k=.52+.42*m.r*fi+.20*(1.-fi);creux=.96;}" +
     "else{if(de<.01)al=clamp((m.a-.46)/ga+.5,0.,1.);else{float se=(de*1.12-m.g)/max(fwidth(m.g)+.06,.02)+.5;al=mix(clamp(de*1.04-.02,0.,1.),clamp(max(se*couvre,(de-.80)*6.),0.,1.),fi);}k=(.50+.86*m.r)*(.93+.14*vC.g)*(.44+.60*cl);creux=mix(.66,1.,m.b)*clamp(.40+.74*cl,0.,1.);}" +
     "if(al<.04)discard;vec3 N=normalize(vN),T=normalize(vF);T=normalize(T+cross(N,T)*(1.5*bou));float nl=dot(N,L),tl=dot(T,L),kd=mix(sqrt(clamp(1.-tl*tl,0.,1.)),1.,ras);float d=clamp(nl*.55+.45,0.,1.);d=mix(d*d,smoothstep(.20,.66,d),.55)*mix(.84,1.,kd);" +
     "vec3 H=normalize(L+V);float vis=clamp(nl*.65+.35,0.,1.)*creux*(1.-.85*ras-.72*fri-.45*bou),h2=dot(normalize(T+N*(m.g*.42+.06)),H),e2=smoothstep(-1.,0.,h2)*pow(clamp(1.-h2*h2,0.,1.),11.);" +
     "vec3 hv=normalize(cross(vec3(0.,1.,0.),V)),bv=cross(V,hv);float ax=dot(N,hv),ay=dot(N,bv),an=(ay-(.66+.16*(m.g-.5)-.10*ax*ax))/.075;an=exp(-an*an)*smoothstep(1.,.45,abs(ax))*smoothstep(.35,.75,cl)*(1.-ras)*(1.-.8*fri);" +
-    "float lit=k*(.50+.62*d)*mix(.80,1.,creux)*1.06,ref=vis*e2*.13+an*.075*creux;gl_FragColor=vec4(lit*al/1.6,ref*al/1.6,al,al);}";
+    "float lit=k*(.50+.62*d)*mix(.80,1.,creux)*1.06,ref=vis*e2*.13+an*.075*creux;gl_FragColor=vec4(lit*al/1.6,ref*al/1.6,vTon*al,al);}";      // v353 : le troisième canal porte la seconde couleur ; la couverture est dans le quatrième
   const u = { L: { value: new T.Vector3() }, V: { value: new T.Vector3() }, uT: { value: null } }, bl = { blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor };
   // v318 : le bord d'une mèche se fond dans celles du dessous (avant, il effaçait la calotte et laissait voir la peau : des points clairs dans les cheveux courts)
   C295.mats = { hair: new T.ShaderMaterial(Object.assign({ uniforms: u, vertexShader: vs, fragmentShader: fs, side: T.DoubleSide, extensions: { derivatives: true } }, bl)), occ: coiffeMats().occ };
   return C295.mats;
 }
+// v353 : deux couleurs dans les cheveux, mèche par mèche — même calcul que AetherCoiffeGen295.Tons326 dans le jeu (une part par sommet : 0 la couleur des cheveux, 1 la seconde) ; ici les x sont à l'envers du jeu : le signe s'inverse, 1 = à gauche de l'image dans les deux
+function c353Tons(m, fem, zone) {
+  const P = m.pos, C = m.coul, n = P.length / 3, T = new Float32Array(n); if (zone <= 0 || zone > 7) return T; const s = zone === 1 || zone === 4 ? 1 : -1, cz = fem ? -.0262 : -.0296, ss = (a, b, x) => { let t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t) };
+  for (let a = 0, b; a < n; a = b) {
+    const g = C[a * 4 + 1]; b = a + 1; while (b < n && C[b * 4 + 1] === g) b++; const q = b - a;
+    if (q < 6 || C[a * 4 + 3] > .01) { if (zone === 4 || zone === 5) for (let i = a; i < b; i++) T[i] = .7 * ss(0, .02, P[i * 3] * s); continue }      // la calotte
+    let mx = 0, mz = 0, k = 0; for (let i = a + (q >> 1); i < b; i++) { mx += P[i * 3]; mz += P[i * 3 + 2] - cz; k++ } mx /= k; mz /= k; const az = Math.atan2(mx, mz) * 180 / Math.PI, h = g - .5;
+    const oui = zone <= 2 ? mz > .015 && s * az > -10 + 16 * h && s * az < 74 + 26 * h : zone === 3 ? mz > .03 && Math.abs(az) > 16 + 10 * h && Math.abs(az) < 76 + 20 * h : zone <= 5 ? mx * s > .006 * h : zone === 6 || g > .52;
+    if (oui) for (let i = a; i < b; i++) { const t = (i - a) / (q - 1); T[i] = zone === 6 ? ss(.40, .88, t + .22 * h) : zone === 7 ? .85 * ss(.12, .55, t) : .3 + .7 * ss(.02, .24 + .10 * g, t) }
+  }
+  return T;
+}
 coiffeMesh = function (S, co) {
-  const key = S + coiffeCle(co); let m = COIFFE.mesh.get(key); if (m) return m; m = K295_gen(S, co.id | 0, coiffeOv(co), -1, false); if (COIFFE.mesh.size > 6) COIFFE.mesh.clear(); COIFFE.mesh.set(key, m); return m;
+  const key = S + coiffeCle(co); let m = COIFFE.mesh.get(key); if (m) return m; m = K295_gen(S, co.id | 0, coiffeOv(co), -1, false); m.ton = c353Tons(m, S === "F", co.tons | 0); if (COIFFE.mesh.size > 6) COIFFE.mesh.clear(); COIFFE.mesh.set(key, m); return m;
 };
 coiffeLayer = function (S, v, i, co, b) {
   const key = S + v + i + "|" + coiffeCle(co); let Lr = COIFFE.lay.get(key); if (Lr !== undefined) return Lr;
@@ -970,7 +982,7 @@ coiffeLayer = function (S, v, i, co, b) {
   const nx0 = Math.max(0, Math.floor(Math.max(bx - bw * .5, Math.min(bx, x0 - 2)))), ny0 = Math.max(0, Math.floor(Math.max(by - bh * .25, Math.min(by, y0 - 2)))), nx1 = Math.ceil(Math.min(bx + bw * 1.5, Math.max(bx + bw, x1 + 2))), ny1 = Math.ceil(Math.min(by + bh * 1.5, Math.max(by + bh, y1 + 2)));
   bx = nx0; by = ny0; bw = nx1 - nx0; bh = ny1 - ny0; const K = bw * bh > 250000 ? 2 : 3, W2 = bw * K, H2 = bh * K, ecran = (q, n) => { for (let k = 0; k < n * 3; k += 3) { q[k] = (q[k] - bx) / bw * 2 - 1; q[k + 1] = 1 - (q[k + 1] - by) / bh * 2; q[k + 2] = (q[k + 2] - d0) / (d1 - d0) * 2 - 1 } }; ecran(hp, np); ecran(op, no);
   const T = THREE, mats = c295Mats(), sc = new T.Scene(), cam = new T.Camera(), geo = (pos, idx, plus) => { const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setIndex(new T.BufferAttribute(idx, 1)); if (plus) for (const k in plus) g.setAttribute(k, plus[k]); return g };
-  const gO = geo(op, O.I), gH = geo(hp, m.idx, { uv: new T.BufferAttribute(m.uv, 2), nor: new T.BufferAttribute(hn, 3), fil: new T.BufferAttribute(hf, 3), coul: new T.BufferAttribute(m.coul, 4) }), l = pj.L, w = [0, 0, 0]; { const q = [0, 0, 0]; pj.p(0, 0, 0, q); const z = q[2]; for (let a = 0; a < 3; a++) { pj.p(a === 0 ? 1 : 0, a === 1 ? 1 : 0, a === 2 ? 1 : 0, q); w[a] = z - q[2] } const n = Math.hypot(w[0], w[1], w[2]) || 1; for (let a = 0; a < 3; a++) w[a] /= n }   // vers l'œil : le sens où la profondeur diminue
+  const gO = geo(op, O.I), gH = geo(hp, m.idx, { uv: new T.BufferAttribute(m.uv, 2), nor: new T.BufferAttribute(hn, 3), fil: new T.BufferAttribute(hf, 3), coul: new T.BufferAttribute(m.coul, 4), ton: new T.BufferAttribute(m.ton || new Float32Array(np), 1) }), l = pj.L, w = [0, 0, 0]; { const q = [0, 0, 0]; pj.p(0, 0, 0, q); const z = q[2]; for (let a = 0; a < 3; a++) { pj.p(a === 0 ? 1 : 0, a === 1 ? 1 : 0, a === 2 ? 1 : 0, q); w[a] = z - q[2] } const n = Math.hypot(w[0], w[1], w[2]) || 1; for (let a = 0; a < 3; a++) w[a] /= n }   // vers l'œil : le sens où la profondeur diminue
   mats.hair.uniforms.L.value.set(l[0], l[1], l[2]); mats.hair.uniforms.V.value.set(w[0], w[1], w[2]); mats.hair.uniforms.uT.value = tx;
   const mo = new T.Mesh(gO, mats.occ), mh = new T.Mesh(gH, mats.hair); for (const q of [mo, mh]) { q.frustumCulled = false; sc.add(q) } mo.renderOrder = 0; mh.renderOrder = 1;
   let rt = COIFFE.rt; if (!rt || rt.width !== W2 || rt.height !== H2) { if (rt) rt.dispose(); rt = COIFFE.rt = new T.WebGLRenderTarget(W2, H2, { depthBuffer: true }) }
@@ -978,7 +990,7 @@ coiffeLayer = function (S, v, i, co, b) {
   renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.autoClear = true; renderer.clear(true, true, true); renderer.render(sc, cam); const px = new Uint8Array(W2 * H2 * 4); renderer.readRenderTargetPixels(rt, 0, 0, W2, H2, px);
   renderer.setRenderTarget(prevRT); renderer.setClearColor(prevCol, prevA); renderer.autoClear = prevAuto; gO.dispose(); gH.dispose();
   const d = new Uint8ClampedArray(bw * bh * 4), kk = K * K;
-  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let r = 0, g = 0, c = 0; for (let yy = 0; yy < K; yy++) { let s = ((H2 - 1 - (y * K + yy)) * W2 + x * K) * 4; for (let xx = 0; xx < K; xx++, s += 4) { r += px[s]; g += px[s + 1]; c += px[s + 2] } } const q = (y * bw + x) * 4; d[q] = r / kk; d[q + 1] = g / kk; d[q + 2] = c / kk; d[q + 3] = 255 }
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { let r = 0, g = 0, c = 0, to = 0; for (let yy = 0; yy < K; yy++) { let s = ((H2 - 1 - (y * K + yy)) * W2 + x * K) * 4; for (let xx = 0; xx < K; xx++, s += 4) { r += px[s]; g += px[s + 1]; to += px[s + 2]; c += px[s + 3] } } const q = (y * bw + x) * 4; d[q] = r / kk; d[q + 1] = g / kk; d[q + 2] = c / kk; d[q + 3] = c > 0 ? 255 - Math.min(255, Math.round(255 * to / c)) : 255 }
   Lr = { h: [0, 0, bx, by, bw, bh], d }; if (COIFFE.lay.size > 40) COIFFE.lay.clear(); COIFFE.lay.set(key, Lr); return Lr;
 };
 // v313 (Louis : « certains voient leur personnage bizarrement, ce n'est pas le même qu'en jeu ») : demandée avant que le dessin 3D soit prêt, ou quand le téléphone l'avait perdu (retour
