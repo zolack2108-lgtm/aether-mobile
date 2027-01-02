@@ -280,6 +280,8 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 .bq-sec-h button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 .bq-riche .lien,.bq-admin .lien{color:var(--accent)}
 /* page d'un rayon : tous ses articles, deux par ligne */
+.bq-part{display:flex;flex-direction:column;gap:14px}.bq-part+.bq-part{margin-top:16px}
+.bq-part-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.bq-part-h h2{margin:0;font-size:20px;font-weight:750;letter-spacing:-.018em;line-height:1.2}.bq-part-h span{font-size:13.5px;color:var(--muted);white-space:nowrap}
 .bq-aide{margin:-6px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
 .bq-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
 .bq-rang{display:grid;grid-auto-flow:column;grid-auto-columns:148px;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px;scroll-snap-type:x proximity;scroll-padding:0 16px}
@@ -863,7 +865,7 @@ function carte(a) {
   const b = NE("button", "bq-t" + (a.kind === "theme" ? " tel" : "") + (on ? " on" : "")); b.type = "button";
   let tag = "";
   if (a.soon && !enVente(a)) tag = "Bientôt";
-  else if (a.anim && !a.pack) tag = a.neuf ? "Nouveau, animé" : "Animé"; else if (a.neuf) tag = "Nouveau";
+  else if (a.neuf) tag = "Nouveau"; else if (a.anim && !a.pack && rayon !== "theme" && rayon !== "fond") tag = "Animé";      // v357 : dans ces deux rayons, c'est écrit en tête de partie
   else if (a.plus && !a.eur && !a.prix) tag = '<span class="bq-plusmini">+</span>Aether+';
   else if (a.pack && !a.eur && !a.prix) tag = NOM_PACK[a.pack][0];
   else if (a.gagne && !aMoi(a.obj)) tag = "À gagner";
@@ -898,6 +900,18 @@ function listeDe(r) {
   if (r === "photo") return avec("photo")(PHOTOS);
   if (r === "jeu") return avec("jeu")(JEU);
   return [];
+}
+// v357 (Louis, 02/01 04:35 et 04:37 : « fais ça en trois phases… la première, tout ce qu'on peut acheter avec les Lumes ; la deuxième, moins cher, payant ; la troisième, plus cher.
+// Que ce soit propre, pas tout partout », puis « fais pareil avec tout ») : chaque rayon en trois parties. HAUT : à partir de ce prix, en euros, c'est la troisième ; ce qui est réservé à
+// Aether+ ou à un pack y est aussi. Une partie vide ne se montre pas ; un rayon qui n'en a qu'une n'a pas de titre.
+const HAUT = { cadre: 1.75 }, partieDe = (r, a) => a.pack || a.passe || (a.plus && !a.eur) ? 2 : !a.eur && !a.don ? 0 : (prixDe(a) || 0) >= (HAUT[r] || 3) ? 2 : 1;
+function parties(r) {
+  if (r === "jeu") return [{ l: listeDe(r) }];
+  const P = [[], [], []], rang = a => a.eur || a.don ? 0 : a.plus ? 1 : 2; for (const a of listeDe(r)) P[partieDe(r, a)].push(a);
+  P[0].sort((a, b) => (a.prix || 0) - (b.prix || 0)); P[2].sort((a, b) => rang(a) - rang(b));
+  const prix = L => { const x = L.filter(a => a.eur || a.don).map(prixDe).filter(v => v != null), m = Math.min(...x); return x.length ? (Math.max(...x) > m ? "Dès " : "") + eur(m) : ""; }, mot = r === "theme" || r === "fond" ? "Animés, " : "";
+  const plus = P[2].some(a => a.plus && !a.eur), p3 = prix(P[2]);
+  return [{ t: "Avec tes Lumes", n: r === "theme" ? "Les couleurs" : "Gagnées en jouant", l: P[0] }, { t: "Petits prix", n: mot + prix(P[1]), l: P[1] }, { t: "Prestige", n: p3 ? (r === "theme" ? mot : "") + p3 : plus ? "Avec Aether+" : "Éditions limitées", l: P[2] }];
 }
 // les rayons, dans l'ordre de la page « Tout » : [rayon, titre]
 const SECTIONS = [["cadre", "Décorations d'avatar"], ["visage", "Expressions du visage"], ["bulle", "Bulles de discussion"], ["theme", "Thèmes de l'appli"], ["sonnerie", "Sonneries d'appel"],
@@ -986,10 +1000,15 @@ renderMarche = function () {
     }
     $("mInfo").textContent = "Rien ici ne rend plus fort en combat : seulement ton style, et le soutien au jeu.";
   } else {
-    const g = NE("div", "bq-grille"); for (const a of listeDe(rayon)) g.append(tuile(rayon, a, true));
     if (AIDE[rayon]) corps.append(NE("p", "bq-aide", AIDE[rayon]));
     if (rayon === "visage") { const b = NE("button", "btn bq-studio", "Choisir ma vue et mon expression"); b.type = "button"; b.onclick = () => ouvrirPhotoProfil(); corps.append(b); }
-    corps.append(g); $("mInfo").textContent = "";
+    const P = parties(rayon), une = P.filter(x => x.l.length).length < 2;
+    for (const p of P) {
+      if (!p.l.length) continue; const s = NE("section", "bq-part"), g = NE("div", "bq-grille");
+      if (!une) { const h = NE("div", "bq-part-h"); h.append(NE("h2", "", vEsc(p.t)), NE("span", "", vEsc(p.n))); s.append(h); }
+      for (const a of p.l) g.append(tuile(rayon, a, true)); s.append(g); corps.append(s);
+    }
+    $("mInfo").textContent = "";
   }
   if (ecouteB && !ecouteB.isConnected) stopEcoute();   // la sonnerie qu'on écoutait n'est plus à l'écran
   majAdminCarte();
