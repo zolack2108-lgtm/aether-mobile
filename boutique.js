@@ -108,7 +108,7 @@ const PACKS = [
   // v355 (Louis, 02/01 03:06 : « le pack bêta testeur, il faudrait le changer en alpha testeur ; comme tout le monde aura le titre alpha, mettre autre chose, même la cape : quelque chose
   // en rapport avec un cosmétique ») : le titre et la cape laissent la place à un thème animé, un fond animé et une sonnerie que l'on n'a nulle part ailleurs. Le contenu suit le serveur.
   { id: "beta", obj: "pack_beta", nom: "Pack Alpha testeur", eur: 9.99,
-    get contenu() { return neufs() ? [["badge_beta", "Badge « Alpha testeur »", "À côté de ton nom"], ["theme_pionniers", "Thème « Aube des pionniers »", "Animé : la boussole dans le ciel et la poussière d'or"], ["fond_pionniers", "Fond « Étoile des pionniers »", "Animé, derrière ta photo"],
+    get contenu() { return neufs() ? [["cape:beta", "Cape des pionniers", "Dans le jeu, chez le tailleur. Ce nouveau dessin arrive avec la mise à jour 327"], ["badge_beta", "Badge « Alpha testeur »", "À côté de ton nom"], ["theme_pionniers", "Thème « Aube des pionniers »", "Animé : la boussole dans le ciel et la poussière d'or"], ["fond_pionniers", "Fond « Étoile des pionniers »", "Animé, derrière ta photo"],
       ["cadre_beta", "Sceau des pionniers", "Autour de ta photo"], ["sonnerie_pionniers", "Sonnerie « Veille des pionniers »", "Quand un ami t'appelle"], ["bulle_beta", "Bulle des pionniers", "Pour tes messages"]]
       : [["badge_beta", "Badge « Alpha testeur » à côté de ton nom"], ["cadre_beta", "Sceau des pionniers, autour de ta photo"], ["bulle_beta", "Bulle des pionniers"],
       ["titre:beta_testeur", "Titre « Bêta testeur » au-dessus de ton nom, dans le jeu"], ["cape:beta", "Cape des pionniers, dans le jeu (sans effet sur le combat)"]]; },
@@ -628,6 +628,14 @@ const CSS361 = `/* ---------- v361 : neuf bulles ---------- */
 @keyframes bulScintille{0%,100%{opacity:.95}50%{opacity:.15}}
 .bq-af-b.msg:is(.bul-rune){padding:6px 10px 17px}.bq-af-b.msg:is(.bul-cerisier){padding:8px 50px 8px 12px}.bq-af-b.msg:is(.bul-galaxie,.bul-systeme,.bul-ecailles){padding:8px 12px}
 .bq-liste .ic .msg[class*="bul-"]{padding:0;min-height:0}
+/* v362 : la photo de la cape, en tête du pack */
+#mSheet.bq-tout>.s-vis,#mSheet.bq-tout>.s-h,#mSheet.bq-tout>.sub{display:none}
+.bq-riche>.s-h,.bq-riche>.sub,.bq-riche>.bq-scene{flex:none;margin-top:0;margin-bottom:0}
+.bq-af.af-pack.af-cape{background:linear-gradient(90deg,#111b4a 32%,#111b4ad9 47%,#111b4a00 74%),url("cape/pionniers.webp?v=1") 100% 26%/60% auto no-repeat,linear-gradient(165deg,#1d2f72,#0b1335)}
+.bq-scene.bq-photo{display:block;padding:0;min-height:0;aspect-ratio:4/5;max-height:66vh;width:100%}
+.bq-photo>img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+.bq-photo-b{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:34px 14px 12px;background:linear-gradient(180deg,transparent,#0a0d22b8)}
+.bq-scene .bq-photo-b .av{width:48px;height:48px;box-shadow:none}.bq-scene.bq-photo .bq-lot .bq-sceau{width:22px;height:22px;font-size:12px;right:-5px;bottom:-4px}.bq-photo-b .bq-qui{font-size:17px;color:#fff}
 `;
 const st = document.createElement("style"); st.id = "bqCss"; document.head.append(st);
 
@@ -812,6 +820,7 @@ function scene(a) {
   else if (k === "bulle") h = conv("bul-" + a.id, true);
   else if (k === "sonnerie") h = '<div class="bq-appel">' + instrument(a.id) + '<span data-play></span></div>';
   else if (k === "pack" && a.id === "noel") h = '<div class="bq-profil">' + avDeco("solstice") + '<span class="bq-qui"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-noel">' + SVG_NOEL + '</span></span><span class="msg me bul-neige bq-af-b">On se retrouve au marché !</span></div>';
+  else if (k === "pack" && neufs()) return '<div class="bq-scene bq-photo"' + lum(teinte(a)) + '><img src="cape/pionniers.webp?v=1" width="900" height="1125" decoding="async" alt="La Cape des pionniers vue de dos : une boussole d\'or brodée dans un ciel étoilé, et le soleil qui se lève sur les nuages à l\'ourlet"><div class="bq-photo-b"><span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">α</span></span><span class="bq-qui"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-beta">α</span></span></div></div>';      // v362 (Louis, 02/01 : « il faudrait que je puisse voir à quoi ressemble la cape, fais quelque chose de beau »)
   else if (k === "pack") h = '<div class="bq-profil"><span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">α</span></span><span class="bq-qui"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-beta">α</span></span></div>';
   else h = vis(a);
   return '<div class="bq-scene"' + lum(teinte(a)) + '>' + h + '</div>';
@@ -1012,8 +1021,8 @@ function renderUne() {
   cleUne = cle; une.innerHTML = "";
   const qui = '<span class="bq-af-q"><span class="nm nm-or">' + vEsc(myName()) + '</span><span class="bdg bdg-plus">+</span></span>';
   // v359 (Louis, 02/01 04:51 : « le pack Alpha testeur en premier, en deuxième Aether+, en troisième Nouveautés »)
-  if (pkOk) une.append(affiche("af-pack", pk, "Pack Alpha testeur", neufs() ? "Un thème animé, un fond animé, une sonnerie, le sceau, la bulle et le badge des pionniers. Vendu seulement pendant l'alpha." : "Le badge, le sceau, la bulle, le titre et la cape des pionniers. Vendu seulement pendant l'alpha.",
-    pkMoi ? "À toi" : eur(prixDe(pk)), pkMoi, '<span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">α</span></span><span class="bq-af-q"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-beta">α</span></span>',
+  if (pkOk) une.append(affiche("af-pack" + (neufs() ? " af-cape" : ""), pk, "Pack Alpha testeur", neufs() ? "La cape, un thème et un fond animés, une sonnerie, le sceau, la bulle et le badge des pionniers. Vendu seulement pendant l'alpha." : "Le badge, le sceau, la bulle, le titre et la cape des pionniers. Vendu seulement pendant l'alpha.",
+    pkMoi ? "À toi" : eur(prixDe(pk)), pkMoi, neufs() ? "" : '<span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">α</span></span><span class="bq-af-q"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-beta">α</span></span>',
     () => ouvrirArticle("pack", "beta")));
   une.append(affiche("af-plus", PLUS, "Aether+", bq.plus ? "Ouvert" + (bq.plus_jusqua ? " jusqu'au " + jourFr(bq.plus_jusqua) : "") + " : thèmes animés, pseudo qui brille, Couronne d'Aether et ta vue en 1080p." : "Thèmes animés, pseudo qui brille, Couronne d'Aether et ta vue du jeu en 1080p.",
     bq.plus ? "Actif" : eur(prixDe(PLUS)) + " par mois", !!bq.plus,
@@ -1097,7 +1106,8 @@ const _remplir = remplirSheet;
 const SVG_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>', SVG_STOP = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>';
 remplirSheet = function () {
   const a = sheetArt; if (!a) return;
-  const riche = $("bqRiche"); riche.innerHTML = "";
+  const riche = $("bqRiche"), haut = riche.scrollTop; riche.innerHTML = "";
+  const tout = a.kind === "pack" && a.id === "beta" && neufs(); $("mSheet").classList.toggle("bq-tout", tout);      // v362 : la photo de la cape est grande ; toute la fiche défile, seuls les boutons restent
   const nouveau = NOUVEAUX.has(a.kind) || a.don || a.eur || (a.pack && !aMoi(a.obj));
   if (!nouveau && !(bqInclus(a.obj) && !achete(a.obj))) {   // thèmes, fonds et émojis en Lumes : la fiche de toujours, avec la scène et l'étiquette de la boutique
     _remplir(); $("mSPrix").innerHTML = etiquette(a);
@@ -1116,7 +1126,9 @@ remplirSheet = function () {
   $("mSPrix").innerHTML = etiquette(a);
   $("mSDesc").textContent = a.desc || "";
   if (k === "plus") return remplirPlus(riche);
-  if (k === "pack") { const ul = NE("ul", "bq-liste"); for (const [o, t, s] of a.contenu) ul.append(ligne(o, t, s || (o === "cape:beta" ? "Chez le tailleur, onglet « Pionniers » : visible ou cachée" : ""))); riche.append(ul); }
+  if (k === "pack") { const ul = NE("ul", "bq-liste"); for (const [o, t, s] of a.contenu) ul.append(ligne(o, t, s || (o === "cape:beta" ? "Chez le tailleur, onglet « Pionniers » : visible ou cachée" : ""))); 
+    if (tout) riche.innerHTML = scene(a) + '<div class="s-h"><h2>' + vEsc(a.nom) + '</h2><span class="s-p">' + etiquette(a) + '</span></div><p class="sub">' + vEsc(a.desc) + '</p>';
+    riche.append(ul); if (tout) riche.scrollTop = haut; }
   if (k === "photo" && a.contenu) { const ul = NE("ul", "bq-liste"); for (const o of a.contenu) ul.append(ligne(o, nomPhoto(o))); riche.append(ul); }
   const box = $("mSBtns"); box.innerHTML = "";
   const fermer = btn("Fermer", false, fermerArticle);
@@ -1147,7 +1159,7 @@ remplirSheet = function () {
       etat.textContent = "Touche une de tes photos du jeu pour choisir un cadre et un filtre.";
     } else if (k === "passe" && a.id === "argent") { box.append(fermer, off("Piste d'argent ouverte")); etat.textContent = passe && passe.premium ? "Ton passe royal l'ouvre aussi." : "Elle est à toi pour toute la saison."; }
     else if (k === "passe") { box.append(fermer, off("Passe royal ouvert")); etat.textContent = "La piste dorée et la piste d'argent sont à toi pour toute la saison."; }
-    else { box.append(fermer, off("À toi")); etat.textContent = k === "pack" && a.id === "noel" ? "Tout est dans tes rayons : le thème, la couronne, la bulle, la sonnerie et le cadre. Le badge est à côté de ton nom." : k === "pack" ? (neufs() ? "Tout est dans tes rayons : le thème, le fond, la décoration, la sonnerie et la bulle. Le badge est à côté de ton nom." : "Le badge, la décoration et la bulle sont dans tes rayons. Le titre et la cape sont à toi dans le jeu.") : "À toi pour toujours."; }
+    else { box.append(fermer, off("À toi")); etat.textContent = k === "pack" && a.id === "noel" ? "Tout est dans tes rayons : le thème, la couronne, la bulle, la sonnerie et le cadre. Le badge est à côté de ton nom." : k === "pack" ? (neufs() ? "Tout est dans tes rayons : le thème, le fond, la décoration, la sonnerie et la bulle. Le badge est à côté de ton nom, et la cape t'attend dans le jeu, chez le tailleur." : "Le badge, la décoration et la bulle sont dans tes rayons. Le titre et la cape sont à toi dans le jeu.") : "À toi pour toujours."; }
     return;
   }
   if (a.plus && !a.eur && !a.prix) { box.append(fermer, btn("Découvrir Aether+", true, () => ouvrirArticle("plus", "plus"))); etat.textContent = "Réservé à Aether+ : il s'ouvre avec l'abonnement."; return; }
@@ -1264,6 +1276,7 @@ function icone(o) {
   if (o.startsWith("sonnerie_")) return SVG_NOTE;
   if (o.startsWith("visage_")) return avPose(o.slice(7), true);
   if (o.startsWith("titre:")) return IC_TITRE;
+  if (o === "cape:beta") return '<img src="cape/pionniers_mini.webp?v=1" alt="" width="44" height="44" decoding="async" style="display:block;object-fit:cover">';
   if (o.startsWith("cape:")) return IC_CAPE;
   if (o === "direct_1080") return '<span style="font-weight:800;font-size:13px;letter-spacing:-.02em">1080</span>';
   return IC_COEUR;
