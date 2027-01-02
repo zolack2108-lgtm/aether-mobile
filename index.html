@@ -399,6 +399,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 /* v201 : la photo de profil, sur son fond (acheté au marché) : le portrait est transparent, le fond est dessiné derrière */
 .av{display:block;position:relative;flex:none;border-radius:50%;overflow:hidden;background-color:var(--surface-3);background-size:cover;background-position:center}
 .av img{display:block;width:100%;height:100%;object-fit:cover}
+.av.pres img{transform:scale(1.42);transform-origin:50% 51%}
 .friend .av{width:48px;height:48px}
 .me-pic .av,.dm-pic .av,.hello-pic .av,.call-pic .av{width:100%;height:100%}
 .friend .n{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2530,6 +2531,7 @@ function vrCompose(b,bim,g,gim,h,him,P,WP,K){
   const W=x1-x0,H=y1-y0,out=new Uint8ClampedArray(W*H*4),k=1.6/255,T=P.T;
   const [bc0,bc1,bc2]=P.bc,[bz0,bz1,bz2]=P.bz,[br0,br1,br2]=P.br,[hc0,hc1,hc2]=P.hc,kB=P.kB,sk=P.sk,beard=P.beard,shaved=P.shaved;
   const wx0=WP?WP.x0:0,wy0=WP?WP.y0:0,ww=WP?WP.w:0,wh=WP?WP.h:0,wsrc=WP?WP.src:null,wws=WP?WP.ws:null,wg=WP&&WP.gsrc||null,stOff=WP?0:(P.bst>0?1:0);
+  const VF=K&&K.vf||null;   // v353 : le visage d'une expression, redessiné (vxDessin), à la place de celui de la planche
   const pmB=P.bro>0&&WP&&WP.pm?WP.pm:null,bS=P.S||"M",bb=pmB?browBox(pmB,bS):null;   // v281 : type de sourcils
   for(let y=y0;y<y1;y++){
     const hiy=y-hy,inH=Hh&&hiy>=0&&hiy<hh,wyy=y-wy0,inWy=WP&&wyy>=0&&wyy<wh;
@@ -2551,6 +2553,7 @@ function vrCompose(b,bim,g,gim,h,him,P,WP,K){
           if(bb){const wr=sx>=bb[0]&&sx<=bb[2]&&sy>=bb[1]&&sy<=bb[3]?browPx(pmB,bS,P.bro,sx,sy):0;
             if(wr>0){const bA=(ba>90?B[p3+2]:B[p1]*.62)*k,u=1-wr;r=r*u+br0*bA;gg=gg*u+br1*bA;bl=bl*u+br2*bA}}
           else if(ba){const w=ba/255,bA=B[p3+2]*k,u=1-w;r=r*u+br0*bA;gg=gg*u+br1*bA;bl=bl*u+br2*bA}
+          if(VF){const qx=x-VF.x,qy=y-VF.y;if(qx>=0&&qy>=0&&qx<VF.w&&qy<VF.h){const q=(qy*VF.w+qx)*4,f=al/255;r=VF.d[q]*f;gg=VF.d[q+1]*f;bl=VF.d[q+2]*f}}
         }
       }
       if(TN){      // du corps d'origine, seulement la tête et le cou ; puis la tenue par-dessus
@@ -3441,7 +3444,7 @@ async function vgCharger(){
       if(j){vp=sess.id+"/vitrine/"+j.name.slice(0,-5);[uj,uc,ua]=await signer([vp+".json",vp+"_c.jpg",vp+"_a.png"])}}
     if(!uj||!uc||!ua)throw new Error("adresses");
     const pr=await fetch(uj);if(!pr.ok)throw new Error("plan "+pr.status);const plan=await pr.json();
-    if(!plan||!Array.isArray(plan.fr)||!plan.n)throw new Error("plan illisible");
+    if(!plan||!Array.isArray(plan.fr)||!plan.n)throw new Error("plan illisible");vitSaine(plan);
     // v311 : dans l'atelier (deux toiles de 20 Mo et 24 vues : plus rien sur le fil de la page) ; montrée dès la première vue
     if(AT.pret()){plan.cam={W:plan.W,H:plan.H,fov:plan.fov,pos:plan.pos,at:plan.at};const b=plan.b;if(!(b&&b.m>0&&Array.isArray(b.fr)&&b.fr.length>=plan.n*b.m&&b.dt>0))plan.b=null;const vieux=[...VG.fr,...VG.bfr];
       await new Promise((ok,ko)=>{const fr=[];let pose=false;VG.plan=VG.plan||plan;const n=plan.n,c0=vgI0(plan,Math.round(((yaw/(2*Math.PI)*n)%n+n)%n));
@@ -3460,6 +3463,12 @@ async function vgCharger(){
   VG.charge=false;
 }
 // vue i de la planche → texture (couleurs prémultipliées + transparence), faite à la demande
+// v353 (Louis, 02/01 : « quand je tourne l'avatar, ça retire ses cheveux des fois ») : une des 24 photos prises par le jeu pouvait l'être sans les cheveux. On la reconnaît au haut de la tête,
+// qui y descend d'un coup par rapport aux trois vues de chaque côté ; la vue voisine prend sa place, tournée du reste de l'angle (P.de : de combien de vues elle est décalée)
+function vitSaine(P){const n=P.n,f=P.fr.slice(0,n),m=i=>((i%n)+n)%n;P.de=new Array(n).fill(0);if(n<8||f.some(q=>!Array.isArray(q)))return P;const B=P.b,bf=B&&B.m>0&&Array.isArray(B.fr)?B.fr.slice():null,lim=(P.H||768)*.0065,
+  mal=f.map((q,i)=>q[5]-[-3,-2,-1,0,1,2,3].map(k=>f[m(i+k)][5]).sort((a,b)=>a-b)[3]>=lim);
+  mal.forEach((x,i)=>{if(!x)return;for(const k of [1,-1,2,-2,3,-3])if(!mal[m(i+k)]){P.fr[i]=f[m(i+k)];P.de[i]=k;if(bf)for(let t=0;t<B.m;t++)B.fr[i*B.m+t]=bf[m(i+k)*B.m+t];return}});return P}
+function vgDe(i){const P=VG.plan;return P&&P.de?(P.de[vgI(i)]||0)*(P.sens===-1?-1:1):0}
 function vgI0(P,i){const n=P.n;i=((i%n)+n)%n;return P.sens===-1?(n-i)%n:i}
 function vgI(i){return vgI0(VG.plan,i)}
 function vgTex(b,w,h){const t=new THREE.DataTexture(new Uint8Array(b),w,h,THREE.RGBAFormat,THREE.UnsignedByteType);t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.flipY=false;t.premultiplyAlpha=false;t.needsUpdate=true;return t}
@@ -3542,7 +3551,7 @@ function vrTick(t,still){
         // v288c (Louis : « quand je tourne mon personnage je le vois encore en double ») : plus aucun fondu, la vue la plus proche
         const fb=B0&&fa>=.5?1:0;
         u.tB.value=b.tex;u.rB.value.set(b.r[0],b.r[1],b.r[2],b.r[3]);u.f.value=fb;u.op.value=op;
-        {const c=P.cam,wm=2*Math.hypot(c.pos[0]-c.at[0],c.pos[1]-c.at[1],c.pos[2]-c.at[2])*Math.tan(c.fov*Math.PI/360)*c.W/c.H,ps=2*Math.PI/n;u.gz.value=.13/wm;u.gr.value=.30/wm;u.dA.value=V0?Math.sin(fa*ps):0;u.dB.value=B0?Math.sin((fa-1)*ps):0}
+        {const c=P.cam,wm=2*Math.hypot(c.pos[0]-c.at[0],c.pos[1]-c.at[1],c.pos[2]-c.at[2])*Math.tan(c.fov*Math.PI/360)*c.W/c.H,ps=2*Math.PI/n;u.gz.value=.13/wm;u.gr.value=.30/wm;u.dA.value=V0?Math.sin((fa-vgDe(i0))*ps):0;u.dB.value=B0?Math.sin((fa-1-vgDe(i0+1))*ps):0}
         vgPoseBete(u,i0,B0?i0+1:i0,t,still);
         vrPlace(pl,P.cam,1,bob);pl.visible=true;shown=true;vgVu=true;continue}
     }
@@ -3677,7 +3686,8 @@ function vzPx(c,X,Y,Z){   // un point du monde → pixel de l'image d'une camér
   const t=Math.tan(c.fov*Math.PI/360),wx=X-c.pos[0],wy=Y-c.pos[1],wz=Z-c.pos[2],d=wx*f[0]+wy*f[1]+wz*f[2];
   return[((wx*r[0]+wy*r[1]+wz*r[2])/d/t/(c.W/c.H)+1)/2*c.W,(1-(wx*u[0]+wy*u[1]+wz*u[2])/d/t)/2*c.H]}
 function vzVue(S,P,vue){
-  const M=VR.man,a=VZ_VUES[vue],cp=M.sex[S].portrait;
+  const M=VR.man,cp=M.sex[S].portrait;let a=VZ_VUES[vue];
+  if(a==null&&M.pos&&M.pos.portrait&&M.views[S].face.fr.length>12)a=(M.pos.portrait.yaw||0)*180/Math.PI;   // v353 : le même angle, mais dessiné à 768 points au lieu de 192 : plus de bords en escalier
   if(a==null){const pe=M.portrait[S],im=VR.img[M.portrait.file];if(!im)return null;
     if(P.coiffe){const CL=coiffeLayer(S,"portrait",0,P.coiffe,pe.b);if(!CL)return null;return{v:"portrait",i:0,b:pe.b,bim:im,g:P.gs>=0&&pe.g?pe.g:null,gim:im,h:CL.h,him:1,CL,ox:0,oy:0,W:cp.W,H:cp.H,s:1}}   // v281
     return{v:"portrait",i:0,b:pe.b,bim:im,g:P.gs>=0&&pe.g?pe.g:null,gim:im,h:P.hair>0&&pe.h[P.hair]?pe.h[P.hair]:null,him:im,ox:0,oy:0,W:cp.W,H:cp.H,s:1}}
@@ -3843,6 +3853,149 @@ function vzBouche(cx,G,e){
     cx.fillStyle="#e37a80";cx.beginPath();cx.ellipse(mx,y0+hh*1.1,w*.58,hh*.44,0,0,7);cx.fill();cx.restore();cx.stroke()}
   cx.restore();
 }
+// ---------- v353 (Louis, 02/01 : « refais bien aussi mes expressions ») : LES EXPRESSIONS REDESSINÉES ----------
+// Avant, on étirait les points du dessin : restes de sourcils sous les sourcils levés, tache au coin de l'œil, bouche collée de face sur un visage tourné. Maintenant chaque trait est dessiné sur le visage
+// lui-même, en mètres (l'œil à sa place, la bouche à la sienne) : il suit l'angle et la forme du visage. Le visage nu (sans sourcil, œil fermé ni bouche) est d'abord refait avec sa propre peau.
+// yeux : "f" fermés (arc : −1 apaisé ∪, +1 rieur ∩) ; pres / loin : l'œil le plus proche / le plus lointain ; ouv : agrandis ; bas : paupière du bas qui monte ; reg : regard ; sou, souP, souL : de combien
+// montent les sourcils (près du nez, au milieu, au bout) ; bou : la bouche (w largeur, c coins, m milieu, p ouverture, a : en coin vers l'œil proche) ; jou : joues roses. Longueurs en millimètres.
+const VX={
+  "":{sou:[0,0,0],bou:{b:"s",w:15,c:.5,m:-.3,n:1}},   // sans expression : la bouche était un trait pâle, à peine visible
+  doux:{sou:[1.6,1,.2],bou:{b:"s",w:20,c:3.9,m:-1.7}},
+  regard:{reg:-1,souP:[1,3.4,2.6],souL:[.4,.6,.2],bou:{b:"s",w:17.5,c:2.6,m:-1,a:.55}},
+  serein:{yeux:"f",arc:-1,sou:[2.6,1.8,.2],bou:{b:"s",w:17,c:2.9,m:-1.3}},
+  sourcils:{ouv:.09,sou:[6.6,8.6,5.6],bou:{b:"s",w:15.5,c:1.9,m:-.8,a:.2}},
+  clin:{pres:"f",arc:.8,ouv:.03,souP:[1.6,1.4,.2],souL:[4.6,6.2,4.4],bou:{b:"s",w:20.5,c:4.6,m:-1.9,a:.6}},
+  sourire:{bas:.24,sou:[5,4.6,1.8],bou:{b:"d",w:24.5,c:4.6,m:-.6,p:16},jou:.55},
+  surprise:{ouv:.17,sou:[8.6,10.8,7.4],bou:{b:"o",w:8.6,p:9.8}},
+  rire:{yeux:"f",arc:1,sou:[6.4,6.2,2.4],bou:{b:"d",w:26,c:6,m:-.4,p:20.5},jou:1,larme:1}};
+// le visage en mètres : où tombe, dans l'image, un point (x, y) du modèle autour de l'œil ou de la bouche (polynômes du 3e degré ajustés sur la carte des positions, qui est au millimètre)
+function vxCarte(B){
+  if(B.mm)return B.mm;const {W,H,src,pm}=B,{fx,fy,w,h,k,P,part}=pm,L=[];
+  for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const o=(y*W+x)*2,u=(src[o]+.5-fx)/k-.5,v=(src[o+1]+.5-fy)/k-.5;if(u<0||v<0||u>=w-1||v>=h-1)continue;const x0=u|0,y0=v|0,j=y0*w+x0;
+    if(part[j]<0||part[j+1]<0||part[j+w]<0||part[j+w+1]<0||P[j*3+2]<-.02)continue;const tx=u-x0,ty=v-y0,b=c=>(P[j*3+c]*(1-tx)+P[j*3+3+c]*tx)*(1-ty)+(P[(j+w)*3+c]*(1-tx)+P[(j+w)*3+3+c]*tx)*ty;
+    const X=b(0),Y=b(1);if(Y>-.07&&Y<.12)L.push(x,y,X,Y)}
+  return B.mm=Float32Array.from(L)}
+function vxRepere(B,cx,cy,rx,ry){
+  const M=vxCarte(B),N=10,A=new Float64Array(N*N),bx=new Float64Array(N),by=new Float64Array(N),t=new Float64Array(N),R=.03;let n=0,pres=0;
+  const base=(X,Y)=>{const a=(X-cx)/R,b=(Y-cy)/R;t[0]=1;t[1]=a;t[2]=b;t[3]=a*a;t[4]=a*b;t[5]=b*b;t[6]=a*a*a;t[7]=a*a*b;t[8]=a*b*b;t[9]=b*b*b};
+  for(let i=0;i<M.length;i+=4){const X=M[i+2],Y=M[i+3];if(Math.abs(X-cx)>rx||Math.abs(Y-cy)>ry)continue;base(X,Y);n++;if(Math.abs(X-cx)<.006&&Math.abs(Y-cy)<.006)pres++;
+    for(let a=0;a<N;a++){bx[a]+=t[a]*M[i];by[a]+=t[a]*M[i+1];for(let b=0;b<N;b++)A[a*N+b]+=t[a]*t[b]}}
+  if(n<120||pres<4)return null;for(let a=0;a<N;a++)A[a*N+a]+=n*1e-6;
+  // résolution (Gauss)
+  const S=Array.from({length:N},(_,a)=>[...A.slice(a*N,a*N+N),bx[a],by[a]]);for(let c=0;c<N;c++){let p=c;for(let r=c+1;r<N;r++)if(Math.abs(S[r][c])>Math.abs(S[p][c]))p=r;[S[c],S[p]]=[S[p],S[c]];for(let r=0;r<N;r++){if(r===c)continue;const q=S[r][c]/S[c][c];for(let k=c;k<N+2;k++)S[r][k]-=q*S[c][k]}}
+  const ax=S.map((r,i)=>r[N]/r[i]),ay=S.map((r,i)=>r[N+1]/r[i]),pt=(X,Y)=>{base(X,Y);let x=0,y=0;for(let i=0;i<N;i++){x+=ax[i]*t[i];y+=ay[i]*t[i]}return[x+.5,y+.5]};
+  const a=pt(cx-.005,cy),b=pt(cx+.005,cy),c=pt(cx,cy-.005),d=pt(cx,cy+.005);return{pt,cx,cy,mx:Math.hypot(b[0]-a[0],b[1]-a[1])/.01,my:Math.hypot(d[0]-c[0],d[1]-c[1])/.01,
+    // l'inverse, près d'un point : quelques pas de Newton
+    inv(x,y,X,Y){for(let i=0;i<5;i++){const p=pt(X,Y),q=pt(X+.0005,Y),r=pt(X,Y+.0005),xa=(q[0]-p[0])/.0005,ya=(q[1]-p[1])/.0005,xb=(r[0]-p[0])/.0005,yb=(r[1]-p[1])/.0005,D=xa*yb-xb*ya,ex=x-p[0],ey=y-p[1];if(Math.abs(D)<1e3)break;X+=(ex*yb-xb*ey)/D;Y+=(xa*ey-ya*ex)/D}return[X,Y]}}}
+// bouche un trou de peau : la couleur des bords, de plus en plus large (pyramide)
+function vxPeau(C,m,x,w,h){   // m : à refaire ; x : pas un modèle de peau (trait du contour, ombre du nez)
+  const N=[{w,h,C:Float32Array.from(C),p:Float32Array.from(m,(v,j)=>v||x[j]?0:1)}];for(let j=0;j<w*h;j++)if(!N[0].p[j])N[0].C[j*3]=N[0].C[j*3+1]=N[0].C[j*3+2]=0;
+  while(N[N.length-1].w>2&&N[N.length-1].h>2){const a=N[N.length-1],W=a.w+1>>1,H=a.h+1>>1,c=new Float32Array(W*H*3),p=new Float32Array(W*H);
+    for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++){const i=y*a.w+x,o=(y>>1)*W+(x>>1),q=a.p[i];if(!q)continue;p[o]+=q;for(let k=0;k<3;k++)c[o*3+k]+=a.C[i*3+k]*q}
+    for(let o=0;o<W*H;o++)if(p[o]){for(let k=0;k<3;k++)c[o*3+k]/=p[o];p[o]=Math.min(1,p[o])}N.push({w:W,h:H,C:c,p})}
+  for(let n=N.length-2;n>=0;n--){const a=N[n],b=N[n+1];for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++){const i=y*a.w+x;if(a.p[i]>=1)continue;const u=Math.max(0,Math.min(b.w-1,x/2-.25)),v=Math.max(0,Math.min(b.h-1,y/2-.25)),x0=u|0,y0=v|0,x1=Math.min(b.w-1,x0+1),y1=Math.min(b.h-1,y0+1),tx=u-x0,ty=v-y0,q=a.p[i];
+    for(let k=0;k<3;k++){const g=(b.C[(y0*b.w+x0)*3+k]*(1-tx)+b.C[(y0*b.w+x1)*3+k]*tx)*(1-ty)+(b.C[(y1*b.w+x0)*3+k]*(1-tx)+b.C[(y1*b.w+x1)*3+k]*tx)*ty;a.C[i*3+k]=a.C[i*3+k]*q+g*(1-q)}}}
+  for(let j=0;j<w*h;j++)if(m[j])for(let k=0;k<3;k++)C[j*3+k]=N[0].C[j*3+k]}
+// ce qui ne dépend que du visage et de la vue : repères, peau, yeux, sourcils, barbe (une fois par visage)
+function vxPrepare(F){
+  if(F.vx!==undefined)return F.vx;const {S,P,V,B}=F,L=VR.man.sculpt&&VR.man.sculpt[S],hd=B.pm.hd;if(!L)return F.vx=null;
+  const ey=L.eyeY-hd[1],by=L.browY-hd[1],my=L.mouthY-hd[1],ew=L.ewx,yeux=[1,-1].map(c=>{const r=vxRepere(B,c*L.eyeX,(ey+by)/2,ew*1.5,.034);return r&&{r,c,ex:c*L.eyeX}}).filter(Boolean),bo=vxRepere(B,0,my-.004,.036,.03);if(!yeux.length||!bo)return F.vx=null;
+  yeux.sort((a,b)=>b.r.mx-a.r.mx);   // le premier : le plus proche
+  // la zone : des sourcils levés au menton, d'une joue à l'autre
+  let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;const z=p=>{X0=Math.min(X0,p[0]);X1=Math.max(X1,p[0]);Y0=Math.min(Y0,p[1]);Y1=Math.max(Y1,p[1])};
+  for(const o of yeux)for(const a of [-1.45,0,1.45])for(const y of [by+.019,ey-.022,ey-.044])z(o.r.pt(o.ex+a*ew,y));for(const a of [-.034,0,.034])for(const y of [my+.014,my-.036])z(bo.pt(a,y));
+  X0=Math.max(0,Math.floor(X0));Y0=Math.max(0,Math.floor(Y0));X1=Math.min(B.W-1,Math.ceil(X1));Y1=Math.min(B.H-1,Math.ceil(Y1));const zone=[X0,Y0,X1,Y1],lire=Q=>{const K=F.vk||(F.vk={});K.clip=[X0+B.ox,Y0+B.oy,X1+B.ox,Y1+B.oy];const r=vrCompose(V.b,V.bim,null,null,null,null,Object.assign({},P,Q),vzWP(B,B.src,B.ws),K),w=X1-X0+1,h=Y1-Y0+1,C=new Float32Array(w*h*3),A=new Uint8Array(w*h);
+    for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++){const X=r.x-B.ox-X0+x,Y=r.y-B.oy-Y0+y;if(X<0||Y<0||X>=w||Y>=h)continue;const s=(y*r.w+x)*4,o=Y*w+X,al=r.data[s+3];A[o]=al;if(al)for(let k=0;k<3;k++)C[o*3+k]=r.data[s+k]*255/al}return{C,A,w,h}};
+  const nu={beard:false,shaved:false},n0=lire({...nu,br:[0,0,0]}),n1=lire({...nu,br:[1,1,1]}),N=lire(nu),w=N.w,h=N.h,n=w*h,A=N.A;
+  // les sourcils : où ils sont vraiment (le même visage, sourcils noirs puis blancs)
+  const sb=new Uint8Array(n);for(let j=0;j<n;j++)if(A[j]&&n1.C[j*3]-n0.C[j*3]>1.5)sb[j]=1;
+  // la barbe : ce qu'elle retient de la peau, ce qu'elle y ajoute
+  let barbe=null;if(P.beard||P.shaved){const a=lire({}),z=lire({bc:[0,0,0],bz:[0,0,0]}),u=new Float32Array(n*3),p=new Float32Array(n*3);let y=0;for(let j=0;j<n*3;j++){const q=N.C[j];u[j]=q>2?Math.min(1,z.C[j]/q):1;p[j]=Math.max(0,a.C[j]-z.C[j]);if(u[j]<.97)y++}if(y)barbe={u,p}}
+  // le trou des yeux, des sourcils et de la bouche, rebouché avec la peau d'autour
+  const trou=new Uint8Array(n),peau=new Float32Array(N.C),part=(x,y)=>{const X=x+X0,Y=y+Y0;return X<0||Y<0||X>=B.W||Y>=B.H?-1:B.part[Y*B.W+X]};
+  const disque=(x,y,r)=>{for(let b=Math.max(0,y-r);b<=Math.min(h-1,y+r);b++)for(let a=Math.max(0,x-r);a<=Math.min(w-1,x+r);a++)trou[b*w+a]=1},s=B.s;
+  const hors=new Uint8Array(n),rb=Math.ceil(1.6*s),lum=j=>N.C[j*3]*.3+N.C[j*3+1]*.59+N.C[j*3+2]*.11,ech=[];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const j=y*w+x;if(A[j]<250){for(let b=Math.max(0,y-rb);b<=Math.min(h-1,y+rb);b+=1)for(let a=Math.max(0,x-rb);a<=Math.min(w-1,x+rb);a++)hors[b*w+a]=1;continue}if(sb[j])disque(x,y,1);const p=part(x,y);if(p>=1&&p<=3||p===4)disque(x,y,Math.ceil(1.3*s));else if(p===5)disque(x,y,Math.ceil(1.1*s));else if(!(j%7))ech.push(lum(j))}
+  ech.sort((a,b)=>a-b);const lp=ech.length?ech[ech.length>>1]:150;for(let j=0;j<n;j++)if(Math.abs(lum(j)-lp)>lp*.16)hors[j]=1;
+  for(const o of yeux)for(let a=-1.12;a<=1.12;a+=.05)for(let y=ey;y<ey+(by-ey)*.86;y+=.0012){const p=o.r.pt(o.ex+a*ew,y);disque(Math.round(p[0]-X0),Math.round(p[1]-Y0),1)}   // le pli et le reflet de la paupière
+  vxPeau(peau,trou,hors,w,h);
+  const so=new Float32Array(n),sa=new Float32Array(n*3);for(let j=0;j<n;j++)if(sb[j]){so[j]=Math.max(0,Math.min(1,1-n0.C[j*3]/Math.max(1,peau[j*3])));for(let k=0;k<3;k++)sa[j*3+k]=Math.max(0,N.C[j*3+k]-n0.C[j*3+k])}
+  // l'œil ouvert, détaché de la peau
+  const oe=new Float32Array(n);for(let j=0;j<n;j++)if(trou[j]&&so[j]<.05){const d=Math.abs(N.C[j*3]-peau[j*3])+Math.abs(N.C[j*3+1]-peau[j*3+1])+Math.abs(N.C[j*3+2]-peau[j*3+2]);oe[j]=Math.max(0,Math.min(1,(d-14)/40))}
+  const ci=[40,26,24],li=[];for(let j=0;j<n;j++)if(part(j%w,j/w|0)===3&&so[j]<.05)li.push(j);if(li.length>20){li.sort((a,b)=>lum(a)-lum(b));const q=Math.max(8,li.length*.35|0),t=[0,0,0];for(let i=0;i<q;i++)for(let k=0;k<3;k++)t[k]+=N.C[li[i]*3+k]/q;for(let k=0;k<3;k++)ci[k]=t[k]}
+  const fonce=Math.max(0,Math.min(1,(125-lp)/60));for(let k=0;k<3;k++)ci[k]*=1-.62*fonce;   // peau foncée : des traits plus noirs, sinon les yeux fermés ne se voient pas
+  return F.vx={zone,w,h,X0,Y0,A,N:N.C,so,sa,barbe,peau,oe,ci,fonce,yeux,bo,ey,by,my,ew,s};
+}
+const vxRGB=(c,a)=>"rgba("+Math.round(c[0])+","+Math.round(c[1])+","+Math.round(c[2])+","+(a===undefined?1:a)+")";
+// l'expression : le visage refait, dans la zone (couleurs RGBA)
+function vxDessin(F,e){
+  const X=vxPrepare(F);if(!X)return null;const {w,h,X0,Y0,A,N,so,sa,barbe,peau,oe,ci,fonce,yeux,bo,ey,by,my,ew,s}=X,n=w*h,mm=.001;
+  const cv=document.createElement("canvas");cv.width=w;cv.height=h;const cx=cv.getContext("2d",{willReadFrequently:true}),im=cx.createImageData(w,h),d=im.data;for(let j=0;j<n;j++){d[j*4]=peau[j*3];d[j*4+1]=peau[j*3+1];d[j*4+2]=peau[j*3+2];d[j*4+3]=255}
+  const lit=(T,c,x,y,k)=>{x=Math.max(0,Math.min(w-1.001,x));y=Math.max(0,Math.min(h-1.001,y));const x0=x|0,y0=y|0,tx=x-x0,ty=y-y0,j=(y0*w+x0)*c+k,q=w*c;return(T[j]*(1-tx)+T[j+c]*tx)*(1-ty)+(T[j+q]*(1-tx)+T[j+q+c]*tx)*ty};
+  const pt=(r,x,y)=>{const p=r.pt(x,y);return[p[0]-X0,p[1]-Y0]},moy=(x,y)=>{x=Math.max(0,Math.min(w-1,Math.round(x)));y=Math.max(0,Math.min(h-1,Math.round(y)));const j=(y*w+x)*3;return[peau[j],peau[j+1],peau[j+2]]};
+  // yeux ouverts : agrandis, regard, paupière du bas ; sourcils déplacés (point par point, dans le repère de l'œil)
+  yeux.forEach((o,i)=>{
+    const ferme=(i?e.loin:e.pres)||e.yeux,ouv=e.ouv||0,reg=e.reg||0,bas=e.bas||0,sou=(i?e.souL:e.souP)||e.sou||[0,0,0],r=o.r,xin=BROW_REF[F.S].xin,xout=BROW_REF[F.S].xout,k2=1+ouv,eh=.0135;
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const a of [-1.45,-.7,0,.7,1.45])for(const y of [by+.019,ey,ey-.024]){const p=pt(r,o.ex+a*ew,y);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+    x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(w-1,Math.ceil(x1));y1=Math.min(h-1,Math.ceil(y1));
+    for(let y=y0;y<=y1;y++){let mX=o.ex,mY=ey;for(let x=x0;x<=x1;x++){const j=y*w+x;if(!A[j])continue;[mX,mY]=r.inv(x+X0+.5,y+Y0+.5,x===x0?o.ex:mX,x===x0?ey:mY);const ax=o.c*mX;if(ax<.004)continue;
+      let q=(mX-o.ex)/ew,R=d[j*4],G=d[j*4+1],C=d[j*4+2];
+      if(!ferme&&mY<by-.002&&Math.abs(q)<1.4){   // l'œil
+        let sx=mX;const sy=ey+(mY-ey)/k2;const v=(sy-ey)/eh;if(reg){const wu=1-q*q,wv=1-v*v;if(wu>0&&wv>0)sx=mX+reg*yeux[0].c*ew*.34*wu*wv}
+        const p=pt(r,sx,sy),a=lit(oe,1,p[0]-.5,p[1]-.5,0);if(a>.004){const g=k=>lit(N,3,p[0]-.5,p[1]-.5,k);R+=(g(0)-R)*a;G+=(g(1)-G)*a;C+=(g(2)-C)*a}}
+      if(ax>xin-.006&&ax<xout+.008){   // le sourcil : il monte près du nez, au milieu, au bout
+        const t=Math.max(0,Math.min(1,(ax-xin)/(xout-xin))),dy=(t<.5?sou[0]+(sou[1]-sou[0])*(1-(1-t*2)**2):sou[2]+(sou[1]-sou[2])*(1-(t*2-1)**2))*mm,p=pt(r,mX,mY-dy),a=lit(so,1,p[0]-.5,p[1]-.5,0);if(a>.004){const g=k=>lit(sa,3,p[0]-.5,p[1]-.5,k);R=R*(1-a)+g(0);G=G*(1-a)+g(1);C=C*(1-a)+g(2)}}
+      d[j*4]=R;d[j*4+1]=G;d[j*4+2]=C}}});
+  cx.putImageData(im,0,0);cx.lineCap=cx.lineJoin="round";
+  // un trait d'épaisseur variable le long d'une courbe du visage
+  const ruban=(r,f,ep,coul,n0=26)=>{const H=[],Q=[];for(let i=0;i<=n0;i++){const t=i/n0,[x,y]=f(t),E=ep(t)*mm/2;const a=f(Math.min(1,t+.02)),b=f(Math.max(0,t-.02)),dx=a[0]-b[0],dy=a[1]-b[1],l=Math.hypot(dx,dy)||1;H.push(pt(r,x-dy/l*E,y+dx/l*E));Q.push(pt(r,x+dy/l*E,y-dx/l*E))}
+    cx.fillStyle=coul;cx.beginPath();H.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));Q.reverse().forEach(p=>cx.lineTo(p[0],p[1]));cx.closePath();cx.fill()};
+  const ombre=(c,f)=>[c[0]*f,c[1]*f*.985,c[2]*f*.97];
+  // joues
+  if(e.jou)for(const o of yeux){const p=pt(o.r,o.ex+o.c*.004,ey-.030),rx=.0215*o.r.mx,ry=.0115*o.r.my,g=cx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,"rgba(232,92,84,"+.22*e.jou+")");g.addColorStop(.55,"rgba(232,92,84,"+.13*e.jou+")");g.addColorStop(1,"rgba(232,92,84,0)");cx.save();cx.translate(p[0],p[1]);cx.scale(rx,ry);cx.fillStyle=g;cx.beginPath();cx.arc(0,0,1,0,7);cx.fill();cx.restore()}
+  // yeux fermés ; paupière du bas
+  yeux.forEach((o,i)=>{const ferme=(i?e.loin:e.pres)||e.yeux,r=o.r,c=o.c;
+    if(ferme){const arc=e.arc==null?-1:e.arc,y0=ey-(arc<0?.0078:.0062),am=(arc<0?-.0044:.0092)*Math.abs(arc),f=t=>{const u=-1+2*t;return[o.ex+c*u*ew*.97,y0+am*(1-u*u)+(arc<0?.0012*u:-.0004*u)]};   // t : du nez vers la tempe
+      const m=moy(...pt(r,o.ex,ey+.002));
+      // le globe sous la paupière : un peu d'ombre près du trait, un pli au-dessus
+      {const g=pt(r,o.ex,y0+am*.6+.004),rx=ew*.95*r.mx,ry=.011*r.my,q=cx.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,vxRGB(ombre(m,.86),.55));q.addColorStop(1,vxRGB(ombre(m,.86),0));cx.save();cx.translate(g[0],g[1]);cx.scale(rx,ry);cx.fillStyle=q;cx.beginPath();cx.arc(0,0,1,0,7);cx.fill();cx.restore()}
+      ruban(r,t=>{const p=f(.12+.8*t),u=-1+2*(.12+.8*t);return[p[0],p[1]+(arc<0?.0092+.0026*(1-u*u):.0058+.0016*(1-u*u))]},t=>.95*Math.sin(Math.PI*Math.min(1,t*1.02))**.6,vxRGB(ombre(m,.62),.62));
+      ruban(r,f,t=>(1.1+3.1*Math.sin(Math.PI*Math.min(1,.12+t*.86))**.8)*(t>.93?1-(t-.93)*6:1),vxRGB(ci));
+      // les cils du coin : trois pointes vers la tempe
+      for(const [t,l,a] of [arc<0?[.985,6.2,-.12]:[.985,5,-.62]]){const p=f(t),x1=p[0]+c*Math.cos(a)*l*mm,y1=p[1]+Math.sin(a)*l*mm;ruban(r,q=>[p[0]+(x1-p[0])*q,p[1]+(y1-p[1])*q+Math.sin(q*Math.PI)*(-.0003)],q=>1.9*(1-q)+.15,vxRGB(ci),8)}
+    }else if(e.bas){const f=t=>{const u=-1+2*t;return[o.ex+c*u*ew*.96,ey-.0128+e.bas*.022*(1-u*u)**.8+.0004*u]},g=[];for(let k=0;k<=20;k++)g.push(pt(r,...f(k/20)));const a=pt(r,o.ex+c*ew*1.02,ey-.019),b=pt(r,o.ex-c*ew*1.02,ey-.019),m=moy(...pt(r,o.ex,ey-.022));
+      // la peau remonte devant le bas de l'œil : les vrais points de la peau refaite
+      cx.save();cx.beginPath();g.forEach((p,k)=>k?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.lineTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.closePath();cx.clip();const q=document.createElement("canvas");q.width=w;q.height=h;const qx=q.getContext("2d"),qi=qx.createImageData(w,h);for(let j=0;j<n;j++){qi.data[j*4]=peau[j*3];qi.data[j*4+1]=peau[j*3+1];qi.data[j*4+2]=peau[j*3+2];qi.data[j*4+3]=255}qx.putImageData(qi,0,0);cx.drawImage(q,0,0);cx.restore();
+      ruban(r,t=>f(.1+.8*t),t=>.95*Math.sin(Math.PI*t)**.6,vxRGB([ci[0]*.55+m[0]*.45,ci[1]*.55+m[1]*.45,ci[2]*.55+m[2]*.45],.8))}
+    if(e.larme){const p=pt(r,o.ex+c*ew*1.0,ey-.0125),R=.0019*r.mx,H=.0036*r.my;cx.fillStyle="rgba(214,240,255,.95)";cx.strokeStyle="rgba(96,140,176,.75)";cx.lineWidth=.28*s;cx.beginPath();cx.moveTo(p[0],p[1]-H);cx.bezierCurveTo(p[0]+R*.5,p[1]-H*.3,p[0]+R,p[1],p[0]+R,p[1]+H*.35);cx.arc(p[0],p[1]+H*.35,R,0,Math.PI);cx.bezierCurveTo(p[0]-R,p[1],p[0]-R*.5,p[1]-H*.3,p[0],p[1]-H);cx.fill();cx.stroke()}});
+  // la bouche
+  const b=e.bou;let bm=null;const droit={...bo,pt:(x,y)=>{const p=bo.pt(x,my);return[p[0]+(bo.pt(x*.4,y)[0]-bo.pt(x*.4,my)[0])*.25,p[1]-(y-my)*bo.my]}};
+  if(b){const cote=yeux[0].c,W=b.w*mm,c=(b.c||0)*mm,m=(b.m||0)*mm,a=b.a||0,trait=[74,28,26].map(v=>v*(1-.55*fonce)),pb=moy(...pt(bo,0,my-.012));
+    const masque=()=>{const q=document.createElement("canvas");q.width=w;q.height=h;const x=q.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";return[q,x]};
+    if(b.b==="s"){   // fermée : un arc dont les coins montent, plus haut et plus loin d'un côté si elle est « en coin »
+      const f=t=>{const u=-1+2*t,g=u*cote>0?1+a*.28:1-a*.22,k=u*cote>0?1+a*.9:1-a*1.15;return[u*W*g,my+m+(c*k-m)*Math.abs(u)**1.9]};
+      ruban(bo,f,t=>.28+1.25*Math.sin(Math.PI*t)**.65,vxRGB(trait,.95),30);
+      if(!b.n)for(const u of [0,1]){const p=f(u),k=(u?1:-1),l=(k*cote>0?1+a*.5:1-a*.6);if(l<.5)continue;ruban(bo,t=>[p[0]+k*(-.0006+.0016*t)*l,p[1]+(-.0014+.0034*t)*l],t=>.25+.95*Math.sin(Math.PI*t),vxRGB(trait,.7),8)}   // le petit pli de chaque coin
+      ruban(bo,t=>[(-1+2*t)*.0058,my+m-.0078-.0009*(1-(2*t-1)**2)],t=>.9*Math.sin(Math.PI*t),vxRGB(ombre(pb,.66),.5),12)   // l'ombre sous la lèvre
+    }else if(b.b==="o"){const y0=my-.0035,pts=[];for(let k=0;k<=40;k++){const q=k/40*2*Math.PI;pts.push(pt(droit,Math.sin(q)*W*(1-.10*Math.cos(q)),y0+Math.cos(q)*b.p*mm))}const tr=x=>{x.beginPath();pts.forEach((p,k)=>k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()};
+      const [q,x]=masque();tr(x);x.fill();bm=x;tr(cx);const A0=pt(droit,0,y0+b.p*mm),A1=pt(droit,0,y0-b.p*mm),g=cx.createLinearGradient(A0[0],A0[1],A1[0],A1[1]);g.addColorStop(0,"#3a0f14");g.addColorStop(.55,"#6a2026");g.addColorStop(1,"#a8484c");cx.fillStyle=g;cx.fill();cx.strokeStyle=vxRGB(trait,.95);cx.lineWidth=.0011*bo.my;cx.stroke();
+      ruban(droit,t=>[(-1+2*t)*.0052,y0-b.p*mm-.0052],t=>.9*Math.sin(Math.PI*t),vxRGB(ombre(pb,.66),.5),12)
+    }else{   // ouverte : les dents du haut suivent la lèvre, la langue au fond
+      const haut=u=>[u*W,my+m+(c-m)*Math.abs(u)**1.7],bas=u=>[u*W*.985,my+c-(b.p*mm+c-m)*(1-Math.abs(u)**2.5)**.72],H=[],Q=[];for(let k=0;k<=36;k++){const u=-1+k/18;H.push(pt(droit,...haut(u)));Q.push(pt(droit,...bas(u)))}
+      const tr=x=>{x.beginPath();H.forEach((p,k)=>k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));for(let k=36;k>=0;k--)x.lineTo(Q[k][0],Q[k][1]);x.closePath()};const [q,x]=masque();tr(x);x.fill();bm=x;
+      cx.save();tr(cx);cx.clip();const A0=pt(droit,0,my+m),A1=pt(droit,0,my-b.p*mm),g=cx.createLinearGradient(A0[0],A0[1],A1[0],A1[1]);g.addColorStop(0,"#4a1219");g.addColorStop(1,"#7c262c");cx.fillStyle=g;cx.fillRect(0,0,w,h);
+      // langue
+      {const P0=pt(droit,0,my-b.p*mm*1.02);cx.fillStyle="#d9686c";cx.beginPath();cx.ellipse(P0[0],P0[1],W*.60*bo.mx,b.p*mm*.46*bo.my,0,0,7);cx.fill();cx.fillStyle="rgba(255,190,186,.35)";cx.beginPath();cx.ellipse(P0[0],P0[1]-b.p*mm*.14*bo.my,W*.34*bo.mx,b.p*mm*.16*bo.my,0,0,7);cx.fill()}
+      // dents
+      const D=[];for(let k=0;k<=36;k++){const u=-1+k/18,p=haut(u);D.push(pt(droit,p[0],p[1]-.0052*Math.sqrt(Math.max(0,1-u*u*.97))-.0002))}cx.beginPath();H.forEach((p,k)=>k?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));for(let k=36;k>=0;k--)cx.lineTo(D[k][0],D[k][1]);cx.closePath();cx.fillStyle="#fbf6f1";cx.fill();cx.strokeStyle="rgba(120,60,60,.35)";cx.lineWidth=.0005*bo.my;cx.stroke();cx.restore();
+      ruban(droit,t=>haut(-1+2*t),t=>.35+1.0*Math.sin(Math.PI*t)**.5,vxRGB(trait,.96),34);ruban(droit,t=>bas(-1+2*t),t=>.35+.75*Math.sin(Math.PI*t)**.6,vxRGB(trait,.9),40);
+      for(const k of [-1,1]){const p=haut(k);ruban(droit,t=>[p[0]+k*(-.0004+.0022*t),p[1]+(-.0016+.0042*t)],t=>.25+1.05*Math.sin(Math.PI*t),vxRGB(trait,.75),8)}
+      ruban(droit,t=>[(-1+2*t)*.0075,my-b.p*mm-.0052-.0006*(1-(2*t-1)**2)],t=>.95*Math.sin(Math.PI*t),vxRGB(ombre(pb,.66),.5),12)}}
+  const out=cx.getImageData(0,0,w,h),q=out.data;let bd=null;if(bm)bd=bm.getImageData(0,0,w,h).data;
+  // la barbe par-dessus la peau neuve, jamais dans la bouche ouverte
+  if(barbe)for(let j=0;j<n;j++){const a=bd?1-bd[j*4+3]/255:1;if(a<=0)continue;for(let k=0;k<3;k++){const v=q[j*4+k],f=v*barbe.u[j*3+k]+barbe.p[j*3+k];q[j*4+k]=v+(f-v)*a}}
+  return{x:X0,y:Y0,w,h,d:q};
+}
 // ce qui ne dépend que du visage et de la vue (cartes, yeux, image de départ) : gardé pour les deux derniers ; null tant
 // qu'une planche manque (elle est demandée) ; 0 si ce visage ne peut pas prendre d'expression dans cette vue
 // Le travail est coupé en trois étapes (cartes ; yeux ; image de départ) : entre deux, vzVisage rend VZ_SUITE et le
@@ -3868,8 +4021,8 @@ function vzPoser(d,r,B){const W=B.W,H=B.H;for(let y=0;y<r.h;y++)for(let x=0;x<r.
   d[o]=Math.min(255,r.data[s]*k);d[o+1]=Math.min(255,r.data[s+1]*k);d[o+2]=Math.min(255,r.data[s+2]*k);d[o+3]=al}}
 // la photo de profil : une vue et une expression (ou aucune) → { url, blob, attente } ; url reste vide le temps que le
 // navigateur encode l'image, hors du fil principal (toBlob) : les fonctions de « attente » sont appelées quand elle est prête.
-// null tant qu'une planche manque ; 0 si impossible. La photo fait au plus 288 px de côté.
-const VZ_COTE=288;
+// null tant qu'une planche manque ; 0 si impossible. La photo fait au plus 400 px de côté.
+const VZ_COTE=400;   // v353 : 288 avant ; la boutique montre le visage de tout près
 function vzPose(code,vue,id){
   vue=VZ_VUES[vue]===undefined?"classique":vue;id=VZ_POSES[id]?id:"";
   const cle=code+"|"+vue+"|"+id;if(VZ.poses[cle]!==undefined)return VZ.poses[cle];
@@ -3881,8 +4034,10 @@ function vzPose(code,vue,id){
     if(e&&!G.yeux.length)return VZ.poses[cle]=0;
     if(e&&!F.bouche&&(e.ris||e.el||e.b)){F.bouche=true;G.bouche=vzOuEstLaBouche(F.S,P,B,F.N)}
     const cv=document.createElement("canvas");cv.width=B.W;cv.height=B.H;let cx=cv.getContext("2d");const d=cx.createImageData(B.W,B.H);d.data.set(F.fixe);
-    if(e){const C=vzCarte(B,G,e);if(C.clip){K.clip=C.clip;vzPoser(d.data,vrCompose(V.b,V.bim,V.g,V.gim,V.h,V.him,P,C,K),B);K.clip=null}}
-    cx.putImageData(d,0,0);if(e)vzBouche(cx,G,e);
+    const VF=VX[id]&&G.yeux.length?vxDessin(F,VX[id]):null;
+    if(VF){K.vf={x:VF.x+B.ox,y:VF.y+B.oy,w:VF.w,h:VF.h,d:VF.d};K.clip=[K.vf.x,K.vf.y,K.vf.x+VF.w-1,K.vf.y+VF.h-1];vzPoser(d.data,vrCompose(V.b,V.bim,V.g,V.gim,V.h,V.him,P,vzWP(B,B.src,B.ws),K),B);K.clip=K.vf=null}
+    else if(e){const C=vzCarte(B,G,e);if(C.clip){K.clip=C.clip;vzPoser(d.data,vrCompose(V.b,V.bim,V.g,V.gim,V.h,V.him,P,C,K),B);K.clip=null}}
+    cx.putImageData(d,0,0);if(e&&!VF)vzBouche(cx,G,e);
     let out=cv;if(B.W>VZ_COTE){out=document.createElement("canvas");out.width=out.height=VZ_COTE;const o2=out.getContext("2d");o2.imageSmoothingQuality="high";o2.drawImage(cv,0,0,VZ_COTE,VZ_COTE)}
     const r=VZ.poses[cle]={url:null,blob:null,attente:[]},fin=(u,b)=>{r.url=u;r.blob=b||null;const a=r.attente;r.attente=[];for(const f of a)try{f(r)}catch(x){}};
     if(out.toBlob)out.toBlob(b=>b?fin(URL.createObjectURL(b),b):fin(out.toDataURL("image/png")),"image/webp",.9);else fin(out.toDataURL("image/png"));
@@ -8054,7 +8209,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.fx241={vue,vues:()=>vues.map(v=>({id:v.id,vis:v.vis,W:Math.round(v.W),H:Math.round(v.H),T:+v.T.toFixed(2),z:v.z.className})),etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2),msAmbiance:+coutF.toFixed(2)})};   // essais
 })();
 </script>
-<script src="boutique.js?v=d0183d83"></script>
+<script src="boutique.js?v=5268ca25"></script>
 <script src="coiffeur295.js?v=abcc10d9"></script>
 <script src="appli2.js?v=e0bac82d"></script>
 <script src="connexion305.js?v=51dca2a0"></script>

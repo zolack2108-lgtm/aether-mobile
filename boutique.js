@@ -705,7 +705,7 @@ function vis(a) {
   if (k === "theme") return tel(a.id);
   if (k === "fond") { const s = monPortrait(); return '<span class="av' + (a.c ? " fd-" + a.id : "") + (s ? "" : " ph") + '">' + (s ? '<img alt="" src="' + s + '">' : "") + '</span>'; }
   if (k === "emo") return '<span class="bq-emos">' + a.e.map(x => "<span>" + x + "</span>").join("") + '</span>';
-  if (k === "visage") return avPose(a.id);
+  if (k === "visage") return avPose(a.id, true);
   return "";
 }
 // la scène de la fiche : l'article sur moi, en grand
@@ -1126,7 +1126,7 @@ function icone(o) {
   if (o.startsWith("photo_cadre")) return '<span class="bq-ph" data-c="' + o + '"></span>';
   if (o.startsWith("photo_filtre")) return '<span class="bq-ph" data-f="' + o + '"></span>';
   if (o.startsWith("sonnerie_")) return SVG_NOTE;
-  if (o.startsWith("visage_")) return avPose(o.slice(7));
+  if (o.startsWith("visage_")) return avPose(o.slice(7), true);
   if (o.startsWith("titre:")) return IC_TITRE;
   if (o.startsWith("cape:")) return IC_CAPE;
   if (o === "direct_1080") return '<span style="font-weight:800;font-size:13px;letter-spacing:-.02em">1080</span>';
@@ -1413,7 +1413,7 @@ function photoEl(im, code, vue, id) {
 }
 // v295 : les coiffures calculées ont été refaites ; seules les photos qui en montrent une changent de nom, donc se refont
 function coupeNeuve(code) { try { const l = A.decode(code), d = l && A.detailDecode(l.detail); return d && d.co && d.co.on ? "|7" : "|4"; } catch (e) { return "|4"; } }      // v301 : la tenue de départ, donc toutes les photos se refont une fois
-function hashPhoto(code, vue, id) { let h = 0x811c9dc5; const t = cleDe(code, vue, id) + coupeNeuve(code); for (let k = 0; k < t.length; k++) { h ^= t.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
+function hashPhoto(code, vue, id) { let h = 0x811c9dc5; const t = cleDe(code, vue, id) + coupeNeuve(code) + "|353";   /* v353 : les expressions redessinées, chaque photo est refaite une fois */ for (let k = 0; k < t.length; k++) { h ^= t.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
 const urlPhoto = (id, h) => SB_URL + "/storage/v1/object/public/profils/" + id + "/" + h + ".webp";
 function photoDe(w, id, v, code) {
   const im = w.querySelector("img"); if (!im || !code) return;
@@ -1433,12 +1433,12 @@ function photoAvec(w, id, v, code) {
   const im = w.querySelector("img"), vue = vueDe(v.vue), vid = idDe(v.visage); if (im && code && (vid || vue !== "classique")) photoEl(im, code, vue, vid);
 }
 // ma photo dans la boutique (vitrines, fiche, liste d'Aether+) : l'expression dans ma vue
-function avPose(id) {
+function avPose(id, pres) {   // pres (v353) : dans la boutique, de tout près : c'est l'expression qu'on vient voir
   const s = monPortrait(); let code = ""; try { code = A.encode(look); } catch (e) {}
   if (!s || !code) return '<span class="av ph"></span>';
   const vue = maVue(), cle = cleDe(code, vue, id), b = VZ.poses[cle];
   if (b === undefined) demanderPose(code, vue, id);
-  return '<span class="av"><img alt="" data-vz="' + vEsc(cle) + '" src="' + (b && b.url || s) + '"></span>';
+  return '<span class="av' + (pres ? " pres" : "") + '"><img alt="" data-vz="' + vEsc(cle) + '" src="' + (b && b.url || s) + '"></span>';
 }
 function majPhotos() {
   decorerMoi(); for (const f of [renderMe, renderJour, renderFriends, renderChat]) try { f(); } catch (e) {}
@@ -1634,14 +1634,14 @@ async function chargerVitDe(id, code) {
     const r = await sb("GET", "/rest/v1/profils?select=vit:vie->vit&id=eq." + id); const v = r.ok && Array.isArray(r.data) && r.data[0] && r.data[0].vit;
     if (!la() || !v || !v.p || !v.k || (v.k !== code && sansDetail(v.k) !== sansDetail(code))) return;
     const [uj, uc, ua] = await signer([v.p + ".json", v.p + "_c.jpg", v.p + "_a.png"]); if (!la() || !uj || !uc || !ua) return;
-    const pr = await fetch(uj); if (!pr.ok) return; const P = await pr.json(); if (!la() || !P || !Array.isArray(P.fr) || !P.n || P.fr.length < P.n || !P.H) return;
+    const pr = await fetch(uj); if (!pr.ok) return; const P = await pr.json(); if (!la() || !P || !Array.isArray(P.fr) || !P.n || P.fr.length < P.n || !P.H) return; vitSaine(P); const de = i => (P.de[i] || 0) * (P.sens === -1 ? -1 : 1);   // v353 : jamais une vue sans cheveux
     if (AT.pret()) {   // v336 : les planches (20 Mo) se découpent dans l'atelier, hors du fil de la page : le doigt ne bute plus pendant qu'elles arrivent
       const n = P.n, k = Math.min(1, T.cv.getBoundingClientRect().height * Math.min(2, window.devicePixelRatio || 1) / P.H || 1), vues = [], att = [], jeter = () => { for (const f of vues) if (f) f.b.close(); };
       await new Promise((ok, ko) => AT.planche({ uc, ua, sw: P.sw, sh: P.sh, fr: P.fr, ordre: Array.from({ length: n }, (_, i) => i) }, d => {
         if (d.err) { ko(new Error(d.err)); return; } if (d.fin) { ok(); return; } if (d.vide || !la()) return;
         const o = new Uint8ClampedArray(d.b); for (let i = 0; i < o.length; i += 4) { const al = o[i + 3]; if (!al || al === 255) continue; const q = 255 / al; o[i] *= q; o[i + 1] *= q; o[i + 2] *= q; }
         const [, , w, h, ox, oy] = P.fr[d.i], j = P.sens === -1 ? (n - d.i) % n : d.i;
-        att.push(createImageBitmap(new ImageData(o, d.w, d.h), { resizeWidth: Math.max(1, Math.round(w * k)), resizeHeight: Math.max(1, Math.round(h * k)), resizeQuality: "high" }).then(b => { vues[j] = { b, x: ox, y: oy, w, h }; }));
+        att.push(createImageBitmap(new ImageData(o, d.w, d.h), { resizeWidth: Math.max(1, Math.round(w * k)), resizeHeight: Math.max(1, Math.round(h * k)), resizeQuality: "high" }).then(b => { vues[j] = { b, x: ox, y: oy, w, h, d: de(d.i) }; }));
       }, () => ko(new Error("atelier"))));
       await Promise.all(att); if (!la()) { jeter(); return; } for (let i = 0; i < n; i++) if (!vues[i]) { jeter(); return; }
       Object.assign(moi, { n, W: P.W, H: P.H, vues, ppm: ppmDe(P) }); T.file = []; dessinerTour(); return;
@@ -1654,7 +1654,7 @@ async function chargerVitDe(id, code) {
       cx.drawImage(ia, sx, sy, w, h, 0, 0, w, h); const a = cx.getImageData(0, 0, w, h).data; cx.drawImage(ic, sx, sy, w, h, 0, 0, w, h); const id2 = cx.getImageData(0, 0, w, h), d = id2.data;
       for (let o = 0; o < d.length; o += 4) { const al = a[o]; d[o + 3] = al; if (!al) continue; const q = 255 / al; d[o] = Math.min(255, d[o] * q); d[o + 1] = Math.min(255, d[o + 1] * q); d[o + 2] = Math.min(255, d[o + 2] * q); }
       const b = await createImageBitmap(id2, { resizeWidth: Math.max(1, Math.round(w * k)), resizeHeight: Math.max(1, Math.round(h * k)), resizeQuality: "high" }); if (!la()) { b.close(); for (const f of vues) f.b.close(); return; }
-      vues.push({ b, x: ox, y: oy, w, h }); await new Promise(r => setTimeout(r, 0)); if (!la()) { for (const f of vues) f.b.close(); return; }
+      vues.push({ b, x: ox, y: oy, w, h, d: de(P.sens === -1 ? (P.n - i) % P.n : i) }); await new Promise(r => setTimeout(r, 0)); if (!la()) { for (const f of vues) f.b.close(); return; }
     }
     Object.assign(moi, { n: P.n, W: P.W, H: P.H, vues, ppm: ppmDe(P) }); T.file = []; dessinerTour();
   } catch (e) {}
@@ -1715,7 +1715,7 @@ function dessinerTour() {
   if (vt) {
     const m = vt.n, va = T.a / 36 * m, vi = Math.round(va), f = vt.vues[((vi % m) + m) % m], q = H / vt.H, c2 = cv.getContext("2d"); c2.clearRect(0, 0, W, H);
     c2.save(); c2.fillStyle = "rgba(0,0,0,.28)"; c2.beginPath(); c2.ellipse(W / 2, H * .955, W * .16, H * .025, 0, 0, 7); c2.fill(); c2.restore();
-    vueTournee(c2, f.b, (W - vt.W * q) / 2 + f.x * q, f.y * q, f.w * q, f.h * q, W / 2, vt.ppm * q, (va - vi) / m * 2 * Math.PI); $("fTourL").textContent = "Fais-le tourner du doigt"; return;
+    vueTournee(c2, f.b, (W - vt.W * q) / 2 + f.x * q, f.y * q, f.w * q, f.h * q, W / 2, vt.ppm * q, (va - vi - (f.d || 0)) / m * 2 * Math.PI); $("fTourL").textContent = "Fais-le tourner du doigt"; return;
   }
   const n = 36, a = ((Math.round(T.a) % n) + n) % n; let e = T.img.get(a);
   if (!e || !e.b) for (let d = 1; d < n && !(e && e.b); d++) { e = T.img.get((a + d) % n); if (!(e && e.b)) e = T.img.get((a - d + n) % n); }   // la plus proche déjà prête
