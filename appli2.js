@@ -190,7 +190,7 @@ st.textContent = `
 .a2-gp.pret .a2-gp-b{height:auto;min-height:50px;overflow:visible}
 .a2-gp.pris .a2-gp-b{opacity:.45;pointer-events:none}
 .sheet .s-row .btn.a2-carte.a2-carte,#mSBtns .btn.btn.a2-carte{flex:1 1 auto}
-@media (max-height:760px){#mSheet:has(.a2-gp:not([hidden])) .bq-scene{min-height:0;height:104px;padding:6px 14px}#mSheet:has(.a2-gp:not([hidden])) .bq-scene .av{width:64px;height:64px}#mSheet:has(.a2-gp:not([hidden])) .bq-scene .bq-sceau{width:34px;height:34px;font-size:17px;right:-10px;bottom:-5px}#mSheet:has(.a2-gp:not([hidden])) .bq-scene .bq-af-b{display:none}}
+@media (max-height:760px){#mSheet:has(.a2-gp:not([hidden])) .bq-scene:not(.bq-photo){min-height:0;height:104px;padding:6px 14px}#mSheet:has(.a2-gp:not([hidden])) .bq-scene:not(.bq-photo) .av{width:64px;height:64px}#mSheet:has(.a2-gp:not([hidden])) .bq-scene:not(.bq-photo) .bq-sceau{width:34px;height:34px;font-size:17px;right:-10px;bottom:-5px}#mSheet:has(.a2-gp:not([hidden])) .bq-scene:not(.bq-photo) .bq-af-b{display:none}}
 @media (max-height:600px){#mSheet:has(.a2-gp:not([hidden])) #mSVis,#mSheet:has(.a2-gp:not([hidden])) #mSDesc{display:none}}
 .a2-prix{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:15px;color:var(--muted)}
 .a2-prix b{color:var(--text);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -220,6 +220,8 @@ st.textContent = `
 .es-c{isolation:isolate}.es-co{position:relative;z-index:1}      /* v310 : l'animation du thème, sous la bannière et derrière le texte */
 .es-c>.fx-v{position:absolute;left:0;top:104px;width:100%;height:calc(100% - 104px);z-index:0;pointer-events:none}
 .es-ba{height:104px;background:#33507c url(accueil.jpg?v=0869d1ad) 50% 45%/cover}
+/* v363 : un thème, un pack ou Aether+ se regarde en entier : son ciel va jusqu'en haut, sans la bannière */
+.es-ciel .es-ba{display:none}.es-ciel .es-co{padding-top:132px}.es-ciel .es-c>.fx-v{top:0;height:100%}
 .es-co{display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 16px 20px}
 .es-co .av{width:116px;height:116px;margin-top:-46px;box-shadow:0 0 0 4px var(--bg)}
 .es-id{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%}
@@ -937,7 +939,7 @@ function eclats(boite, p) {      // des éclats de cristal, taillés net, qui s'
 const essayable = a => a && ["cadre", "bulle", "nom", "visage", "fond", "theme", "photo", "emo", "pack", "plus"].includes(a.kind) && !(a.kind === "theme" && a.id === "nuit") && !(a.kind === "fond" && !a.obj) && !(a.kind === "emo" && !a.obj);
 // ce que l'article change sur moi ; tout le reste reste comme je suis
 function change(a) {
-  const k = a.kind; if (k === "pack") return a.id === "noel" ? { theme: "veillee", cadre: "solstice", bulle: "neige", badge: "noel" } : { cadre: "beta", bulle: "beta", badge: "beta" };
+  const k = a.kind; if (k === "pack") { const o = {}; for (const [x] of a.contenu) { const m = /^(theme|fond|cadre|bulle|badge)_(.+)$/.exec(x); if (m) o[m[1]] = m[2]; } return o; }      // v363 (Louis : « je n'ai pas le fond d'écran Aube des pionniers ») : tout ce que le pack contient, pas une liste à part
   if (k === "plus") return { theme: "astral", cadre: "plus", bulle: "plus", nom: "or", plus: true };
   return { [k]: a.id };
 }
@@ -976,12 +978,13 @@ async function ouvrirEssai(a) {
     const r = NE("div", "es-choix"); r.setAttribute("role", "radiogroup"); r.setAttribute("aria-label", "Les émojis du lot"); const choisir = (x, b) => { e.textContent = x; r.querySelectorAll("button").forEach(q => q.setAttribute("aria-checked", String(q === b))); if (b && !reduit.matches) try { e.animate([{ transform: "translateX(-50%) scale(.4)", opacity: 0 }, { transform: "translateX(-50%) scale(1)", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2,.9,.25,1.200)" }); } catch (y) {} };
     a.e.forEach(x => { const b = NE("button", "", x); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-label", "Émoji " + x); b.onclick = () => choisir(x, b); r.append(b); }); f.in.append(r); choisir(a.e[0]); r.firstChild.setAttribute("aria-checked", "true");
     monCorps().then(c => { if (c) { const u = c.toDataURL(); z.querySelectorAll("img").forEach(i => { i.src = u; }); } }).catch(() => {});
-  } else { const plus = change(a); calque(avant, eu, kind); calque(apres, Object.assign({}, eu, plus), kind); z.style.setProperty("--py", "31px"); f.in.append(z);
+  } else { const plus = change(a); z.classList.toggle("es-ciel", !!plus.theme); calque(avant, eu, kind); calque(apres, Object.assign({}, eu, plus), kind); z.style.setProperty("--py", "31px"); f.in.append(z);
     const ta = avant.dataset.theme, tp = apres.dataset.theme; if (window.fx241 && fx241.vue) { if (ta === tp) fx241.vue(apres, tp, { copie: avant }); else { fx241.vue(apres, tp); fx241.vue(avant, ta); } }
     if (monProfil.banniere && !bannierePhoto) signer([monProfil.banniere]).then(([u]) => { if (u) { bannierePhoto = u; z.querySelectorAll(".es-ba").forEach(b => { b.style.backgroundImage = "url('" + u + "')"; }); } }).catch(() => {}); }
   poignee(z, REPOS[kind] || 50); f.e.textContent = note;
   const retour = p => btn(p ? "Revenir à l'article" : "Retour", p, () => { fermer("esSheet"); ouvrirArticle(kind, id); });
-  if (B.etatArticle(a).own && METTRE[kind] && kind !== "pack" && kind !== "photo") boutons(f, retour(false), btn(METTRE[kind], true, () => { fermer("esSheet"); utiliser(a); }));
+  if (kind === "pack" && B.etatArticle(a).own) { if (B.packMis(a)) boutons(f, retour(true)); else boutons(f, retour(false), btn("Tout mettre", true, async () => { fermer("esSheet"); await B.mettrePack(a); })); }      // v363
+  else if (B.etatArticle(a).own && METTRE[kind] && kind !== "pack" && kind !== "photo") boutons(f, retour(false), btn(METTRE[kind], true, () => { fermer("esSheet"); utiliser(a); }));
   else if (sess && achatsOk && a.obj && a.prix && !a.eur && !a.don && !a.passe && !a.soon && solde() != null) {      // v311 : l'acheter depuis l'essai, avec une vraie question avant de payer
     const so = solde(), q = "Acheter « " + a.nom + " » pour " + fmtL(a.prix) + " Lumes ?";
     if (so < a.prix) { f.e.textContent = "Il coûte " + fmtL(a.prix) + " Lumes, il t'en manque " + fmtL(a.prix - so) + "."; boutons(f, retour(true)); }

@@ -669,6 +669,9 @@ html.vue-chat .send{flex:none}
 .card.clr-ligne{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
 .clr-pt{width:28px;height:28px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 @media (prefers-reduced-motion:reduce){.clr-grille button{transition:none}}
+/* v363 : changer le pseudo d'un joueur */
+.ad-nom{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:end;margin-top:14px;padding-top:12px;box-shadow:inset 0 1px 0 var(--edge)}.ad-nom .field{margin:0;min-width:0}.ad-nom .btn{min-height:48px}
+.ad-nom p{grid-column:1/-1;margin:0;font-size:13.5px;line-height:1.4;color:var(--muted)}.ad-nom p.res{color:var(--text);font-weight:600}.ad-nom p.res.non{color:var(--warn)}
 .ad-vie{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:12px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}
 .ad-vie p{margin:0;font-size:13.5px;line-height:1.4;color:var(--muted)}.ad-vie p.res{color:var(--text);font-weight:600}.ad-vie p.res.non{color:var(--warn)}.ad-vie .btn{width:100%;min-height:48px}
 .ad-partie{display:flex;flex-direction:column;gap:8px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
@@ -1590,7 +1593,7 @@ nav.tabs button[aria-selected=true] .tic{background:var(--accent-soft)}
 .vz-sheet{overflow-y:auto}
 @media (max-height:700px){.vz-ap{gap:4px}.vz-ap .av{width:72px;height:72px}.vz-ap .vz-nom{display:none}}
 /* une fiche qui a une liste (packs, Aether+) : sur un petit écran la vitrine se fait petite, la liste se lit */
-@media (max-height:800px){#mSheet:has(.bq-liste) .bq-scene{min-height:0;height:128px;padding:8px 14px}#mSheet:has(.bq-liste) .bq-scene .av{width:74px;height:74px}#mSheet:has(.bq-liste) .bq-scene .bq-sceau{width:38px;height:38px;font-size:19px;right:-12px;bottom:-6px}#mSheet:has(.bq-liste) .bq-scene .bq-pile{width:46%}#mSheet:has(.bq-liste) .bq-scene .bq-af-b{display:none}}
+@media (max-height:800px){#mSheet:has(.bq-liste) .bq-scene:not(.bq-photo){min-height:0;height:128px;padding:8px 14px}#mSheet:has(.bq-liste) .bq-scene:not(.bq-photo) .av{width:74px;height:74px}#mSheet:has(.bq-liste) .bq-scene:not(.bq-photo) .bq-sceau{width:38px;height:38px;font-size:19px;right:-12px;bottom:-6px}#mSheet:has(.bq-liste) .bq-scene:not(.bq-photo) .bq-pile{width:46%}#mSheet:has(.bq-liste) .bq-scene:not(.bq-photo) .bq-af-b{display:none}}
 /* l'heure du royaume se lit aussi en plein jour (elle était écrite en blanc sur un ciel presque blanc) */
 .hero-leg{opacity:1;padding:3px 9px;border-radius:999px;background:rgba(7,12,26,.5);text-shadow:none}.hero-leg:empty{display:none}
 /* la phrase sous l'avatar se lit même posée sur le socle doré (même fond que « Relié au jeu ») */
@@ -1695,6 +1698,10 @@ html.vue-chat section[data-tab="taverne"]{container:discussion/size}
     <div class="seg ad-seg" role="tablist" aria-label="Type de cadeau" id="adSeg"></div>
     <div class="ad-choix" id="adChoix"></div>
     <button type="button" class="btn primary ad-go" id="adGo">Donner</button>
+    <form class="ad-nom" id="adNom" autocomplete="off">
+      <label class="field"><span>Son pseudo</span><input id="adNomI" type="text" maxlength="18" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label><button type="submit" class="btn" id="adNomGo" disabled>Changer</button>
+      <p class="res" id="adNomR" role="status" hidden></p><p id="adNomA" hidden></p>
+    </form>
     <div class="ad-acces" id="adAcces"></div>
     <div class="ad-vie" id="adVie"></div>
   </div>
@@ -5332,7 +5339,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v362",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v363",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
@@ -7600,7 +7607,8 @@ function adVenusDessin(){const L=$("adVenus"),q=$("adVenusQ").value.trim().toLow
         b.disabled=true;const r2=await sbA("POST","/rest/v1/rpc/admin_acces",{p_joueur:x.id,p_ok:ouvrir});b.disabled=false;
         if(!r2.ok){toast((r2.data&&r2.data.message)||"Impossible pour le moment");return}
         x.acces=ouvrir;x.banni=!ouvrir;if(!ouvrir)x.en_jeu=false;toast(ouvrir?"Accès rendu à "+qui:qui+" est banni");adVenusDessin()});
-      if(!ouvrir)b.classList.add("ad-annuler");acts.append(b);d.append(acts)}
+      const fi=btn("Sa fiche",false,()=>{$("adPseudo").value=x.pseudo||"";$("adForm").requestSubmit();$("adSheet").scrollTo({top:0,behavior:"smooth"})});      // v363 : pseudo, cadeaux, accès, vie : tout est sur sa fiche
+      if(!ouvrir)b.classList.add("ad-annuler");if(x.pseudo)acts.append(fi);acts.append(b);d.append(acts)}
     L.append(d)});
   if(!q&&adVenusL.length<adVenusTot)L.append(btn("Voir la suite",false,()=>adVenus(true)))}
 $("adVenusQ").oninput=adVenusDessin;
@@ -7641,8 +7649,25 @@ async function adConstats(){const L=$("adConstats");L.innerHTML='<div class="ad-
     const juger=(t,v,p)=>{const q=btn(t,p,async()=>{q.disabled=true;const r2=await sbA("POST","/rest/v1/rpc/admin_constat_juger",{p_joueur:x.id,p_regle:x.regle,p_verdict:v});q.disabled=false;
       if(r2.ok){toast(v==="faux"?"Classé : fausse alerte":"Classé : à corriger");adConstats()}else toast((r2.data&&r2.data.message)||"Impossible pour le moment")});acts.append(q)};
     juger("Fausse alerte","faux",false);juger("Vu, c'est vrai","vrai",true);d.append(acts);L.append(d)})}
+// v363 (Louis : « dans la case admin fais en sorte que je peux changer les pseudos ») : le serveur garde les règles de la création (libre, pas à s'y
+// méprendre avec un autre) ; le joueur garde tout, et se connecte ensuite avec son nouveau pseudo et le même mot de passe
+let adNomN=0;
+const adNomDire=(t,non)=>{const R=$("adNomR");R.hidden=!t;R.textContent=t||"";R.classList.toggle("non",!!non)};
+async function renderAdNom(garde){const n=++adNomN,j=adJoueur,I=$("adNomI"),A=$("adNomA");if(!garde)adNomDire("");A.hidden=true;if(!j)return;I.value=j.pseudo||"";$("adNomGo").disabled=true;
+  const r=await sbA("POST","/rest/v1/rpc/admin_pseudos_anciens",{p_joueur:j.id});if(n!==adNomN||!r.ok||!Array.isArray(r.data)||!r.data.length)return;
+  A.textContent="Avant : "+r.data.slice(0,4).map(x=>x.ancien+" ("+new Date(x.le).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+")").join(", ");A.hidden=false}
+$("adNomI").addEventListener("input",()=>{const v=$("adNomI").value.trim().replace(/\s+/g," ");$("adNomGo").disabled=!adJoueur||v.length<2||v===adJoueur.pseudo;adNomDire("")});
+$("adNom").onsubmit=async e=>{e.preventDefault();const j=adJoueur,v=$("adNomI").value.trim().replace(/\s+/g," "),g=$("adNomGo");if(!j||v===j.pseudo)return;
+  if(v.length<2||v.length>18){adNomDire("Un pseudo compte de 2 à 18 caractères.",true);return}
+  if(!confirm("« "+j.pseudo+" » devient « "+v+" » ?\nIl se connectera avec ce nouveau pseudo et son mot de passe habituel."))return;
+  g.disabled=true;adNomDire("Changement…");const avant=j.pseudo,r=await sbA("POST","/rest/v1/rpc/admin_changer_pseudo",{p_joueur:j.id,p_pseudo:v,p_mail:mailOf(v)});
+  if(!r.ok||!r.data){adNomDire((r.data&&r.data.message)||"Impossible pour le moment.",true);g.disabled=adJoueur!==j;return}
+  const nom=r.data.pseudo||v;j.pseudo=nom;if(profils[j.id])profils[j.id].pseudo=nom;for(const x of adVenusL)if(x.id===j.id)x.pseudo=nom;
+  const W=document.createTreeWalker($("adVDon"),NodeFilter.SHOW_TEXT);for(let t;t=W.nextNode();)if(t.nodeValue===avant)t.nodeValue=nom;
+  try{if(navigator.vibrate)navigator.vibrate(18)}catch(x){}if(adJoueur!==j){toast("« "+avant+" » s'appelle maintenant « "+nom+" »");return}
+  renderAdDon();adNomDire("Fait. Préviens-le : il se connecte maintenant avec « "+nom+" », même mot de passe. S'il est en jeu, son nom change à sa prochaine partie.");renderAdNom(true)};
 let adAccesN=0;
-async function renderAdAcces(){const A=$("adAcces"),n=++adAccesN;A.innerHTML="";renderAdVie();if(!adJoueur)return;
+async function renderAdAcces(){const A=$("adAcces"),n=++adAccesN;A.innerHTML="";renderAdVie();renderAdNom();if(!adJoueur)return;
   const r=await sbA("GET","/rest/v1/profils?select=beta&id=eq."+adJoueur.id);if(n!==adAccesN)return;const ok=r.ok&&Array.isArray(r.data)&&r.data[0]?!!r.data[0].beta:null;
   const t=document.createElement("span");t.textContent=ok===null?"Accès au jeu : inconnu":ok?"Accès au jeu : ouvert":"Accès au jeu : fermé";A.append(t);
   if(ok===null)return;const j=adJoueur;
@@ -8548,9 +8573,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.fx241={vue,vues:()=>vues.map(v=>({id:v.id,vis:v.vis,W:Math.round(v.W),H:Math.round(v.H),T:+v.T.toFixed(2),z:v.z.className})),etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2),msAmbiance:+coutF.toFixed(2)})};   // essais
 })();
 </script>
-<script src="boutique.js?v=f9f64235"></script>
+<script src="boutique.js?v=43fc1e81"></script>
 <script src="coiffeur295.js?v=bf7fe9d6"></script>
-<script src="appli2.js?v=133cf4de"></script>
+<script src="appli2.js?v=a16543d7"></script>
 <script src="connexion305.js?v=51dca2a0"></script>
 <script src="partage311.js?v=89c69836"></script>
 </body></html>

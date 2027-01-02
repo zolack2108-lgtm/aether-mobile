@@ -634,6 +634,8 @@ const CSS361 = `/* ---------- v361 : neuf bulles ---------- */
 .bq-af.af-pack.af-cape{background:linear-gradient(90deg,#111b4a 32%,#111b4ad9 47%,#111b4a00 74%),url("cape/pionniers.webp?v=1") 100% 26%/60% auto no-repeat,linear-gradient(165deg,#1d2f72,#0b1335)}
 .bq-scene.bq-photo{display:block;padding:0;min-height:0;aspect-ratio:4/5;max-height:66vh;width:100%}
 .bq-photo>img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+@media (max-height:800px){.bq-scene.bq-photo{max-height:56vh}}
+.bq-tout .bq-riche{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent);padding-bottom:22px;box-sizing:border-box}#bqFin{font-size:14px}#bqFin:empty{display:none}
 .bq-photo-b{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:34px 14px 12px;background:linear-gradient(180deg,transparent,#0a0d22b8)}
 .bq-scene .bq-photo-b .av{width:48px;height:48px;box-shadow:none}.bq-scene.bq-photo .bq-lot .bq-sceau{width:22px;height:22px;font-size:12px;right:-5px;bottom:-4px}.bq-photo-b .bq-qui{font-size:17px;color:#fff}
 `;
@@ -1128,7 +1130,7 @@ remplirSheet = function () {
   if (k === "plus") return remplirPlus(riche);
   if (k === "pack") { const ul = NE("ul", "bq-liste"); for (const [o, t, s] of a.contenu) ul.append(ligne(o, t, s || (o === "cape:beta" ? "Chez le tailleur, onglet « Pionniers » : visible ou cachée" : ""))); 
     if (tout) riche.innerHTML = scene(a) + '<div class="s-h"><h2>' + vEsc(a.nom) + '</h2><span class="s-p">' + etiquette(a) + '</span></div><p class="sub">' + vEsc(a.desc) + '</p>';
-    riche.append(ul); if (tout) riche.scrollTop = haut; }
+    riche.append(ul); if (tout) { const fin = NE("p", "sub"); fin.id = "bqFin"; riche.append(fin); riche.scrollTop = haut; } }
   if (k === "photo" && a.contenu) { const ul = NE("ul", "bq-liste"); for (const o of a.contenu) ul.append(ligne(o, nomPhoto(o))); riche.append(ul); }
   const box = $("mSBtns"); box.innerHTML = "";
   const fermer = btn("Fermer", false, fermerArticle);
@@ -1159,7 +1161,7 @@ remplirSheet = function () {
       etat.textContent = "Touche une de tes photos du jeu pour choisir un cadre et un filtre.";
     } else if (k === "passe" && a.id === "argent") { box.append(fermer, off("Piste d'argent ouverte")); etat.textContent = passe && passe.premium ? "Ton passe royal l'ouvre aussi." : "Elle est à toi pour toute la saison."; }
     else if (k === "passe") { box.append(fermer, off("Passe royal ouvert")); etat.textContent = "La piste dorée et la piste d'argent sont à toi pour toute la saison."; }
-    else { box.append(fermer, off("À toi")); etat.textContent = k === "pack" && a.id === "noel" ? "Tout est dans tes rayons : le thème, la couronne, la bulle, la sonnerie et le cadre. Le badge est à côté de ton nom." : k === "pack" ? (neufs() ? "Tout est dans tes rayons : le thème, le fond, la décoration, la sonnerie et la bulle. Le badge est à côté de ton nom, et la cape t'attend dans le jeu, chez le tailleur." : "Le badge, la décoration et la bulle sont dans tes rayons. Le titre et la cape sont à toi dans le jeu.") : "À toi pour toujours."; }
+    else { const mis = k === "pack" && packMis(a); box.append(fermer, k !== "pack" ? off("À toi") : mis ? off("C'est mis") : btn("Tout mettre", true, () => mettrePack(a))); etat.textContent = k === "pack" && a.id === "noel" ? "Tout est dans tes rayons : le thème, la couronne, la bulle, la sonnerie et le cadre. Le badge est à côté de ton nom." : k === "pack" ? (neufs() ? "Tout est dans tes rayons : le thème, le fond, la décoration, la sonnerie et la bulle. Le badge est à côté de ton nom, et la cape t'attend dans le jeu, chez le tailleur." : "Le badge, la décoration et la bulle sont dans tes rayons. Le titre et la cape sont à toi dans le jeu.") : "À toi pour toujours."; const fin = $("bqFin"); if (fin) { fin.textContent = etat.textContent; etat.textContent = ""; } }      // v363 : la phrase de fin défile avec la liste, elle ne lui prend plus sa place
     return;
   }
   if (a.plus && !a.eur && !a.prix) { box.append(fermer, btn("Découvrir Aether+", true, () => ouvrirArticle("plus", "plus"))); etat.textContent = "Réservé à Aether+ : il s'ouvre avec l'abonnement."; return; }
@@ -1291,6 +1293,15 @@ async function ecrireStyle(type, obj) {
   if (/possèdes|invalide/.test(m)) return { refus: true };
   if (surServeur(type)) return { panne: true };
   garderLoc(type, obj); return { ok: true, local: true };
+}
+// v363 : tout le décor d'un pack d'un coup (thème, fond, décoration, bulle) ; la sonnerie reste celle que l'on a choisie
+const duPack = a => a.contenu.map(([o]) => /^(theme|fond|cadre|bulle)_(.+)$/.exec(o)).filter(Boolean);
+const packMis = a => duPack(a).every(([o, t, id]) => t === "theme" ? themeActuel === id : t === "fond" ? monFond() === id : monStyle(t) === o);
+async function mettrePack(a) {
+  const box = $("mSBtns"), l = duPack(a); box.querySelectorAll("button").forEach(b => b.disabled = true); let rate = "";
+  for (const [o, t, id] of l) { if (t === "theme") { appliquerTheme(id, true); continue; } if (t === "fond" ? monFond() === id : monStyle(t) === o) continue; const ok = t === "fond" ? await mettreFond(id) : (await ecrireStyle(t, o)).ok; if (!ok) rate = t === "fond" ? "le fond" : t === "cadre" ? "la décoration" : "la bulle"; }
+  if (dmWith) try { renderDM(); } catch (x) {} decorerMoi(); renderFriends(); renderChat(); renderMarche(); renderJour(); try { renderMe(); } catch (x) {}
+  try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) {} if (sheetArt) remplirSheet(); if (rate) toast("Il manque " + rate + " : réessaie dans un instant"); else toast("Le décor de « " + a.nom + " » est en place");
 }
 async function mettreStyle(type, obj, a) {
   const box = $("mSBtns"); box.querySelectorAll("button").forEach(b => b.disabled = true);
@@ -2378,7 +2389,7 @@ function formAdmin(p) {
 }
 
 // ------------------------------------------------------------------------------------------------ v295 : pour appli2.js
-window.bqApi = { NE, eur, duo, SVG_OK, SVG_PLAY, SVG_STOP, prixDe, enVente, aMoi, achete, admin, etatArticle, scene, avDeco, badgesHtml, vitDe, monStyle, monVisage, monPortrait, avPose, photoAvec, decorerNom, poseAttendue, vueDe, idDe, teinte, lum, instrument, ecouter, reprendreEcoute, stopEcoute,
+window.bqApi = { NE, eur, duo, packMis, mettrePack, SVG_OK, SVG_PLAY, SVG_STOP, prixDe, enVente, aMoi, achete, admin, etatArticle, scene, avDeco, badgesHtml, vitDe, monStyle, monVisage, monPortrait, avPose, photoAvec, decorerNom, poseAttendue, vueDe, idDe, teinte, lum, instrument, ecouter, reprendreEcoute, stopEcoute,
   rendrePhoto, mettreStyle, mettreVisage, nomPhoto, icone, lienKofi, chargerBoutique, rafraichir, resteDe, copier, tel, listes: LISTES, themes: () => THEMES, plus: PLUS, royal: PASSE_ART, argent: PASSE_ARGENT, prets: () => ({ bqOk, serveurPret }),
   // un petit tintement de cristal (ouverture d'un cadeau, objectif atteint) : [note, instant, force]
   tinter(L) { try { const a = ac(); if (!a) return; const S = ouvrirSeance(a, .42, 1.5), t = a.currentTime + .03; for (const [n, d, v] of L) frappe(S, "cristal", t + d, hz(n), v || .13, 0); setTimeout(() => fermerSeance(S, false), 2600); } catch (e) {} },
