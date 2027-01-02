@@ -1844,6 +1844,15 @@ html.vue-chat section[data-tab="taverne"]{container:discussion/size}
 /* v219 : fiche d'aventurier — la fiche prend le thème de la personne (data-theme), sa bannière vient d'une photo du jeu */
 .sheet-v.dim{background:rgba(0,0,0,.38)}
 .fiche{gap:0;padding:0 0 calc(18px + env(safe-area-inset-bottom,0px));overflow:hidden;max-height:min(92vh,760px);max-height:min(92dvh,760px)}
+/* v358 : sur un thème animé, les textes posés à même le fond gardent un halo de sa couleur : rien ne passe entre eux et l'œil */
+body.anime :is(.bq-tn,.bq-tp,.bq-part-h,.bq-sec-h,.bq-aide,.bq-chips,h1,h1+.sub),#fSheet.fx-ok :is(.f-id h2,.f-titre,.f-bio){text-shadow:0 0 2px var(--bg),0 0 7px var(--bg),0 0 14px var(--bg)}
+#fSheet.fx-ok .f-id h2 .nm{text-shadow:none}
+/* v358 : le thème animé de la personne vit derrière sa fiche, sur son ciel à lui ; la bannière s'y fond */
+#fSheet{isolation:isolate}#fSheet>.fx-v{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:inherit}#fSheet>.f-in,#fSheet>.f-pied{position:relative;z-index:1}
+#fSheet.fx-ok{background:linear-gradient(color-mix(in srgb,var(--bg) 42%,transparent),color-mix(in srgb,var(--bg) 42%,transparent)),var(--sky),var(--bg)}
+#fSheet.fx-ok .f-ban{-webkit-mask:linear-gradient(#000 48%,transparent);mask:linear-gradient(#000 48%,transparent)}#fSheet.fx-ok .f-ban::after{display:none}
+#fSheet.fx-ok .f-pied{box-shadow:none;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 78%,transparent) 30%)}
+#fSheet.fx-ok .f-style span{background:color-mix(in srgb,var(--surface-2) 84%,transparent)}
 .fiche .grab{position:absolute;top:8px;left:50%;margin:0 0 0 -22px;z-index:3;background:rgba(255,255,255,.6);box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .fiche .grab::before{content:"";position:absolute;left:-90px;right:-90px;top:-8px;bottom:-34px}
 .f-ban{position:relative;flex:none;aspect-ratio:16/7;max-height:34vh;margin:0 -20px;overflow:hidden;
@@ -5323,7 +5332,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v357",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v358",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
@@ -7989,7 +7998,7 @@ async function ouvrirFiche(id){if(!id)return;if(!sess){showLogin();return}
 function fermerFiche(){if(!ficheId)return;ficheId=null;ficheDon=false;ficheEtape=0;cacherSheet("fSheet","fVoile")}
 function etatFiche(t){$("fEtat").textContent=t||""}
 function remplirFiche(){const id=ficheId;if(!id)return;const s=$("fSheet"),i=info(id),d=ficheData||{},moi=!!(sess&&id===sess.id);
-  const th=d.theme&&TCOL[d.theme]?d.theme:(moi?themeActuel:"nuit");s.dataset.theme=th;
+  const th=d.theme&&TCOL[d.theme]?d.theme:(moi?themeActuel:"nuit");s.dataset.theme=th;if(window.fx241&&fx241.vue)fx241.vue(s,th);   // v358 (Louis, 02/01 04:42 : « quand je regarde ma fiche je ne vois pas les nouveaux thèmes affichés ») : la fiche joue l'animation du thème de la personne
   // bannière : la photo du jeu, ou le ciel de son thème
   const ban=$("fBan");const im=ban.querySelector("img");
   if(d.banUrl){if(!im||im.dataset.u!==d.banUrl){ban.innerHTML="";const x=new Image();x.alt="";x.decoding="async";x.dataset.u=d.banUrl;x.onload=()=>x.classList.add("ok");x.src=d.banUrl;ban.append(x)}}
@@ -8379,6 +8388,7 @@ const ETANG={
         if(!c.or){ca.save();ca.beginPath();for(let k=0;k<14;k++)ca.lineTo(P[k][0]+P[k][2]*e*G[k]*.86,P[k][1]+P[k][3]*e*G[k]*.86);for(let k=13;k>=0;k--)ca.lineTo(P[k][0]-P[k][2]*e*G[k]*.86,P[k][1]-P[k][3]*e*G[k]*.86);ca.closePath();ca.clip();ca.fillStyle="#ff7a38";for(let k=0;k<14;k++)if(c.m[k]){ca.beginPath();ca.ellipse(P[k][0]+P[k][2]*e*.28*Math.sin(k*2.3+c.ph),P[k][1]+P[k][3]*e*.28*Math.sin(k*2.3+c.ph),e*.98,e*(.62+.25*Math.sin(k*1.7+c.ph)),a,0,TAU);ca.fill()}ca.restore()}
         ca.fillStyle="#1a2230";for(const s of [1,-1]){ca.beginPath();ca.arc(h[0]+Math.cos(a)*e*.28+P[0][2]*s*e*.34,h[1]+Math.sin(a)*e*.28+P[0][3]*s*e*.34,Math.max(.9,e*.10),0,TAU);ca.fill()}}
       ca.strokeStyle="rgba(255,255,255,.5)";ca.lineWidth=1;ca.beginPath();for(let k=2;k<11;k++)ca.lineTo(P[k][0],P[k][1]);ca.globalAlpha=.45;ca.stroke();ca.globalAlpha=1}
+    ca.globalCompositeOperation="source-atop";ca.fillStyle="rgba(5,32,48,.34)";ca.fillRect(0,0,W,H);ca.globalCompositeOperation="source-over";   // v358 : les carpes nagent sous l'eau : les noms et les prix se lisent par-dessus
     for(const n of this.n){const y=n.y*H+Math.sin(t*.5+n.ph)*2.5,x=n.x*W+Math.cos(t*.4+n.ph)*2.5;ca.globalAlpha=.6;poser(ca,n.c,x-n.c.lw/2,y-n.c.lh/2)}
     this.to-=dt;if(this.to<=0){this.to=rnd(.7,1.9);const c=this.c[(Math.random()*this.c.length)|0];this.o.push(Math.random()<.65?{x:c.q[0][0],y:c.q[0][1],t:0,v:rnd(2,3)}:{x:rnd(0,W),y:rnd(0,H),t:0,v:rnd(2,3.4)})}
     ca.lineWidth=1.2;for(let i=this.o.length-1;i>=0;i--){const o=this.o[i];o.t+=dt;if(o.t>o.v){this.o.splice(i,1);continue}const u=o.t/o.v;for(let k=0;k<3;k++){const r=(u*62-k*12);if(r<=0)continue;ca.strokeStyle="rgba(200,245,255,"+(.38*(1-u)*(1-k*.28)).toFixed(3)+")";ca.beginPath();ca.ellipse(o.x,o.y,r,r*.94,0,0,TAU);ca.stroke()}}
@@ -8515,7 +8525,7 @@ function lancer(){if(!S||document.hidden||(raf&&lancer.ok))return;
   if(mqReduit.matches){S.fond(T,0);S.avant(T,0);return}   // mouvement réduit : une image fixe
   tourner()}
 function arreter(){if(raf){cancelAnimationFrame(raf);raf=0}}
-function majTheme(){const id=root.dataset.theme;
+function majTheme(){const id=root.dataset.theme;if(document.body)document.body.classList.toggle("anime",!!PRESTIGE[id]);
   if(PRESTIGE[id]&&document.body){
     if(id===theme&&S)return;
     creer();arreter();theme=id;S=EFFETS[id];sprites();taille();T=0;S.init();
@@ -8527,7 +8537,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.fx241={vue,vues:()=>vues.map(v=>({id:v.id,vis:v.vis,W:Math.round(v.W),H:Math.round(v.H),T:+v.T.toFixed(2),z:v.z.className})),etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2),msAmbiance:+coutF.toFixed(2)})};   // essais
 })();
 </script>
-<script src="boutique.js?v=5e944982"></script>
+<script src="boutique.js?v=9ce8199d"></script>
 <script src="coiffeur295.js?v=bf7fe9d6"></script>
 <script src="appli2.js?v=133cf4de"></script>
 <script src="connexion305.js?v=51dca2a0"></script>

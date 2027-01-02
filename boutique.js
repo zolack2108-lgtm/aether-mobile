@@ -33,8 +33,8 @@ const eur = n => Number(n).toLocaleString("fr-FR", { style: "currency", currency
 const CADRES = [
   { id: "plus", obj: "cadre_plus", nom: "Couronne d'Aether", plus: true, desc: "Un anneau de prismes qui prennent toutes les couleurs, trois cristaux au sommet. Réservé à Aether+." },
   // v355 (Louis, 02/01 : « rajoute aussi des décorations ») : sculptées une par une (lot327/boutique/cadres.py) ; neuf : montré quand le serveur les connaît
-  { id: "petales", obj: "cadre_petales", nom: "Cerisier en fleurs", eur: 1.49, neuf: 1, desc: "Des branches tressées en couronne, couvertes de fleurs roses." },
-  { id: "dragon", obj: "cadre_dragon", nom: "Dragon gardien", eur: 1.99, neuf: 1, desc: "Un dragon aux écailles d'émeraude s'est enroulé autour de ta photo, et il surveille qui approche." },
+  { id: "petales", obj: "cadre_petales", nom: "Cerisier en fleurs", eur: 1.49, neuf: 1, part: 2, desc: "Des branches tressées en couronne, couvertes de fleurs roses." },
+  { id: "dragon", obj: "cadre_dragon", nom: "Dragon gardien", eur: 1.99, neuf: 1, part: 1, desc: "Un dragon aux écailles d'émeraude s'est enroulé autour de ta photo, et il surveille qui approche." },
   { id: "orbite", obj: "cadre_orbite", nom: "Cristaux en orbite", eur: 1.99, neuf: 1, anim: true, desc: "Cinq cristaux de couleurs différentes tournent autour de toi, devant puis derrière ta photo." },
   { id: "foudre", obj: "cadre_foudre", nom: "Anneau de foudre", eur: 1.49, neuf: 1, anim: true, desc: "Un arc électrique qui ne se pose jamais, avec des éclairs qui s'échappent." },
   { id: "ailes", obj: "cadre_ailes", nom: "Ailes de cristal", eur: 1.99, neuf: 1, desc: "Deux ailes taillées dans le cristal, montées sur un anneau d'or. Un reflet les parcourt de temps en temps." },
@@ -903,8 +903,8 @@ function listeDe(r) {
 }
 // v357 (Louis, 02/01 04:35 et 04:37 : « fais ça en trois phases… la première, tout ce qu'on peut acheter avec les Lumes ; la deuxième, moins cher, payant ; la troisième, plus cher.
 // Que ce soit propre, pas tout partout », puis « fais pareil avec tout ») : chaque rayon en trois parties. HAUT : à partir de ce prix, en euros, c'est la troisième ; ce qui est réservé à
-// Aether+ ou à un pack y est aussi. Une partie vide ne se montre pas ; un rayon qui n'en a qu'une n'a pas de titre.
-const HAUT = { cadre: 1.75 }, partieDe = (r, a) => a.pack || a.passe || (a.plus && !a.eur) ? 2 : !a.eur && !a.don ? 0 : (prixDe(a) || 0) >= (HAUT[r] || 3) ? 2 : 1;
+// Aether+ ou à un pack y est aussi ; « part » : la place que Louis a choisie (04:44 : le cerisier au prestige, le dragon aux petits prix). Une partie vide ne se montre pas ; un rayon qui n'en a qu'une n'a pas de titre.
+const HAUT = { cadre: 1.75 }, partieDe = (r, a) => a.part != null ? a.part : a.pack || a.passe || (a.plus && !a.eur) ? 2 : !a.eur && !a.don ? 0 : (prixDe(a) || 0) >= (HAUT[r] || 3) ? 2 : 1;
 function parties(r) {
   if (r === "jeu") return [{ l: listeDe(r) }];
   const P = [[], [], []], rang = a => a.eur || a.don ? 0 : a.plus ? 1 : 2; for (const a of listeDe(r)) P[partieDe(r, a)].push(a);
