@@ -31,18 +31,25 @@ const eur = n => Number(n).toLocaleString("fr-FR", { style: "currency", currency
 // eur : prix affiché (le serveur a le dernier mot : table dons_articles) ; prix : Lumes ; plus : ouvert par Aether+ ;
 // pack : vient d'un pack ; soon : bientôt (pas encore en vente)
 const CADRES = [
-  { id: "plus", obj: "cadre_plus", nom: "Couronne d'Aether", plus: true, desc: "Un anneau de lumière prismatique qui tourne autour de ta photo. Réservé à Aether+." },
-  { id: "beta", obj: "cadre_beta", nom: "Sceau des pionniers", pack: "pack_beta", desc: "L'anneau d'or et de nuit de ceux qui ont joué à la bêta. Dans le pack Bêta testeur." },
-  { id: "lierre", obj: "cadre_lierre", nom: "Lierre enchanté", eur: 1.49, desc: "Une couronne de feuilles qui ondule doucement autour de ta photo." },
-  { id: "flammes", obj: "cadre_flammes", nom: "Cercle de flammes", eur: 1.49, desc: "Un anneau de feu qui danse autour de ta photo." },
-  { id: "givre", obj: "cadre_givre", nom: "Couronne de givre", eur: 1.49, desc: "Des éclats de glace qui tournent lentement, bleus et blancs." },
-  { id: "runes", obj: "cadre_runes", nom: "Runes anciennes", prix: 1500, desc: "Un cercle de pierre gravé de runes qui s'allument tour à tour." },
+  { id: "plus", obj: "cadre_plus", nom: "Couronne d'Aether", plus: true, desc: "Un anneau de prismes qui prennent toutes les couleurs, trois cristaux au sommet. Réservé à Aether+." },
+  // v355 (Louis, 02/01 : « rajoute aussi des décorations ») : sculptées une par une (lot327/boutique/cadres.py) ; neuf : montré quand le serveur les connaît
+  { id: "ailes", obj: "cadre_ailes", nom: "Ailes de cristal", eur: 1.99, neuf: 1, desc: "Deux ailes taillées dans le cristal, montées sur un anneau d'or. Un reflet les parcourt de temps en temps." },
+  { id: "dragon", obj: "cadre_dragon", nom: "Dragon gardien", eur: 1.99, neuf: 1, desc: "Un dragon aux écailles d'émeraude s'est enroulé autour de ta photo, et il surveille qui approche." },
+  { id: "orbite", obj: "cadre_orbite", nom: "Cristaux en orbite", eur: 1.99, neuf: 1, anim: true, desc: "Cinq cristaux de couleurs différentes tournent autour de toi, devant puis derrière ta photo." },
+  { id: "foudre", obj: "cadre_foudre", nom: "Anneau de foudre", eur: 1.49, neuf: 1, anim: true, desc: "Un arc électrique qui ne se pose jamais, avec des éclairs qui s'échappent." },
+  { id: "petales", obj: "cadre_petales", nom: "Cerisier en fleurs", eur: 1.49, neuf: 1, desc: "Des branches tressées en couronne, couvertes de fleurs roses." },
+  { id: "lames", obj: "cadre_lames", nom: "Lames croisées", prix: 2000, neuf: 1, desc: "Deux épées croisées derrière ta photo, tenues par un anneau d'acier et de rubis." },
+  { id: "beta", obj: "cadre_beta", nom: "Sceau des pionniers", pack: "pack_beta", desc: "Émail bleu nuit et or gravé, une boussole au sommet. Dans le pack Alpha testeur." },
+  { id: "lierre", obj: "cadre_lierre", nom: "Lierre enchanté", eur: 1.49, desc: "Deux lianes tressées et leurs feuilles, tout autour de ta photo." },
+  { id: "flammes", obj: "cadre_flammes", nom: "Cercle de flammes", eur: 1.49, anim: true, desc: "De vraies flammes qui lèchent le bord de ta photo." },
+  { id: "givre", obj: "cadre_givre", nom: "Couronne de givre", eur: 1.49, desc: "Des éclats de glace qui ont poussé tout autour de ta photo." },
+  { id: "runes", obj: "cadre_runes", nom: "Runes anciennes", prix: 1500, desc: "Un cercle de pierre gravé de runes qui luisent." },
   { id: "compagnons", obj: "cadre_compagnons", nom: "Anneau des compagnons", gagne: 1, desc: "Deux rubans tressés, l'un pour toi, l'autre pour ton ami. Vous le recevez tous les deux quand un ami rejoint Aether sur ton invitation." },
   { id: "heraut", obj: "cadre_heraut", nom: "Lauriers du héraut", gagne: 10, desc: "Deux branches de laurier et un cristal au sommet. Pour qui a fait venir dix amis à Aether." },
   { id: "solstice", obj: "cadre_solstice", nom: "Couronne du solstice", pack: "pack_noel", desc: "Une couronne de sapin où brillent de petites lanternes. Dans le Pack de Noël." }];
 const BULLES = [
   { id: "plus", obj: "bulle_plus", nom: "Bulle d'Aether+", plus: true, desc: "Une bulle cerclée de lumière prismatique. Réservée à Aether+." },
-  { id: "beta", obj: "bulle_beta", nom: "Bulle des pionniers", pack: "pack_beta", desc: "Nuit et or, la bulle de la bêta. Dans le pack Bêta testeur." },
+  { id: "beta", obj: "bulle_beta", nom: "Bulle des pionniers", pack: "pack_beta", desc: "Nuit et or, la bulle des premiers joueurs. Dans le pack Alpha testeur." },
   { id: "cristal", obj: "bulle_cristal", nom: "Cristal", eur: 0.99, desc: "Une bulle de verre bleu qui accroche la lumière." },
   { id: "braise", obj: "bulle_braise", nom: "Braise", eur: 0.99, desc: "Une bulle chaude comme le cœur de la forge." },
   { id: "aurore", obj: "bulle_aurore", nom: "Aurore", eur: 0.99, desc: "Le vert et le violet d'une nuit polaire." },
@@ -51,13 +58,19 @@ const BULLES = [
   { id: "messager", obj: "bulle_messager", nom: "Pli du messager", gagne: 3, desc: "Un papier à lettres bordé d'or, fermé d'un petit sceau de cire. Pour trois amis venus sur ton invitation." },
   { id: "neige", obj: "bulle_neige", nom: "Première neige", pack: "pack_noel", desc: "Une bulle bleu nuit où la neige s'est posée. Dans le Pack de Noël." }];
 const SONNERIES = [   // base : la sonnerie de départ (rien à acheter, on la choisit comme les autres)
-  { id: "plus", obj: "sonnerie_plus", nom: "Fanfare d'Aether", plus: true, desc: "Les cuivres et les timbales du palais annoncent ton appel. Réservée à Aether+." },
-  { id: "carillon", obj: null, base: true, nom: "Carillon d'Aether", desc: "La sonnerie de départ : des cristaux qui tintent, clairs et légers. Offerte à tous." },
-  { id: "harpe", obj: "sonnerie_harpe", nom: "Harpe du lac", eur: 0.99, desc: "Deux arpèges de harpe, clairs comme l'eau du lac." },
-  { id: "beffroi", obj: "sonnerie_beffroi", nom: "Beffroi", eur: 0.99, desc: "Quatre cloches descendent, puis le bourdon de la tour répond." },
-  { id: "boite", obj: "sonnerie_boite", nom: "Boîte à musique", eur: 0.99, desc: "Une berceuse de boîte à musique qui tourne, toute en douceur." },
-  { id: "flute", obj: "sonnerie_flute", nom: "Flûte des bergers", prix: 600, desc: "L'air des bergers des collines, sur un bourdon." },
+  // v355 (Louis, 02/01 : « refais bien les sonneries qui sont nulles, il y a juste le tambour qui est bien et le grelot ») : neuf musiques composées et jouées par notre orchestre
+  { id: "plus", obj: "sonnerie_plus", nom: "Fanfare d'Aether", plus: true, desc: "Trompettes, cors, timbales et chœur : tout le palais annonce ton appel. Réservée à Aether+." },
+  { id: "carillon", obj: null, base: true, nom: "Carillon d'Aether", desc: "La sonnerie de départ : le cristal appelle, la harpe répond, des voix au loin. Offerte à tous." },
+  { id: "duel", obj: "sonnerie_duel", nom: "Duel au sommet", eur: 0.99, neuf: 1, desc: "Cordes lancées, grands tambours, chœur et violon : l'instant où deux lames se croisent." },
+  { id: "plongee", obj: "sonnerie_plongee", nom: "Plongée", eur: 0.99, neuf: 1, desc: "La descente dans l'autre monde, le cœur qui bat, puis le ciel qui s'ouvre d'un coup." },
+  { id: "harpe", obj: "sonnerie_harpe", nom: "Harpe du lac", eur: 0.99, desc: "Une barque glisse sur le lac : la harpe coule, une flûte et un violon lui répondent." },
+  { id: "beffroi", obj: "sonnerie_beffroi", nom: "Beffroi", eur: 0.99, desc: "Les cloches de la Tour, un chœur d'hommes et des tambours : la porte du gardien s'ouvre." },
+  { id: "boite", obj: "sonnerie_boite", nom: "Boîte à musique", eur: 0.99, desc: "Une valse de boîte à musique, que l'orchestre rejoint sur la pointe des pieds." },
+  { id: "heros", obj: "sonnerie_heros", nom: "Marche des héros", prix: 1500, neuf: 1, desc: "Caisses claires, cors et trompettes : le retour des vainqueurs à la Cité." },
+  { id: "flute", obj: "sonnerie_flute", nom: "Flûte des bergers", prix: 600, desc: "Une gigue de route, flûte, luth, violon et tambour : on part à l'aventure." },
+  { id: "signal", obj: "sonnerie_signal", nom: "Signal du Système", prix: 700, neuf: 1, desc: "Trois éclats nets et une onde douce. Discret, pour les cours et le travail." },
   { id: "tambour", obj: "sonnerie_tambour", nom: "Tambour de guerre", prix: 900, desc: "Le tambour des gardes : impossible de le manquer." },
+  { id: "pionniers", obj: "sonnerie_pionniers", nom: "Veille des pionniers", pack: "pack_beta", desc: "Un cor seul dans la nuit, puis tous les autres le rejoignent. Dans le pack Alpha testeur." },
   { id: "grelots", obj: "sonnerie_grelots", nom: "Grelots de la veillée", pack: "pack_noel", desc: "Des grelots qui trottent et une mélodie claire comme le givre. Dans le Pack de Noël." }];
 const NOMS = [
   { id: "or", obj: "nom_or", nom: "Or royal", plus: true }, { id: "aurore", obj: "nom_aurore", nom: "Aurore", plus: true },
@@ -83,15 +96,19 @@ const PHOTOS = [
 const PH_CADRES = [["", "Aucun"], ["photo_cadre_or", "Or"], ["photo_cadre_polaroid", "Polaroïd"], ["photo_cadre_vitrail", "Vitrail"], ["photo_cadre_bois", "Bois"], ["photo_cadre_houx", "Houx", "pack"]];   // « pack » : montré seulement à qui l'a
 const PH_FILTRES = [["", "Aucun"], ["photo_filtre_crepuscule", "Crépuscule"], ["photo_filtre_givre", "Givre"], ["photo_filtre_nuit", "Nuit"], ["photo_filtre_sepia", "Sépia"]];
 const PACKS = [
-  { id: "beta", obj: "pack_beta", nom: "Pack Bêta testeur", eur: 9.99,
-    contenu: [["badge_beta", "Badge « Bêta testeur » à côté de ton nom"], ["cadre_beta", "Sceau des pionniers, autour de ta photo"], ["bulle_beta", "Bulle des pionniers"],
-      ["titre:beta_testeur", "Titre « Bêta testeur » au-dessus de ton nom, dans le jeu"], ["cape:beta", "Cape des pionniers, dans le jeu (sans effet sur le combat)"]],
-    desc: "Pour celles et ceux qui ont cru en Aether dès la bêta. Vendu seulement pendant la bêta : il ne reviendra jamais." },
+  // v355 (Louis, 02/01 03:06 : « le pack bêta testeur, il faudrait le changer en alpha testeur ; comme tout le monde aura le titre alpha, mettre autre chose, même la cape : quelque chose
+  // en rapport avec un cosmétique ») : le titre et la cape laissent la place à un thème animé, un fond animé et une sonnerie que l'on n'a nulle part ailleurs. Le contenu suit le serveur.
+  { id: "beta", obj: "pack_beta", nom: "Pack Alpha testeur", eur: 9.99,
+    get contenu() { return neufs() ? [["badge_beta", "Badge « Alpha testeur »", "À côté de ton nom"], ["theme_pionniers", "Thème « Aube des pionniers »", "Animé : la boussole dans le ciel et la poussière d'or"], ["fond_pionniers", "Fond « Étoile des pionniers »", "Animé, derrière ta photo"],
+      ["cadre_beta", "Sceau des pionniers", "Autour de ta photo"], ["sonnerie_pionniers", "Sonnerie « Veille des pionniers »", "Quand un ami t'appelle"], ["bulle_beta", "Bulle des pionniers", "Pour tes messages"]]
+      : [["badge_beta", "Badge « Alpha testeur » à côté de ton nom"], ["cadre_beta", "Sceau des pionniers, autour de ta photo"], ["bulle_beta", "Bulle des pionniers"],
+      ["titre:beta_testeur", "Titre « Bêta testeur » au-dessus de ton nom, dans le jeu"], ["cape:beta", "Cape des pionniers, dans le jeu (sans effet sur le combat)"]]; },
+    desc: "Pour celles et ceux qui ont cru en Aether dès l'alpha. Vendu seulement pendant l'alpha : il ne reviendra jamais." },
   { id: "noel", obj: "pack_noel", nom: "Pack de Noël", eur: 4.99, limite: true,
     contenu: [["theme_veillee", "Thème « Veillée d'hiver »", "La neige sur l'appli, ses couleurs sur ton lanceur PC"], ["cadre_solstice", "Couronne du solstice", "Autour de ta photo"], ["bulle_neige", "Bulle Première neige", "Pour tes messages"],
       ["sonnerie_grelots", "Sonnerie Grelots de la veillée", "Quand un ami t'appelle"], ["photo_cadre_houx", "Cadre de houx", "Pour tes photos du jeu"], ["badge_noel", "Badge « Noël 2026 »", "À côté de ton nom"]],
     desc: "Six objets d'hiver pour l'appli. Tout est montré ici, rien n'est tiré au hasard, et rien ne rend plus fort en jeu." }];
-const NOM_PACK = { pack_beta: ["Pack Bêta", "beta", "pack Bêta testeur"], pack_noel: ["Pack de Noël", "noel", "Pack de Noël"] };
+const NOM_PACK = { pack_beta: ["Pack Alpha", "beta", "pack Alpha testeur"], pack_noel: ["Pack de Noël", "noel", "Pack de Noël"] };
 const horloge = () => typeof window.a2Heure === "function" ? window.a2Heure() : Date.now();   // l'heure du serveur : un téléphone mal réglé ne prolonge pas une vente
 const ouvertA2 = k => typeof window.a2Ouvert === "function" && window.a2Ouvert(k);
 const JEU = [
@@ -111,7 +128,7 @@ const PASSE_ARGENT = { kind: "passe", id: "argent", obj: "passe_argent", nom: "P
   desc: "La colonne de gauche du passe de l'Aube : du premier au dernier palier, pour toute la saison. Le passe royal l'ouvre aussi." };
 const PASSE_ART = { kind: "passe", id: "royal", obj: "passe_royal", nom: "Passe royal", eur: 9.99,
   desc: "La piste dorée du passe : une armure à forger en cinq pièces, des teintures, des traînées et des stickers rares, ta statue en marbre et bronze, 3 fonds, un thème, 2 packs d'émojis, 4 parures, 7 500 Lumes et 3 quêtes à vivre en jeu. Le détail exact est sur la page du passe." };
-const PLUS_INCLUS = new Set(["theme_orage", "theme_brasier", "theme_boreale", "theme_astral", "bulle_plus", "sonnerie_plus", "cadre_plus", "nom_or", "nom_aurore", "nom_cristal", "nom_braise",
+const PLUS_INCLUS = new Set(["theme_orage", "theme_brasier", "theme_boreale", "theme_astral", "theme_petales", "theme_carpes", "theme_systeme", "theme_lucioles", "theme_iles", "bulle_plus", "sonnerie_plus", "cadre_plus", "nom_or", "nom_aurore", "nom_cristal", "nom_braise",
   "photo_cadre_or", "photo_cadre_polaroid", "photo_cadre_vitrail", "photo_filtre_crepuscule", "photo_filtre_givre", "photo_filtre_nuit", "visage_rire"]);
 const LISTES = { cadre: CADRES, bulle: BULLES, sonnerie: SONNERIES, nom: NOMS, photo: PHOTOS, pack: PACKS, jeu: JEU, visage: VISAGES };
 const NOUVEAUX = new Set(Object.keys(LISTES).concat(["plus", "passe"]));
@@ -119,6 +136,8 @@ const NOUVEAUX = new Set(Object.keys(LISTES).concat(["plus", "passe"]));
 // ------------------------------------------------------------------------------------------------ état
 let bq = { plus: false, plus_jusqua: null, plus_mois: 0, badges: [], styles: {}, attente: [], admin: false }, bqOk = false;
 let prixSrv = {};   // objet → { prix, actif, fin_vente }
+// v355 : les nouveautés se vendent dès que le serveur les connaît (« Aether v327 boutique.sql ») ; d'ici là, elles ne se montrent qu'à l'administrateur
+const neufs = () => !!prixSrv.theme_petales, montre = a => !a.neuf || neufs() || admin() || achete(a.obj);
 let serveurPret = false;   // la boutique du serveur (boutique_v242.sql) est-elle en place ? sinon : rien ne se paie encore
 let vit = {};       // joueur → { plus, badges, bulle, cadre, nom }
 let flux = null;    // achat en euros en cours : { obj, code, joli, lien, t0, fini }
@@ -336,6 +355,7 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 .bq-sp:active{transform:scale(.92)}
 .bq-sp:focus-visible,.bq-play:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .bq-sp svg,.bq-play svg{width:18px;height:18px;flex:none}
+.bq-sp.charge,.bq-play.charge{opacity:.6;animation:bq-charge .8s ease-in-out infinite alternate}@keyframes bq-charge{to{opacity:.95}}
 .bq-sp svg+svg,.bq-play svg+svg,.bq-sp.joue svg:first-child,.bq-play.joue svg:first-child{display:none}
 .bq-sp.joue svg+svg,.bq-play.joue svg+svg{display:block}
 .bq-ins{display:block;width:70%;height:auto;aspect-ratio:1;overflow:visible}
@@ -613,7 +633,7 @@ function etatArticle(a) {   // ce qu'affiche la carte sous le nom
   if (on) return { t: a.kind === "fond" && a.id === "aucun" ? "Choisi" : PORTE[a.kind] || "Utilisé", c: "u", own };
   if (own) return { t: SVG_OK + (bqInclus(a.obj) && !achete(a.obj) ? "Avec ton Aether+" : "À toi"), c: "a", own };
   if (a.plus && !a.eur && !a.prix) return { t: '<span class="bq-plusmini">+</span>Avec Aether+', c: "", own };
-  if (a.pack && !a.eur && !a.prix) return { t: "Dans le " + NOM_PACK[a.pack][0].replace("Pack Bêta", "pack Bêta"), c: "", own };
+  if (a.pack && !a.eur && !a.prix) return { t: "Dans le " + NOM_PACK[a.pack][0].replace("Pack Alpha", "pack Alpha"), c: "", own };
   if (a.gagne) return { t: a.gagne > 1 ? a.gagne + " amis invités" : "Invite un ami", c: "", own };
   const p = prixDe(a);
   if (p != null) { if (!enVente(a)) return { t: finVente(a) ? "Plus en vente" : a.soon ? eur(p) : "Bientôt", c: "", own }; return { t: "<b>" + eur(p) + "</b>" + (a.mensuel ? " par mois" : ""), c: "", own }; }
@@ -637,7 +657,17 @@ function etiquette(a) {
 
 // ------------------------------------------------------------------------------------------------ ce que montre chaque vitrine
 const PAYSAGE = "url(\"data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'><defs><linearGradient id='c' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#5b8fd8'/><stop offset='.65' stop-color='#f4c58a'/><stop offset='1' stop-color='#e88a5a'/></linearGradient></defs><rect width='160' height='100' fill='url(#c)'/><circle cx='118' cy='58' r='12' fill='#fff2c8' opacity='.9'/><path d='M0 70 30 48 52 62 80 38 112 64 136 52 160 66V100H0z' fill='#4a5a8a'/><path d='M0 82 26 70 58 80 92 66 126 80 160 72V100H0z' fill='#2c3d5c'/><path d='M66 66V50h4v-6h3v6h6v-10h3v-5h3v5h3v10h4v16z' fill='#1c2742'/></svg>") + "\")";
-st.textContent = CSS + CSS295 + ".bq-ph{background-image:" + PAYSAGE + "}";
+// v355 : les décorations sculptées. L'image fait 160 % du portrait ; l'ensemble est réduit pour garder sa place dans les listes. Un reflet passe sur celles qui ne bougent pas.
+const SCULPTES = { plus: 0, beta: 0, lierre: 0, flammes: 1, givre: 0, runes: 0, ailes: 0, dragon: 0, petales: 0, lames: 0, orbite: 1, foudre: 1 }, cadreUrl = (id, fixe) => "cadres/" + id + (fixe ? "_fixe" : "") + ".webp?v=1";
+let CSS355 = "@keyframes bq-reflet{0%,58%{background-position:130% 0}100%{background-position:-50% 0}}";
+for (const id in SCULPTES) {
+  const q = '.av[data-cad="' + id + '"]', u = f => 'url("' + cadreUrl(id, f) + '") center/100% 100% no-repeat', m = u(0);
+  CSS355 += q + "{overflow:visible;scale:.78;box-shadow:none}" + q + ">img{border-radius:50%}" + q + "::after{inset:-30%;border-radius:0;-webkit-mask:none;mask:none;background:" + m + ";animation:none}"
+    + (SCULPTES[id] ? q + "::before{display:none}@media (prefers-reduced-motion:reduce){" + q + "::after{background:" + u(1) + "}}"
+      : q + "::before{display:block;z-index:1;inset:-30%;border-radius:0;opacity:.75;background:linear-gradient(112deg,transparent 43%,rgba(255,255,255,.95) 50%,transparent 57%) 130% 0/260% 100% no-repeat;-webkit-mask:" + m + ";mask:" + m + ";animation:bq-reflet 6.5s ease-in-out infinite}@media (prefers-reduced-motion:reduce){" + q + "::before{display:none}}");
+}
+CSS355 += ".bq-niche .av[data-cad]{width:66%}.bq-af.af-neuf{background:radial-gradient(70% 70% at 84% 34%,rgba(95,224,160,.34),transparent 70%),radial-gradient(90% 60% at 10% 110%,rgba(120,110,255,.34),transparent 70%),linear-gradient(160deg,#14404a,#0c1f38 60%,#0a1428);box-shadow:inset 0 0 0 1.5px rgba(140,240,200,.4),var(--shadow)}.bq-af.af-neuf .bq-af-c{background:linear-gradient(180deg,#d9fff0,#6fe0b0);color:#04231a}.bq-af.af-neuf .bq-af-v .av{width:112px;height:112px}";
+st.textContent = CSS + CSS295 + CSS355 + ".bq-ph{background-image:" + PAYSAGE + "}";
 const SVG_GUIDE = '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M8 .8l1.7 5.500L15.200 8l-5.500 1.700L8 15.200l-1.700-5.500L.8 8l5.500-1.700z" fill="currentColor"/></svg>', SVG_NOEL = '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M8 1v14M1.900 4.500l12.200 7M14.100 4.500l-12.200 7M8 3.800L6.200 2.200M8 3.800l1.800-1.600M8 12.200l-1.800 1.600M8 12.200l1.800 1.600" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/></svg>';
 const SVG_COURONNE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 34 5.5 15l10 8L24 9l8.500 14 10-8L40 34z" fill="#3a1230" stroke="#3a1230" stroke-width="2" stroke-linejoin="round"/><path d="M9 38.500h30" stroke="#3a1230" stroke-width="3.500" stroke-linecap="round"/></svg>';
 const SVG_NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg>';
@@ -657,6 +687,9 @@ const TEINTES = {
   skin_arme_obsidienne: ["#9a7dff", "#1b1424"], skin_arme_celeste: ["#7cc4ff", "#123a66"], skin_armure_aube: ["#f1cf7a", "#4a3410"], skin_armure_givre: ["#9fd8ff", "#123a66"], jeton_pseudo: ["#e8c46a", "#3a2a0c"],
   visage_clignement: ["#a9c8ff", "#1c2a52"], visage_regard: ["#8fe3d0", "#123d3a"], visage_sourcils: ["#f2c38a", "#3d2a14"], visage_clin: ["#ff9fc4", "#4a1630"],
   visage_sourire: ["#ffd27a", "#4a3208"], visage_surprise: ["#c59bff", "#2a1a40"], visage_rire: ["#8fa2ff", "#16224f"],
+  cadre_ailes: ["#9db8ff", "#1a2560"], cadre_dragon: ["#4fe0a0", "#0c3a2a"], cadre_orbite: ["#b9a0ff", "#1d1a48"], cadre_foudre: ["#9fb4ff", "#1a1f58"], cadre_petales: ["#ff9fc4", "#4a1838"], cadre_lames: ["#b8c6e6", "#242c48"],
+  sonnerie_duel: ["#ff8a6a", "#4a1418"], sonnerie_plongee: ["#8fa8ff", "#1b1c58"], sonnerie_heros: ["#f1cf7a", "#3d2a10"], sonnerie_signal: ["#8fe8ff", "#0e3044"], sonnerie_pionniers: ["#e8c46a", "#16245a"],
+  fond_galaxie: ["#a79bff", "#171238"], fond_lave: ["#ff8a3d", "#4a1206"], fond_petales: ["#ffa6cb", "#4a2048"], fond_portail: ["#7cb4ff", "#101f5c"], fond_abysses: ["#6fd0ee", "#06263c"], fond_phare: ["#a9bcff", "#101c50"], fond_erables: ["#ffb061", "#4a200c"], fond_nuages: ["#ffcf9c", "#4a2c34"], fond_astres: ["#b9ccf5", "#1c2850"], fond_pionniers: ["#e8c46a", "#16245a"],
   cadre_compagnons: ["#8fc4ff", "#1c2c58"], cadre_heraut: ["#f1cf7a", "#33280f"], cadre_solstice: ["#ffc06a", "#12382a"], bulle_messager: ["#dfe8fb", "#24345c"], bulle_neige: ["#a9d4ff", "#143056"],
   sonnerie_grelots: ["#ffc06a", "#143a2e"], pack_noel: ["#ffc06a", "#133443"], theme_veillee: ["#ffcb7d", "#10202b"],
   fond_dragon: ["#4fcf8a", "#0f3a26"], fond_aurore: ["#c59bff", "#2a1a40"], fond_sceau: ["#d0607f", "#3a0f20"], fond_eclipse: ["#c9d3e6", "#1a2030"] };
@@ -698,7 +731,7 @@ function vis(a) {
     if (a.contenu) return '<span class="bq-pile"><span class="bq-ph" data-c="photo_cadre_polaroid" data-f="photo_filtre_givre"></span><span class="bq-ph" data-c="photo_cadre_or" data-f="photo_filtre_crepuscule"></span></span>';
     return '<span class="bq-ph" data-c="' + (a.obj.startsWith("photo_cadre") ? a.obj : "") + '" data-f="' + (a.obj.startsWith("photo_filtre") ? a.obj : "") + '"></span>';
   }
-  if (k === "pack") return a.id === "noel" ? '<span class="bq-lot">' + avDeco("solstice") + '</span>' : '<span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">β</span></span>';
+  if (k === "pack") return a.id === "noel" ? '<span class="bq-lot">' + avDeco("solstice") + '</span>' : '<span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">α</span></span>';
   if (k === "jeu") return iconeJeu(a);
   if (k === "plus") return avDeco("plus");
   if (k === "passe") return '<span class="bq-couronne">' + SVG_COURONNE + '</span>';
@@ -715,7 +748,7 @@ function scene(a) {
   else if (k === "bulle") h = conv("bul-" + a.id, true);
   else if (k === "sonnerie") h = '<div class="bq-appel">' + instrument(a.id) + '<span data-play></span></div>';
   else if (k === "pack" && a.id === "noel") h = '<div class="bq-profil">' + avDeco("solstice") + '<span class="bq-qui"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-noel">' + SVG_NOEL + '</span></span><span class="msg me bul-neige bq-af-b">On se retrouve au marché !</span></div>';
-  else if (k === "pack") h = '<div class="bq-profil"><span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">β</span></span><span class="bq-qui"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-beta">β</span></span></div>';
+  else if (k === "pack") h = '<div class="bq-profil"><span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">α</span></span><span class="bq-qui"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-beta">α</span></span></div>';
   else h = vis(a);
   return '<div class="bq-scene"' + lum(teinte(a)) + '>' + h + '</div>';
 }
@@ -802,6 +835,19 @@ const INSTR = {
   // v295 : les grelots de la veillée, sur leur lanière, sous un brin de sapin
   grelots: '<defs><radialGradient id="biG1" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#fff6cf"/><stop offset=".42" stop-color="#eec565"/><stop offset="1" stop-color="#9a6f22"/></radialGradient></defs>' + OMBRE
     + '<path d="M16 30Q60 58 104 30" fill="none" stroke="#3a1a0c" stroke-width="10" stroke-linecap="round"/><path d="M16 30Q60 58 104 30" fill="none" stroke="#8a4a26" stroke-width="7.4" stroke-linecap="round"/><path d="M18 28.500Q60 55 102 28.500" fill="none" stroke="#d99a66" stroke-width="1.2" stroke-dasharray="3 3.6" stroke-linecap="round" opacity=".8"/><g class="i-bal" style="--r0:-9deg;--r1:9deg;--bd:.24s;animation-delay:0s"><path d="M31 50v-7" stroke="#7a5618" stroke-width="2.4" stroke-linecap="round"/><circle cx="31" cy="62" r="13" fill="url(#biG1)" stroke="#7a5618" stroke-width="1.3"/><path d="M23.85 66.42h14.3" stroke="#5a3a0c" stroke-width="2" stroke-linecap="round"/><circle cx="23.85" cy="66.42" r="2" fill="#5a3a0c"/><circle cx="38.15" cy="66.42" r="2" fill="#5a3a0c"/><path d="M23.46 61.74q0.52 -6.76 6.5 -7.28" fill="none" stroke="#fff8d8" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></g><g class="i-bal" style="--r0:-9deg;--r1:9deg;--bd:.24s;animation-delay:-0.12s"><path d="M89 50v-7" stroke="#7a5618" stroke-width="2.4" stroke-linecap="round"/><circle cx="89" cy="62" r="13" fill="url(#biG1)" stroke="#7a5618" stroke-width="1.3"/><path d="M81.85 66.42h14.3" stroke="#5a3a0c" stroke-width="2" stroke-linecap="round"/><circle cx="81.85" cy="66.42" r="2" fill="#5a3a0c"/><circle cx="96.15" cy="66.42" r="2" fill="#5a3a0c"/><path d="M81.46 61.74q0.52 -6.76 6.5 -7.28" fill="none" stroke="#fff8d8" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></g><g class="i-bal" style="--r0:-9deg;--r1:9deg;--bd:.24s;animation-delay:-0.2s"><path d="M60 58.5v-7" stroke="#7a5618" stroke-width="2.4" stroke-linecap="round"/><circle cx="60" cy="74" r="16.5" fill="url(#biG1)" stroke="#7a5618" stroke-width="1.3"/><path d="M50.92 79.61h18.15" stroke="#5a3a0c" stroke-width="2" stroke-linecap="round"/><circle cx="50.92" cy="79.61" r="2" fill="#5a3a0c"/><circle cx="69.08" cy="79.61" r="2" fill="#5a3a0c"/><path d="M50.43 73.67q0.66 -8.58 8.25 -9.24" fill="none" stroke="#fff8d8" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></g><path d="M66 24l7 -5.4M66 24l7 5.4M70.6 24.5l7 -5.4M70.6 24.5l7 5.4M75.2 23l7 -5.4M75.2 23l7 5.4M79.8 23.5l7 -5.4M79.8 23.5l7 5.4M84.4 22l7 -5.4M84.4 22l7 5.4M89 22.5l7 -5.4M89 22.5l7 5.4M93.6 21l7 -5.4M93.6 21l7 5.4M98.2 21.5l7 -5.4M98.2 21.5l7 5.4M54 24l-7 -5.4M54 24l-7 5.4M49.4 24.5l-7 -5.4M49.4 24.5l-7 5.4M44.8 23l-7 -5.4M44.8 23l-7 5.4M40.2 23.5l-7 -5.4M40.2 23.5l-7 5.4M35.6 22l-7 -5.4M35.6 22l-7 5.4M31 22.5l-7 -5.4M31 22.5l-7 5.4M26.4 21l-7 -5.4M26.4 21l-7 5.4M21.8 21.5l-7 -5.4M21.8 21.5l-7 5.4" stroke="#2f8a57" stroke-width="2.3" stroke-linecap="round"/><path d="M24 25q36 5 72 0" fill="none" stroke="#174a30" stroke-width="2" stroke-linecap="round"/><path d="M60 26c-7-9-17-9-18-3s9 7 18 3zM60 26c7-9 17-9 18-3s-9 7-18 3z" fill="#c8323e" stroke="#6f1620" stroke-width="1.1" stroke-linejoin="round"/><path d="M57 27l-6 13 5-2 2 5 3-15M63 27l6 13-5-2-2 5-3-15" fill="#a82632" stroke="#6f1620" stroke-width=".9" stroke-linejoin="round"/><circle cx="60" cy="26" r="4" fill="#e2505a" stroke="#6f1620" stroke-width="1"/>',
+  // v355 : deux lames qui se croisent ; la porte de l'autre monde ; l'étendard ; l'hexagone ; l'étoile des pionniers
+  duel: '<defs><linearGradient id="biD1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f8ff"/><stop offset=".49" stop-color="#cfdaf0"/><stop offset=".51" stop-color="#8d9cc0"/><stop offset="1" stop-color="#b9c6e2"/></linearGradient><linearGradient id="biD2" x1="0" y1="0" x2="0" y2="1">' + OR + '</linearGradient></defs>' + OMBRE
+    + [-38, 38].map((a, i) => '<g class="i-bal" style="--r0:' + (i ? 3 : -3) + 'deg;--r1:' + (i ? -3 : 3) + 'deg;--bd:.4s"><g transform="rotate(' + a + ' 60 62)"><path d="M60 4l5.4 9V78h-10.8V13z" fill="url(#biD1)" stroke="#5a688c" stroke-width="1" stroke-linejoin="round"/><path d="M60 14v56" stroke="#7d8cb2" stroke-width="1.3" opacity=".7"/><path d="M44 77q16 6 32 0l2 5q-18 7-36 0z" fill="url(#biD2)" stroke="#7a5618" stroke-width="1" stroke-linejoin="round"/><path d="M57 83h6v17h-6z" fill="#5a2a1c" stroke="#33150c" stroke-width="1"/><path d="M57 87l6 2.400M57 92l6 2.400M57 96.500l6 2.400" stroke="#c98a5a" stroke-width="1"/><circle cx="60" cy="104" r="4.400" fill="url(#biD2)" stroke="#7a5618" stroke-width="1"/></g></g>').join("")
+    + '<path class="i-sc" d="M60 36l2.600 9.400 9.400 2.600-9.400 2.600L60 60l-2.600-9.400L48 48l9.400-2.600z" fill="#fff8e0" opacity=".95"/>',
+  plongee: '<defs><radialGradient id="biL1"><stop offset="0" stop-color="#ffffff"/><stop offset=".34" stop-color="#bfe2ff"/><stop offset=".72" stop-color="#5a7cf0"/><stop offset="1" stop-color="#2a2f8c"/></radialGradient></defs>' + OMBRE
+    + '<circle cx="60" cy="56" r="41" fill="url(#biL1)"/>' + [...Array(16)].map((_, i) => '<path d="M60 56L' + (60 + 41 * Math.cos(i * .3927)).toFixed(1) + " " + (56 + 41 * Math.sin(i * .3927)).toFixed(1) + '" stroke="' + ["#fff", "#9fd6ff", "#d9b8ff", "#8ff0e0"][i % 4] + '" stroke-width="' + (i % 2 ? 1.2 : 2.6) + '" opacity=".55"/>').join("")
+    + '<circle cx="60" cy="56" r="42" fill="none" stroke="#e8f2ff" stroke-width="3"/><circle cx="60" cy="56" r="47" fill="none" stroke="#8fa8ff" stroke-width="1.400" opacity=".8"/><g class="i-sc"><circle cx="60" cy="56" r="10" fill="#fff"/><circle cx="60" cy="56" r="17" fill="none" stroke="#fff" stroke-width="1.200" opacity=".7"/></g>',
+  heros: '<defs><linearGradient id="biE1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c83a3a"/><stop offset=".5" stop-color="#9c2430"/><stop offset="1" stop-color="#6e1622"/></linearGradient><linearGradient id="biE2" x1="0" y1="0" x2="0" y2="1">' + OR + '</linearGradient></defs>' + OMBRE
+    + '<path d="M29 8h5v98h-5z" fill="url(#biE2)" stroke="#7a5618" stroke-width="1"/><path d="M31.500 1l5 8-5 5-5-5z" fill="url(#biE2)" stroke="#7a5618" stroke-width="1" stroke-linejoin="round"/><path d="M26 19h72v4H26z" fill="url(#biE2)" stroke="#7a5618" stroke-width="1"/><g class="i-bal" style="--r0:-1.500deg;--r1:1.500deg;--bd:1.100s"><path d="M37 23h58v62l-29-13-29 13z" fill="url(#biE1)" stroke="#f1cf7a" stroke-width="2.200" stroke-linejoin="round"/><path d="M66 31l4.600 11.500 11.500 4.600-11.500 4.600L66 63.200l-4.600-11.500-11.500-4.600 11.500-4.600z" fill="#f6dc8c" stroke="#7a5618" stroke-width="1" stroke-linejoin="round"/><path d="M45 29v43M54 29v30" stroke="#fff" stroke-width="1.300" opacity=".16"/></g>',
+  signal: '<defs><linearGradient id="biS1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eafcff"/><stop offset="1" stop-color="#58c6f2"/></linearGradient></defs>' + OMBRE
+    + '<g fill="none" stroke-linejoin="round"><path d="M60 10l40 23v46l-40 23-40-23V33z" stroke="#58c6f2" stroke-width="1.400" opacity=".5"/><path d="M60 20l31 18v36L60 92 29 74V38z" fill="#0b2a40" stroke="url(#biS1)" stroke-width="3.400"/></g><g class="i-sc"><path d="M60 38l15.600 9v18L60 74l-15.600-9V47z" fill="url(#biS1)"/></g><path d="M12 56h7M101 56h7M60 2v5M60 105v5" stroke="#8fe8ff" stroke-width="2" stroke-linecap="round" opacity=".8"/>',
+  pionniers: '<defs><linearGradient id="biI1" x1="0" y1="0" x2="1" y2="1">' + OR + '</linearGradient></defs>' + OMBRE + '<circle cx="60" cy="55" r="43" fill="#101c48" stroke="url(#biI1)" stroke-width="4"/><circle cx="60" cy="55" r="36" fill="none" stroke="#f1cf7a" stroke-width="1" stroke-dasharray="1.400 4.200" opacity=".9"/><g class="i-bal" style="--r0:-9deg;--r1:9deg;--bd:1.300s;transform-origin:50% 50%">'
+    + [[45, 22], [135, 22], [225, 22], [315, 22], [0, 34], [90, 34], [180, 34], [270, 34]].map(([a, l]) => '<g transform="rotate(' + a + ' 60 55)"><path d="M60 ' + (55 - l) + 'L66 49 60 55z" fill="#b07c2c"/><path d="M60 ' + (55 - l) + 'L54 49 60 55z" fill="#ffe8aa"/></g>').join("") + '<circle cx="60" cy="55" r="3.400" fill="#fff6d8"/></g>',
   // carillon d'Aether (la sonnerie de départ) : cinq cristaux pendus à une barre dorée
   carillon: '<defs><linearGradient id="biC1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e6eaff"/><stop offset=".5" stop-color="#b4beff"/><stop offset="1" stop-color="#8794ee"/></linearGradient><linearGradient id="biC2" x1="0" y1="0" x2="0" y2="1">' + OR + '</linearGradient></defs>'
     + '<ellipse cx="60" cy="109" rx="30" ry="3.6" fill="#000" opacity=".22"/><g transform="translate(0 7)"><circle cx="60" cy="9.5" r="4.2" fill="none" stroke="#eec565" stroke-width="2"/>' + CRISTAUX
@@ -817,7 +863,7 @@ function carte(a) {
   const b = NE("button", "bq-t" + (a.kind === "theme" ? " tel" : "") + (on ? " on" : "")); b.type = "button";
   let tag = "";
   if (a.soon && !enVente(a)) tag = "Bientôt";
-  else if (a.kind === "theme" && a.anim) tag = "Animé";
+  else if (a.anim && !a.pack) tag = a.neuf ? "Nouveau, animé" : "Animé"; else if (a.neuf) tag = "Nouveau";
   else if (a.plus && !a.eur && !a.prix) tag = '<span class="bq-plusmini">+</span>Aether+';
   else if (a.pack && !a.eur && !a.prix) tag = NOM_PACK[a.pack][0];
   else if (a.gagne && !aMoi(a.obj)) tag = "À gagner";
@@ -839,10 +885,11 @@ function tuileSon(a, large) {
   z.append(p); d.append(b, z); reprendreEcoute(a, p); return d;
 }
 function listeDe(r) {
-  const avec = k => L => L.map(x => Object.assign({ kind: k }, x));
-  const vu = c => aMoi(c.obj) || (!c.pack && (!c.gagne || ouvertA2("parrainage")));
-  if (r === "theme") return avec("theme")(THEMES.filter(t => !(t.passe || t.pack) || aAchete(t.obj)));
-  if (r === "fond") return avec("fond")(FONDS.filter(t => !t.passe || aAchete(t.obj)));
+  // v355 : ce qui vient de sortir passe devant (après l'article de départ et ceux d'Aether+)
+  const avec = k => L => { const d = x => !x.obj || x.base || (x.plus && !x.eur) ? 0 : x.neuf ? 1 : 2; return L.map((x, i) => [d(x), i, Object.assign({ kind: k }, x)]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); };
+  const vu = c => montre(c) && (aMoi(c.obj) || (!c.pack && (!c.gagne || ouvertA2("parrainage"))));
+  if (r === "theme") return avec("theme")(THEMES.filter(t => montre(t) && (!(t.passe || t.pack) || aAchete(t.obj))));
+  if (r === "fond") return avec("fond")(FONDS.filter(t => montre(t) && (!(t.passe || t.pack) || aAchete(t.obj))));
   if (r === "emo") return avec("emo")(EMOS.filter(t => !t.passe || aAchete(t.obj)));
   if (r === "cadre") return avec("cadre")(CADRES.filter(vu));
   if (r === "bulle") return avec("bulle")(BULLES.filter(vu));
@@ -884,17 +931,19 @@ function renderUne() {
   const pk = Object.assign({ kind: "pack" }, PACKS[0]), pkMoi = aMoi(pk.obj) && !!sess, pkOk = enVente(pk) || pkMoi;
   let lk = ""; try { lk = A.encode(look); } catch (e) {}
   const nl = Object.assign({ kind: "pack" }, PACKS[1]), nlMoi = achete(nl.obj), nlOk = enVente(nl), reste = nlOk && !nlMoi ? resteDe(prixSrv[nl.obj].fin_vente) : "";
-  const cle = JSON.stringify([nlOk, nlMoi, prixDe(nl), reste, bq.plus, bq.plus_jusqua, prixDe(PLUS), prixDe(pk), pkOk, pkMoi, myName(), lk, (monPortrait() || "").length]);
+  const cle = JSON.stringify([neufs(), nlOk, nlMoi, prixDe(nl), reste, bq.plus, bq.plus_jusqua, prixDe(PLUS), prixDe(pk), pkOk, pkMoi, myName(), lk, (monPortrait() || "").length]);
   if (cle === cleUne && une.childElementCount) return;
   cleUne = cle; une.innerHTML = "";
   const qui = '<span class="bq-af-q"><span class="nm nm-or">' + vEsc(myName()) + '</span><span class="bdg bdg-plus">+</span></span>';
   if (nlOk) une.append(affiche("af-noel", nl, "Pack de Noël", "Neige sur l'appli, couronne, bulle, sonnerie, cadre et badge.", nlMoi ? "À toi" : eur(prixDe(nl)), nlMoi,
     avDeco("solstice") + '<span class="bq-af-q"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-noel">' + SVG_NOEL + '</span></span><span class="msg bul-neige bq-af-b">Belle veillée !</span>', () => ouvrirArticle("pack", "noel"), reste));
+  if (neufs()) une.append(affiche("af-neuf", null, "Nouveautés", "Décorations sculptées, fonds et thèmes animés, et des sonneries jouées par tout un orchestre.", "Voir les nouveautés", false,
+    avDeco("dragon") + '<span class="bq-af-q"><span>' + vEsc(myName()) + '</span></span>', () => choisirRayon("cadre")));
   une.append(affiche("af-plus", PLUS, "Aether+", bq.plus ? "Ouvert" + (bq.plus_jusqua ? " jusqu'au " + jourFr(bq.plus_jusqua) : "") + " : thèmes animés, pseudo qui brille, Couronne d'Aether et ta vue en 1080p." : "Thèmes animés, pseudo qui brille, Couronne d'Aether et ta vue du jeu en 1080p.",
     bq.plus ? "Actif" : eur(prixDe(PLUS)) + " par mois", !!bq.plus,
     avDeco("plus") + qui + '<span class="msg bul-plus bq-af-b">Rendez-vous au hall !</span>', () => ouvrirArticle("plus", "plus")));
-  if (pkOk) une.append(affiche("af-pack", pk, "Pack Bêta testeur", "Le badge, le sceau, la bulle, le titre et la cape des pionniers. Vendu seulement pendant la bêta.",
-    pkMoi ? "À toi" : eur(prixDe(pk)), pkMoi, '<span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">β</span></span><span class="bq-af-q"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-beta">β</span></span>',
+  if (pkOk) une.append(affiche("af-pack", pk, "Pack Alpha testeur", neufs() ? "Un thème animé, un fond animé, une sonnerie, le sceau, la bulle et le badge des pionniers. Vendu seulement pendant l'alpha." : "Le badge, le sceau, la bulle, le titre et la cape des pionniers. Vendu seulement pendant l'alpha.",
+    pkMoi ? "À toi" : eur(prixDe(pk)), pkMoi, '<span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">α</span></span><span class="bq-af-q"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-beta">α</span></span>',
     () => ouvrirArticle("pack", "beta")));
   une.classList.toggle("seule", une.childElementCount === 1);
   pts.innerHTML = ""; if (une.childElementCount > 1) for (let i = 0; i < une.childElementCount; i++) pts.append(NE("i", i ? "" : "on"));
@@ -1004,6 +1053,9 @@ remplirSheet = function () {
       box.append(fermer, on ? btn("Retirer", false, () => mettreVisage(null)) : btn("Mettre sur ma photo", true, () => mettreVisage(a.obj)));
       etat.textContent = on ? "C'est l'expression de ta photo." + (surServeur("visage") ? "" : SEUL)
         : a.base ? "Offerte à tous : à toi de la mettre." : bqInclus(a.obj) && !achete(a.obj) ? "Inclus dans ton Aether+." : "À toi pour toujours.";
+    } else if (k === "fond") {      // v355 : les fonds animés s'achètent en euros, ils se mettent comme les autres
+      const on = monFond() === a.id, poser = id => async () => { box.querySelectorAll("button").forEach(b => { b.disabled = true; }); if (await mettreFond(id)) { toast(id === "aucun" ? "Fond retiré" : "Fond « " + a.nom + " » sur ta photo"); fermerArticle(); } else { remplirSheet(); $("mSEtat").textContent = fondMotif(); } };
+      box.append(fermer, on ? btn("Retirer mon fond", false, poser("aucun")) : btn("Mettre ce fond", true, poser(a.id))); etat.textContent = on ? "C'est le fond de ta photo." : "À toi pour toujours.";
     } else if (k === "theme") {
       const on = themeActuel === a.id;
       box.append(fermer, on ? off("Thème utilisé") : btn("Utiliser ce thème", true, () => { appliquerTheme(a.id, true); toast("Thème « " + a.nom + " »"); fermerArticle(); }));
@@ -1013,7 +1065,7 @@ remplirSheet = function () {
       etat.textContent = "Touche une de tes photos du jeu pour choisir un cadre et un filtre.";
     } else if (k === "passe" && a.id === "argent") { box.append(fermer, off("Piste d'argent ouverte")); etat.textContent = passe && passe.premium ? "Ton passe royal l'ouvre aussi." : "Elle est à toi pour toute la saison."; }
     else if (k === "passe") { box.append(fermer, off("Passe royal ouvert")); etat.textContent = "La piste dorée et la piste d'argent sont à toi pour toute la saison."; }
-    else { box.append(fermer, off("À toi")); etat.textContent = k === "pack" && a.id === "noel" ? "Tout est dans tes rayons : le thème, la couronne, la bulle, la sonnerie et le cadre. Le badge est à côté de ton nom." : k === "pack" ? "Le badge, la décoration et la bulle sont dans tes rayons. Le titre et la cape sont à toi dans le jeu." : "À toi pour toujours."; }
+    else { box.append(fermer, off("À toi")); etat.textContent = k === "pack" && a.id === "noel" ? "Tout est dans tes rayons : le thème, la couronne, la bulle, la sonnerie et le cadre. Le badge est à côté de ton nom." : k === "pack" ? (neufs() ? "Tout est dans tes rayons : le thème, le fond, la décoration, la sonnerie et la bulle. Le badge est à côté de ton nom." : "Le badge, la décoration et la bulle sont dans tes rayons. Le titre et la cape sont à toi dans le jeu.") : "À toi pour toujours."; }
     return;
   }
   if (a.plus && !a.eur && !a.prix) { box.append(fermer, btn("Découvrir Aether+", true, () => ouvrirArticle("plus", "plus"))); etat.textContent = "Réservé à Aether+ : il s'ouvre avec l'abonnement."; return; }
@@ -1086,7 +1138,8 @@ document.head.append(NE("style", "", `
 @keyframes duo-pose{from{opacity:0;transform:scale(.96)}}
 @media (prefers-reduced-motion:reduce){#mSheet.bq-ouvre .duo-v{animation:none}}
 `));
-const DUO_T = "Ce thème habille l'application et ton lanceur sur PC.";
+// v355 : le lanceur 18 ne connaît pas encore les six thèmes du 02/01 ; il les prend avec le lanceur 19 (vider LANCEUR_ATTEND ce jour-là)
+const LANCEUR_ATTEND = new Set(["petales", "carpes", "systeme", "lucioles", "iles", "pionniers"]), duoT = id => LANCEUR_ATTEND.has(id) ? "Ce thème habille l'application. Ton lanceur sur PC le prendra à sa prochaine mise à jour." : "Ce thème habille l'application et ton lanceur sur PC.";
 let duoVu = null;
 function duo(id) {
   const n = myName(), so = solde(), niv = nivVu(myLevel || (sess && me() ? +me().niveau || 0 : 0)), lu = so == null ? "—" : fmtL(so), ti = vie && typeof vie.titre === "string" && vie.titre.trim() ? vie.titre.trim().slice(0, 40) : "Aventurier", src = monPortrait();
@@ -1097,7 +1150,7 @@ function duo(id) {
     + '</div>'
     + '<div class="duo-c"><span class="duo-p"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.6" rx="1.6"/><path d="M5.5 13.8h5" stroke-linecap="round"/></svg>Lanceur</span><div class="duo-v duo-l" data-theme="' + id + '"><div class="duo-i"><div class="h">' + emb("") + '<span class="duo-m">AETHER</span></div><div class="k"><span class="a"><b>Aether</b><small class="co">' + vEsc(n) + '</small></span><span><small>Niveau</small><b>' + (niv || "—") + '</b></span><span><small>Lumes</small><b>' + lu + '</b></span><span class="a v"><small class="co">' + vEsc(ti) + '</small></span></div>'
     + '<div class="s"><b>Prêt à jouer</b><small><i></i>Le jeu est à jour</small></div><div class="j">Jouer</div><small>Vérifier les fichiers</small><div class="f"><small class="co">' + vEsc(n) + '</small><small>Se déconnecter</small></div></div><svg class="x" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M1 1l8 8M9 1 1 9"/></svg></div>'
-    + '</div></div><p class="duo-t">' + DUO_T + '</p>';
+    + '</div></div><p class="duo-t">' + duoT(id) + '</p>';
   duoVu = { cle, z }; return z;
 }
 const _remplirDuo = remplirSheet;
@@ -1107,19 +1160,20 @@ remplirSheet = function () {
   const vis = $("mSVis"), etat = $("mSEtat"), box = $("mSBtns"); vis.innerHTML = ""; vis.append(duo(a.id)); vis.hidden = false; if (window.fx241 && fx241.vue) for (const q of [".duo-a", ".duo-l .duo-i"]) fx241.vue(vis.querySelector(q), a.id, { k: .8 });
   if (/^Aperçu : toute l'appli/.test(etat.textContent)) etat.textContent = "";      // la phrase est sous les vignettes
   const rf = window.refusAchat; if (sheetEtape) window.refusAchat = null; else if (rf && rf.o === a.obj && Date.now() - rf.t < 15000 && !etat.textContent) etat.textContent = rf.m;      // la raison d'un refus reste lisible quand la fiche se redessine
-  if (themeActuel === a.id && etat.textContent === "C'est le thème de ton appli.") etat.textContent = "C'est ton thème, dans l'appli et dans ton lanceur.";
+  if (themeActuel === a.id && etat.textContent === "C'est le thème de ton appli.") etat.textContent = LANCEUR_ATTEND.has(a.id) ? "C'est le thème de ton appli. Ton lanceur le prendra à sa prochaine mise à jour." : "C'est ton thème, dans l'appli et dans ton lanceur.";
   if (themeActuel === a.id && (sheetEtape === 2 || (flux && flux.fini && flux.obj === a.obj))) {      // il vient d'être acheté
-    etat.textContent = "Il est à toi. L'appli l'a déjà mis ; ton lanceur le prend tout seul, avec le même compte.";
+    etat.textContent = LANCEUR_ATTEND.has(a.id) ? "Il est à toi, et l'appli l'a déjà mis. Ton lanceur le prendra à sa prochaine mise à jour." : "Il est à toi. L'appli l'a déjà mis ; ton lanceur le prend tout seul, avec le même compte.";
     box.innerHTML = ""; box.append(btn("Fermer", true, fermerArticle));
   }
 };
 // une ligne de liste (contenu d'un pack, avantages d'Aether+) : à gauche, l'article lui-même en petit
 function icone(o) {
-  if (o === "badge_beta") return '<span class="bdg bdg-beta" style="margin:0">β</span>';
+  if (o === "badge_beta") return '<span class="bdg bdg-beta" style="margin:0">α</span>';
   if (o === "badge_noel") return '<span class="bdg bdg-noel" style="margin:0">' + SVG_NOEL + '</span>';
   if (o === "badge_guide") return '<span class="bdg bdg-guide" style="margin:0">' + SVG_GUIDE + '</span>';
   if (o === "badge_plus") return '<span class="bdg bdg-plus" style="margin:0">+</span>';
   if (o.startsWith("cadre_")) return avDeco(o.slice(6));
+  if (o.startsWith("fond_")) return vis(Object.assign({ kind: "fond" }, FONDS.find(f => f.obj === o)));
   if (o.startsWith("bulle_")) return '<span class="msg bul-' + o.slice(6) + '"></span>';
   if (o.startsWith("theme_")) return '<span class="mock" data-theme="' + o.slice(6) + '"></span>';
   if (o.startsWith("nom_")) return '<span class="nm nm-' + o.slice(4) + '" style="font-weight:800;font-size:18px">Aa</span>';
@@ -1268,6 +1322,7 @@ async function debloque(sansCode) {
   const a = sheetArt;
   await rafraichir();
   if (a && a.kind === "theme") { appliquerTheme(a.id, true); }
+  else if (a && a.kind === "fond") { await mettreFond(a.id); }
   else if (a && (a.kind === "cadre" || a.kind === "bulle" || a.kind === "sonnerie")) { await mettreStyle(a.kind, a.obj, a); }
   toast(a && a.kind === "plus" ? "Bienvenue dans Aether+ !" : "Débloqué !");
   if (sheetArt) remplirSheet();
@@ -1292,7 +1347,7 @@ fermerArticle = function () { clearTimeout(suiviT); stopEcoute(); if (flux && fl
 
 // ------------------------------------------------------------------------------------------------ Aether+
 const AVANTAGES = [
-  ["theme_orage", "Les 4 thèmes animés", "Orage, Brasier, Aurore boréale et Voie astrale, sur l'appli et ton lanceur PC"],
+  ["theme_orage", () => neufs() ? "Les 9 thèmes animés" : "Les 4 thèmes animés", () => neufs() ? "Orage, Brasier, Aurore boréale, Voie astrale, et les cinq nouveaux" : "Orage, Brasier, Aurore boréale et Voie astrale, sur l'appli et ton lanceur PC"],
   ["nom_or", "Ton pseudo qui brille", "En or, aurore, cristal ou braise, partout dans l'appli"],
   ["cadre_plus", "La Couronne d'Aether", "Un anneau de lumière autour de ta photo"],
   ["visage_rire", "L'expression Fou rire", "Ta photo qui éclate de rire"],
@@ -1307,7 +1362,7 @@ function remplirPlus(riche) {
     (bq.plus ? "Actif" + (bq.plus_jusqua ? " jusqu'au " + jourFr(bq.plus_jusqua) : "") + ". Chaque paiement ajoute un mois." : eur(prixDe(PLUS)) + " par mois, sans engagement. Tout reste ouvert jusqu'à la fin du mois payé.") +
     '</span></span><span class="bq-af-v" aria-hidden="true">' + avDeco("plus") + '<span class="bq-af-q"><span class="nm nm-or">' + vEsc(myName()) + '</span><span class="bdg bdg-plus">+</span></span></span>');
   const ul = NE("ul", "bq-liste");
-  for (const [ic, t, s] of AVANTAGES) ul.append(ligne(ic, t, s));
+  const dit = x => typeof x === "function" ? x() : x; for (const [ic, t, s] of AVANTAGES) ul.append(ligne(ic, dit(t), dit(s)));
   riche.append(h);
   if (bq.plus || admin()) {
     const l1 = NE("div", "ps-l"), c1 = NE("div", "bq-choix"); l1.innerHTML = "<small>La couleur de ton nom</small>";
@@ -1352,7 +1407,7 @@ function badgesHtml(v) {
   if (!v) return "";
   let s = "";
   if (v.plus) s += '<span class="bdg bdg-plus" title="Aether+" aria-label="Aether+">+</span>';
-  if (v.badges && v.badges.indexOf("beta") >= 0) s += '<span class="bdg bdg-beta" title="Bêta testeur" aria-label="Bêta testeur">β</span>';
+  if (v.badges && v.badges.indexOf("beta") >= 0) s += '<span class="bdg bdg-beta" title="Alpha testeur" aria-label="Alpha testeur">α</span>';
   if (v.badges && v.badges.indexOf("guide") >= 0) s += '<span class="bdg bdg-guide" title="Guide : cinq amis venus à Aether grâce à lui" aria-label="Guide">' + SVG_GUIDE + '</span>';
   if (v.badges && v.badges.indexOf("noel") >= 0) s += '<span class="bdg bdg-noel" title="Noël 2026" aria-label="Noël 2026">' + SVG_NOEL + '</span>';
   return s;
@@ -1782,9 +1837,10 @@ function moteur(a) {
   const retour = gainDe(a, SALLE); salle.connect(retour); retour.connect(comp);
   m = { entree, salle, retour, bruit: null, onde: null, coups: new Map() }; moteurs.set(a, m); return m;
 }
-function ouvrirSeance(a, salleNiv, niveau) {
+function ouvrirSeance(a, salleNiv, niveau, direct) {
   const m = moteur(a), sortie = gainDe(a, niveau || 1), envoi = gainDe(a, salleNiv == null ? .25 : salleNiv);
-  sortie.connect(m.entree); sortie.connect(envoi); envoi.connect(m.salle);
+  if (direct) sortie.connect(a.destination);      // v355 : une musique déjà mixée ne repasse ni par la salle ni par le limiteur
+  else { sortie.connect(m.entree); sortie.connect(envoi); envoi.connect(m.salle); }
   try { m.retour.gain.cancelScheduledValues(a.currentTime); m.retour.gain.setValueAtTime(SALLE, a.currentTime); } catch (e) {}
   return { a, m, sortie, envoi, noeuds: new Set(), cordes: new Map(), pans: new Map(), minuteur: 0, prochain: 0, jeton: null, ferme: false };
 }
@@ -1939,10 +1995,23 @@ const SONS = {
     frappe(S, "peau", t + .48, 116.5, .26, 0); frappe(S, "peau", t + 1.02, 174.6, .16, 0); frappe(S, "peau", t + 1.38, 116.5, .3, 0);
   } }
 };
+// v355 (Louis, 02/01 : « refais bien les sonneries qui sont nulles… le reste n'est pas dans le thème ») : de vraies musiques, composées pour Aether et jouées par notre orchestre
+// (lot327/sonneries/sonneries355.py), gardées dans « sons/ ». [période de la phrase, durée avec sa résonance] : la phrase est relancée sur la mesure, la fin de la précédente résonne dessous.
+// Le tambour et les grelots restent calculés ici. L'ancien timbre de chaque sonnerie sert de secours si la musique n'a pas pu être téléchargée.
+const MUSIQUES = { carillon: [8.2759, 10.68], plus: [11.4286, 13.83], harpe: [10.9091, 13.31], beffroi: [10.9091, 13.31], boite: [11.25, 13.65], flute: [12.8571, 15.26], duel: [12.6316, 15.03], plongee: [13.125, 15.53], heros: [12.8571, 15.26], signal: [4.8, 7.2], pionniers: [11.4286, 13.83] };
+{ const sec = Object.assign({}, SONS); for (const id in MUSIQUES) SONS[id] = { periode: MUSIQUES[id][0], queue: MUSIQUES[id][1] - MUSIQUES[id][0], niveau: 1, salle: 0, fichier: "sons/" + id + ".mp3?v=1", secours: sec[id] || sec.carillon, jouer(S, t) { lire(S, this.tampon, t, 1, 1, 0); } }; }
+const octetsSon = R => R.oct || (R.oct = fetch(R.fichier).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error("son " + r.status))).catch(e => { R.oct = null; throw e; }));
+async function chargerSon(R) {      // le son décodé (environ 4 Mo) : gardé pour la dernière écoutée seulement
+  if (!R.fichier || R.tampon) return true;
+  try { const a = ac(), b = await octetsSon(R); if (!a) return false; const t = await new Promise((ok, ko) => { const p = a.decodeAudioData(b.slice(0), ok, ko); if (p && p.catch) p.catch(ko); }); for (const k in SONS) if (SONS[k] !== R) SONS[k].tampon = null; R.tampon = t; return true; }
+  catch (e) { console.warn("[sonnerie]", e); return false; }
+}
+// la mienne est téléchargée d'avance, quand le téléphone est tranquille : le jour où un ami appelle, elle part tout de suite
+addEventListener("aether:pret", () => setTimeout(() => { const R = SONS[(monStyle("sonnerie") || "sonnerie_carillon").slice(9)]; if (R && R.fichier) octetsSon(R).catch(() => {}); }, 9000), { once: true });
 // une sonnerie qui part (en boucle pour un appel) ; stopTones() du script principal l'arrête en douceur
 function demarrer(R, boucle, fin) {
   const a = ac(); if (!a || !R) return null;
-  const S = ouvrirSeance(a, R.salle, R.niveau);
+  const S = ouvrirSeance(a, R.salle, R.niveau, !!R.fichier);
   S.prochain = a.currentTime + .06;
   const poser = () => { while (!S.ferme && S.prochain < a.currentTime + 1.3) { try { R.jouer(S, S.prochain); } catch (e) { console.warn("[sonnerie]", e); } S.prochain += R.periode; if (!boucle) { clearInterval(S.minuteur); break; } } };
   poser(); if (boucle) S.minuteur = setInterval(poser, 350);
@@ -1955,7 +2024,10 @@ tone = function (kind) {
   const s = monStyle("sonnerie"), R = SONS[s ? s.slice(9) : "carillon"];
   if (!R) return _tone(kind);
   stopEcoute(); stopTones();
-  if (!demarrer(R, true)) return _tone(kind);
+  if (R.fichier && !R.tampon) {      // pas encore décodée : un dixième de seconde d'habitude ; au-delà d'une seconde, l'ancien timbre prend la place
+    const j = { fini: false, stop() { this.fini = true; } }; toneNodes.add(j);
+    Promise.race([chargerSon(R), new Promise(f => setTimeout(f, 1100, false))]).then(ok => { toneNodes.delete(j); if (!j.fini && !demarrer(ok && R.tampon ? R : R.secours, true)) _tone(kind); });
+  } else if (!demarrer(R, true)) return _tone(kind);
   if (navigator.vibrate) { const v = () => navigator.vibrate([450, 250, 450]); v(); vibT = setInterval(v, 2600); }
 };
 // écouter une sonnerie dans la boutique : une fois en entier, la salle finit de résonner
@@ -1966,9 +2038,11 @@ function marquer(b, on) {   // le bouton (rond de la vitrine ou pastille de la f
   const l = b.querySelector(".l"); if (l) l.textContent = on ? "Arrêter" : "Écouter";
   const c = b.closest(".bq-ts, .bq-scene"); if (c) c.classList.toggle("joue", on);
 }
-function ecouter(a, b) {
+let ecouteN = 0;
+async function ecouter(a, b) {
   if (ecouteB === b) { stopEcoute(); return; }
-  stopEcoute(); const R = SONS[a.id]; if (!R) return;
+  stopEcoute(); const R = SONS[a.id]; if (!R) return; const n = ecouteN;
+  if (R.fichier && !R.tampon) { b.classList.add("charge"); const ok = await chargerSon(R); b.classList.remove("charge"); if (n !== ecouteN) return; if (!ok) { toast("Cette sonnerie n'a pas pu être chargée. Vérifie ta connexion."); return; } }
   const S = demarrer(R, false, stopEcoute); if (!S) return;
   const d = R.periode + (R.queue || 1);
   ecouteS = S; ecouteB = b; ecouteId = a.id; ecouteT0 = performance.now();
@@ -1976,7 +2050,7 @@ function ecouter(a, b) {
   ecouteT = setTimeout(stopEcoute, d * 1000);
 }
 function stopEcoute() {
-  clearTimeout(ecouteT);
+  clearTimeout(ecouteT); ecouteN++;
   const S = ecouteS, b = ecouteB; ecouteS = ecouteB = ecouteId = null;
   if (S) { toneNodes.delete(S.jeton); fermerSeance(S, false); }
   if (b) marquer(b, false);
@@ -2159,7 +2233,7 @@ async function chargerAdmin() {
   majAdminCarte();
 }
 const NOMS_ART = () => {
-  const m = { pack_noel: "Pack de Noël", aether_plus: "Aether+ (1 mois)", pack_beta: "Pack Bêta testeur", passe_royal: "Passe royal", pack_photo: "Pack photo", soutien_avant_premiere: "Soutien (avant-première)" };
+  const m = { pack_noel: "Pack de Noël", aether_plus: "Aether+ (1 mois)", pack_beta: "Pack Alpha testeur", passe_royal: "Passe royal", pack_photo: "Pack photo", soutien_avant_premiere: "Soutien (avant-première)" };
   for (const L of [CADRES, BULLES, SONNERIES, JEU]) for (const a of L) if (a.eur) m[a.obj] = a.nom;
   for (const t of THEMES) if (t.don) m[t.obj] = "Thème " + t.nom;
   return m;
@@ -2212,7 +2286,7 @@ window.bqApi = { NE, eur, duo, SVG_OK, SVG_PLAY, SVG_STOP, prixDe, enVente, aMoi
   rendrePhoto, mettreStyle, mettreVisage, nomPhoto, icone, lienKofi, chargerBoutique, rafraichir, resteDe, copier, tel, listes: LISTES, themes: () => THEMES, plus: PLUS, royal: PASSE_ART, argent: PASSE_ARGENT, prets: () => ({ bqOk, serveurPret }),
   // un petit tintement de cristal (ouverture d'un cadeau, objectif atteint) : [note, instant, force]
   tinter(L) { try { const a = ac(); if (!a) return; const S = ouvrirSeance(a, .42, 1.5), t = a.currentTime + .03; for (const [n, d, v] of L) frappe(S, "cristal", t + d, hz(n), v || .13, 0); setTimeout(() => fermerSeance(S, false), 2600); } catch (e) {} },
-  srv: o => prixSrv[o] || null, badges: () => bq.badges || [], majUne() { cleUne = ""; renderUne(); } };
+  sculptes: SCULPTES, cadreUrl, neufs, srv: o => prixSrv[o] || null, badges: () => bq.badges || [], majUne() { cleUne = ""; renderUne(); } };
 
 // ------------------------------------------------------------------------------------------------ démarrage
 if (sess) chargerBoutique(true);
