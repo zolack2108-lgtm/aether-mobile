@@ -5332,7 +5332,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v358",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v359",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
@@ -6879,7 +6879,7 @@ var THEMES=[
   {id:"pionniers",obj:"theme_pionniers",nom:"Aube des pionniers",court:"Pionniers",prix:0,pack:"pack_beta",anim:true,desc:"Nuit et or : une boussole qui tourne lentement dans le ciel et la poussière d'or qui se lève. Seulement dans le pack Alpha testeur."},
   // v295 : dans le Pack de Noël (en vente jusqu'au 6 janvier 2027)
   {id:"veillee",obj:"theme_veillee",nom:"Veillée d'hiver",court:"Veillée",prix:0,pack:"pack_noel",anim:true,desc:"Une nuit d'hiver au coin des lanternes : la neige tombe doucement sur toute l'appli."},
-  {id:"aurore",obj:"theme_aurore",nom:"Aurore royale",court:"Aurore",prix:0,passe:true,desc:"Exclusif au passe royal : le ciel juste avant le lever du soleil, violet profond et or rose."}];
+  {id:"aurore",obj:"theme_aurore",nom:"Aurore royale",court:"Aurore",prix:0,passe:true,part:0,desc:"Exclusif au passe royal : le ciel juste avant le lever du soleil, violet profond et or rose."}];
 // v201 (Louis : « des fonds à acheter pour notre photo de profil, derrière nous, avec des émojis utilisables en jeu »)
 var FONDS=[
   {id:"aucun",obj:null,nom:"Sans fond",prix:0,desc:"Ta photo sur la couleur de l'appli.",c:null},
@@ -6890,19 +6890,19 @@ var FONDS=[
   {id:"couronne",obj:"fond_couronne",nom:"Salle du trône",prix:2500,desc:"Velours pourpre, damas doré et cercle d'or autour de ta photo.",c:1},
   {id:"dragon",obj:"fond_dragon",nom:"Antre du dragon",prix:3000,desc:"Le plus rare : des écailles d'émeraude veinées d'or, éclairées par la braise.",c:1},
   // v355 (Louis, 02/01 : « rajoute aussi des fonds qui donnent envie ») : quatre vues de notre monde, et cinq fonds animés (lot327/boutique/fonds.py)
-  {id:"galaxie",obj:"fond_galaxie",nom:"Galaxie d'Aether",eur:1.49,img:1,anim:true,neuf:1,desc:"Une galaxie tourne lentement derrière toi, et toutes ses étoiles scintillent.",c:1},
-  {id:"portail",obj:"fond_portail",nom:"Portail de cristal",eur:1.49,img:1,anim:true,neuf:1,desc:"Un tourbillon bleu s'ouvre derrière toi, bordé d'éclats de cristal.",c:1},
-  {id:"lave",obj:"fond_lave",nom:"Fleuve de lave",eur:1.49,img:1,anim:true,neuf:1,desc:"La lave coule entre les plaques noires, et les braises montent.",c:1},
-  {id:"petales",obj:"fond_petales",nom:"Pluie de pétales",eur:1.49,img:1,anim:true,neuf:1,desc:"Un ciel de printemps, des branches en fleurs, et les pétales qui tombent autour de toi.",c:1},
-  {id:"abysses",obj:"fond_abysses",nom:"Abysses",eur:1.49,img:1,anim:true,neuf:1,desc:"Des méduses de lumière, des bulles, et le soleil qui descend jusqu'au fond.",c:1},
+  {id:"galaxie",obj:"fond_galaxie",nom:"Galaxie d'Aether",eur:1.49,part:2,img:1,anim:true,neuf:1,desc:"Une galaxie tourne lentement derrière toi, et toutes ses étoiles scintillent.",c:1},
+  {id:"portail",obj:"fond_portail",nom:"Portail de cristal",eur:1.49,part:2,img:1,anim:true,neuf:1,desc:"Un tourbillon bleu s'ouvre derrière toi, bordé d'éclats de cristal.",c:1},
+  {id:"lave",obj:"fond_lave",nom:"Fleuve de lave",eur:1.49,part:2,img:1,anim:true,neuf:1,desc:"La lave coule entre les plaques noires, et les braises montent.",c:1},
+  {id:"petales",obj:"fond_petales",nom:"Pluie de pétales",eur:1.49,part:2,img:1,anim:true,neuf:1,desc:"Un ciel de printemps, des branches en fleurs, et les pétales qui tombent autour de toi.",c:1},
+  {id:"abysses",obj:"fond_abysses",nom:"Abysses",eur:1.49,part:2,img:1,anim:true,neuf:1,desc:"Des méduses de lumière, des bulles, et le soleil qui descend jusqu'au fond.",c:1},
   {id:"erables",obj:"fond_erables",nom:"Érables d'automne",prix:1400,img:1,neuf:1,desc:"La forêt rouge d'Aether, quand le soleil passe entre les feuilles.",c:1},
   {id:"phare",obj:"fond_phare",nom:"Phare du lac",prix:1800,img:1,neuf:1,desc:"Le phare éclaire la nuit, et les maisons de la rive s'allument.",c:1},
   {id:"nuages",obj:"fond_nuages",nom:"Mer de nuages",prix:2200,img:1,neuf:1,desc:"Le bord du monde au lever du soleil, avec les nuages à tes pieds.",c:1},
   {id:"astres",obj:"fond_astres",nom:"Salle des astres",prix:2600,img:1,neuf:1,desc:"Le marbre et les arches du Palais noir, la nuit.",c:1},
   {id:"pionniers",obj:"fond_pionniers",nom:"Étoile des pionniers",prix:0,pack:"pack_beta",img:1,anim:true,desc:"Une étoile d'or tourne derrière toi au-dessus de l'aube. Seulement dans le pack Alpha testeur.",c:1},
-  {id:"aurore",obj:"fond_aurore",nom:"Aurore royale",prix:0,passe:true,desc:"Exclusif au passe royal : des voiles de lumière violette et dorée qui ondulent derrière toi.",c:1},
-  {id:"sceau",obj:"fond_sceau",nom:"Sceau royal",prix:0,passe:true,desc:"Exclusif au passe royal : un sceau de cire pourpre frappé d'une couronne, sur un velours nuit et or.",c:1},
-  {id:"eclipse",obj:"fond_eclipse",nom:"Éclipse d'argent",prix:0,passe:true,desc:"Exclusif au passe royal : une lune noire cerclée d'argent, et sa couronne de lumière, derrière toi.",c:1}];
+  {id:"aurore",obj:"fond_aurore",nom:"Aurore royale",prix:0,passe:true,part:0,desc:"Exclusif au passe royal : des voiles de lumière violette et dorée qui ondulent derrière toi.",c:1},
+  {id:"sceau",obj:"fond_sceau",nom:"Sceau royal",prix:0,passe:true,part:0,desc:"Exclusif au passe royal : un sceau de cire pourpre frappé d'une couronne, sur un velours nuit et or.",c:1},
+  {id:"eclipse",obj:"fond_eclipse",nom:"Éclipse d'argent",prix:0,passe:true,part:0,desc:"Exclusif au passe royal : une lune noire cerclée d'argent, et sa couronne de lumière, derrière toi.",c:1}];
 var EMOS=[
   {id:"base",obj:null,nom:"De base",prix:0,e:["👋","👍","❤️","😂"],desc:"Pour tout le monde, dès la première partie."},
   {id:"joie",obj:"emo_joie",nom:"Bonne humeur",prix:500,e:["😄","😎","🥳","😉"],desc:"Pour saluer, frimer, fêter une victoire."},
@@ -8537,7 +8537,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.fx241={vue,vues:()=>vues.map(v=>({id:v.id,vis:v.vis,W:Math.round(v.W),H:Math.round(v.H),T:+v.T.toFixed(2),z:v.z.className})),etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2),msAmbiance:+coutF.toFixed(2)})};   // essais
 })();
 </script>
-<script src="boutique.js?v=9ce8199d"></script>
+<script src="boutique.js?v=32549eee"></script>
 <script src="coiffeur295.js?v=bf7fe9d6"></script>
 <script src="appli2.js?v=133cf4de"></script>
 <script src="connexion305.js?v=51dca2a0"></script>

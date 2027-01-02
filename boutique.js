@@ -33,8 +33,8 @@ const eur = n => Number(n).toLocaleString("fr-FR", { style: "currency", currency
 const CADRES = [
   { id: "plus", obj: "cadre_plus", nom: "Couronne d'Aether", plus: true, desc: "Un anneau de prismes qui prennent toutes les couleurs, trois cristaux au sommet. Réservé à Aether+." },
   // v355 (Louis, 02/01 : « rajoute aussi des décorations ») : sculptées une par une (lot327/boutique/cadres.py) ; neuf : montré quand le serveur les connaît
-  { id: "petales", obj: "cadre_petales", nom: "Cerisier en fleurs", eur: 1.49, neuf: 1, part: 2, desc: "Des branches tressées en couronne, couvertes de fleurs roses." },
-  { id: "dragon", obj: "cadre_dragon", nom: "Dragon gardien", eur: 1.99, neuf: 1, part: 1, desc: "Un dragon aux écailles d'émeraude s'est enroulé autour de ta photo, et il surveille qui approche." },
+  { id: "petales", obj: "cadre_petales", nom: "Cerisier en fleurs", eur: 1.99, neuf: 1, part: 2, desc: "Des branches tressées en couronne, couvertes de fleurs roses." },
+  { id: "dragon", obj: "cadre_dragon", nom: "Dragon gardien", eur: 1.49, neuf: 1, part: 1, desc: "Un dragon aux écailles d'émeraude s'est enroulé autour de ta photo, et il surveille qui approche." },
   { id: "orbite", obj: "cadre_orbite", nom: "Cristaux en orbite", eur: 1.99, neuf: 1, anim: true, desc: "Cinq cristaux de couleurs différentes tournent autour de toi, devant puis derrière ta photo." },
   { id: "foudre", obj: "cadre_foudre", nom: "Anneau de foudre", eur: 1.49, neuf: 1, anim: true, desc: "Un arc électrique qui ne se pose jamais, avec des éclairs qui s'échappent." },
   { id: "ailes", obj: "cadre_ailes", nom: "Ailes de cristal", eur: 1.99, neuf: 1, desc: "Deux ailes taillées dans le cristal, montées sur un anneau d'or. Un reflet les parcourt de temps en temps." },
@@ -908,10 +908,10 @@ const HAUT = { cadre: 1.75 }, partieDe = (r, a) => a.part != null ? a.part : a.p
 function parties(r) {
   if (r === "jeu") return [{ l: listeDe(r) }];
   const P = [[], [], []], rang = a => a.eur || a.don ? 0 : a.plus ? 1 : 2; for (const a of listeDe(r)) P[partieDe(r, a)].push(a);
-  P[0].sort((a, b) => (a.prix || 0) - (b.prix || 0)); P[2].sort((a, b) => rang(a) - rang(b));
+  const lumes = a => a.passe ? 1e6 : a.prix || 0; P[0].sort((a, b) => lumes(a) - lumes(b)); P[2].sort((a, b) => rang(a) - rang(b));
   const prix = L => { const x = L.filter(a => a.eur || a.don).map(prixDe).filter(v => v != null), m = Math.min(...x); return x.length ? (Math.max(...x) > m ? "Dès " : "") + eur(m) : ""; }, mot = r === "theme" || r === "fond" ? "Animés, " : "";
   const plus = P[2].some(a => a.plus && !a.eur), p3 = prix(P[2]);
-  return [{ t: "Avec tes Lumes", n: r === "theme" ? "Les couleurs" : "Gagnées en jouant", l: P[0] }, { t: "Petits prix", n: mot + prix(P[1]), l: P[1] }, { t: "Prestige", n: p3 ? (r === "theme" ? mot : "") + p3 : plus ? "Avec Aether+" : "Éditions limitées", l: P[2] }];
+  return [{ t: "Avec tes Lumes", n: r === "theme" ? "Les couleurs" : "Gagnées en jouant", l: P[0] }, { t: "Petits prix", n: mot + prix(P[1]), l: P[1] }, { t: "Prestige", n: p3 ? mot + p3 : plus ? "Avec Aether+" : "Éditions limitées", l: P[2] }];
 }
 // les rayons, dans l'ordre de la page « Tout » : [rayon, titre]
 const SECTIONS = [["cadre", "Décorations d'avatar"], ["visage", "Expressions du visage"], ["bulle", "Bulles de discussion"], ["theme", "Thèmes de l'appli"], ["sonnerie", "Sonneries d'appel"],
@@ -949,16 +949,17 @@ function renderUne() {
   if (cle === cleUne && une.childElementCount) return;
   cleUne = cle; une.innerHTML = "";
   const qui = '<span class="bq-af-q"><span class="nm nm-or">' + vEsc(myName()) + '</span><span class="bdg bdg-plus">+</span></span>';
-  if (nlOk) une.append(affiche("af-noel", nl, "Pack de Noël", "Neige sur l'appli, couronne, bulle, sonnerie, cadre et badge.", nlMoi ? "À toi" : eur(prixDe(nl)), nlMoi,
-    avDeco("solstice") + '<span class="bq-af-q"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-noel">' + SVG_NOEL + '</span></span><span class="msg bul-neige bq-af-b">Belle veillée !</span>', () => ouvrirArticle("pack", "noel"), reste));
-  if (neufs()) une.append(affiche("af-neuf", null, "Nouveautés", "Décorations sculptées, fonds et thèmes animés, et des sonneries jouées par tout un orchestre.", "Voir les nouveautés", false,
-    avDeco("dragon") + '<span class="bq-af-q"><span>' + vEsc(myName()) + '</span></span>', () => choisirRayon("cadre")));
-  une.append(affiche("af-plus", PLUS, "Aether+", bq.plus ? "Ouvert" + (bq.plus_jusqua ? " jusqu'au " + jourFr(bq.plus_jusqua) : "") + " : thèmes animés, pseudo qui brille, Couronne d'Aether et ta vue en 1080p." : "Thèmes animés, pseudo qui brille, Couronne d'Aether et ta vue du jeu en 1080p.",
-    bq.plus ? "Actif" : eur(prixDe(PLUS)) + " par mois", !!bq.plus,
-    avDeco("plus") + qui + '<span class="msg bul-plus bq-af-b">Rendez-vous au hall !</span>', () => ouvrirArticle("plus", "plus")));
+  // v359 (Louis, 02/01 04:51 : « le pack Alpha testeur en premier, en deuxième Aether+, en troisième Nouveautés »)
   if (pkOk) une.append(affiche("af-pack", pk, "Pack Alpha testeur", neufs() ? "Un thème animé, un fond animé, une sonnerie, le sceau, la bulle et le badge des pionniers. Vendu seulement pendant l'alpha." : "Le badge, le sceau, la bulle, le titre et la cape des pionniers. Vendu seulement pendant l'alpha.",
     pkMoi ? "À toi" : eur(prixDe(pk)), pkMoi, '<span class="bq-lot">' + avDeco("beta") + '<span class="bq-sceau">α</span></span><span class="bq-af-q"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-beta">α</span></span>',
     () => ouvrirArticle("pack", "beta")));
+  une.append(affiche("af-plus", PLUS, "Aether+", bq.plus ? "Ouvert" + (bq.plus_jusqua ? " jusqu'au " + jourFr(bq.plus_jusqua) : "") + " : thèmes animés, pseudo qui brille, Couronne d'Aether et ta vue en 1080p." : "Thèmes animés, pseudo qui brille, Couronne d'Aether et ta vue du jeu en 1080p.",
+    bq.plus ? "Actif" : eur(prixDe(PLUS)) + " par mois", !!bq.plus,
+    avDeco("plus") + qui + '<span class="msg bul-plus bq-af-b">Rendez-vous au hall !</span>', () => ouvrirArticle("plus", "plus")));
+  if (neufs()) une.append(affiche("af-neuf", null, "Nouveautés", "Décorations sculptées, fonds et thèmes animés, et des sonneries jouées par tout un orchestre.", "Voir les nouveautés", false,
+    avDeco("dragon") + '<span class="bq-af-q"><span>' + vEsc(myName()) + '</span></span>', () => choisirRayon("cadre")));
+  if (nlOk) une.append(affiche("af-noel", nl, "Pack de Noël", "Neige sur l'appli, couronne, bulle, sonnerie, cadre et badge.", nlMoi ? "À toi" : eur(prixDe(nl)), nlMoi,
+    avDeco("solstice") + '<span class="bq-af-q"><span>' + vEsc(myName()) + '</span><span class="bdg bdg-noel">' + SVG_NOEL + '</span></span><span class="msg bul-neige bq-af-b">Belle veillée !</span>', () => ouvrirArticle("pack", "noel"), reste));
   une.classList.toggle("seule", une.childElementCount === 1);
   pts.innerHTML = ""; if (une.childElementCount > 1) for (let i = 0; i < une.childElementCount; i++) pts.append(NE("i", i ? "" : "on"));
   une.scrollLeft = 0;
