@@ -1,0 +1,60 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0a1020">
+<title>Ton invitation — Aether</title><meta property="og:title" content="Ton invitation pour Aether"><meta property="og:description" content="Une place t'est gardée dans l'alpha. Ouvre ce lien sur ton PC."><meta property="og:image" content="https://zolack2108-lgtm.github.io/aether-mobile/accueil.jpg"><link rel="icon" href="icone-192.png">
+<style>
+:root{color-scheme:dark;--nuit:#0a1020;--texte:#f3f5fb;--doux:#c3cce0;--or:#f1cf7a;--encre:#1b1405;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--nuit);color:var(--texte);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:flex-end}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(accueil.jpg) 86% 20%/cover}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(to top,#0a1020 8%,rgba(10,16,32,.9) 42%,rgba(10,16,32,.12) 82%)}
+main{width:100%;max-width:36rem;padding:max(32px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+h1{font-size:clamp(2.1rem,7vw,3.1rem);line-height:1.04;letter-spacing:-.025em;margin:0 0 14px;text-wrap:balance}
+p{margin:0 0 14px;color:var(--doux);text-wrap:pretty}#nb{color:var(--texte);font-weight:600}
+button{font:inherit;font-weight:650;min-height:52px;padding:0 26px;border:0;border-radius:999px;background:var(--or);color:var(--encre);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s;touch-action:manipulation}
+button:active{transform:scale(.97)}button:disabled{opacity:.75;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #8fd0ff;outline-offset:3px}
+#jauge{height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden;margin:18px 0 0;max-width:22rem}#jauge i{display:block;height:100%;width:100%;background:var(--or);transform:scaleX(0);transform-origin:0 50%}
+ol{margin:22px 0 0;padding:0 0 0 1.3em;color:var(--doux)}li{margin:0 0 8px;padding-left:.2em}li::marker{color:var(--or);font-weight:650}
+small{display:block;margin-top:20px;font-size:.84rem;color:#9ba7c0}small b{font-family:ui-monospace,Consolas,monospace;color:var(--doux);font-weight:600;user-select:all;white-space:nowrap}a{color:var(--or)}
+[hidden]{display:none!important}
+@media (min-width:900px){main{padding:0 0 9vh 7vw}body::after{background:linear-gradient(to right,rgba(10,16,32,.94) 18%,rgba(10,16,32,.72) 45%,rgba(10,16,32,.05) 80%)}body{align-items:center}}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style></head><body><main>
+<h1 id="h"></h1><p id="p"></p><p id="nb" hidden></p>
+<button id="b" hidden></button><div id="jauge" role="progressbar" hidden><i></i></div><p id="e" role="status" hidden></p>
+<ol id="o" hidden></ol><small id="c" hidden></small>
+</main><script>
+"use strict";
+const SB="https://gnbucrallwtnrrnxykuj.supabase.co",CLE="sb_publishable_RhF1vOpjcUTXoXe3qU_gGw_BqBZ0ZgF",EXE="https://raw.githubusercontent.com/zolack2108-lgtm/aether-beta/main/AetherLanceur.exe";
+const L={
+fr:{h:"Une place t'est gardée dans Aether",p:"Tu es invité dans l'alpha : un jeu de rôle en VR, à plusieurs, sur PC. L'accès est offert.",nb:n=>n+" joueurs ont déjà pris le jeu.",b:"Télécharger le lanceur",en:"Téléchargement…",fin:"Télécharger encore",
+ o:["Ouvre le fichier que tu viens de télécharger. Si Windows affiche un écran bleu : « Informations complémentaires », puis « Exécuter quand même ».","Choisis ton pseudo et ton mot de passe. Ta place est déjà dans le fichier.","Le jeu se télécharge tout seul. Branche ton casque, et entre."],
+ c:"Ton code, si le lanceur te le demande : ",tel:"Aether se joue sur un PC Windows, avec un casque VR relié au PC. Ouvre ce lien sur ton PC pour télécharger le lanceur.",tb:"Envoyer ce lien sur mon PC",cp:"Lien copié.",
+ pris:["Cette invitation a déjà servi","Si c'est toi, ouvre ton lanceur et connecte-toi. Sinon, demande un nouveau lien à la personne qui t'a invité."],non:["Cette invitation n'est plus valable","Demande un nouveau lien à la personne qui t'a invité."],err:"Le téléchargement s'est arrêté. Réessaie, ou prends le lanceur ici : ",ici:"AetherLanceur.exe"},
+en:{h:"A spot is saved for you in Aether",p:"You're invited to the alpha: a multiplayer VR role-playing game on PC. Access is free for you.",nb:n=>n+" players already have the game.",b:"Download the launcher",en:"Downloading…",fin:"Download again",
+ o:["Open the file you just downloaded. If Windows shows a blue screen: “More info”, then “Run anyway”.","Choose your username and password. Your spot is already in the file.","The game downloads by itself. Plug in your headset and step in."],
+ c:"Your code, if the launcher asks for it: ",tel:"Aether runs on a Windows PC with a VR headset connected to it. Open this link on your PC to download the launcher.",tb:"Send this link to my PC",cp:"Link copied.",
+ pris:["This invitation has already been used","If it was you, open your launcher and sign in. Otherwise, ask the person who invited you for a new link."],non:["This invitation is no longer valid","Ask the person who invited you for a new link."],err:"The download stopped. Try again, or get the launcher here: ",ici:"AetherLanceur.exe"},
+es:{h:"Tienes una plaza guardada en Aether",p:"Estás invitado a la alfa: un juego de rol en VR, multijugador, en PC. El acceso es un regalo.",nb:n=>n+" jugadores ya tienen el juego.",b:"Descargar el lanzador",en:"Descargando…",fin:"Descargar otra vez",
+ o:["Abre el archivo que acabas de descargar. Si Windows muestra una pantalla azul: « Más información » y luego « Ejecutar de todas formas ».","Elige tu usuario y tu contraseña. Tu plaza ya va dentro del archivo.","El juego se descarga solo. Conecta tu visor y entra."],
+ c:"Tu código, si el lanzador te lo pide: ",tel:"Aether se juega en un PC con Windows y un visor VR conectado al PC. Abre este enlace en tu PC para descargar el lanzador.",tb:"Enviar este enlace a mi PC",cp:"Enlace copiado.",
+ pris:["Esta invitación ya se ha usado","Si fuiste tú, abre tu lanzador y conéctate. Si no, pide un enlace nuevo a quien te invitó."],non:["Esta invitación ya no es válida","Pide un enlace nuevo a quien te invitó."],err:"La descarga se ha parado. Inténtalo otra vez o coge el lanzador aquí: ",ici:"AetherLanceur.exe"}};
+const g=(navigator.language||"fr").slice(0,2),t=L[g]||(g==="fr"?L.fr:L.en),$=i=>document.getElementById(i);document.documentElement.lang=L[g]?g:"en";
+const code=(decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/[^A-Z0-9]/g,"")||""),joli=code.replace(/(.{4})(?=.)/g,"$1-"),pc=!/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||""));
+const rpc=(f,a)=>fetch(SB+"/rest/v1/rpc/"+f,{method:"POST",headers:{apikey:CLE,"content-type":"application/json"},body:JSON.stringify(a)}).then(r=>r.ok?r.json():null).catch(()=>null);
+const dire=(h,p)=>{$("h").textContent=h;$("p").textContent=p;document.title=h};
+function fermer(x){dire(x[0],x[1]);for(const i of ["nb","b","o","c","jauge","e"])$(i).hidden=true}
+if(code.length!==12)fermer(t.non);else{
+  dire(t.h,pc?t.p:t.tel);$("b").hidden=false;$("b").textContent=pc?t.b:t.tb;$("b").onclick=pc?prendre:envoyer;
+  if(pc){t.o.forEach(x=>{const l=document.createElement("li");l.textContent=x;$("o").append(l)});$("o").hidden=false}
+  $("c").hidden=false;$("c").textContent=t.c;const b=document.createElement("b");b.textContent=joli;$("c").append(b);
+  rpc("code_etat",{p_code:code}).then(r=>{const e=r&&r.etat;if(e==="pris")fermer(t.pris);else if(e&&e!=="libre"&&e!=="attente")fermer(t.non)});
+  rpc("lanceur_monde",{}).then(r=>{const n=r&&r.aventuriers|0;if(n>1&&!$("b").hidden){$("nb").textContent=t.nb(n);$("nb").hidden=false}})}
+async function envoyer(){const u=location.href;try{if(navigator.share){await navigator.share({title:"Aether",url:u});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(u);$("e").textContent=t.cp;$("e").hidden=false}catch(e){}}
+// le lanceur, enregistré sous un nom qui porte l'invitation : il la lit tout seul au premier démarrage
+async function prendre(){const b=$("b"),j=$("jauge"),i=j.firstElementChild,e=$("e");b.disabled=true;b.textContent=t.en;e.hidden=true;j.hidden=false;
+  try{const r=await fetch(EXE,{cache:"no-store"});if(!r.ok)throw 0;const tot=+r.headers.get("content-length")||21800000,lec=r.body.getReader(),m=[];let n=0;
+    for(;;){const{done,value}=await lec.read();if(done)break;m.push(value);n+=value.length;const k=Math.min(1,n/tot);i.style.transform="scaleX("+k+")";j.setAttribute("aria-valuenow",Math.round(k*100))}
+    if(n<1e6)throw 0;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(m,{type:"application/octet-stream"}));a.download="Aether-Invitation-"+joli+".exe";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);b.textContent=t.fin;j.hidden=true}
+  catch(x){j.hidden=true;b.textContent=t.b;e.textContent=t.err;const a=document.createElement("a");a.href=EXE;a.textContent=t.ici;e.append(a);e.hidden=false}
+  b.disabled=false}
+</script></body></html>

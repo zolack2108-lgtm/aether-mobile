@@ -680,6 +680,7 @@ html.vue-chat .send{flex:none}
 .ad-partie .btn{line-height:1.25;text-wrap:balance}
 .ad-acces{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;box-shadow:inset 0 1px 0 var(--edge);font-size:14px;color:var(--muted)}
 #adCodeForm{grid-template-columns:70px 1fr auto}
+.ad-inv{padding:14px;margin:0 0 12px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}.ad-inv b{display:block;font-size:15px}.ad-inv span{display:block;margin:4px 0 12px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.ad-inv .ad-code-act{display:flex;gap:8px}.ad-inv .btn{flex:1}
 .ad-code{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}
 .ad-code b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;letter-spacing:.04em;font-weight:650}
 .ad-code small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
@@ -1712,6 +1713,12 @@ html.vue-chat section[data-tab="taverne"]{container:discussion/size}
   <div id="adVenus" aria-live="polite"></div>
   </div>
   <div id="adVCodes" hidden>
+    <h3 class="ad-venus-t">Inviter quelqu'un</h3>
+    <p class="note">Un lien privé, pour une seule personne. Même quand l'alpha est complète, le lanceur lui garde sa place : elle choisit son pseudo et devient alpha testeur. L'accès est offert, et personne d'autre ne le voit.</p>
+    <form class="ad-cherche" id="adInvForm" autocomplete="off"><input id="adInvNom" type="text" maxlength="60" placeholder="Pour qui ? (facultatif)" aria-label="Pour qui"><button type="submit" class="btn primary">Créer le lien</button></form>
+    <div id="adInv" class="ad-inv" aria-live="polite" hidden></div>
+    <p class="note" id="adInvN" hidden></p>
+    <h3 class="ad-venus-t">Codes de jeu</h3>
     <p class="note">Un code ouvre le jeu à un seul compte, une seule fois. Donne-le à un acheteur ou à un testeur : il l'entre dans l'appli (Amis › Compte › Activer mon jeu).</p>
     <form class="ad-cherche" id="adCodeForm" autocomplete="off"><input id="adCodeN" type="number" inputmode="numeric" min="1" max="50" value="1" aria-label="Nombre de codes"><input id="adCodeNote" type="text" maxlength="80" placeholder="Pour qui ? (note)" aria-label="Note"><button type="submit" class="btn primary">Créer</button></form>
     <div id="adCodes" aria-live="polite"></div>
@@ -5341,7 +5348,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v364",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v365",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
@@ -7547,6 +7554,22 @@ $("rgCases").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(!rg)return;
   bouton($("rgHaut"),1);bouton($("rgBas"),-1)}
 document.querySelectorAll("#adVues button").forEach(b=>b.onclick=()=>adVue(b.dataset.av));
 function codeJoli(c){return(c||"").replace(/(.{4})(?=.)/g,"$1-")}
+// v365 (Louis, 02/01 : « ajouter des gens sans que ce soit public : j'envoie le lanceur, il ne lui dit pas que c'est plein, et ça l'ajoute comme alpha testeur ») : un code libre, dans un lien.
+// invitation.html enregistre le lanceur sous un nom qui porte ce code ; le lanceur (n° 19) le lit, n'annonce pas « complet » et ouvre « Crée ton compte »
+const INV="Invitation",invLien=c=>location.origin+location.pathname.replace(/[^/]*$/,"")+"invitation.html#"+codeJoli(c);
+const invTexte="Je t'invite dans l'alpha d'Aether, mon jeu en VR sur PC. Ta place est gardée, ouvre ce lien sur ton PC :";
+async function invCopier(c){try{await navigator.clipboard.writeText(invLien(c));toast("Lien copié")}catch(e){toast(invLien(c))}}
+async function invEnvoyer(c){try{if(navigator.share){await navigator.share({title:"Aether",text:invTexte,url:invLien(c)});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(invTexte+"\n"+invLien(c));toast("Message copié")}catch(e){toast(invLien(c))}}
+function invMontrer(c,qui){const d=$("adInv");d.innerHTML="<b></b><span></span>";d.firstChild.textContent=qui?"Le lien de "+qui:"Le lien est prêt";d.children[1].textContent=invLien(c);
+  const a=document.createElement("div");a.className="ad-code-act";a.append(btn("Envoyer",true,()=>invEnvoyer(c)),btn("Copier le lien",false,()=>invCopier(c)));d.append(a);d.hidden=false}
+async function invCompte(a){const n=$("adInvN"),libres=a.filter(c=>!c.par&&!c.le&&!c.annule),inv=a.filter(c=>!c.annule&&(c.note||"").startsWith(INV));let j=a.filter(c=>(c.par||c.le)&&!c.annule).length;
+  const r=await sb("POST","/rest/v1/rpc/lanceur_monde",{});if(r.ok&&r.data&&r.data.aventuriers>0)j=r.data.aventuriers;
+  n.textContent=j+(j>1?" joueurs ont pris le jeu":" joueur a pris le jeu")+(inv.length?", dont "+inv.filter(c=>c.par||c.le).length+" sur invitation":"")+". "+(libres.length?libres.length+(libres.length>1?" codes attendent":" code attend")+" encore quelqu'un.":"Aucun code en attente.");n.hidden=false}
+$("adInvForm").onsubmit=async e=>{e.preventDefault();const qui=$("adInvNom").value.trim(),b=e.submitter||$("adInvForm").querySelector("button");b.disabled=true;
+  const r=await sb("POST","/rest/v1/rpc/admin_codes_creer",{p_n:1,p_note:INV+(qui?" · "+qui:"")});b.disabled=false;
+  const c=r.ok&&r.data&&r.data.codes&&r.data.codes[0];if(!c){toast((r.data&&r.data.message)||"Impossible pour le moment");return}
+  $("adInvNom").value="";invMontrer(c,qui);adCodesListe()};
 // v260 (Louis : « sur l'app je peux annuler leurs code ») : l'origine (Ko-fi : soutien payé), et Annuler / Rétablir. Annuler un code
 // déjà servi retire l'accès du compte (le lanceur ne télécharge plus, le jeu refuse d'entrer) ; Rétablir le rend.
 function ligneCode(c){const d=document.createElement("div");d.className="ad-code"+(c.par||c.le?" pris":"")+(c.annule?" annule":"");
@@ -7564,7 +7587,8 @@ function ligneCode(c){const d=document.createElement("div");d.className="ad-code
     const b=btn(c.annule?"Rétablir":"Annuler",false,()=>basculer(b,!c.annule));if(!c.annule)b.classList.add("ad-annuler");acts.append(b);d.append(acts);return d}
   if(!c.par&&!c.le){
     const acts=document.createElement("div");acts.className="ad-code-act";
-    acts.append(btn("Copier",false,async()=>{try{await navigator.clipboard.writeText(codeJoli(c.code));toast("Code copié")}catch(e){toast(codeJoli(c.code))}}));
+    if((c.note||"").startsWith(INV))acts.append(btn("Envoyer",false,()=>invEnvoyer(c.code)));
+    else acts.append(btn("Copier",false,async()=>{try{await navigator.clipboard.writeText(codeJoli(c.code));toast("Code copié")}catch(e){toast(codeJoli(c.code))}}));
     // v241 (Louis : « supprimer les codes créés sans faire exprès, avec une confirmation ») : seulement un code libre
     const sup=btn("",false,async()=>{
       if(!confirm("Supprimer le code "+codeJoli(c.code)+(c.note?" ("+c.note+")":"")+" ?\nIl ne pourra plus servir à créer un compte."))return;
@@ -7579,7 +7603,7 @@ function ligneCode(c){const d=document.createElement("div");d.className="ad-code
 async function adCodesListe(){const L=$("adCodes");L.innerHTML='<div class="ad-vide">Chargement…</div>';
   const r=await sb("POST","/rest/v1/rpc/admin_codes_liste",{});L.innerHTML="";
   if(!r.ok){L.innerHTML='<div class="ad-vide">Liste indisponible pour le moment</div>';return}
-  const a=Array.isArray(r.data)?r.data:[];if(!a.length){L.innerHTML='<div class="ad-vide">Aucun code pour l\'instant</div>';return}
+  const a=Array.isArray(r.data)?r.data:[];invCompte(a);if(!a.length){L.innerHTML='<div class="ad-vide">Aucun code pour l\'instant</div>';return}
   a.forEach(c=>L.append(ligneCode(c)))}
 $("adCodeForm").onsubmit=async e=>{e.preventDefault();const n=Math.max(1,Math.min(50,parseInt($("adCodeN").value,10)||1)),note=$("adCodeNote").value.trim();
   const b=e.submitter||$("adCodeForm").querySelector("button");b.disabled=true;const r=await sb("POST","/rest/v1/rpc/admin_codes_creer",{p_n:n,p_note:note||null});b.disabled=false;
@@ -7691,7 +7715,7 @@ const MORT_TYPE={monstre:"Tué par un monstre",boss:"Tué par un boss",joueur:"T
 function mortLire(x){const c=String(x.c||"").trim(),vieux=!x.t,t=x.t||(c==="un autre joueur"?"joueur":!c||c==="les dangers du monde"?"":"monstre"),type=MORT_TYPE[t]||"";
   const nom=t==="monstre"||t==="boss"?c:type||"Chute, poison ou piège",d=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(x.d||"");
   const quand=d?"le "+new Date(+d[3],+d[2]-1,+d[1]).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+(x.h?" à "+x.h:""):"";
-  const suite=[t==="monstre"||t==="boss"?type:vieux&&!t?"Le jeu n'en disait pas plus":t==="piege"&&c?c:"","niveau "+nivVu(x.n),quand,x.l?String(x.l):""].filter(Boolean).join(", ");
+  const suite=[t==="monstre"||t==="boss"?type:vieux&&!t?"Le jeu n'en disait pas plus":(t==="piege"||t==="chute")&&c?c:t==="poison"&&/\((.+)\)/.test(c)?"donné par : "+/\((.+)\)/.exec(c)[1]:"","niveau "+nivVu(x.n),quand,x.l?String(x.l):""].filter(Boolean).join(", ");
   return{nom:nom||"Cause inconnue",detail:suite.charAt(0).toUpperCase()+suite.slice(1)}}
 function mortsListe(p){const{m,c}=adVieCible(p);if(!m||!m.length)return null;const D=document.createElement("div"),h=document.createElement("h4"),u=document.createElement("ul"),l=[...m].sort((a,b)=>b.v-a.v);D.className="ad-morts";
   h.textContent=l.length>1?"Ses "+l.length+" morts":"Comment il est mort";D.append(h,u);
