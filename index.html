@@ -5323,7 +5323,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v355",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v356",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
@@ -6862,11 +6862,11 @@ var THEMES=[
   {id:"boreale",obj:"theme_boreale",nom:"Aurore boréale",court:"Boréale",don:true,eur:"1,99 €",anim:true,desc:"Des rideaux de lumière verte et violette qui ondulent dans un ciel polaire, et des paillettes vertes qui scintillent partout."},
   {id:"astral",obj:"theme_astral",nom:"Voie astrale",court:"Astral",don:true,eur:"1,99 €",anim:true,desc:"Une nébuleuse violette et or qui tourne doucement, des étoiles qui scintillent et des étoiles filantes."},
   // v355 (Louis, 02/01 : « rajoute des thèmes payants animés ») ; neuf : montré quand le serveur les connaît (« Aether v327 boutique.sql »)
-  {id:"petales",obj:"theme_petales",nom:"Pétales de lune",court:"Pétales",don:true,eur:"1,99 €",anim:true,neuf:1,desc:"Une grande lune, des branches en fleurs dans l'ombre, et les pétales qui tombent sur toute l'appli."},
-  {id:"carpes",obj:"theme_carpes",nom:"Étang céleste",court:"Étang",don:true,eur:"1,99 €",anim:true,neuf:1,desc:"Des carpes de lumière nagent sous tes messages, et l'eau s'ouvre en cercles derrière elles."},
-  {id:"systeme",obj:"theme_systeme",nom:"Salle du Système",court:"Système",don:true,eur:"1,99 €",anim:true,neuf:1,desc:"Le cœur de la Tour : un mur d'hexagones qui s'allument en vagues, et des lignes de données qui montent."},
-  {id:"lucioles",obj:"theme_lucioles",nom:"Bois des Lueurs",court:"Lueurs",don:true,eur:"1,99 €",anim:true,neuf:1,desc:"La brume entre les troncs, un rayon de lune, et des lucioles qui s'allument et s'éteignent."},
-  {id:"iles",obj:"theme_iles",nom:"Îles du couchant",court:"Îles",don:true,eur:"1,99 €",anim:true,neuf:1,desc:"Des îles suspendues dans un ciel qui s'embrase, des oiseaux, et les nuages qui passent."},
+  {id:"petales",obj:"theme_petales",nom:"Pétales de lune",court:"Pétales",don:true,eur:"4,99 €",anim:true,neuf:1,desc:"Une grande lune, des branches en fleurs dans l'ombre, et les pétales qui tombent sur toute l'appli."},
+  {id:"carpes",obj:"theme_carpes",nom:"Étang céleste",court:"Étang",don:true,eur:"4,99 €",anim:true,neuf:1,desc:"Des carpes de lumière nagent sous tes messages, et l'eau s'ouvre en cercles derrière elles."},
+  {id:"systeme",obj:"theme_systeme",nom:"Salle du Système",court:"Système",don:true,eur:"4,99 €",anim:true,neuf:1,desc:"Le cœur de la Tour : un mur d'hexagones qui s'allument en vagues, et des lignes de données qui montent."},
+  {id:"lucioles",obj:"theme_lucioles",nom:"Bois des Lueurs",court:"Lueurs",don:true,eur:"4,99 €",anim:true,neuf:1,desc:"La brume entre les troncs, un rayon de lune, et des lucioles qui s'allument et s'éteignent."},
+  {id:"iles",obj:"theme_iles",nom:"Îles du couchant",court:"Îles",don:true,eur:"4,99 €",anim:true,neuf:1,desc:"Des îles suspendues dans un ciel qui s'embrase, des oiseaux, et les nuages qui passent."},
   {id:"pionniers",obj:"theme_pionniers",nom:"Aube des pionniers",court:"Pionniers",prix:0,pack:"pack_beta",anim:true,desc:"Nuit et or : une boussole qui tourne lentement dans le ciel et la poussière d'or qui se lève. Seulement dans le pack Alpha testeur."},
   // v295 : dans le Pack de Noël (en vente jusqu'au 6 janvier 2027)
   {id:"veillee",obj:"theme_veillee",nom:"Veillée d'hiver",court:"Veillée",prix:0,pack:"pack_noel",anim:true,desc:"Une nuit d'hiver au coin des lanternes : la neige tombe doucement sur toute l'appli."},
@@ -8314,7 +8314,7 @@ const VEILLEE={
 
 // ================================================================== v355 : cinq thèmes de plus, et celui du pack Alpha testeur
 // une image fabriquée une fois (branches, îles, hexagones…), à la définition de l'écran, puis seulement posée
-function couche(w,h,f){const q=Math.min(2,DPR||1),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*q));c.height=Math.max(1,Math.round(h*q));const g=c.getContext("2d");g.scale(q,q);f(g,w,h);c.lw=w;c.lh=h;return c}
+function couche(w,h,f,q){q=q||Math.min(2,DPR||1);const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*q));c.height=Math.max(1,Math.round(h*q));const g=c.getContext("2d");g.scale(q,q);f(g,w,h);c.lw=w;c.lh=h;return c}
 const poser=(g,c,x,y,k)=>g.drawImage(c,x,y,c.lw*(k||1),c.lh*(k||1));
 function graine(n){return()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296}}   // le même dessin à chaque ouverture
 let SQ=null;function sprites2(){if(SQ)return SQ;
@@ -8378,7 +8378,7 @@ const ETANG={
         if(!c.or){ca.save();ca.beginPath();for(let k=0;k<14;k++)ca.lineTo(P[k][0]+P[k][2]*e*G[k]*.86,P[k][1]+P[k][3]*e*G[k]*.86);for(let k=13;k>=0;k--)ca.lineTo(P[k][0]-P[k][2]*e*G[k]*.86,P[k][1]-P[k][3]*e*G[k]*.86);ca.closePath();ca.clip();ca.fillStyle="#ff7a38";for(let k=0;k<14;k++)if(c.m[k]){ca.beginPath();ca.ellipse(P[k][0]+P[k][2]*e*.28*Math.sin(k*2.3+c.ph),P[k][1]+P[k][3]*e*.28*Math.sin(k*2.3+c.ph),e*.98,e*(.62+.25*Math.sin(k*1.7+c.ph)),a,0,TAU);ca.fill()}ca.restore()}
         ca.fillStyle="#1a2230";for(const s of [1,-1]){ca.beginPath();ca.arc(h[0]+Math.cos(a)*e*.28+P[0][2]*s*e*.34,h[1]+Math.sin(a)*e*.28+P[0][3]*s*e*.34,Math.max(.9,e*.10),0,TAU);ca.fill()}}
       ca.strokeStyle="rgba(255,255,255,.5)";ca.lineWidth=1;ca.beginPath();for(let k=2;k<11;k++)ca.lineTo(P[k][0],P[k][1]);ca.globalAlpha=.45;ca.stroke();ca.globalAlpha=1}
-    for(const n of this.n){const y=n.y*H+Math.sin(t*.5+n.ph)*2.5,x=n.x*W+Math.cos(t*.4+n.ph)*2.5;ca.globalAlpha=.9;poser(ca,n.c,x-n.c.lw/2,y-n.c.lh/2)}
+    for(const n of this.n){const y=n.y*H+Math.sin(t*.5+n.ph)*2.5,x=n.x*W+Math.cos(t*.4+n.ph)*2.5;ca.globalAlpha=.6;poser(ca,n.c,x-n.c.lw/2,y-n.c.lh/2)}
     this.to-=dt;if(this.to<=0){this.to=rnd(.7,1.9);const c=this.c[(Math.random()*this.c.length)|0];this.o.push(Math.random()<.65?{x:c.q[0][0],y:c.q[0][1],t:0,v:rnd(2,3)}:{x:rnd(0,W),y:rnd(0,H),t:0,v:rnd(2,3.4)})}
     ca.lineWidth=1.2;for(let i=this.o.length-1;i>=0;i--){const o=this.o[i];o.t+=dt;if(o.t>o.v){this.o.splice(i,1);continue}const u=o.t/o.v;for(let k=0;k<3;k++){const r=(u*62-k*12);if(r<=0)continue;ca.strokeStyle="rgba(200,245,255,"+(.38*(1-u)*(1-k*.28)).toFixed(3)+")";ca.beginPath();ca.ellipse(o.x,o.y,r,r*.94,0,0,TAU);ca.stroke()}}
     ca.globalCompositeOperation="lighter";for(const l of this.l){const a=Math.max(0,Math.sin(t*l.f+l.ph));ca.globalAlpha=a*a*.7;const d=l.r*7;ca.drawImage(s2.eau,l.x-d/2,l.y-d/2,d,d)}ca.globalAlpha=1;ca.globalCompositeOperation="source-over"}};
@@ -8403,12 +8403,14 @@ const SYSTEME={
 const LUEURS={
   init(){sprites2();const d=densite();this.l=Array.from({length:Math.round(34*d)},()=>({x:rnd(0,W),y:rnd(H*.08,H),z:Math.random(),ph:rnd(0,TAU),f:rnd(.35,.9),a:rnd(0,TAU),v:rnd(6,16)}));
     this.b=Array.from({length:7},(_,i)=>({x:rnd(-.2,1.2)*W,y:(.30+.11*i+rnd(-.05,.05))*H,r:rnd(.7,1.25)*Math.max(W,260),v:rnd(4,11)*(i%2?1:-1)}));
-    const bois=(g,n,ton,e,fl)=>couche(W,H,(c)=>{const r=graine(g);if(fl)c.filter="blur("+fl+"px)";c.fillStyle=ton;for(let i=0;i<n;i++){const u=(i+.2+.6*r())/n,x=W*(u<.5?u*.62:1-(1-u)*.62),w=e*(.6+.9*r()),p=(r()-.5)*W*.05;c.beginPath();c.moveTo(x-w*.72,H+10);c.bezierCurveTo(x-w*.5,H*.7,x-w*.42+p,H*.3,x-w*.36+p,-10);c.lineTo(x+w*.36+p,-10);c.bezierCurveTo(x+w*.42+p,H*.3,x+w*.5,H*.7,x+w*.85,H+10);c.fill();
+    const bois=(g,n,ton,e,fl)=>couche(W,H,(c)=>{const r=graine(g);c.fillStyle=ton;for(let i=0;i<n;i++){const u=(i+.2+.6*r())/n,x=W*(u<.5?u*.62:1-(1-u)*.62),w=e*(.6+.9*r()),p=(r()-.5)*W*.05;c.beginPath();c.moveTo(x-w*.72,H+10);c.bezierCurveTo(x-w*.5,H*.7,x-w*.42+p,H*.3,x-w*.36+p,-10);c.lineTo(x+w*.36+p,-10);c.bezierCurveTo(x+w*.42+p,H*.3,x+w*.5,H*.7,x+w*.85,H+10);c.fill();
         for(let k=0;k<3;k++){const y=H*(.03+.27*r()),s=r()<.5?-1:1,l=W*(.14+.20*r()),x1=x+p*.8,b=[];c.strokeStyle=ton;c.lineCap="round";for(let q=0;q<=10;q++){const u=q/10;b.push([x1+s*l*u,y-l*(.34*u-.30*u*u)])}for(let q=0;q<10;q++){c.lineWidth=Math.max(1,w*.16*(1-q/10));c.beginPath();c.moveTo(b[q][0],b[q][1]);c.lineTo(b[q+1][0],b[q+1][1]);c.stroke()}
           for(let q=3;q<=10;q++)for(let m=0;m<7;m++){const a=r()*6.3,d=r()*l*.13,z=3+r()*5.5;c.save();c.translate(b[q][0]+Math.cos(a)*d,b[q][1]+Math.sin(a)*d*.8+d*.2);c.rotate(r()*6.3);c.beginPath();c.ellipse(0,0,z,z*.42,0,0,TAU);c.fill();c.restore()}}}
       for(let i=0;i<(fl?90:150);i++){const x=r()*W,y=Math.pow(r(),2.2)*H*.13-6,z=4+r()*8;c.save();c.translate(x,y);c.rotate(r()*6.3);c.beginPath();c.ellipse(0,0,z,z*.45,0,0,TAU);c.fill();c.restore()}
-      if(!fl)for(let i=0;i<Math.round(W/13);i++){const x=r()*W,h=10+r()*34,a=(r()-.5)*.9;c.beginPath();c.moveTo(x-2.2,H+4);c.quadraticCurveTo(x+a*h*.3,H-h*.6,x+a*h,H-h);c.quadraticCurveTo(x+a*h*.5+2,H-h*.5,x+2.6,H+4);c.fill()}});
-    this.t1=bois(5,7,"rgba(34,62,42,.75)",W*.055,2.2);this.t2=bois(12,4,"rgba(7,14,10,.97)",W*.105,0)},
+      if(!fl)for(let i=0;i<Math.round(W/13);i++){const x=r()*W,h=10+r()*34,a=(r()-.5)*.9;c.beginPath();c.moveTo(x-2.2,H+4);c.quadraticCurveTo(x+a*h*.3,H-h*.6,x+a*h,H-h);c.quadraticCurveTo(x+a*h*.5+2,H-h*.5,x+2.6,H+4);c.fill()}},fl?.34:Math.min(1.5,DPR||1));
+    // v356 (Louis, 02/01 04:30 : « quand je clique sur Bois des Lueurs, ça fait complètement planter mon téléphone ») : le flou des arbres du fond était un filtre rejoué à chacun de leurs 1 500 traits,
+    // chaque fois sur une copie de tout l'écran. Ils sont maintenant dessinés en petit, une fois : agrandie, l'image est floue toute seule.
+    this.t1=bois(5,7,"rgba(34,62,42,.75)",W*.055,1);this.t2=bois(12,4,"rgba(7,14,10,.97)",W*.105,0)},
   fond(t,dt){cf.clearRect(0,0,W,H);cf.globalCompositeOperation="lighter";
     for(let i=0;i<4;i++){const x=W*(.52+.15*i),l=W*(.10+.05*(i%2)),a=.12+.05*Math.sin(t*.35+i*1.9),g=cf.createLinearGradient(0,0,0,H*.85);g.addColorStop(0,"rgba(205,250,190,"+a+")");g.addColorStop(1,"rgba(120,200,130,0)");cf.fillStyle=g;cf.beginPath();cf.moveTo(x,-10);cf.lineTo(x+l,-10);cf.lineTo(x+l*1.5-W*.42,H*.85);cf.lineTo(x-l*.4-W*.42,H*.85);cf.closePath();cf.fill()}
     const s2=sprites2();for(const b of this.b){b.x+=b.v*dt;if(b.x<-b.r)b.x=W+b.r*.6;else if(b.x>W+b.r)b.x=-b.r*.6;cf.globalAlpha=.62;cf.drawImage(s2.brume,b.x-b.r/2,b.y-b.r*.17,b.r,b.r*.34)}cf.globalAlpha=1;cf.globalCompositeOperation="source-over"},
@@ -8524,7 +8526,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.fx241={vue,vues:()=>vues.map(v=>({id:v.id,vis:v.vis,W:Math.round(v.W),H:Math.round(v.H),T:+v.T.toFixed(2),z:v.z.className})),etat:()=>({theme,actif:!!raf,W,H,DPR,msParticules:+coutA.toFixed(2),msAmbiance:+coutF.toFixed(2)})};   // essais
 })();
 </script>
-<script src="boutique.js?v=ce38352a"></script>
+<script src="boutique.js?v=721716c9"></script>
 <script src="coiffeur295.js?v=bf7fe9d6"></script>
 <script src="appli2.js?v=133cf4de"></script>
 <script src="connexion305.js?v=51dca2a0"></script>

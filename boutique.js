@@ -33,11 +33,11 @@ const eur = n => Number(n).toLocaleString("fr-FR", { style: "currency", currency
 const CADRES = [
   { id: "plus", obj: "cadre_plus", nom: "Couronne d'Aether", plus: true, desc: "Un anneau de prismes qui prennent toutes les couleurs, trois cristaux au sommet. Réservé à Aether+." },
   // v355 (Louis, 02/01 : « rajoute aussi des décorations ») : sculptées une par une (lot327/boutique/cadres.py) ; neuf : montré quand le serveur les connaît
-  { id: "ailes", obj: "cadre_ailes", nom: "Ailes de cristal", eur: 1.99, neuf: 1, desc: "Deux ailes taillées dans le cristal, montées sur un anneau d'or. Un reflet les parcourt de temps en temps." },
+  { id: "petales", obj: "cadre_petales", nom: "Cerisier en fleurs", eur: 1.49, neuf: 1, desc: "Des branches tressées en couronne, couvertes de fleurs roses." },
   { id: "dragon", obj: "cadre_dragon", nom: "Dragon gardien", eur: 1.99, neuf: 1, desc: "Un dragon aux écailles d'émeraude s'est enroulé autour de ta photo, et il surveille qui approche." },
   { id: "orbite", obj: "cadre_orbite", nom: "Cristaux en orbite", eur: 1.99, neuf: 1, anim: true, desc: "Cinq cristaux de couleurs différentes tournent autour de toi, devant puis derrière ta photo." },
   { id: "foudre", obj: "cadre_foudre", nom: "Anneau de foudre", eur: 1.49, neuf: 1, anim: true, desc: "Un arc électrique qui ne se pose jamais, avec des éclairs qui s'échappent." },
-  { id: "petales", obj: "cadre_petales", nom: "Cerisier en fleurs", eur: 1.49, neuf: 1, desc: "Des branches tressées en couronne, couvertes de fleurs roses." },
+  { id: "ailes", obj: "cadre_ailes", nom: "Ailes de cristal", eur: 1.99, neuf: 1, desc: "Deux ailes taillées dans le cristal, montées sur un anneau d'or. Un reflet les parcourt de temps en temps." },
   { id: "lames", obj: "cadre_lames", nom: "Lames croisées", prix: 2000, neuf: 1, desc: "Deux épées croisées derrière ta photo, tenues par un anneau d'acier et de rubis." },
   { id: "beta", obj: "cadre_beta", nom: "Sceau des pionniers", pack: "pack_beta", desc: "Émail bleu nuit et or gravé, une boussole au sommet. Dans le pack Alpha testeur." },
   { id: "lierre", obj: "cadre_lierre", nom: "Lierre enchanté", eur: 1.49, desc: "Deux lianes tressées et leurs feuilles, tout autour de ta photo." },
@@ -170,7 +170,7 @@ const maVue = () => vueDe(styleBrut("vue"));
 function prixDe(a) {   // prix en euros (le serveur d'abord ; les anciens thèmes animés notaient « 1,99 € » en texte)
   const s = prixSrv[a.obj];
   if (s && s.prix != null) return Number(s.prix);
-  return typeof a.eur === "number" ? a.eur : (a.eur || a.don ? 1.99 : null);
+  return typeof a.eur === "number" ? a.eur : a.eur ? parseFloat(String(a.eur).replace(",", ".")) : a.don ? 1.99 : null;
 }
 function enVente(a) {
   const s = prixSrv[a.obj];
@@ -467,7 +467,7 @@ section[data-tab="marche"] .page-h .sub svg{color:var(--accent);vertical-align:-
 .bq-liste .ic .av{width:32px;height:32px}
 .bq-liste .ic .bq-ph{width:32px;box-shadow:none;border-width:2.5px}
 .bq-liste .ic .mock{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;padding:0;box-shadow:none}
-.bq-liste .ic .msg{width:28px;height:19px;padding:0;border-radius:8px;max-width:none}
+.bq-liste .ic .msg{width:28px;height:19px;padding:0;margin:0;border-radius:8px;max-width:none;align-self:center;justify-self:center}
 .bq-liste small{display:block;color:var(--muted);font-size:13px}
 .bq-choix{display:flex;gap:8px;flex-wrap:wrap}
 .bq-choix .pill{display:inline-flex;align-items:center;gap:6px}
