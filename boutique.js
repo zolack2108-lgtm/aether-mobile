@@ -1327,6 +1327,7 @@ function remplirPlus(riche) {
   const box = $("mSBtns"); box.innerHTML = ""; const etat = $("mSEtat"); etat.textContent = "";
   const fermer = btn("Fermer", false, fermerArticle), off = l => { const b = btn(l, false, () => {}); b.disabled = true; return b; };
   if (bq.plus) {
+    if (typeof window.a2Abo === "function" && window.a2Abo(sheetArt, box, etat)) return;      // v354 : l'abonnement par carte se gère ici
     box.append(btn("Fermer", true, fermerArticle));
     etat.textContent = "Pour arrêter : sur Ko-fi, dans tes abonnements. Ko-fi ne prévient pas l'appli : tout reste ouvert jusqu'à la fin du mois payé, puis se referme.";
     return;

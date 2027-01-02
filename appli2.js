@@ -57,6 +57,14 @@ st.textContent = `
 .a2-champ{width:100%;box-sizing:border-box;font:500 16px/1.4 var(--body);color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-s);padding:11px 13px;min-height:46px;resize:none}
 .a2-champ:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .a2-att{display:flex;align-items:center;gap:10px;font-size:14.500px;color:var(--muted)}
+.a2-rythme{display:grid;gap:8px}
+.a2-rythme button{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start;text-align:left;padding:12px 14px;border:0;border-radius:var(--r-m);background:var(--surface-2);color:var(--text);font:inherit;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;transition:transform .1s ease}
+.a2-rythme button:active{transform:scale(.985)}
+.a2-rythme i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--muted);background:var(--surface-3)}
+.a2-rythme [aria-checked=true]{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.a2-rythme [aria-checked=true] i{background:var(--accent);box-shadow:inset 0 0 0 5px var(--surface-3),0 0 0 1.5px var(--accent)}
+.a2-rythme b,.a2-abo b{display:block;font-size:15.5px;font-weight:600}.a2-rythme small{display:block;margin-top:2px;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.a2-abo{display:grid;gap:6px;padding:14px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}.a2-abo p{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}.a2-abo .btn{justify-self:start;margin-top:4px}
 .a2-coche{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;padding:12px 14px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;line-height:1.45;color:var(--text);cursor:pointer}
 .a2-coche input{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin:0;border-radius:7px;display:grid;place-items:center;background:var(--surface-3);box-shadow:inset 0 0 0 1.500px var(--muted);cursor:pointer;transition:transform .1s ease}
 .a2-coche input::after{content:"";width:12px;height:6px;margin-top:-3px;border:solid var(--on-accent);border-width:0 0 2.500px 2.500px;transform:rotate(-45deg) scale(.5);opacity:0;transition:transform .14s ease,opacity .1s ease}
@@ -1013,7 +1021,7 @@ function gpInterrupteur() {      // « Payer par carte » refermé par Louis pen
 // o : cle, objet, ami, prix, note (où écrire), bouton (« Payer… »), dessous() (la phrase habituelle), repos() (la même, ou le message d'erreur à garder), mois, coche(), session(), avant(), occupe(), ferme()
 function gpZone(lieu, devant, o) {
   gpFin(lieu); if (!gpOuvert()) return null;
-  const z = NE("div", "a2-gp", '<div class="a2-att"><span class="bq-spin" aria-hidden="true"></span>Un instant…</div><div class="a2-prix a2-gp-t"><span>Total</span><b></b></div><div class="a2-gp-b"></div>'), b = z.querySelector(".a2-gp-b"), prixTexte = o.bouton.textContent;
+  const z = NE("div", "a2-gp", '<div class="a2-att"><span class="bq-spin" aria-hidden="true"></span>Un instant…</div><div class="a2-prix a2-gp-t"><span>' + (o.abo ? "Aujourd'hui, puis chaque mois" : "Total") + '</span><b></b></div><div class="a2-gp-b"></div>'), b = z.querySelector(".a2-gp-b"), prixTexte = o.bouton.textContent;
   z.hidden = true; z.setAttribute("role", "group"); z.setAttribute("aria-label", "Paiement rapide"); devant.before(z); z.addEventListener("pointerdown", e => e.stopPropagation());
   let el = null, actions = null, S = null, tour = 0, fini = false, t1 = 0, t2 = 0, moyens = null;
   const dit = t => { if (gp === g) o.note.textContent = t; else if (t) toast(t); };
@@ -1037,7 +1045,7 @@ function gpZone(lieu, devant, o) {
       }
       t1 = setTimeout(() => { if (moi() && !z.classList.contains("pret")) { range(); dit(o.repos()); } }, 12000);
       const stripe = gpStripe[S.cle] || (gpStripe[S.cle] = Stripe(S.cle, { locale: "fr" })), sombre = gpSombre(), co = stripe.initCheckoutElementsSdk({ clientSecret: S.secret, elementsOptions: { appearance: { theme: sombre ? "night" : "stripe", variables: { borderRadius: "25px" } } } });
-      el = co.createExpressCheckoutElement({ buttonHeight: 50, buttonTheme: { applePay: sombre ? "white" : "black", googlePay: sombre ? "white" : "black" }, buttonType: { applePay: "buy", googlePay: "buy" }, layout: { maxColumns: 1, overflow: "never" }, paymentMethods: APPLE ? { applePay: "always", googlePay: "auto" } : { applePay: "auto", googlePay: "always" } });
+      el = co.createExpressCheckoutElement({ buttonHeight: 50, buttonTheme: { applePay: sombre ? "white" : "black", googlePay: sombre ? "white" : "black" }, buttonType: o.abo ? { applePay: "subscribe", googlePay: "subscribe" } : { applePay: "buy", googlePay: "buy" }, layout: { maxColumns: 1, overflow: "never" }, paymentMethods: APPLE ? { applePay: "always", googlePay: "auto" } : { applePay: "auto", googlePay: "always" } });
       el.on("availablepaymentmethodschange", e => {
         if (!moi()) return; const m = e && e.paymentMethods, la = k => !!(m && m[k] && m[k].available !== false), l = [["applePay", "Apple Pay"], ["googlePay", "Google Pay"]].filter(x => la(x[0])).map(x => x[1]);
         if (l.length) { moyens = l.join(" ou "); montrer(); } else if (!g.pris) { gpSans = Date.now() + 6e5; range(); dit(o.repos()); }
@@ -1061,7 +1069,7 @@ function gpZone(lieu, devant, o) {
     g.pris = true; g.vit = true; g.bloque(true); o.occupe(true); dit("Paiement en cours…"); const s = S, avant = load("am_paiement") || "";
     const rendre = t => { g.pris = false; g.bloque(false); o.occupe(false); dit(t); if (fini) jeter(), z.remove(); };
     if (o.avant) { const x = await o.avant(s); if (x) { echec(); rendre(x); return; } }
-    store("am_paiement", JSON.stringify({ id: s.id, objet: o.objet, cadeau: s.cadeau || null, ami: o.ami || null, t: Date.now() }));      // si la banque emmène ailleurs, ou si l'appli se ferme, elle saura reprendre
+    store("am_paiement", JSON.stringify({ id: s.id, objet: o.objet, cadeau: s.cadeau || null, ami: o.ami || null, abo: !!o.abo, t: Date.now() }));      // si la banque emmène ailleurs, ou si l'appli se ferme, elle saura reprendre
     let r = null; try { r = await actions.confirm({ expressCheckoutConfirmEvent: ev, redirect: "if_required" }); } catch (e) { console.warn("[paiement]", e && e.message); }
     if (r && r.type === "error") {      // refusé… sauf si le serveur sait déjà qu'il est payé, ou si on ne peut pas lui demander
       const q = await appel("paiement_etat", { p_id: s.id }), etat = q.ok && q.data ? q.data.etat : "";
@@ -1078,25 +1086,69 @@ function gpZone(lieu, devant, o) {
   gpCharger().catch(() => {}); return gp = g;
 }
 let accordObj = null;
-function coche(etat, cadeau, apres) {
-  const l = NE("label", "a2-coche", '<input type="checkbox"><span>' + (cadeau ? "Je veux que le cadeau parte tout de suite." : "Je veux mon article tout de suite.") + " Une fois livré, je ne peux plus changer d'avis : je renonce au délai de 14 jours.<small>Moins de 18 ans ? Demande d'abord l'accord d'un parent.</small></span>");
+function coche(etat, cadeau, apres, mois) {
+  const l = NE("label", "a2-coche", '<input type="checkbox"><span>' + (mois ? "Je m'abonne à Aether+ et je veux l'accès tout de suite : je renonce au délai de 14 jours pour changer d'avis. Je peux arrêter l'abonnement quand je veux." : (cadeau ? "Je veux que le cadeau parte tout de suite." : "Je veux mon article tout de suite.") + " Une fois livré, je ne peux plus changer d'avis : je renonce au délai de 14 jours.") + "<small>Moins de 18 ans ? Demande d'abord l'accord d'un parent.</small></span>");
   const i = l.querySelector("input"); i.checked = !!etat.accord; i.onchange = () => { etat.accord = i.checked; etat.manque = false; etat.msg = ""; l.classList.remove("manque"); if (apres) apres(i.checked); }; l.addEventListener("pointerdown", e => e.stopPropagation()); return l;      // la fiche d'article capture le geste : sans ça, un clic de souris n'atteint pas la case
 }
 function manque(l, e, etat, redessin) { etat.manque = true; l.classList.add("manque"); e.textContent = "Coche la case avant de payer."; if (redessin) return; vibre(20); try { l.scrollIntoView({ block: "nearest" }); } catch (x) {} }
-const etatAccord = { accord: false, manque: false, occupe: false, msg: "", test: false }, neufAccord = () => Object.assign(etatAccord, { accord: false, manque: false, occupe: false, msg: "", test: false });      // la fiche se redessine toute seule (chaque minute) : ce qui s'y passe est gardé ici
+const etatAccord = { accord: false, manque: false, occupe: false, msg: "", test: false, rythme: "mois", sur: false, plus: false }, neufAccord = () => Object.assign(etatAccord, { accord: false, manque: false, occupe: false, msg: "", test: false, rythme: "mois", sur: false, plus: false });      // la fiche se redessine toute seule (chaque minute) : ce qui s'y passe est gardé ici
 const _fermerArticle = fermerArticle; fermerArticle = function () { gpFin("article"); accordObj = null; neufAccord(); return _fermerArticle.apply(this, arguments); };      // la case se recoche à chaque achat
+// ----- v354 (Louis, 02/01 : « oui fait ça mais avec Google Pay et Apple Pay comme on avait fait ») : Aether+ par carte, renouvelé tout seul chaque mois. Le serveur dit si c'est ouvert et où en est le
+// joueur (mon_abonnement) ; tant que ce n'est pas ouvert, rien ne change à l'écran. Arrêter prend deux touches, au même endroit que s'abonner.
+let abo = null, aboT = 0, aboEn = null;
+function lireAbo(force) {
+  if (!sess) { abo = null; return Promise.resolve(null); } if (!force && abo && Date.now() - aboT < 6e4) return Promise.resolve(abo); if (aboEn) return aboEn;
+  return aboEn = (async () => { const avant = JSON.stringify(abo), r = await appel("mon_abonnement"); abo = r.ok && r.data && typeof r.data === "object" ? r.data : abo || { ouvert: false }; aboT = Date.now(); aboEn = null;
+    if (JSON.stringify(abo) !== avant && sheetArt && sheetArt.obj === "aether_plus" && !etatAccord.occupe && !gpTient()) remplirSheet(); return abo; })();
+}
+const jourAbo = d => d ? new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "", aboEnCours = () => !!(abo && ["actif", "impaye", "arret"].includes(abo.etat));
+async function gesteAbo(quoi) {      // { d } ou { x : le message }
+  try {
+    if (Date.now() > sess.exp) await refreshSess(); if (!sess) return { x: "Reconnecte-toi, puis réessaie. Rien n'a changé." };
+    const r = await fetch(SB_URL + "/functions/v1/payer", { method: "POST", signal: delai(25000), headers: { apikey: SB_KEY, authorization: "Bearer " + sess.access, "content-type": "application/json" }, body: JSON.stringify({ [quoi]: true }) }), d = await r.json().catch(() => null);
+    return r.ok && d && d.ok ? { d } : { x: d && typeof d.message === "string" && d.code == null ? d.message : "Impossible pour le moment. Rien n'a changé." };
+  } catch (e) { return { x: RESEAU + " Rien n'a changé." }; }
+}
+function ficheAbo(box, fermerB, etat) {      // déjà abonné : où il en est, et de quoi arrêter ou reprendre
+  const fin = jourAbo(abo.fin), z = NE("div", "a2-abo"), prix = eur((abo.centimes || 399) / 100), arret = abo.etat === "arret";
+  const [t, p] = arret ? ["Ton abonnement s'arrête le " + fin, "Plus rien ne sera débité. D'ici là, tout reste ouvert."] : abo.etat === "impaye" ? ["Ta banque a refusé le paiement", "Stripe réessaie tout seul dans les prochains jours. Vérifie ta carte, ou arrête l'abonnement : plus rien ne sera débité."]
+    : ["Tu es abonné", prix + (fin ? " seront pris sur ta carte le " + fin + ", puis chaque mois." : " par mois, pris sur ta carte.") + " Tu l'arrêtes quand tu veux."];
+  z.innerHTML = "<b>" + vEsc(t) + "</b><p>" + vEsc(p) + "</p>"; const r0 = $("bqRiche"); r0.insertBefore(z, r0.children[1] || null);
+  const b = btn(arret ? "Reprendre l'abonnement" : etatAccord.sur ? "Oui, arrêter" : "Arrêter l'abonnement", arret, async () => {
+    if (!arret && !etatAccord.sur) { etatAccord.sur = true; etatAccord.msg = abo.etat === "impaye" ? "Il s'arrête tout de suite. Tu confirmes ?" : "Plus rien ne sera débité, et tout reste ouvert jusqu'au " + fin + ". Tu confirmes ?"; remplirSheet(); return; }
+    box.querySelectorAll("button").forEach(x => { x.disabled = true; }); etat.textContent = "Un instant…"; etatAccord.occupe = true; const r = await gesteAbo(arret ? "reprendre" : "arreter"); etatAccord.occupe = false; etatAccord.sur = false; if (r.d) { vibre(14); etatAccord.msg = ""; toast(arret ? "Ton abonnement continue" : "Abonnement arrêté"); await lireAbo(true); } else etatAccord.msg = r.x;
+    if (sheetArt && sheetArt.obj === "aether_plus") remplirSheet();
+  });
+  box.append(fermerB, b); etat.textContent = etatAccord.msg || (arret ? "Reprendre ne débite rien aujourd'hui." : "Payé par carte, sur la page sécurisée de Stripe.");
+}
+// la fiche d'Aether+ quand le mois est déjà ouvert : gérer l'abonnement, ou s'abonner à la suite ; faux : rien à ajouter
+window.a2Abo = function (a, box, etat) {
+  if (!ouvert("carte")) return false; lireAbo(); const f = () => btn("Fermer", false, fermerArticle); if (aboEnCours()) { if (accordObj !== a.obj) { neufAccord(); accordObj = a.obj; } ficheAbo(box, f(), etat); return true; }
+  if (!abo || !abo.ouvert) return false; if (etatAccord.plus && accordObj === a.obj) return window.a2Carte(a, box, f(), etat);
+  box.append(f(), btn("S'abonner", true, () => { neufAccord(); accordObj = a.obj; etatAccord.plus = true; remplirSheet(); })); etat.textContent = "Ton mois est payé. Abonné sur Ko-fi ? C'est là-bas que tu l'arrêtes. Par carte, chaque mois s'ajoute tout seul à la suite."; return true;
+};
 window.a2Carte = function (a, box, fermerB, etat, kofi) {      // appelée par la fiche d'un article en euros ; faux : la carte n'est pas ouverte, Ko-fi comme avant
   if (!ouvert("carte") || !B.srv(a.obj)) return false;
   if (accordObj !== a.obj) { const t = etatAccord.test; neufAccord(); etatAccord.test = t; accordObj = a.obj; }
-  const l = coche(etatAccord, false, on => { if (g) g.montre(on); }), r = $("bqRiche"); r.append(l);
-  const p = btn("Payer " + eur(B.prixDe(a)), true, async () => {
+  let mensuel = false;
+  if (a.mensuel) { lireAbo(); if (aboEnCours()) { ficheAbo(box, fermerB, etat); return true; } mensuel = !!(abo && abo.ouvert) && etatAccord.rythme === "mois"; }
+  if (a.mensuel && abo && abo.ouvert) {      // le rythme : chaque mois, ou un seul
+    const z = NE("div", "a2-rythme"); z.setAttribute("role", "radiogroup"); z.setAttribute("aria-label", "Rythme du paiement");
+    for (const [k, n, q] of [["mois", "Chaque mois", eur(B.prixDe(a)) + " par mois, renouvelé tout seul. Sans engagement : tu l'arrêtes ici quand tu veux."], ["un", "Un seul mois", eur(B.prixDe(a)) + " une fois. Il ne se renouvelle pas."]]) {
+      const c = NE("button", "", "<i aria-hidden=\"true\"></i><span><b>" + n + "</b><small>" + q + "</small></span>"); c.type = "button"; c.setAttribute("role", "radio"); c.setAttribute("aria-checked", String(etatAccord.rythme === k)); c.addEventListener("pointerdown", e => e.stopPropagation());
+      c.onclick = () => { if (etatAccord.rythme === k || etatAccord.occupe) return; gpFin("article"); Object.assign(etatAccord, { rythme: k, accord: false, manque: false, msg: "" }); remplirSheet(); }; z.append(c);
+    }
+    $("bqRiche").append(z);
+  }
+  const l = coche(etatAccord, false, on => { if (g) g.montre(on); }, mensuel), r = $("bqRiche"); r.append(l);
+  const p = btn(mensuel ? "S'abonner : " + eur(B.prixDe(a)) + "/mois" : "Payer " + eur(B.prixDe(a)), true, async () => {
     if (!etatAccord.accord) { manque(l, etat, etatAccord); return; }
     box.querySelectorAll("button").forEach(b => { b.disabled = true; }); if (g) g.bloque(true); etat.textContent = "Ouverture de la page de paiement…"; etatAccord.occupe = true; etatAccord.msg = "";
-    const x = await payerCarte({ objet: a.obj }); if (accordObj !== a.obj) return; if (!x) await attendre(5000);      // la page de Stripe s'ouvre ; si l'appli reste derrière elle, la fiche redevient utilisable
+    const x = await payerCarte({ objet: a.obj, abonnement: mensuel }); if (accordObj !== a.obj) return; if (!x) await attendre(5000);      // la page de Stripe s'ouvre ; si l'appli reste derrière elle, la fiche redevient utilisable
     etatAccord.occupe = false; etatAccord.msg = x || ""; if (accordObj === a.obj && sheetArt) { gpFin("article"); remplirSheet(); }
   });
-  box.append(fermerB, p); const mois = a.mensuel ? "Un mois, payé une fois : il ne se renouvelle pas tout seul. " : "", dessous = () => mois + (a.mensuel ? "Carte, Apple Pay ou Google Pay." : "Carte, Apple Pay ou Google Pay, sur la page sécurisée de Stripe.");
-  const g = gpZone("article", box, { cle: "a:" + a.obj, objet: a.obj, prix: B.prixDe(a), note: etat, bouton: p, dessous, repos: () => etatAccord.msg || dessous(), mois, coche: () => etatAccord.accord, session: () => demandePayer({ objet: a.obj }, true),
+  box.append(fermerB, p); const mois = mensuel ? eur(B.prixDe(a)) + " aujourd'hui, puis chaque mois jusqu'à ce que tu l'arrêtes. " : a.mensuel ? "Un mois, payé une fois : il ne se renouvelle pas tout seul. " : "", dessous = () => mois + (a.mensuel ? "Carte, Apple Pay ou Google Pay." : "Carte, Apple Pay ou Google Pay, sur la page sécurisée de Stripe.");
+  const g = gpZone("article", box, { cle: "a:" + a.obj + (mensuel ? ":mois" : ""), objet: a.obj, abo: mensuel, prix: B.prixDe(a), note: etat, bouton: p, dessous, repos: () => etatAccord.msg || dessous(), mois, coche: () => etatAccord.accord, session: () => demandePayer({ objet: a.obj, abonnement: mensuel }, true),
     occupe: on => { etatAccord.occupe = on; box.querySelectorAll("button").forEach(b => { b.disabled = on; }); l.querySelector("input").disabled = on; }, ferme: () => { if (sheetArt && accordObj === a.obj) fermerArticle(); } });
   etat.textContent = etatAccord.msg || dessous(); if (g && etatAccord.accord) g.montre(true); if (etatAccord.manque) manque(l, etat, etatAccord, true); return true;
 };
@@ -1110,7 +1162,7 @@ async function demandePayer(q, integre) {
   let r, d;
   try {
     if (Date.now() > sess.exp) await refreshSess(); if (!sess) return { x: "Reconnecte-toi, puis réessaie. Rien n'a été payé." };
-    r = await fetch(SB_URL + "/functions/v1/payer", { method: "POST", signal: delai(25000), headers: { apikey: SB_KEY, authorization: "Bearer " + sess.access, "content-type": "application/json" }, body: JSON.stringify(Object.assign({ objet: q.cadeau ? null : q.objet, cadeau: q.cadeau || null, accord: true }, integre ? { integre: true } : null)) }); d = await r.json().catch(() => null);
+    r = await fetch(SB_URL + "/functions/v1/payer", { method: "POST", signal: delai(25000), headers: { apikey: SB_KEY, authorization: "Bearer " + sess.access, "content-type": "application/json" }, body: JSON.stringify(Object.assign(q.abonnement ? { abonnement: true, accord: true } : { objet: q.cadeau ? null : q.objet, cadeau: q.cadeau || null, accord: true }, integre ? { integre: true } : null)) }); d = await r.json().catch(() => null);
   } catch (e) { return await reseauMarche() ? { x: pasBranche(), silence: true } : { x: RESEAU + " Rien n'a été payé." }; }
   if (r.ok && d && (integre ? d.secret || d.url : /^https:\/\//.test(d.url || ""))) return { d };
   const m = d && typeof d.message === "string" ? d.message : "", silence = r.status >= 402; if (r.status === 404 || /pas encore branché/.test(m) || (d && /^BOOT_ERROR$/.test(d.code))) return { x: pasBranche(), silence: true };
@@ -1118,7 +1170,7 @@ async function demandePayer(q, integre) {
 }
 async function payerCarte(q) {      // ouvre la page de Stripe ; rend un message si ça n'a pas marché
   const { d, x } = await demandePayer(q, false); if (!d) return x;
-  store("am_paiement", JSON.stringify({ id: d.paiement, objet: q.objet, cadeau: q.cadeau || null, ami: q.ami || null, t: Date.now() })); location.assign(d.url); return null;
+  store("am_paiement", JSON.stringify({ id: d.paiement, objet: q.objet, cadeau: q.cadeau || null, ami: q.ami || null, abo: !!q.abonnement, t: Date.now() })); location.assign(d.url); return null;
 }
 const paiementGarde = () => { try { const p = JSON.parse(load("am_paiement") || "null"); return p && p.id && Date.now() - p.t < 864e5 ? p : null; } catch (e) { return null; } };
 let py = null;
@@ -1135,7 +1187,7 @@ async function retourPaiement(id, annule) {
     if (d.etat === "paye") {
       store("am_paiement", ""); vibre([20, 60, 30]); B.tinter([[76, 0], [80, .09], [83, .18], [88, .27, .18]]); await Promise.all([B.rafraichir(), charger(true)]); if (py !== moi) return; const a = artDe(o);
       if (d.cadeau) { dit("Ton cadeau est parti", "<b>" + vEsc(nom) + "</b>" + (p.ami ? " attend " + vEsc(p.ami) : " attend ton ami") + " dans son onglet Aujourd'hui, avec un message de ta part.", ok()); poll(); }
-      else { dit("Merci !", "<b>" + vEsc(nom) + "</b> est à toi. Le reçu est dans « Mes achats ».", btn("Fermer", false, () => fermer("pySheet")), a && METTRE[a.kind] ? btn(METTRE[a.kind], true, () => { fermer("pySheet"); utiliser(a); }) : ok()); if (a && a.kind === "theme") f.in.prepend(B.duo(a.id)); else if (a && a.kind !== "plus") { const z = NE("div"); f.in.prepend(z); scenePrete(z, a); } } return;
+      else { if (d.abonnement || p.abo) lireAbo(true); dit("Merci !", "<b>" + vEsc(nom) + "</b> est à toi. " + (d.abonnement || p.abo ? "Il se renouvelle tout seul chaque mois ; tu l'arrêtes quand tu veux dans la boutique, sur la fiche d'Aether+." : "Le reçu est dans « Mes achats »."), btn("Fermer", false, () => fermer("pySheet")), a && METTRE[a.kind] ? btn(METTRE[a.kind], true, () => { fermer("pySheet"); utiliser(a); }) : ok()); if (a && a.kind === "theme") f.in.prepend(B.duo(a.id)); else if (a && a.kind !== "plus") { const z = NE("div"); f.in.prepend(z); scenePrete(z, a); } } return;
     }
     if (d.etat === "attente") { dit("Presque fini", "Ta banque vérifie le paiement. <b>" + vEsc(nom) + "</b> arrivera tout seul dès qu'elle répond, tu peux fermer.", ok()); return; }
     if (d.etat === "double") { dit("Payé deux fois", "Tu avais déjà cet article. L'équipe d'Aether est prévenue et te rembourse ce paiement.", ok()); return; }
@@ -1153,7 +1205,8 @@ async function retourPaiement(id, annule) {
 const RENDU = { rembourse: "remboursé", rendu: "Lumes rendues", partiel: "remboursé en partie", litige: "en discussion avec la banque", double: "payé deux fois, à rembourser", montant: "à vérifier", essai: "essai, rien de débité", attente: "la banque vérifie", insuffisant: "somme trop petite", non_relie: "pas encore relié", devise: "autre monnaie", refuse: "refusé" };
 async function ouvrirAchats() {
   if (!sess) { showLogin(); return; } const f = feuille("acSheet", "Mes achats"); f.in.innerHTML = '<div class="a2-att"><span class="bq-spin" aria-hidden="true"></span>Tes achats arrivent…</div>'; boutons(f);
-  const r = await appel("mes_achats"); if (!pile.includes("acSheet")) return; f.in.innerHTML = ""; if (!r.ok || !Array.isArray(r.data)) { f.in.append(NE("p", "a2-p", vEsc(dire(r, "Tes achats ne s'affichent pas pour le moment.")))); boutons(f, btn("Réessayer", true, ouvrirAchats)); return; }
+  const [r] = await Promise.all([appel("mes_achats"), lireAbo(true)]); if (!pile.includes("acSheet")) return; f.in.innerHTML = "";
+  if (aboEnCours()) { const z = NE("div", "a2-abo", "<b>Abonnement Aether+</b><p>" + (abo.etat === "arret" ? "Il s'arrête le " + jourAbo(abo.fin) + "." : abo.etat === "impaye" ? "Ta banque a refusé le dernier paiement." : "Prochain paiement : " + eur((abo.centimes || 399) / 100) + " le " + jourAbo(abo.fin) + ".") + "</p>"); z.append(btn(abo.etat === "arret" ? "Reprendre" : "Gérer ou arrêter", false, () => { fermer("acSheet"); show("marche"); ouvrirArticle("plus", "plus"); })); f.in.append(z); } if (!r.ok || !Array.isArray(r.data)) { f.in.append(NE("p", "a2-p", vEsc(dire(r, "Tes achats ne s'affichent pas pour le moment.")))); boutons(f, btn("Réessayer", true, ouvrirAchats)); return; }
   if (!r.data.length) { f.in.append(NE("p", "a2-p", "Rien pour l'instant. Ce que tu achètes ou offres s'écrira ici, avec son reçu.")); return; }
   const L = NE("ul", "ac-l");
   for (const x of r.data) {
