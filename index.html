@@ -674,6 +674,8 @@ html.vue-chat .send{flex:none}
 .ad-nom p{grid-column:1/-1;margin:0;font-size:13.5px;line-height:1.4;color:var(--muted)}.ad-nom p.res{color:var(--text);font-weight:600}.ad-nom p.res.non{color:var(--warn)}
 .ad-vie{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:12px;border-radius:var(--r-m);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}
 .ad-vie p{margin:0;font-size:13.5px;line-height:1.4;color:var(--muted)}.ad-vie p.res{color:var(--text);font-weight:600}.ad-vie p.res.non{color:var(--warn)}.ad-vie .btn{width:100%;min-height:48px}
+.ad-morts{display:flex;flex-direction:column;gap:10px;margin:4px 0 2px}.ad-morts h4{margin:0;font-size:14px;font-weight:600;color:var(--text)}.ad-morts ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.ad-morts li{display:flex;flex-direction:column;gap:1px;font-size:13.5px;line-height:1.4;color:var(--muted)}.ad-morts li b{font-size:15px;font-weight:600;color:var(--text)}.ad-morts li i{font-style:normal;color:var(--gold,#e8c36a)}
 .ad-partie{display:flex;flex-direction:column;gap:8px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
 .ad-partie .btn{line-height:1.25;text-wrap:balance}
 .ad-acces{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;box-shadow:inset 0 1px 0 var(--edge);font-size:14px;color:var(--muted)}
@@ -5339,7 +5341,7 @@ async function partageEnvoyer(tags){
     const l=look,d=A.detailDecode(l.detail),SX=l.female?"F":"M";
     const res=d?(d.co&&d.co.on&&K2_COUPES[SX][d.co.id]?K2_COUPES[SX][d.co.id][0]:"coupe simple")+(l.female?"":" · "+(l.beard?A.BEARD_NAMES[d.bstyle|0]:"sans barbe"))+(d.bro>0?" · sourcils "+BROW_NOMS[d.bro].toLowerCase():"")+(d.bust>0?" · poitrine "+A.BUST_NAMES[d.bust].toLowerCase():""):"—";
     fd.append("texte","Scan partagé par **"+String(sess.pseudo||"un joueur").replace(/[*_`~|>]/g,"")+"** ("+(l.female?"femme":"homme")+")\nCe qui ne va pas : "+(tags.length?tags.join(", "):"non précisé")+"\nAvatar généré : "+res);
-    fd.append("info",JSON.stringify(Object.assign({app:"v363",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
+    fd.append("info",JSON.stringify(Object.assign({app:"v364",tags,female:!!l.female,code:A.encode(l)},PARTAGE.info||{})));
     let r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.status===401&&await refreshSess())r=await fetch(SB_URL+"/functions/v1/scan-discord",{method:"POST",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+sess.access},body:fd});
     if(r.ok){PARTAGE.envoye=true;return true}if(r.status===429)toast("Attends une minute avant de renvoyer");return false}catch(e){return false}}
@@ -7683,19 +7685,32 @@ function adVieCible(p){const uv=p&&p.vie&&p.vie.uv,m=uv&&Array.isArray(uv.m)?uv.
   const mort=m.some(x=>x.v===uv.vie),L=m.filter(x=>mort||uv.vie==null||x.v<uv.vie),der=l=>l.reduce((a,b)=>!a||b.v>a.v?b:a,null);
   return{m,c:der(L.filter(x=>x.n>=2))||der(L),dern:der(m),niv:mort?0:p.niveau|0}}
 const adQuand=t=>t?new Date(t).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+// v364 (Louis : « quand je veux leur redonner leur vie, en dessous, qu'il y ait le type de leur mort ») : seulement ici, dans l'administration. Chaque mort est notée par le jeu
+// (profils.vie.uv.m : v la vie, n le niveau, d le jour, c la cause ; à partir de la 327 : t le type, l le lieu, h l'heure).
+const MORT_TYPE={monstre:"Tué par un monstre",boss:"Tué par un boss",joueur:"Tué par un autre joueur",chute:"Mort d'une chute",poison:"Mort du poison",sang:"Mort d'un saignement",noyade:"Noyé",piege:"Tué par un piège"};
+function mortLire(x){const c=String(x.c||"").trim(),vieux=!x.t,t=x.t||(c==="un autre joueur"?"joueur":!c||c==="les dangers du monde"?"":"monstre"),type=MORT_TYPE[t]||"";
+  const nom=t==="monstre"||t==="boss"?c:type||"Chute, poison ou piège",d=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(x.d||"");
+  const quand=d?"le "+new Date(+d[3],+d[2]-1,+d[1]).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+(x.h?" à "+x.h:""):"";
+  const suite=[t==="monstre"||t==="boss"?type:vieux&&!t?"Le jeu n'en disait pas plus":t==="piege"&&c?c:"","niveau "+nivVu(x.n),quand,x.l?String(x.l):""].filter(Boolean).join(", ");
+  return{nom:nom||"Cause inconnue",detail:suite.charAt(0).toUpperCase()+suite.slice(1)}}
+function mortsListe(p){const{m,c}=adVieCible(p);if(!m||!m.length)return null;const D=document.createElement("div"),h=document.createElement("h4"),u=document.createElement("ul"),l=[...m].sort((a,b)=>b.v-a.v);D.className="ad-morts";
+  h.textContent=l.length>1?"Ses "+l.length+" morts":"Comment il est mort";D.append(h,u);
+  l.slice(0,4).forEach(x=>{const e=document.createElement("li"),b=document.createElement("b"),s=document.createElement("span"),q=mortLire(x);b.textContent=q.nom;s.textContent=q.detail;e.append(b,s);
+    if(x===c&&l.length>1){const i=document.createElement("i");i.textContent="C'est cette mort que le bouton annule";e.append(i)}u.append(e)});
+  if(l.length>4){const e=document.createElement("li");e.textContent="et "+(l.length-4)+(l.length>5?" plus anciennes":" plus ancienne");u.append(e)}return D}
 async function renderAdVie(){const V=$("adVie"),n=++adVieN,j=adJoueur;clearTimeout(adVieT);V.innerHTML="";if(!j)return;
   const info=document.createElement("p"),res=document.createElement("p");res.className="res";res.setAttribute("role","status");res.hidden=true;
   const g=btn("REDONNER LA VIE",true,null);g.disabled=true;info.textContent="Lecture de son personnage…";
   const b2=document.createElement("div"),txt2=document.createElement("p"),res2=res.cloneNode(),g2=btn("RENDRE SA PARTIE GARDÉE EN LIGNE",false,null);b2.className="ad-partie";
   txt2.textContent="Reprend sur le serveur sa partie la plus avancée (utile s'il a changé d'ordinateur ou si son personnage a reculé). Il lui faut le jeu v298.";
-  b2.append(txt2,g2,res2);V.append(info,g,res,b2);
+  const morts=document.createElement("div");b2.append(txt2,g2,res2);V.append(info,g,res,morts,b2);
   const perime=()=>n!==adVieN||adJoueur!==j||$("adSheet").hidden;
   const ecrire=(e,t,non)=>{e.hidden=!t;e.textContent=t||"";e.classList.toggle("non",!!non)},dire=(t,non)=>ecrire(res,t,non);
   let enJeu=false,rendueLe=0;
   async function profil(){const r=await sbA("GET","/rest/v1/profils?select=vie,niveau,vu_le,en_jeu&id=eq."+j.id);
     const p=r.ok&&Array.isArray(r.data)?r.data[0]:null;if(p)enJeu=!!(p.en_jeu&&isOnline(p));return{r,p}}
   // ce qu'on peut faire, écrit au-dessus du bouton ; vrai si la vie peut être rendue
-  function lire(r,p){const t=x=>{info.textContent=x},ou=enJeu?" En jeu en ce moment.":" Hors ligne en ce moment.",{m,c,dern,niv}=adVieCible(p);g.disabled=true;
+  function lire(r,p){const t=x=>{info.textContent=x},ou=enJeu?" En jeu en ce moment.":" Hors ligne en ce moment.",{m,c,dern,niv}=adVieCible(p);g.disabled=true;const ml=p&&mortsListe(p);morts.replaceChildren(...(ml?[ml]:[]));
     if(!r.ok||!p)t("Impossible de lire son personnage : "+(r.ok?"compte introuvable":(r.data&&r.data.message)||"erreur "+r.status)+".");
     else if(m&&!m.length){t("Il est vivant et n'est jamais mort : il n'y a rien à rendre.");return false}
     else if(rendueLe&&!(Date.parse(p.vie&&p.vie.maj||p.vu_le)>rendueLe+6e4)){t("Sa vie vient d'être rendue. Attends qu'il relance le jeu avant d'en redemander une.");return false}
